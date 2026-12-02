@@ -149,7 +149,8 @@
     "2026-12-02|07:09": "07:10",
     "2026-12-02|08:09": "08:10",
     "2026-12-02|08:39": "08:40",
-    "2026-12-02|10:09": "10:09"
+    "2026-12-02|10:09": "10:09",
+    "2026-12-02|13:09": "13:10"
   },
   "news": {
     "posted": [
@@ -183,9 +184,10 @@
       "https://theedgemalaysia.com/node/827582",
       "https://www.kitco.com/news/article/2026-11-27/wall-streets-bullish-bets-tick-higher-after-gold-bounces-back-above-3600",
       "https://goldseek.com/article/golds-trade-jagged-not-shattered",
-      "https://www.sinarharian.com.my/article/806768/khas/pendapat/apabila-emas-tidak-lagi-jadi-pelindung"
+      "https://www.sinarharian.com.my/article/806768/khas/pendapat/apabila-emas-tidak-lagi-jadi-pelindung",
+      "https://theedgemalaysia.com/node/828188"
     ],
-    "rot": 0,
+    "rot": 1,
     "imgs": [
       "bar-bd-img-06.jpg",
       "bar-bd-vid-01.jpg",
@@ -462,7 +464,7 @@
   },
   "wa_usage": {
     "month": "2026-12",
-    "n": 23,
+    "n": 24,
     "day": "2026-12-02",
     "alerts": 0
   },

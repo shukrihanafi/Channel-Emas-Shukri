@@ -30,7 +30,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          RELAY_SECS: "75"
+          RELAY_SECS: "280"
           TELEGRAM_CHANNEL: "@kenaliemas"
           TG_CHANNEL_ENABLED: "1"
           ALERT_THRESHOLD: "0.5"

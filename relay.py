@@ -976,7 +976,7 @@ def _fill_titles(rs, base, token, owner):
     """Tambah tajuk (daripada thumbnail video) pada rekod yang akan dipaparkan dalam laporan pinned. Maksimum 3 setiap larian."""
     n = 0
     for v in list(rs.get("vids", {}).values()):
-        if n >= 3:
+        if n >= 1:
             break
         if v.get("title_v") != 3:  # versi baharu: baca bingkai pertama video (bukan caption)
             v.pop("title", None)
@@ -1059,13 +1059,6 @@ def run(st, notify=print, poll=0):
         print("Relay: titik mula ditetapkan.")
         return 0
     done = 0
-    try:
-        _fix_delivered(rs, base)
-        _refresh_buttons(rs, base)
-        _fix_sched_labels(rs, base)
-        _fill_titles(rs, base, token, owner)
-    except Exception as e:
-        print("Kemas kini butang gagal:", e)
     tg_channel = os.getenv("TELEGRAM_CHANNEL", "").strip()
     for u in r.json().get("result", []):
         uid = u["update_id"]
@@ -1158,6 +1151,13 @@ def run(st, notify=print, poll=0):
         _sweep_deleted(rs, base, owner, notify, st)
     except Exception as e:
         print("Sweep padam gagal:", e)
+    try:  # kerja kemas-kini diletak selepas butang dijawab supaya klik tidak menunggu
+        _fix_delivered(rs, base)
+        _refresh_buttons(rs, base)
+        _fix_sched_labels(rs, base)
+        _fill_titles(rs, base, token, owner)
+    except Exception as e:
+        print("Kemas kini butang gagal:", e)
     try:
         _sync_schedule(rs, base, owner, st)
     except Exception as e:

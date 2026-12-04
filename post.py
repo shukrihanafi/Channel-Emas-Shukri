@@ -807,7 +807,14 @@ def mode_tg_frame(p, st):
         for t in ("0", "0.1", "0.5"):
             out = f"/tmp/f{mid}_{t}.jpg"
             subprocess.run([ff, "-y", "-v", "error", "-ss", t, "-i", path, "-frames:v", "1", "-vf", "scale=540:-2", out], timeout=60)
-            requests.post(f"{base}/sendPhoto", data={"chat_id": owner, "caption": f"mid {mid} @ {t}s dur={vd.get('duration')} size={vd.get('file_size')}"}, files={"photo": open(out, "rb")}, timeout=60)
+            import base64
+            key = os.getenv("ANTHROPIC_API_KEY")
+            img = base64.b64encode(open(out, "rb").read()).decode()
+            rr = requests.post("https://api.anthropic.com/v1/messages", timeout=90, headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+                               json={"model": "claude-haiku-5-5", "max_tokens": 200, "messages": [{"role": "user", "content": [
+                                   {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": img}},
+                                   {"type": "text", "text": "Huraikan gambar ini ringkas: apa teks yang tertulis (semua) dan apa yang ada."}]}]})
+            print(f"FRAME mid={mid} t={t}s dur={vd.get('duration')} size={vd.get('file_size')} status={rr.status_code} ->", rr.text[:400].replace(chr(10), " "))
 
 
 def mode_fbcheck(p, st):

@@ -255,7 +255,7 @@
         "status": "BelumPost",
         "lbl": "⏰ Schedule @ 05/12 (Sat) 11:15",
         "tt_skip": true,
-        "title_v": 3,
+        "title_v": 4,
         "title": "DUIT KITA BOCOR?"
       },
       "134": {
@@ -264,7 +264,7 @@
         "status": "BelumPost",
         "lbl": "⏰ Schedule @ 05/12 (Sat) 11:15",
         "tt_skip": true,
-        "title_v": 3,
+        "title_v": 4,
         "title": "EMAS JATUH, PANIK KE?"
       },
       "136": {
@@ -273,7 +273,7 @@
         "status": "BelumPost",
         "lbl": "⏰ Schedule @ 05/12 (Sat) 11:15",
         "tt_skip": true,
-        "title_v": 3,
+        "title_v": 4,
         "title": "ANDA AKAN MENYESAL?"
       },
       "138": {
@@ -282,7 +282,7 @@
         "status": "BelumPost",
         "lbl": "⏰ Schedule @ 05/12 (Sat) 11:15",
         "tt_skip": true,
-        "title_v": 3,
+        "title_v": 4,
         "title": "SCAM KE? TENGOK BUKTI"
       },
       "140": {
@@ -291,7 +291,7 @@
         "status": "BelumPost",
         "lbl": "⏰ Schedule @ 05/12 (Sat) 11:15",
         "tt_skip": true,
-        "title_v": 3,
+        "title_v": 4,
         "title": "TERLUPA SIMPA"
       },
       "142": {
@@ -299,7 +299,7 @@
         "mid": 142,
         "status": "BelumPost",
         "lbl": "⏰ Schedule @ 05/12 (Sat) 11:15",
-        "title_v": 3,
+        "title_v": 4,
         "title": "SEBELUM KENAL EMAS DUIT PERGI MANA?"
       },
       "144": {
@@ -307,7 +307,7 @@
         "mid": 144,
         "status": "BelumPost",
         "lbl": "⏰ Schedule @ 05/12 (Sat) 11:15",
-        "title_v": 3,
+        "title_v": 4,
         "title": "LELAKI MISKIN?!"
       },
       "146": {
@@ -315,7 +315,7 @@
         "mid": 146,
         "status": "BelumPost",
         "lbl": "⏰ Schedule @ 05/12 (Sat) 11:15",
-        "title_v": 3,
+        "title_v": 4,
         "title": "SIMPAN EMAS SEKALI JE?"
       },
       "148": {
@@ -323,7 +323,7 @@
         "mid": 148,
         "status": "BelumPost",
         "lbl": "⏰ Schedule @ 05/12 (Sat) 11:15",
-        "title_v": 3,
+        "title_v": 4,
         "title": "AR-RAHNU TANPA PELAN? BAHAYA!"
       },
       "150": {
@@ -340,7 +340,7 @@
         "fixed": true,
         "tt": "Belum",
         "yt": "Belum",
-        "title_v": 3,
+        "title_v": 4,
         "title": "JANGAN TUNGGU SEMPURNA!"
       },
       "160": {
@@ -362,18 +362,18 @@
         ],
         "rem_sent": true,
         "rep": 1068,
-        "title_v": 3,
-        "title": "",
+        "title_v": 4,
         "delivered": true,
         "done_at": "2026-11-29T15:17:28.069405+00:00",
-        "fixed": true
+        "fixed": true,
+        "title": "5 TAHUN LAGI, APA YANG ANDA ADA?"
       },
       "179": {
         "chat": "-1004451110392",
         "mid": 179,
         "status": "BelumPost",
         "lbl": "⏰ Schedule @ 05/12 (Sat) 11:15",
-        "title_v": 3,
+        "title_v": 4,
         "title": "DEALER BUKAN SEKADAR PENJUAL"
       },
       "185": {
@@ -381,7 +381,7 @@
         "mid": 185,
         "status": "BelumPost",
         "lbl": "⏰ Schedule @ 05/12 (Sat) 11:15",
-        "title_v": 3,
+        "title_v": 4,
         "title": "GAJI NAIK SIMPANAN?"
       },
       "189": {
@@ -389,7 +389,7 @@
         "mid": 189,
         "status": "BelumPost",
         "lbl": "⏰ Schedule @ 05/12 (Sat) 11:15",
-        "title_v": 3,
+        "title_v": 4,
         "title": "PESAN IBU FARID SIMPAN SEDIKIT",
         "tt_skip": true
       },
@@ -398,7 +398,7 @@
         "mid": 193,
         "status": "BelumPost",
         "lbl": "⏰ Schedule @ 05/12 (Sat) 11:15",
-        "title_v": 3,
+        "title_v": 4,
         "title": "TUNGGU HARGA SAMPAI BILA?"
       },
       "195": {
@@ -406,7 +406,7 @@
         "mid": 195,
         "status": "BelumPost",
         "lbl": "⏰ Schedule @ 05/12 (Sat) 11:15",
-        "title_v": 3,
+        "title_v": 4,
         "title": "TABIAT KECIL IMPAK BESAR",
         "tt_skip": true,
         "yt_skip": true
@@ -415,19 +415,19 @@
         "chat": "-1004451110392",
         "mid": 197,
         "status": "BelumPost",
-        "title_v": 3,
-        "title": "",
+        "title_v": 4,
         "lbl": "⏰ Schedule @ 05/12 (Sat) 11:15",
-        "tt_skip": true
+        "tt_skip": true,
+        "title": "GAP AUTO DEBIT MUDAH JE..!"
       }
     },
     "dash": {
       "chat": -1004451110392,
       "mid": 33,
-      "text": "<b>STATUS MEDIA POSTING</b>\n\n<b>1️⃣ ON SCHEDULE</b>\n\nTiada posting dijadualkan.\n\n<b>2️⃣ PENDING POST</b>\n\n1. 🔴 #BelumPost Video\n🎬 DUIT KITA BOCOR?\nLink : https://t.me/c/4451110392/132\n\n2. 🔴 #BelumPost Video\n🎬 EMAS JATUH, PANIK KE?\nLink : https://t.me/c/4451110392/134\n\n3. 🔴 #BelumPost Video\n🎬 ANDA AKAN MENYESAL?\nLink : https://t.me/c/4451110392/136\n\n4. 🔴 #BelumPost Video\n🎬 SCAM KE? TENGOK BUKTI\nLink : https://t.me/c/4451110392/138\n\n5. 🔴 #BelumPost Video\n🎬 TERLUPA SIMPA\nLink : https://t.me/c/4451110392/140\n\n6. 🔴 #BelumPost Video\n🎬 SEBELUM KENAL EMAS DUIT PERGI MANA?\nLink : https://t.me/c/4451110392/142\n\n7. 🔴 #BelumPost Video\n🎬 LELAKI MISKIN?!\nLink : https://t.me/c/4451110392/144\n\n8. 🔴 #BelumPost Video\n🎬 SIMPAN EMAS SEKALI JE?\nLink : https://t.me/c/4451110392/146\n\n9. 🔴 #BelumPost Video\n🎬 AR-RAHNU TANPA PELAN? BAHAYA!\nLink : https://t.me/c/4451110392/148\n\n10. 🔴 #BelumPost Video\n🎬 DEALER BUKAN SEKADAR PENJUAL\nLink : https://t.me/c/4451110392/179\n\n11. 🔴 #BelumPost Video\n🎬 GAJI NAIK SIMPANAN?\nLink : https://t.me/c/4451110392/185\n\n12. 🔴 #BelumPost Video\n🎬 PESAN IBU FARID SIMPAN SEDIKIT\nLink : https://t.me/c/4451110392/189\n\n13. 🔴 #BelumPost Video\n🎬 TUNGGU HARGA SAMPAI BILA?\nLink : https://t.me/c/4451110392/193\n\n14. 🔴 #BelumPost Video\n🎬 TABIAT KECIL IMPAK BESAR\nLink : https://t.me/c/4451110392/195\n\n15. 🔴 #BelumPost Video\nLink : https://t.me/c/4451110392/197\n\n<b>3️⃣ TIKTOK POST</b>\n\n1. 🟡 Video #TikTok_Belum\n🎬 JANGAN TUNGGU SEMPURNA!\nLink : https://t.me/c/4451110392/150\n\n2. 🟡 Video #TikTok_Belum\nLink : https://t.me/c/4451110392/160\n\n<b>4️⃣ YOUTUBE POST</b>\n\n1. 🟡 Video #YouTube_Belum\n🎬 JANGAN TUNGGU SEMPURNA!\nLink : https://t.me/c/4451110392/150\n\n2. 🟡 Video #YouTube_Belum\nLink : https://t.me/c/4451110392/160\n\n<b>5️⃣ FB PERSONAL POST</b>\n\n1. ⭐️ Video #FB_Belum\nLink : https://t.me/c/4451110392/160\n\n<b>6️⃣ LEGEND</b>\n\n🔴 VIDEO @ 5 PLATFORM\nJumlah: 15 BelumPost\n\n🟡 VIDEO @ TIKTOK\nJumlah: 2 Belum\n\n▶️ VIDEO @ YOUTUBE\nJumlah: 2 Belum\n\n⭐️ VIDEO @ FB PERSONAL\nJumlah: 1 Belum\n\n🟢 NON VIDEO @ 5 PLATFORM\nTiada gambar / ayat dalam senarai.\n\n<b>7️⃣ 🙋🏻‍♂️ TESTIMONI (Auto push)</b>\nJumlah: 3\n\n<b>8️⃣ HASHTAG SEARCH</b>\n\n#Schedule\n#BelumPost\n#DonePost\n#TikTok_Belum\n#TikTok_Done\n#YouTube_Belum\n#YouTube_Done\n#FB_Belum\n#FB_Done\n#testimoni"
+      "text": "<b>STATUS MEDIA POSTING</b>\n\n<b>1️⃣ ON SCHEDULE</b>\n\nTiada posting dijadualkan.\n\n<b>2️⃣ PENDING POST</b>\n\n1. 🔴 #BelumPost Video\n🎬 DUIT KITA BOCOR?\nLink : https://t.me/c/4451110392/132\n\n2. 🔴 #BelumPost Video\n🎬 EMAS JATUH, PANIK KE?\nLink : https://t.me/c/4451110392/134\n\n3. 🔴 #BelumPost Video\n🎬 ANDA AKAN MENYESAL?\nLink : https://t.me/c/4451110392/136\n\n4. 🔴 #BelumPost Video\n🎬 SCAM KE? TENGOK BUKTI\nLink : https://t.me/c/4451110392/138\n\n5. 🔴 #BelumPost Video\n🎬 TERLUPA SIMPA\nLink : https://t.me/c/4451110392/140\n\n6. 🔴 #BelumPost Video\n🎬 SEBELUM KENAL EMAS DUIT PERGI MANA?\nLink : https://t.me/c/4451110392/142\n\n7. 🔴 #BelumPost Video\n🎬 LELAKI MISKIN?!\nLink : https://t.me/c/4451110392/144\n\n8. 🔴 #BelumPost Video\n🎬 SIMPAN EMAS SEKALI JE?\nLink : https://t.me/c/4451110392/146\n\n9. 🔴 #BelumPost Video\n🎬 AR-RAHNU TANPA PELAN? BAHAYA!\nLink : https://t.me/c/4451110392/148\n\n10. 🔴 #BelumPost Video\n🎬 DEALER BUKAN SEKADAR PENJUAL\nLink : https://t.me/c/4451110392/179\n\n11. 🔴 #BelumPost Video\n🎬 GAJI NAIK SIMPANAN?\nLink : https://t.me/c/4451110392/185\n\n12. 🔴 #BelumPost Video\n🎬 PESAN IBU FARID SIMPAN SEDIKIT\nLink : https://t.me/c/4451110392/189\n\n13. 🔴 #BelumPost Video\n🎬 TUNGGU HARGA SAMPAI BILA?\nLink : https://t.me/c/4451110392/193\n\n14. 🔴 #BelumPost Video\n🎬 TABIAT KECIL IMPAK BESAR\nLink : https://t.me/c/4451110392/195\n\n15. 🔴 #BelumPost Video\n🎬 GAP AUTO DEBIT MUDAH JE..!\nLink : https://t.me/c/4451110392/197\n\n<b>3️⃣ TIKTOK POST</b>\n\n1. 🟡 Video #TikTok_Belum\n🎬 JANGAN TUNGGU SEMPURNA!\nLink : https://t.me/c/4451110392/150\n\n2. 🟡 Video #TikTok_Belum\n🎬 5 TAHUN LAGI, APA YANG ANDA ADA?\nLink : https://t.me/c/4451110392/160\n\n<b>4️⃣ YOUTUBE POST</b>\n\n1. 🟡 Video #YouTube_Belum\n🎬 JANGAN TUNGGU SEMPURNA!\nLink : https://t.me/c/4451110392/150\n\n2. 🟡 Video #YouTube_Belum\n🎬 5 TAHUN LAGI, APA YANG ANDA ADA?\nLink : https://t.me/c/4451110392/160\n\n<b>5️⃣ FB PERSONAL POST</b>\n\n1. ⭐️ Video #FB_Belum\n🎬 5 TAHUN LAGI, APA YANG ANDA ADA?\nLink : https://t.me/c/4451110392/160\n\n<b>6️⃣ LEGEND</b>\n\n🔴 VIDEO @ 5 PLATFORM\nJumlah: 15 BelumPost\n\n🟡 VIDEO @ TIKTOK\nJumlah: 2 Belum\n\n▶️ VIDEO @ YOUTUBE\nJumlah: 2 Belum\n\n⭐️ VIDEO @ FB PERSONAL\nJumlah: 1 Belum\n\n🟢 NON VIDEO @ 5 PLATFORM\nTiada gambar / ayat dalam senarai.\n\n<b>7️⃣ 🙋🏻‍♂️ TESTIMONI (Auto push)</b>\nJumlah: 3\n\n<b>8️⃣ HASHTAG SEARCH</b>\n\n#Schedule\n#BelumPost\n#DonePost\n#TikTok_Belum\n#TikTok_Done\n#YouTube_Belum\n#YouTube_Done\n#FB_Belum\n#FB_Done\n#testimoni"
     },
     "title_try": true,
-    "sweep_at": "2026-12-04T15:32:23.106098+00:00"
+    "sweep_at": "2026-12-04T15:37:47.026613+00:00"
   },
   "testi": {
     "used": [

@@ -150,7 +150,8 @@
     "2026-12-04|07:09": "07:10",
     "2026-12-04|08:09": "08:10",
     "2026-12-04|08:39": "09:37 (pengawas)",
-    "2026-12-04|10:09": "10:09"
+    "2026-12-04|10:09": "10:09",
+    "2026-12-04|13:09": "13:10"
   },
   "news": {
     "posted": [
@@ -186,9 +187,10 @@
       "https://goldseek.com/article/golds-trade-jagged-not-shattered",
       "https://www.sinarharian.com.my/article/806768/khas/pendapat/apabila-emas-tidak-lagi-jadi-pelindung",
       "https://theedgemalaysia.com/node/828188",
-      "https://www.bernama.com/bm/pasaran/news.php?id=2642811"
+      "https://www.bernama.com/bm/pasaran/news.php?id=2642811",
+      "https://www.kitco.com/news/article/2026-12-03/gold-and-silver-rally-weak-services-hiring-offsets-resilient-us-growth"
     ],
-    "rot": 2,
+    "rot": 3,
     "imgs": [
       "bar-bd-img-06.jpg",
       "bar-bd-vid-01.jpg",
@@ -468,7 +470,7 @@
   },
   "wa_usage": {
     "month": "2026-12",
-    "n": 54,
+    "n": 55,
     "day": "2026-12-04",
     "alerts": 0
   },

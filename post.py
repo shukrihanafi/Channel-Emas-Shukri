@@ -782,6 +782,34 @@ def mode_tg_simplify(p, st):
     tg_plain(f"Kemas peringatan MEDIA APPROVAL: {n} mesej dipermudahkan (langkah dibuang).")
 
 
+def mode_tg_frame(p, st):
+    """Diagnostik: hantar bingkai pertama video (mid 197 dan 160) ke Telegram untuk semak bacaan tajuk."""
+    import subprocess, shutil
+    token, owner = os.environ["TELEGRAM_BOT_TOKEN"], str(os.environ["TELEGRAM_CHAT_ID"])
+    base = f"https://api.telegram.org/bot{token}"
+    rs = st.get("relay", {})
+    chat = rs.get("video_chat")
+    ff = shutil.which("ffmpeg")
+    if not ff:
+        import imageio_ffmpeg
+        ff = imageio_ffmpeg.get_ffmpeg_exe()
+    for mid in (197, 160):
+        f = requests.post(f"{base}/forwardMessage", data={"chat_id": owner, "from_chat_id": chat, "message_id": mid, "disable_notification": "true"}, timeout=30).json()
+        m = f.get("result") or {}
+        if not m:
+            tg_plain(f"Bingkai {mid}: forward gagal {f}")
+            continue
+        requests.post(f"{base}/deleteMessage", data={"chat_id": owner, "message_id": m["message_id"]}, timeout=30)
+        vd = m.get("video") or {}
+        info = requests.get(f"{base}/getFile", params={"file_id": vd.get("file_id")}, timeout=30).json()
+        path = f"/tmp/v{mid}.mp4"
+        open(path, "wb").write(requests.get(f"https://api.telegram.org/file/bot{token}/{info['result']['file_path']}", timeout=120).content)
+        for t in ("0", "0.1", "0.5"):
+            out = f"/tmp/f{mid}_{t}.jpg"
+            subprocess.run([ff, "-y", "-v", "error", "-ss", t, "-i", path, "-frames:v", "1", "-vf", "scale=540:-2", out], timeout=60)
+            requests.post(f"{base}/sendPhoto", data={"chat_id": owner, "caption": f"mid {mid} @ {t}s dur={vd.get('duration')} size={vd.get('file_size')}"}, files={"photo": open(out, "rb")}, timeout=60)
+
+
 def mode_fbcheck(p, st):
     """Semak token Facebook tanpa membuat hantaran awam; keputusan ke Telegram peribadi."""
     if not fb.enabled():
@@ -1078,7 +1106,7 @@ def mode_igdiag(p, st):
         tg_plain(f"⚠️ Diagnosis gagal: {e}")
 
 
-MODES = {"ig-diag": mode_igdiag, "gapig-test": mode_gapig, "berita-ig": mode_beritaig, "ig-check": mode_igcheck, "gapthreads-test": mode_gapthreads, "berita-threads": mode_beritathreads, "threads-casual-test": mode_threadscasual, "threads-test": mode_threadstest, "threads-check": mode_threadscheck, "fb-check": mode_fbcheck, "relay": mode_relay, "pinjadual": mode_pinjadual, "wa-channels": mode_wa_channels, "wa-offline": mode_wa_offline, "tg-cleanup": mode_tg_cleanup, "tg-simplify": mode_tg_simplify, "berita": mode_berita, "berita-test": mode_berita, "fizikal": mode_fizikal, "fizikal-test": mode_fizikal, "fizikal-alert-test": mode_fizikal_alert, "semangat": mode_semangat, "semangat-test": mode_semangat, "testimoni": mode_testimoni, "testimoni-test": mode_testimoni, "testimoni-check": mode_testimoni, "gap": mode_gap, "jewel": mode_jewel, "alert": mode_alert, "ilmu": mode_ilmu, "item": mode_item, "pgitem": mode_pgitem, "pgitem-test": mode_pgitem, "pgitem-all": mode_pgitem,
+MODES = {"ig-diag": mode_igdiag, "gapig-test": mode_gapig, "berita-ig": mode_beritaig, "ig-check": mode_igcheck, "gapthreads-test": mode_gapthreads, "berita-threads": mode_beritathreads, "threads-casual-test": mode_threadscasual, "threads-test": mode_threadstest, "threads-check": mode_threadscheck, "fb-check": mode_fbcheck, "relay": mode_relay, "pinjadual": mode_pinjadual, "wa-channels": mode_wa_channels, "wa-offline": mode_wa_offline, "tg-cleanup": mode_tg_cleanup, "tg-simplify": mode_tg_simplify, "tg-frame": mode_tg_frame, "berita": mode_berita, "berita-test": mode_berita, "fizikal": mode_fizikal, "fizikal-test": mode_fizikal, "fizikal-alert-test": mode_fizikal_alert, "semangat": mode_semangat, "semangat-test": mode_semangat, "testimoni": mode_testimoni, "testimoni-test": mode_testimoni, "testimoni-check": mode_testimoni, "gap": mode_gap, "jewel": mode_jewel, "alert": mode_alert, "ilmu": mode_ilmu, "item": mode_item, "pgitem": mode_pgitem, "pgitem-test": mode_pgitem, "pgitem-all": mode_pgitem,
          "item-jewel": lambda p, st: mode_item(p, st, "jewel"),
          "item-mall": lambda p, st: mode_item(p, st, "mall")}
 

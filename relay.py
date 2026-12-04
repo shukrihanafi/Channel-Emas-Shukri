@@ -972,16 +972,34 @@ def _read_title(path):
     return "" if not t or t.upper().startswith("TIADA") else t[:80]
 
 
+def _title_from_caption(cap):
+    """Jalan terakhir: tajuk pendek huruf besar (maks 5 patah perkataan) daripada caption supaya tidak kosong."""
+    key = os.getenv("ANTHROPIC_API_KEY")
+    if not key or not cap.strip():
+        return ""
+    import news
+    import aiwatch
+    r = requests.post("https://api.anthropic.com/v1/messages", timeout=90,
+                      headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+                      json={"model": news.MODEL, "max_tokens": 60, "messages": [{"role": "user", "content":
+                            "Berikan tajuk video yang sangat ringkas (3 hingga 5 patah perkataan, HURUF BESAR, tanpa tanda petik) berdasarkan caption ini. Balas tajuk sahaja.\n\n" + cap[:600]}]})
+    aiwatch.check(r, "tajuk video")
+    r.raise_for_status()
+    t = "".join(b.get("text", "") for b in r.json().get("content", []) if b.get("type") == "text").strip().splitlines()
+    return (t[0].strip().strip('"') if t else "")[:60]
+
+
 def _fill_titles(rs, base, token, owner):
     """Tambah tajuk (daripada thumbnail video) pada rekod yang akan dipaparkan dalam laporan pinned. Maksimum 3 setiap larian."""
     n = 0
     for v in list(rs.get("vids", {}).values()):
         if n >= 1:
             break
-        if v.get("title_v") != 3:  # versi baharu: baca bingkai pertama video (bukan caption)
-            v.pop("title", None)
-            v.pop("title_tries", None)
-            v["title_v"] = 3
+        if v.get("title_v") != 4:  # versi baharu: cuba semula hanya yang tajuknya masih kosong
+            if not v.get("title"):
+                v.pop("title", None)
+                v.pop("title_tries", None)
+            v["title_v"] = 4
         if v.get("title") is not None or v.get("type", "Video") != "Video" or not v.get("chat") or not v.get("mid"):
             continue
         if v.get("delivered") and v.get("tt") != "Belum" and v.get("yt") != "Belum" and v.get("fb") != "Belum":
@@ -997,18 +1015,35 @@ def _fill_titles(rs, base, token, owner):
                     v["title"] = ""
                 continue
             _tg(base, "deleteMessage", chat_id=owner, message_id=m["message_id"])
-            vd = m.get("video") or {}
+            vd = m.get("video") or m.get("animation") or {}
+            import subprocess
+            import shutil
+            ff = shutil.which("ffmpeg")
+            if not ff:
+                import imageio_ffmpeg
+                ff = imageio_ffmpeg.get_ffmpeg_exe()
+            why = []
             if vd.get("file_id") and (vd.get("file_size") or 0) <= MAX_VIDEO:
-                vpath = _fetch_file(base, token, vd["file_id"])  # bingkai pertama (0.05 saat) ialah thumbnail bertajuk
-                frame = vpath + ".jpg"
-                import subprocess
-                import shutil
-                ff = shutil.which("ffmpeg")
-                if not ff:
-                    import imageio_ffmpeg
-                    ff = imageio_ffmpeg.get_ffmpeg_exe()
-                subprocess.run([ff, "-y", "-v", "error", "-ss", "0.05", "-i", vpath, "-frames:v", "1", "-vf", "scale=720:-2", frame], check=True, timeout=60)
-                title = _read_title(frame)
+                vpath = _fetch_file(base, token, vd["file_id"])
+                for t in ("0.05", "0", "0.2", "0.4"):  # bingkai pertama ialah thumbnail bertajuk
+                    frame = f"{vpath}.{t}.jpg"
+                    subprocess.run([ff, "-y", "-v", "error", "-ss", t, "-i", vpath, "-frames:v", "1", "-vf", "scale=720:-2", frame], check=True, timeout=60)
+                    title = _read_title(frame)
+                    if title:
+                        break
+                    why.append(f"tiada tajuk @{t}s")
+            else:
+                why.append(f"video tiada/terlalu besar ({vd.get('file_size')})")
+            th = vd.get("thumbnail") or vd.get("thumb") or {}
+            if not title and th.get("file_id"):
+                title = _read_title(_fetch_file(base, token, th["file_id"]))
+                if not title:
+                    why.append("thumbnail Telegram tiada tajuk")
+            if not title:
+                title = _title_from_caption(m.get("caption") or "")
+                why.append("tajuk dijana daripada caption")
+            if why:
+                print(f"Tajuk mid={v['mid']}: " + "; ".join(why) + f" -> {title!r}")
         except Exception as e:
             print("Tajuk thumbnail gagal:", str(e)[:120])
             v["title_tries"] = v.get("title_tries", 0) + 1

@@ -161,9 +161,9 @@ def approval_keyboard(page="main", kind="video", taken=(), rs=None, exclude=None
         skip = (rs or {}).get("vids", {}).get(str(exclude or "")[1:], {})
     except Exception:
         pass
-    pre = [[{"text": "✅ FB Personal: DonePost" if skip.get("fb_skip") else "⭐️ FB Personal: DonePost", "callback_data": "fbp"}],
-           [{"text": "✅ TikTok: DonePost" if skip.get("tt_skip") else "📣 TikTok: DonePost", "callback_data": "tkp"}],
-           [{"text": "✅ YouTube: DonePost" if skip.get("yt_skip") else "▶️ YouTube: DonePost", "callback_data": "ytp"}]]
+    pre = [[{"text": "✅ FB Personal: DonePost" if skip.get("fb_skip") else "⭐️ FB Personal", "callback_data": "fbp"}],
+           [{"text": "✅ TikTok: DonePost" if skip.get("tt_skip") else "📣 TikTok", "callback_data": "tkp"}],
+           [{"text": "✅ YouTube: DonePost" if skip.get("yt_skip") else "🎬 YouTube", "callback_data": "ytp"}]]
     return {"inline_keyboard": [[{"text": "✅ Post 5 (Now)", "callback_data": "ts"}], sch] + pre}
 
 

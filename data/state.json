@@ -1,7 +1,7 @@
 {
   "gap": {
-    "last_post": 539.0,
-    "last_alert": 539.0,
+    "last_post": 544.0,
+    "last_alert": 544.0,
     "low": {
       "price": 494.0,
       "date": "2026-11-25"
@@ -71,7 +71,7 @@
       "2026-12-01": 521.0,
       "2026-12-02": 531.0,
       "2026-12-03": 545.0,
-      "2026-12-04": 539.0
+      "2026-12-04": 544.0
     }
   },
   "ilmu_idx": 3,
@@ -146,7 +146,7 @@
       "13130"
     ]
   },
-  "alert_n": 52,
+  "alert_n": 53,
   "slots": {
     "2026-12-04|07:09": "07:10",
     "2026-12-04|08:09": "08:10",
@@ -207,7 +207,7 @@
       "bar-bd-vid-07.jpg"
     ]
   },
-  "bb_last": 0,
+  "bb_last": 2,
   "relay": {
     "offset": 991464219,
     "wa_done": "a160",
@@ -468,19 +468,19 @@
     "bad": false,
     "last_alert": "2026-11-18T13:17:23.783011+08:00",
     "last_check": "2026-12-04T13:17:24.360905+08:00",
-    "pres_done": "2026-12-03-22"
+    "pres_done": "2026-12-04-22"
   },
   "threads": {
     "src": "24a290ce6f8b",
-    "enc": "gAAAAABrCZD7J13cPCPLcxP1Q4OLNNah-KC9p5RREwyi-R_TkuZW_O2KDlpaWYs6my-6xkpdJUXshqWq6TZUN3d_0IhCEYhX3caJ4Dnbf6uTSNp_sTLeKhltgo2CoGj94z1ctbl65d26hadMncXseozFyWTfJo0D_Jf79kImE657ZPrL7wrbJbM5ZKYmb5nCHypot0sVB5bUnfsDv2c7pkzvauLz_JmZJF_f0WpFds17xLRQ65aAvr3mnaA3C18DbyyJU0xiRl_7EYp5O8h4EqN6SjWlepxtAUY_SM-NPZVbmKXyumXZU0hHbpebnusFVOCV11hVh2FY",
-    "refreshed": "2026-11-27T14:17:31.370435+00:00",
+    "enc": "gAAAAABrEsuTco3MmZbN7lOQTG11a2gPkyzQdrR_qOogpuT_NckjSW3YyprIFFpvPP6GvlsKaIKHYQaf2VmmF17IUIWgDZyeXtWJHSjTE_jkX6ZGbL3XrZiX6aA1S-z6bT2j8mWyfbq-jnfLEUEpxTGeNvd07Dk0uBMKNc3osm0jRJLi_7sCbHJE7hKufaGqGtISRt9H5fbyndxMe0mpLfhfnEKEQPKMCSoQfHStJf7BFvA4sY2PwBkSzYcE5lmDmNJaLLPuPc2BzmtzjRYiWloHdrAn4HkpSBhGEDo6LedpuzROsWnNHM_mRxiDiS_8ARefDyHRPMfw",
+    "refreshed": "2026-12-04T14:17:55.028735+00:00",
     "expires_in_days": 60
   },
   "wa_usage": {
     "month": "2026-12",
-    "n": 66,
+    "n": 68,
     "day": "2026-12-04",
-    "alerts": 6
+    "alerts": 8
   },
   "pin_jadual": {
     "mid": 455

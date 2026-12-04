@@ -155,7 +155,7 @@ def approval_keyboard(page="main", kind="video", taken=(), rs=None, exclude=None
         return {"inline_keyboard": rows}
     sch = [{"text": sched_label(rs, exclude) if rs is not None else "⏰ Schedule seterusnya", "callback_data": "sn"}]
     if kind != "video":  # gambar / ayat: tiada TikTok
-        return {"inline_keyboard": [[{"text": "✅ Post 5 (Now)", "callback_data": "ts"}], sch]}
+        return {"inline_keyboard": [[{"text": "‼️ Post 5 (Now)", "callback_data": "ts"}], sch]}
     skip = {}
     try:  # TikTok / YouTube yang Shukri sudah post (atau jadual) sendiri: tiada peringatan "belum post" selepas siaran
         skip = (rs or {}).get("vids", {}).get(str(exclude or "")[1:], {})
@@ -164,7 +164,7 @@ def approval_keyboard(page="main", kind="video", taken=(), rs=None, exclude=None
     pre = [[{"text": "✅ FB Personal: DonePost" if skip.get("fb_skip") else "⭐️ FB Personal", "callback_data": "fbp"}],
            [{"text": "✅ TikTok: DonePost" if skip.get("tt_skip") else "📣 TikTok", "callback_data": "tkp"}],
            [{"text": "✅ YouTube: DonePost" if skip.get("yt_skip") else "🎬 YouTube", "callback_data": "ytp"}]]
-    return {"inline_keyboard": [[{"text": "✅ Post 5 (Now)", "callback_data": "ts"}], sch] + pre}
+    return {"inline_keyboard": [[{"text": "‼️ Post 5 (Now)", "callback_data": "ts"}], sch] + pre}
 
 
 def _tt_status_text(done, text=""):

@@ -13,7 +13,17 @@ import requests
 import relay
 
 
+def _ffmpeg():
+    import shutil
+    p = shutil.which("ffmpeg")
+    if p:
+        return p
+    import imageio_ffmpeg
+    return imageio_ffmpeg.get_ffmpeg_exe()
+
+
 def _probe(video):
+    """Lebar, tinggi, tempoh. ffprobe tiada di runner GitHub, jadi jatuh balik ke ffmpeg (imageio-ffmpeg) supaya Telegram tidak tunjuk 0:00 dan skrin kosong."""
     try:
         o = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration",
                             "-of", "json", video], capture_output=True, text=True, check=True).stdout
@@ -21,7 +31,34 @@ def _probe(video):
         s = j["streams"][0]
         return {"width": s["width"], "height": s["height"], "duration": int(float(j["format"]["duration"]))}
     except Exception:
+        pass
+    try:
+        import re
+        err = subprocess.run([_ffmpeg(), "-hide_banner", "-i", video], capture_output=True, text=True).stderr
+        d = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", err)
+        wh = re.search(r"Video:.*?,\s*(\d{2,5})x(\d{2,5})", err)
+        out = {}
+        if d:
+            out["duration"] = int(int(d.group(1)) * 3600 + int(d.group(2)) * 60 + float(d.group(3)))
+        if wh:
+            w, h = int(wh.group(1)), int(wh.group(2))
+            rot = re.search(r"rotate\s*:\s*(90|270)", err)
+            out["width"], out["height"] = (h, w) if rot else (w, h)
+        return out
+    except Exception as e:
+        print("Probe gagal:", e)
         return {}
+
+
+def _thumb(video):
+    """Thumbnail JPEG (bingkai pertama) supaya video tidak kosong dalam galeri Telegram."""
+    out = video + ".thumb.jpg"
+    try:
+        subprocess.run([_ffmpeg(), "-y", "-v", "error", "-ss", "0.1", "-i", video, "-frames:v", "1", "-vf", "scale=320:-2", "-q:v", "4", out], check=True, capture_output=True)
+        return out if os.path.exists(out) else None
+    except Exception as e:
+        print("Thumbnail gagal:", e)
+        return None
 
 
 def _enqueue(vid, caption, mid, tt=True, chat=None):
@@ -109,7 +146,7 @@ def main():
     r = requests.post(f"https://api.telegram.org/bot{token}/sendVideo",
                       data={"chat_id": chat, "caption": caption, **({"reply_to_message_id": sid} if sid else {}), "supports_streaming": "true",
                             "reply_markup": json.dumps(markup), **_probe(video)},
-                      files={"video": open(video, "rb")}, timeout=(10, 600))
+                      files={"video": open(video, "rb"), **({"thumbnail": open(th, "rb")} if (th := _thumb(video)) else {})}, timeout=(10, 600))
     print(r.status_code, r.text[:200])
     r.raise_for_status()
     if not auto:

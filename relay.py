@@ -40,11 +40,22 @@ def _fetch_file(base, token, file_id):
 
 def _tg_push(base, target, text, path, video=False):
     api, field = ("sendVideo", "video") if video else ("sendPhoto", "photo")
+    extra, files_extra = {}, {}
+    if path and video:  # tempoh, saiz dan thumbnail supaya video tidak 0:00 / kosong di Telegram
+        try:
+            import send_for_approval as sfa
+            extra = {**sfa._probe(path), "supports_streaming": "true"}
+            th = sfa._thumb(path)
+            if th:
+                files_extra = {"thumbnail": th}
+        except Exception as e:
+            print("Metadata video gagal:", e)
+    fl = lambda: {field: open(path, "rb"), **{k: open(v, "rb") for k, v in files_extra.items()}}
     if path and len(text) <= 1024:
-        _retry(lambda: requests.post(f"{base}/{api}", data={"chat_id": target, "caption": text}, files={field: open(path, "rb")}, timeout=(10, 300))).raise_for_status()
+        _retry(lambda: requests.post(f"{base}/{api}", data={"chat_id": target, "caption": text, **extra}, files=fl(), timeout=(10, 300))).raise_for_status()
         return
     if path:
-        _retry(lambda: requests.post(f"{base}/{api}", data={"chat_id": target}, files={field: open(path, "rb")}, timeout=(10, 300))).raise_for_status()
+        _retry(lambda: requests.post(f"{base}/{api}", data={"chat_id": target, **extra}, files=fl(), timeout=(10, 300))).raise_for_status()
     if text:
         _retry(lambda: requests.post(f"{base}/sendMessage", data={"chat_id": target, "text": text}, timeout=(10, 60))).raise_for_status()
 

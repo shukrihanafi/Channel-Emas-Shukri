@@ -1100,6 +1100,41 @@ def _fill_titles(rs, base, token, owner):
         v["title"] = title
 
 
+PIN_CMD = re.compile(r"^(buang|siap|done|belum)\s+([\d\s,]+?)\s*(tiktok|tt|youtube|yt|fb|facebook|semua)?\s*$", re.I)
+
+
+def _pin_cmd(rs, m, base):
+    """Arahan taip dalam MEDIA APPROVAL untuk edit senarai pin: 'buang 150 tiktok' (tanda sudah post), 'belum 150 youtube' (kembali belum). Nombor = hujung link video dalam pin. Mesej arahan dipadam."""
+    mt = PIN_CMD.match((m.get("text") or "").strip())
+    if not mt:
+        return False
+    cmd, nums, plat = mt.group(1).lower(), re.findall(r"\d+", mt.group(2)), (mt.group(3) or "semua").lower()
+    keys = {"tiktok": ["tt"], "tt": ["tt"], "youtube": ["yt"], "yt": ["yt"], "fb": ["fb"], "facebook": ["fb"], "semua": ["tt", "yt", "fb"]}[plat]
+    chat, vids, bad = m["chat"]["id"], rs.setdefault("vids", {}), []
+    nd = cmd != "belum"
+    for n in nums:
+        v = vids.get(n)
+        if not v or v.get("type", "Video") != "Video":
+            bad.append(n)
+            continue
+        for k in keys:
+            flag = {"tt": "tt_skip", "yt": "yt_skip", "fb": "fb_skip"}[k]
+            v[flag] = nd
+            if v.get(k) in ("Belum", "Done") or v.get("delivered"):
+                v[k] = "Done" if nd else "Belum"
+        if nd:
+            v["done_at"] = _now().isoformat()
+        if v.get("chat") and v.get("mid"):
+            key = f"a{v['mid']}"
+            kb = _after_keyboard(rs, v, key) if any(v.get(k) in ("Belum", "Done") for k in ("tt", "yt", "fb")) \
+                else approval_keyboard("main", "video", (), rs, key)
+            _tg(base, "editMessageReplyMarkup", chat_id=v["chat"], message_id=v["mid"], reply_markup=json.dumps(kb))
+    _tg(base, "deleteMessage", chat_id=chat, message_id=m["message_id"])
+    if bad:
+        _tg(base, "sendMessage", chat_id=chat, text="⚠️ Nombor video tak jumpa: " + ", ".join(bad))
+    return True
+
+
 def _refresh_buttons(rs, base):
     """Butang Schedule pada media yang belum diputuskan mesti sentiasa tunjuk slot terkini (bukan tarikh lama semasa media dihantar).
     Semak setiap larian; hanya edit mesej bila label berubah (maksimum 8 sehari-larian)."""
@@ -1175,6 +1210,8 @@ def run(st, notify=print, poll=0):
                     ex["rep"] = resp.json()["result"]["message_id"]
                 except Exception:
                     pass
+            elif str(m.get("from", {}).get("id")) == owner and _pin_cmd(rs, m, base):
+                pass  # arahan kemas kini pin (cth "buang 150 tiktok")
             elif str(m.get("from", {}).get("id")) == owner:
                 try:
                     _media_to_approval(rs, m, base, notify)

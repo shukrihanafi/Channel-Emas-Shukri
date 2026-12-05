@@ -1100,7 +1100,9 @@ def _fill_titles(rs, base, token, owner):
         v["title"] = title
 
 
-PIN_CMD = re.compile(r"^(buang|siap|done|belum)\s+([\d\s,]+?)\s*(tiktok|tt|youtube|yt|fb|facebook|semua)?\s*$", re.I)
+PIN_WORDS = r"(?:buang|siap|done|belum)"
+PIN_PLAT = r"(?:tiktok|tt|youtube|yt|fb|facebook|semua)"
+PIN_CMD = re.compile(rf"^(?:({PIN_WORDS})\s+(?:({PIN_PLAT})\s+)?([\d\s,]+?)|({PIN_WORDS})\s+([\d\s,]+?)\s*({PIN_PLAT}))\s*$", re.I)
 
 
 def _pin_cmd(rs, m, base):
@@ -1108,7 +1110,11 @@ def _pin_cmd(rs, m, base):
     mt = PIN_CMD.match((m.get("text") or "").strip())
     if not mt:
         return False
-    cmd, nums, plat = mt.group(1).lower(), re.findall(r"\d+", mt.group(2)), (mt.group(3) or "semua").lower()
+    g = mt.groups()
+    cmd = (g[0] or g[3]).lower()
+    nums = re.findall(r"\d+", g[2] if g[0] else g[4])
+    plat = (g[1] if g[0] else g[5] or "semua") or "semua"
+    plat = plat.lower()
     keys = {"tiktok": ["tt"], "tt": ["tt"], "youtube": ["yt"], "yt": ["yt"], "fb": ["fb"], "facebook": ["fb"], "semua": ["tt", "yt", "fb"]}[plat]
     chat, vids, bad = m["chat"]["id"], rs.setdefault("vids", {}), []
     nd = cmd != "belum"

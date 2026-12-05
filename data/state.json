@@ -447,13 +447,14 @@
         "sid": 149,
         "rep": 794,
         "delivered": true,
-        "done_at": "2026-11-23T00:23:01.927064+00:00",
+        "done_at": "2026-12-05T10:26:23.023505+00:00",
         "fixed": true,
         "tt": "Done",
-        "yt": "Belum",
+        "yt": "Done",
         "title_v": 4,
         "title": "JANGAN TUNGGU SEMPURNA!",
-        "tt_skip": true
+        "tt_skip": true,
+        "yt_skip": true
       },
       "160": {
         "chat": "-1004451110392",

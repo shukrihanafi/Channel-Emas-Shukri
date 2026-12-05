@@ -787,6 +787,9 @@ def _dash_text(rs, ntesti=0):
     link = lambda v: _msg_link(v.get("chat"), v.get("mid")) or "(MEDIA APPROVAL)"
     ttl = lambda v: (f"🎬 {html.escape(v['title'])}\n" if v.get("title") else "")
     today = now.astimezone(MYT).date()
+    SEP = "━━━━━━━━━━━━━━"
+    hdr = lambda t: [SEP, f"<b>{t}</b>", SEP, ""]
+    pitem = lambda ic, v, tag: f"{ic} <b>{html.escape(v.get('title') or 'Video (tiada tajuk)')}</b>\n     {tag}\n     Link : {link(v)}"
 
     def when(v):
         t = datetime.fromisoformat(v["due"]).astimezone(MYT)
@@ -815,55 +818,54 @@ def _dash_text(rs, ntesti=0):
     for v in vids.values():
         if v.get("tt") == "Belum":  # yang sudah Done tidak perlu dalam laporan
             tcnt.append("Belum")
-            tk.append((False, v["mid"], f"🟡 Video #TikTok_Belum\n{ttl(v)}Link : {link(v)}"))
+            tk.append((False, v["mid"], pitem("📣", v, "#TikTok_Belum")))
     yl, ycnt = [], []
     for v in vids.values():
         if v.get("yt") == "Belum":
             ycnt.append("Belum")
-            yl.append((v["mid"], f"▶️ Video #YouTube_Belum\n{ttl(v)}Link : {link(v)}"))
+            yl.append((v["mid"], pitem("▶️", v, "#YouTube_Belum")))
     yl.sort()
     fl, fcnt = [], []
     for v in vids.values():
         if v.get("fb") == "Belum":
             fcnt.append("Belum")
-            fl.append((v["mid"], f"⭐️ Video #FB_Belum\n{ttl(v)}Link : {link(v)}"))
+            fl.append((v["mid"], pitem("⭐️", v, "#FB_Belum")))
     fl.sort()
     sched.sort(key=lambda x: x[:2])
     pend.sort()
     tk.sort(key=lambda x: x[:2])
-    L = ["<b>STATUS MEDIA POSTING</b>", "", "<b>1️⃣ ON SCHEDULE</b>", ""]
+    L = ["<b>STATUS MEDIA POSTING</b>", ""] + hdr("1️⃣ ON SCHEDULE")
     for n, x in enumerate(sched, 1):
         L += [f"{n}. {x[2]}", ""]
     if not sched:
         L += ["Tiada posting dijadualkan.", ""]
-    L += ["<b>2️⃣ PENDING POST</b>", ""]
+    L += hdr("2️⃣ PENDING POST")
     for n, x in enumerate(pend, 1):
         L += [f"{n}. {x[1]}", ""]
     if not pend:
         L += ["Tiada posting menunggu kelulusan.", ""]
-    L += ["<b>3️⃣ TIKTOK POST</b>", ""]
+    L += hdr("3️⃣ 📣 TIKTOK POST")
     for n, x in enumerate(tk, 1):
         L += [f"{n}. {x[2]}", ""]
     if not tk:
         L += ["Tiada video TikTok dalam senarai.", ""]
-    L += ["<b>4️⃣ YOUTUBE POST</b>", ""]
+    L += hdr("4️⃣ ▶️ YOUTUBE POST")
     for n, x in enumerate(yl, 1):
         L += [f"{n}. {x[1]}", ""]
     if not yl:
         L += ["Tiada video YouTube dalam senarai.", ""]
-    L += ["<b>5️⃣ FB PERSONAL POST</b>", ""]
+    L += hdr("5️⃣ ⭐️ FB PERSONAL POST")
     for n, x in enumerate(fl, 1):
         L += [f"{n}. {x[1]}", ""]
     if not fl:
         L += ["Tiada video FB Personal dalam senarai.", ""]
     leg = lambda ic, name, c, empty: [f"{ic} {name}", f"Jumlah: {count(c)}" if c else empty, ""]
-    L += ["<b>6️⃣ LEGEND</b>", ""] + leg("🔴", "VIDEO @ 5 PLATFORM", vcnt, "Tiada video dalam proses.") \
-        + leg("🟡", "VIDEO @ TIKTOK", tcnt, "Tiada video TikTok dalam senarai.") \
+    L += hdr("6️⃣ LEGEND") + leg("🔴", "VIDEO @ 5 PLATFORM", vcnt, "Tiada video dalam proses.") \
+        + leg("📣", "VIDEO @ TIKTOK", tcnt, "Tiada video TikTok dalam senarai.") \
         + leg("▶️", "VIDEO @ YOUTUBE", ycnt, "Tiada video YouTube dalam senarai.") \
         + leg("⭐️", "VIDEO @ FB PERSONAL", fcnt, "Tiada video FB Personal dalam senarai.") \
         + leg("🟢", "NON VIDEO @ 5 PLATFORM", ncnt, "Tiada gambar / ayat dalam senarai.") \
-        + ["<b>7️⃣ 🙋🏻‍♂️ TESTIMONI (Auto push)</b>", f"Jumlah: {ntesti}", "",
-           "<b>8️⃣ HASHTAG SEARCH</b>", "", "#Schedule", "#BelumPost", "#DonePost", "#TikTok_Belum", "#TikTok_Done", "#YouTube_Belum", "#YouTube_Done", "#FB_Belum", "#FB_Done", "#testimoni"]
+        + hdr("7️⃣ 🙋🏻‍♂️ TESTIMONI (Auto push)") + [f"Jumlah: {ntesti}", ""] + hdr("8️⃣ HASHTAG SEARCH") + [ "#Schedule", "#BelumPost", "#DonePost", "#TikTok_Belum", "#TikTok_Done", "#YouTube_Belum", "#YouTube_Done", "#FB_Belum", "#FB_Done", "#testimoni"]
     return "\n".join(L)
 
 

@@ -154,7 +154,8 @@
     "2026-12-05|07:09": "07:10",
     "2026-12-05|08:09": "08:10",
     "2026-12-05|08:39": "08:39",
-    "2026-12-05|10:09": "10:09"
+    "2026-12-05|10:09": "10:09",
+    "2026-12-05|13:09": "13:11"
   },
   "news": {
     "posted": [
@@ -191,9 +192,10 @@
       "https://www.sinarharian.com.my/article/806768/khas/pendapat/apabila-emas-tidak-lagi-jadi-pelindung",
       "https://theedgemalaysia.com/node/828188",
       "https://www.bernama.com/bm/pasaran/news.php?id=2642811",
-      "https://www.kitco.com/news/article/2026-12-03/gold-and-silver-rally-weak-services-hiring-offsets-resilient-us-growth"
+      "https://www.kitco.com/news/article/2026-12-03/gold-and-silver-rally-weak-services-hiring-offsets-resilient-us-growth",
+      "https://goldseek.com/article/inflation-top-concern-retirement-savers-yet-fewer-8-own-physical-gold-or-other-precious"
     ],
-    "rot": 3,
+    "rot": 5,
     "imgs": [
       "bar-bd-img-06.jpg",
       "bar-bd-vid-01.jpg",
@@ -201,7 +203,8 @@
       "bar-bd-vid-09.jpg",
       "bar-bd-vid-14.jpg",
       "bar-bd-vid-08.jpg",
-      "bar-bd-vid-07.jpg"
+      "bar-bd-vid-07.jpg",
+      "bar-bd-img-02.jpg"
     ]
   },
   "bb_last": 2,
@@ -553,7 +556,7 @@
   },
   "wa_usage": {
     "month": "2026-12",
-    "n": 73,
+    "n": 74,
     "day": "2026-12-05",
     "alerts": 0
   },

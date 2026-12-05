@@ -161,10 +161,40 @@ def approval_keyboard(page="main", kind="video", taken=(), rs=None, exclude=None
         skip = (rs or {}).get("vids", {}).get(str(exclude or "")[1:], {})
     except Exception:
         pass
-    pre = [[{"text": "✅ FB Personal: DonePost" if skip.get("fb_skip") else "⭐️ FB Personal", "callback_data": "fbp"}],
-           [{"text": "✅ TikTok: DonePost" if skip.get("tt_skip") else "📣 TikTok", "callback_data": "tkp"}],
-           [{"text": "✅ YouTube: DonePost" if skip.get("yt_skip") else "🎬 YouTube", "callback_data": "ytp"}]]
-    return {"inline_keyboard": [[{"text": "‼️ Post 5 (Now)", "callback_data": "ts"}], sch] + pre}
+    return {"inline_keyboard": [[{"text": "‼️ Post 5 (Now)", "callback_data": "ts"}], sch] + _plat_rows(skip, False)}
+
+
+PLATS = (("fb", "fb_skip", "fbp", "FB Personal", "⭐️"), ("tt", "tt_skip", "tkp", "TikTok", "📣"), ("yt", "yt_skip", "ytp", "YouTube", "🎬"))
+
+
+def _plat_rows(rec, approved):
+    """3 butang FB Personal / TikTok / YouTube. Sebelum kelulusan: neutral, tekan = tanda DonePost awal. Selepas Post/Schedule: 'Belum post' atau 'DonePost' pada butang yang sama (tiada mesej baharu)."""
+    rows = []
+    for k, flag, cb, name, ic in PLATS:
+        if approved:
+            done = rec.get(k) == "Done"
+            txt = f"✅ {name}: DonePost" if done else f"⏳ {name}: Belum post"
+        else:
+            txt = f"✅ {name}: DonePost" if rec.get(flag) else f"{ic} {name}"
+        rows.append([{"text": txt, "callback_data": cb}])
+    return rows
+
+
+def _after_keyboard(rs, rec, key):
+    """Papan butang pada mesej media selepas Post 5 / Schedule: status di atas + 3 butang platform manual (video sahaja)."""
+    pend = rs.get("pending", {})
+    it = pend.get(key)
+    if it:
+        if rec.get("status") == "Schedule":
+            t = datetime.fromisoformat(it["due"]).astimezone(MYT)
+            rows = [[{"text": f"⏰ Dijadual {t:%d/%m %H:%M}", "callback_data": "noop"}], [{"text": "❌ Batal jadual", "callback_data": "cx"}]]
+        else:
+            rows = [[{"text": "✅ Post 5 (Now): sedang dihantar", "callback_data": "noop"}]]
+    else:
+        rows = [[{"text": "✅ Sudah disiar ke 5 platform", "callback_data": "noop"}]]
+    if rec.get("type", "Video") == "Video" and any(rec.get(k) for k, *_ in PLATS):
+        rows += _plat_rows(rec, True)
+    return {"inline_keyboard": rows}
 
 
 def _tt_status_text(done, text=""):
@@ -203,15 +233,9 @@ def _sent_id(resp):
 
 
 def _send_reminders(base, ch, text, mid, rec, notify=print):
-    """Hantar peringatan TikTok / YouTube / FB Personal (kecuali yang sudah ditanda DonePost). Simpan id mesej supaya boleh dipadam bila jadual dibatalkan."""
-    ids = []
-    for flag, k, fn in (("tt_skip", "tt", tt_reminder), ("yt_skip", "yt", yt_reminder), ("fb_skip", "fb", fb_reminder)):
-        if rec.get(flag):
-            rec[k] = "Done"
-        else:
-            ids.append(fn(base, ch, text, mid, notify))
-            rec[k] = "Belum"
-    rec["rem_ids"] = [i for i in ids if i]
+    """Tetapkan status FB Personal / TikTok / YouTube (Belum, atau Done jika sudah ditanda DonePost). Tiada mesej baharu: status dipaparkan pada butang mesej media."""
+    for flag, k in (("tt_skip", "tt"), ("yt_skip", "yt"), ("fb_skip", "fb")):
+        rec[k] = "Done" if rec.get(flag) else "Belum"
     rec["rem_sent"] = True
 
 
@@ -620,15 +644,20 @@ def _handle_callback(rs, cb, owner, base, notify):
             if isdone:
                 rec["fb_done_at"] = _now().isoformat()
         return ans("Ditanda: sudah post ✅" if isdone else "Ditanda: belum post")
-    if data in ("tkp", "ytp", "fbp"):  # tanda TikTok / YouTube sudah (atau akan) di-post sendiri, tidak perlu tunggu siaran 5 platform
-        if key in pend or mid in done:
-            return ans("Sudah diproses.")
+    if data in ("tkp", "ytp", "fbp"):  # FB Personal / TikTok / YouTube: sebelum kelulusan = tanda awal; selepas Post/Schedule = tukar Belum post <-> DonePost
         rec = _vrec(rs, chat, mid)
-        f = {"tkp": "tt_skip", "ytp": "yt_skip", "fbp": "fb_skip"}[data]
+        k, f, nm = {"tkp": ("tt", "tt_skip", "TikTok"), "ytp": ("yt", "yt_skip", "YouTube"), "fbp": ("fb", "fb_skip", "FB Personal")}[data]
+        if key in pend or mid in done or rec.get(k) in ("Belum", "Done"):  # sudah diluluskan
+            nd = rec.get(k) != "Done"
+            rec[k], rec[f] = ("Done" if nd else "Belum"), nd
+            rec[k + "_done_at" if k == "fb" else "done_at"] = _now().isoformat() if nd else None
+            if key not in pend:
+                rec["delivered"] = True
+            mark(_after_keyboard(rs, rec, key))
+            return ans(f"{nm}: sudah post ✅" if nd else f"{nm}: belum post")
         rec[f] = not rec.get(f)
         mark(kb())
-        nm = {"tkp": "TikTok", "ytp": "YouTube", "fbp": "FB Personal"}[data]
-        return ans(f"{nm}: tiada peringatan 'belum post' selepas siaran ✅" if rec[f] else f"{nm}: peringatan dihidupkan semula")
+        return ans(f"{nm}: DonePost ✅" if rec[f] else f"{nm}: tanda dibuang")
     if not (vid or photo or m.get("text")):
         return ans("Mesej ini bukan media kelulusan.")
     if key in pend or mid in done:
@@ -683,10 +712,12 @@ def _handle_callback(rs, cb, owner, base, notify):
     rec["status"], rec["due"], rec["type"] = ("Schedule" if sched else "Approve"), due.isoformat(), typ
     if sid:
         rec["sid"] = sid
-    if sched and tt and not rec.get("rem_sent"):  # jadual: peringatan TikTok / YouTube / FB keluar terus
+    if tt and not rec.get("rem_sent"):  # status FB Personal / TikTok / YouTube terus pada butang (tiada mesej baharu)
         _send_reminders(base, chat, text, mid, rec)
     CHECKPOINT()
     rows = [[{"text": label, "callback_data": "noop"}]] + ([[{"text": "❌ Batal jadual", "callback_data": "cx"}]] if sched else [])
+    if tt:
+        rows += _plat_rows(rec, True)
     retag("#Schedule" if sched else "#DonePost", {"inline_keyboard": rows})
     ans(label)
     _unreport(base, owner, rec)
@@ -920,7 +951,7 @@ def _mark_done(base, rec):
     sid = rec.get("sid") or (int(mid) - 1)  # mesej status dihantar tepat sebelum media
     _tg(base, "editMessageText", chat_id=chat, message_id=sid, text="#DonePost")
     _tg(base, "editMessageReplyMarkup", chat_id=chat, message_id=mid,
-        reply_markup=json.dumps({"inline_keyboard": [[{"text": "✅ Sudah disiar ke 5 platform", "callback_data": "noop"}]]}))
+        reply_markup=json.dumps(_after_keyboard({}, rec, "")))
     rec["fixed"] = True
     rec["status"] = "Approve"  # supaya _refresh_buttons tidak pasang semula butang lama
 
@@ -934,6 +965,23 @@ def _fix_delivered(rs, base):
         if v.get("delivered") and not v.get("fixed"):
             _mark_done(base, v)
             n += 1
+
+
+def _migrate_reminders(rs, base):
+    """Satu kali: padam mesej peringatan lama (TikTok / YouTube / FB) dan pindahkan statusnya ke butang pada mesej media (maksimum 4 setiap larian)."""
+    n = 0
+    for v in list(rs.get("vids", {}).values()):
+        if n >= 4:
+            break
+        if v.get("rem_mig") or not v.get("rem_ids") or not v.get("chat") or not v.get("mid"):
+            continue
+        for rid in v.get("rem_ids", []):
+            _tg(base, "deleteMessage", chat_id=v["chat"], message_id=rid)
+        v["rem_ids"] = []
+        v["rem_mig"] = True
+        _tg(base, "editMessageReplyMarkup", chat_id=v["chat"], message_id=v["mid"],
+            reply_markup=json.dumps(_after_keyboard(rs, v, f"a{v['mid']}")))
+        n += 1
 
 
 def _fix_sched_labels(rs, base):
@@ -1190,6 +1238,7 @@ def run(st, notify=print, poll=0):
         _fix_delivered(rs, base)
         _refresh_buttons(rs, base)
         _fix_sched_labels(rs, base)
+        _migrate_reminders(rs, base)
         _fill_titles(rs, base, token, owner)
     except Exception as e:
         print("Kemas kini butang gagal:", e)

@@ -820,7 +820,7 @@ def _dash_text(rs, ntesti=0):
     for v in vids.values():
         if v.get("yt") == "Belum":
             ycnt.append("Belum")
-            yl.append((v["mid"], f"🟡 Video #YouTube_Belum\n{ttl(v)}Link : {link(v)}"))
+            yl.append((v["mid"], f"▶️ Video #YouTube_Belum\n{ttl(v)}Link : {link(v)}"))
     yl.sort()
     fl, fcnt = [], []
     for v in vids.values():

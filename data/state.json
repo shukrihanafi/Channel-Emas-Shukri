@@ -449,10 +449,11 @@
         "delivered": true,
         "done_at": "2026-11-23T00:23:01.927064+00:00",
         "fixed": true,
-        "tt": "Belum",
+        "tt": "Done",
         "yt": "Belum",
         "title_v": 4,
-        "title": "JANGAN TUNGGU SEMPURNA!"
+        "title": "JANGAN TUNGGU SEMPURNA!",
+        "tt_skip": true
       },
       "160": {
         "chat": "-1004451110392",

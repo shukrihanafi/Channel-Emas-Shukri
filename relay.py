@@ -1225,6 +1225,13 @@ def _dash_text(rs, ntesti=0):
         L += hdr("5️⃣ 🗓 YOUTUBE AUTO (Zernio)") + ["Tukar: jadual yt 150 8/12 13:00", ""] + lst([(0, zline(v)) for v in ya], 1, cap, "Tiada jadual YouTube auto.")
         L += hdr("6️⃣ JUMLAH BELUM POST") + [f"📣 TikTok: {len(tk)}", f"▶️ YouTube: {len(yl)}", f"⭐️ FB Personal: {len(fl)}", "",
                                               "#TikTok_Belum #TikTok_Done", "#YouTube_Belum #YouTube_Done", "#FB_Belum #FB_Done"]
+        L += [""] + hdr("7️⃣ ✏️ CARA TUKAR TARIKH / MASA") + [
+            "Taip dalam MEDIA APPROVAL (nombor = nombor mesej video, waktu Malaysia):",
+            "• 5 platform: <code>jadual 5 150 30/12 11:15</code>",
+            "• YouTube: <code>jadual yt 150 8/12 13:00</code>",
+            "• TikTok: <code>jadual 150 8/12 13:00</code>",
+            "Kalau video sudah di Zernio, bot ubah masa di Zernio terus.",
+            "Auto post dan Post sekarang: terus siar ke semua platform termasuk TikTok dan YouTube."]
         return "\n".join(L)
 
     out = []

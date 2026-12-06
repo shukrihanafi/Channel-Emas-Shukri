@@ -580,6 +580,11 @@
         "title": "NAK RUMAH? 4.17G SEBULAN",
         "tt_skip": true,
         "yt_skip": true
+      },
+      "217": {
+        "chat": "-1004451110392",
+        "mid": 217,
+        "status": "BelumPost"
       }
     },
     "dash": {

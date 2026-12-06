@@ -661,6 +661,8 @@ def _handle_callback(rs, cb, owner, base, notify):
         if key in pend or mid in done or rec.get(k) in ("Belum", "Done"):  # sudah diluluskan
             nd = rec.get(k) != "Done"
             rec[k], rec[f] = ("Done" if nd else "Belum"), nd
+            if k == "yt" and nd:
+                _drop_yt_copy(base, rec)
             rec[k + "_done_at" if k == "fb" else "done_at"] = _now().isoformat() if nd else None
             if key not in pend:
                 rec["delivered"] = True
@@ -1092,6 +1094,7 @@ def _fill_titles(rs, base, token, owner):
                     v["title"] = ""
                 continue
             _tg(base, "deleteMessage", chat_id=owner, message_id=m["message_id"])
+            v["cap"] = (m.get("caption") or "")[:1000]
             vd = m.get("video") or m.get("animation") or {}
             import subprocess
             import shutil
@@ -1129,6 +1132,56 @@ def _fill_titles(rs, base, token, owner):
         v["title"] = title
 
 
+YT_COPY_FROM = 232  # hanya video baharu (nombor mesej ini ke atas) dapat mesej salin YouTube
+
+
+def _yt_texts(title, cap):
+    """Tajuk YouTube (maks 100 aksara termasuk #Shorts) dan keterangan ringkas daripada caption."""
+    ttl = re.sub(r"\s+", " ", title or "").strip()[:88].rstrip(" ,.-")
+    ttl = (ttl + " #Shorts").strip()
+    body = (cap or "").strip()
+    body = re.sub(r"(?im)^\s*shukriee\.com\s*$", "", body).strip()
+    if len(body) > 330:  # potong pada hujung ayat / perenggan
+        cut = body[:330]
+        k = max(cut.rfind(". "), cut.rfind("? "), cut.rfind("! "), cut.rfind("\n"))
+        body = (cut[:k + 1] if k > 120 else cut.rstrip() + "...").strip()
+    return ttl, (body + "\n\nshukriee.com\n#Shorts").strip()
+
+
+def _yt_copy(rs, base, owner):
+    """Satu mesej khas YouTube untuk video baharu: tajuk (maks 100 aksara) dan keterangan dalam blok salin (tekan sekali untuk salin). Dipadam bila YouTube ditanda DonePost."""
+    n = 0
+    for v in list(rs.get("vids", {}).values()):
+        if n >= 1:
+            break
+        if v.get("yt_copy") or not v.get("title") or v.get("type", "Video") != "Video" or not v.get("chat") or not v.get("mid"):
+            continue
+        if int(v["mid"]) < YT_COPY_FROM or v.get("yt") == "Done" or v.get("yt_skip"):
+            continue
+        cap = v.get("cap")
+        if cap is None:
+            f = _tg(base, "forwardMessage", chat_id=owner, from_chat_id=v["chat"], message_id=v["mid"], disable_notification="true")
+            m = f.json().get("result") if f is not None and f.status_code < 300 else None
+            if not m:
+                v["yt_copy"] = -1
+                continue
+            _tg(base, "deleteMessage", chat_id=owner, message_id=m["message_id"])
+            cap = v["cap"] = (m.get("caption") or "")[:1000]
+        ttl, desc = _yt_texts(v["title"], cap)
+        text = (f"▶️ <b>YouTube Shorts: salin terus</b>\n\n<b>Tajuk</b> ({len(ttl)}/100)\n<code>{html.escape(ttl)}</code>\n\n"
+                f"<b>Keterangan</b>\n<code>{html.escape(desc)}</code>")
+        r = _tg(base, "sendMessage", chat_id=v["chat"], reply_to_message_id=v["mid"], text=text, parse_mode="HTML", disable_notification="true")
+        v["yt_copy"] = _sent_id(r) or -1
+        n += 1
+
+
+def _drop_yt_copy(base, rec):
+    mid = rec.get("yt_copy")
+    if mid and mid > 0 and rec.get("chat"):
+        _tg(base, "deleteMessage", chat_id=rec["chat"], message_id=mid)
+        rec["yt_copy"] = -1
+
+
 PIN_WORDS = r"(?:buang|siap|done|belum)"
 PIN_PLAT = r"(?:tiktok|tt|youtube|yt|fb|facebook|semua)"
 PIN_CMD = re.compile(rf"^(?:({PIN_WORDS})\s+(?:({PIN_PLAT})\s+)?([\d\s,]+?)|({PIN_WORDS})\s+([\d\s,]+?)\s*({PIN_PLAT}))\s*$", re.I)
@@ -1152,6 +1205,8 @@ def _pin_cmd(rs, m, base):
         if not v or v.get("type", "Video") != "Video":
             bad.append(n)
             continue
+        if "yt" in keys and nd:
+            _drop_yt_copy(base, v)
         for k in keys:
             flag = {"tt": "tt_skip", "yt": "yt_skip", "fb": "fb_skip"}[k]
             v[flag] = nd
@@ -1313,6 +1368,7 @@ def run(st, notify=print, poll=0):
         _migrate_reminders(rs, base)
         _fix_after_rows(rs, base)
         _fill_titles(rs, base, token, owner)
+        _yt_copy(rs, base, owner)
     except Exception as e:
         print("Kemas kini butang gagal:", e)
     try:

@@ -14,6 +14,7 @@ try:
     if not zernio.enabled():
         raise RuntimeError("kunci ZERNIO_API_KEY tiada")
     acc = zernio.accounts()
+    print("PLATFORMS:", sorted(acc))
     ok = [p for p in ("tiktok", "youtube") if p in acc]
     miss = [p for p in ("tiktok", "youtube") if p not in acc]
     say("✅ Zernio: kunci berfungsi. Akaun ditemui: " + ", ".join(ok) + ("." if not miss else f". TIDAK ditemui: {', '.join(miss)}."))

@@ -758,9 +758,9 @@ def _process_pending(st, rs, base, token, tg_channel, notify):
             rec["done_at"] = _now().isoformat()
             if it.get("sid"):
                 rec["sid"] = it["sid"]
-            _mark_done(base, rec)
-            if it.get("tt") and not rec.get("rem_sent"):
+            if it.get("tt") and not rec.get("rem_sent"):  # status platform dulu supaya butang FB / TikTok / YouTube kekal selepas disiar
                 _send_reminders(base, it.get("chat") or os.getenv("TELEGRAM_CHAT_ID", ""), it["text"], it.get("mid"), rec, notify)
+            _mark_done(base, rec)
         except Exception as e:
             it["tries"] = it.get("tries", 0) + 1
             if it["tries"] >= 5:
@@ -992,6 +992,22 @@ def _migrate_reminders(rs, base):
             _tg(base, "deleteMessage", chat_id=v["chat"], message_id=rid)
         v["rem_ids"] = []
         v["rem_mig"] = True
+        _tg(base, "editMessageReplyMarkup", chat_id=v["chat"], message_id=v["mid"],
+            reply_markup=json.dumps(_after_keyboard(rs, v, f"a{v['mid']}")))
+        n += 1
+
+
+def _fix_after_rows(rs, base):
+    """Satu kali: video yang sudah disiar tetapi butang FB / TikTok / YouTube hilang (cth auto post): pasang semula (maksimum 4 setiap larian)."""
+    n = 0
+    for v in list(rs.get("vids", {}).values()):
+        if n >= 4:
+            break
+        if v.get("kbrows") or not v.get("delivered") or not v.get("chat") or not v.get("mid"):
+            continue
+        if v.get("type", "Video") != "Video" or not any(v.get(k) == "Belum" for k in ("tt", "yt", "fb")):
+            continue
+        v["kbrows"] = True
         _tg(base, "editMessageReplyMarkup", chat_id=v["chat"], message_id=v["mid"],
             reply_markup=json.dumps(_after_keyboard(rs, v, f"a{v['mid']}")))
         n += 1
@@ -1295,6 +1311,7 @@ def run(st, notify=print, poll=0):
         _refresh_buttons(rs, base)
         _fix_sched_labels(rs, base)
         _migrate_reminders(rs, base)
+        _fix_after_rows(rs, base)
         _fill_titles(rs, base, token, owner)
     except Exception as e:
         print("Kemas kini butang gagal:", e)

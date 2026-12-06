@@ -141,7 +141,7 @@ def main():
         sys.exit(f"Video {size / 1048576:.1f} MB melebihi 20 MB; kecilkan dahulu.")
     if len(caption) > 1024:
         sys.exit("Caption melebihi 1024 aksara.")
-    markup = {"inline_keyboard": [[{"text": "⚡ Auto-push: 5 platform" + (" + 📣 peringatan TikTok" if tt else ""), "callback_data": "noop"}]]} if auto else relay.approval_keyboard(rs=_relay_state())
+    markup = {"inline_keyboard": [[{"text": "⚡ Auto-push: 5 platform", "callback_data": "noop"}]] + (relay._plat_rows({}, True) if tt else [])} if auto else relay.approval_keyboard(rs=_relay_state())
     sid = None if auto else relay.send_status(f"https://api.telegram.org/bot{token}", chat)
     r = requests.post(f"https://api.telegram.org/bot{token}/sendVideo",
                       data={"chat_id": chat, "caption": caption, **({"reply_to_message_id": sid} if sid else {}), "supports_streaming": "true",

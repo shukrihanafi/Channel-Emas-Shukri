@@ -83,7 +83,7 @@ def _enqueue(vid, caption, mid, tt=True, chat=None):
         p = os.path.join(here, "data", "state.json")
         st = json.load(open(p))
         rs = st.setdefault("relay", {"offset": 0})
-        rs.setdefault("pending", {})[f"a{mid}"] = {"vid": vid, "text": caption, "due": relay._now().isoformat(), "tries": 0, "mid": mid, "tt": tt, "chat": chat}
+        rs.setdefault("pending", {})[f"a{mid}"] = {"vid": vid, "text": caption, "due": relay._now().isoformat(), "tries": 0, "mid": mid, "tt": tt, "chat": chat, "auto": True}
         json.dump(st, open(p, "w"), ensure_ascii=False, indent=2)
         git("add", "data/state.json")
         git("-c", "user.name=channel-bot", "-c", "user.email=bot@users.noreply.github.com", "commit", "-q", "-m", "auto-push video")

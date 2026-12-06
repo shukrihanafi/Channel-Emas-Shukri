@@ -90,3 +90,33 @@ def youtube_schedule(account_id, url, title, description, when_iso):
                        "platformSpecificData": {"title": title[:100], "visibility": "public", "madeForKids": False}}],
         "scheduledFor": when_iso,
     })
+
+
+def update_time(post_id, when_iso):
+    """Tukar masa jadual satu post Zernio yang belum siar."""
+    r = requests.put(f"{BASE}/posts/{post_id}", headers=_h(), json={"scheduledFor": when_iso}, timeout=(15, 60))
+    if r.status_code >= 400:
+        raise RuntimeError(f"Zernio tukar masa {r.status_code}: {_err(r)}")
+    return r.json()
+
+
+def find_post_id(platform, old_iso):
+    """Cari id post Zernio ikut platform dan masa jadual lama (untuk post lama yang id tidak disimpan)."""
+    from datetime import datetime, timezone
+    want = datetime.fromisoformat(old_iso).astimezone(timezone.utc)
+    r = requests.get(f"{BASE}/posts", headers=_h(), params={"status": "scheduled", "limit": 100}, timeout=30)
+    if r.status_code >= 400:
+        raise RuntimeError(f"Zernio senarai {r.status_code}: {_err(r)}")
+    j = r.json()
+    items = j if isinstance(j, list) else (j.get("posts") or j.get("data") or [])
+    for p in items:
+        try:
+            t = datetime.fromisoformat(str(p.get("scheduledFor")).replace("Z", "+00:00"))
+            if t.tzinfo is None:
+                t = t.replace(tzinfo=timezone.utc)
+        except Exception:
+            continue
+        plats = [(x.get("platform") or "").lower() for x in (p.get("platforms") or [])]
+        if platform in plats and abs((t - want).total_seconds()) < 60:
+            return p.get("_id") or p.get("id")
+    return None

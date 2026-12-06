@@ -47,6 +47,7 @@ jobs:
           # Mod yang dihantar auto ke WhatsApp Channel.
           WA_AUTO_MODES: "gap,jewel,alert,item,pgitem,ilmu,berita,testimoni,fizikal,semangat"
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
         run: python post.py relay
       - name: Simpan state
         if: always()

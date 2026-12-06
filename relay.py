@@ -10,7 +10,7 @@ C) Video siap edit: dihantar ke chat peribadi OLEH BOT (send_for_approval.py) de
 import os, re, tempfile, json, html
 from datetime import datetime, timedelta, timezone
 import requests
-import whapi, fb
+import whapi, fb, zernio
 
 MAX_VIDEO = 20 * 1024 * 1024  # had muat turun fail oleh bot Telegram
 
@@ -448,6 +448,112 @@ def _post_social(st, name, text, path, is_video):
         instagram.post_video(ic, path) if is_video else instagram.post(ic, path or instagram.fallback_image())
 
 
+# ---------- Zernio: TikTok (jadual 1 video sehari 1 petang bermula 5 Jan 2027) + YouTube Shorts (terus) ----------
+ZN_START = datetime(2027, 1, 5, 13, 0, tzinfo=MYT).date()  # video baharu mula dijadual TikTok dari tarikh ini
+ZN_HOUR = 13
+ZN_LEAD = timedelta(days=3)  # hantar ke Zernio hanya bila tinggal 3 hari: tidak bergantung pada had jadual jauh
+_ZN_ACC = {}
+
+
+def _zn_slot(rs):
+    """Slot TikTok seterusnya (13:00 waktu Malaysia), satu video sehari, tidak sebelum ZN_START."""
+    last = rs.get("zn_last")
+    d = max(ZN_START, (datetime.fromisoformat(last).date() + timedelta(days=1)) if last else ZN_START)
+    now = _now().astimezone(MYT)
+    while datetime(d.year, d.month, d.day, ZN_HOUR, 0, tzinfo=MYT) < now + timedelta(minutes=20):
+        d += timedelta(days=1)
+    rs["zn_last"] = d.isoformat()
+    return datetime(d.year, d.month, d.day, ZN_HOUR, 0, tzinfo=MYT).isoformat()
+
+
+def _zn_enqueue(rs, key, it, rec, base, notify):
+    """Video lulus: masukkan ke giliran Zernio (kecuali platform yang Shukri tanda sudah/ langkau). TikTok dijadual, YouTube terus."""
+    if not zernio.enabled() or not it.get("vid"):
+        return
+    zn = rs.setdefault("zn", {})
+    if key in zn:
+        return
+    plats = {}
+    if not rec.get("tt_skip"):
+        plats["tt"] = {"at": _zn_slot(rs)}
+    if not rec.get("yt_skip"):
+        plats["yt"] = {}
+    if not plats:
+        return
+    zn[key] = {"chat": it.get("chat"), "mid": it.get("mid"), "text": it["text"], "file_id": it["vid"]["file_id"],
+               "title": rec.get("title") or "", "plats": plats, "tries": 0, "due": _now().isoformat()}
+    for k, flag in (("tt", "tt_skip"), ("yt", "yt_skip")):
+        if k in plats:
+            rec[k] = "Done"
+            rec[flag] = True
+    if "yt" in plats:
+        _drop_yt_copy(base, rec)
+    msg = "🤖 Auto Zernio:"
+    if "tt" in plats:
+        t = datetime.fromisoformat(plats["tt"]["at"])
+        msg += f" TikTok dijadual {t:%d/%m/%Y} {t:%H:%M}"
+    if "yt" in plats:
+        msg += (" ·" if "tt" in plats else "") + " YouTube Shorts dimuat naik sekarang"
+    notify(msg)
+
+
+def _process_zn(rs, base, token, notify):
+    zn = rs.get("zn") or {}
+    if not zn or not zernio.enabled():
+        return
+    for key in list(zn):
+        it = zn[key]
+        if datetime.fromisoformat(it["due"]) > _now():
+            continue
+        rec = _vrec(rs, it.get("chat"), it.get("mid"))
+        todo = [k for k, v in it["plats"].items() if k == "yt" or _now() >= datetime.fromisoformat(v["at"]) - ZN_LEAD]
+        if not todo:
+            continue
+        try:
+            path = _fetch_file(base, token, it["file_id"])
+            if not _ZN_ACC:
+                _ZN_ACC.update(zernio.accounts())
+            for k in todo:
+                plat = "tiktok" if k == "tt" else "youtube"
+                if plat not in _ZN_ACC:
+                    raise RuntimeError(f"akaun {plat} tidak ditemui di Zernio")
+                url = zernio.upload(path)
+                if k == "tt":
+                    zernio.tiktok_schedule(_ZN_ACC[plat], url, it["text"], it["plats"]["tt"]["at"])
+                    t = datetime.fromisoformat(it["plats"]["tt"]["at"])
+                    notify(f"✅ TikTok sudah dihantar ke jadual Zernio untuk {t:%d/%m/%Y} {t:%H:%M}.")
+                else:
+                    title = _yt_caption(it.get("title") or "", it["text"])
+                    zernio.youtube_now(_ZN_ACC[plat], url, title, it["text"])
+                    notify("✅ YouTube Shorts sudah dimuat naik (awam).")
+                del it["plats"][k]
+                CHECKPOINT()
+            if not it["plats"]:
+                del zn[key]
+        except Exception as e:
+            it["tries"] = it.get("tries", 0) + 1
+            it["due"] = (_now() + timedelta(minutes=10)).isoformat()
+            if it["tries"] >= 3:
+                for k in todo:
+                    if k in it["plats"]:
+                        rec[k] = "Belum"
+                        rec[k + "_skip"] = False
+                        del it["plats"][k]
+                if not it["plats"]:
+                    del zn[key]
+                notify(f"⚠️ Zernio gagal selepas 3 percubaan, sila post manual (butang TikTok/YouTube kembali 'Belum'): {str(e)[:250]}")
+                _refresh_after(base, rec)
+            elif it["tries"] == 1:
+                notify(f"⚠️ Zernio gagal (akan dicuba lagi dalam 10 minit): {str(e)[:250]}")
+
+
+def _refresh_after(base, rec):
+    chat, mid = rec.get("chat"), rec.get("mid")
+    if chat and mid:
+        _tg(base, "editMessageReplyMarkup", chat_id=chat, message_id=mid,
+            reply_markup=json.dumps(_after_keyboard({}, rec, "")))
+
+
 def _process_redo(st, rs, base, token, notify):
     """Cuba semula Threads/Instagram yang gagal (sehingga 3 percubaan tambahan, jarak 10 minit)."""
     redo = rs.get("redo") or {}
@@ -762,6 +868,10 @@ def _process_pending(st, rs, base, token, tg_channel, notify):
                 rec["sid"] = it["sid"]
             if it.get("tt") and not rec.get("rem_sent"):  # status platform dulu supaya butang FB / TikTok / YouTube kekal selepas disiar
                 _send_reminders(base, it.get("chat") or os.getenv("TELEGRAM_CHAT_ID", ""), it["text"], it.get("mid"), rec, notify)
+            try:
+                _zn_enqueue(rs, key, it, rec, base, notify)
+            except Exception as e:
+                notify(f"⚠️ Zernio: gagal masuk giliran: {str(e)[:200]}")
             _mark_done(base, rec)
         except Exception as e:
             it["tries"] = it.get("tries", 0) + 1
@@ -1406,6 +1516,10 @@ def run(st, notify=print, poll=0):
         _process_redo(st, rs, base, token, notify)
     except Exception as e:
         notify(f"⚠️ Gagal cuba semula Threads/Instagram: {e}")
+    try:
+        _process_zn(rs, base, token, notify)
+    except Exception as e:
+        notify(f"⚠️ Zernio: ralat tidak dijangka: {str(e)[:200]}")
     try:
         _sweep_deleted(rs, base, owner, notify, st)
     except Exception as e:

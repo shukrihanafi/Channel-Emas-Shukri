@@ -906,7 +906,7 @@ def _sweep_deleted(rs, base, owner, notify, st=None):
     """Sync laporan bila Shukri padam posting asal: buang rekod (dan jadual) yang mesejnya sudah tiada. Sahkan 2 kali berturut-turut."""
     now = _now()
     last = rs.get("sweep_at")
-    if last and now - datetime.fromisoformat(last) < timedelta(seconds=1):
+    if last and now - datetime.fromisoformat(last) < timedelta(seconds=60):
         return
     rs["sweep_at"] = now.isoformat()
     for k, e in list(((st or {}).get("testi", {}).get("extra") or {}).items()):  # testimoni baharu yang dipadam: buang dari kitaran + padam mesej "disimpan"
@@ -1314,10 +1314,12 @@ def run(st, notify=print, poll=0):
         print("Relay: titik mula ditetapkan.")
         return 0
     done = 0
+    clicked = False
     tg_channel = os.getenv("TELEGRAM_CHANNEL", "").strip()
     for u in r.json().get("result", []):
         uid = u["update_id"]
         if "callback_query" in u:  # butang kelulusan video
+            clicked = True
             try:
                 _handle_callback(rs, u["callback_query"], owner, base, notify)
             except Exception as e:
@@ -1408,6 +1410,15 @@ def run(st, notify=print, poll=0):
         _sweep_deleted(rs, base, owner, notify, st)
     except Exception as e:
         print("Sweep padam gagal:", e)
+    if clicked:  # klik butang: kemas kini pin serta-merta, sebelum kerja lain
+        try:
+            _sync_schedule(rs, base, owner, st)
+        except Exception as e:
+            print("Laporan jadual gagal:", e)
+    last_m = rs.get("maint_at")
+    if not clicked and last_m and (_now() - datetime.fromisoformat(last_m)).total_seconds() < 20:
+        return done  # kerja kemas-kini berat cukup setiap 20 saat (pin sudah disegerakkan selepas klik)
+    rs["maint_at"] = _now().isoformat()
     try:  # kerja kemas-kini diletak selepas butang dijawab supaya klik tidak menunggu
         _fix_delivered(rs, base)
         _refresh_buttons(rs, base)

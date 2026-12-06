@@ -613,14 +613,14 @@
         "mid": 132,
         "status": "Approve",
         "lbl": "⏰ Schedule @ 05/12 (Sat) 11:15",
-        "tt_skip": true,
+        "tt_skip": false,
         "title_v": 4,
         "title": "DUIT KITA BOCOR?",
         "type": "Video",
         "sid": 131,
         "lblfix": true,
         "due": "2026-12-05T03:15:00+00:00",
-        "tt": "Done",
+        "tt": "Belum",
         "yt": "Done",
         "fb": "Belum",
         "rem_ids": [],
@@ -638,7 +638,8 @@
         "yt_skip": true,
         "zn_set": [
           "yt"
-        ]
+        ],
+        "zn_tt": false
       },
       "134": {
         "chat": "-1004451110392",
@@ -1426,7 +1427,9 @@
         "due": "2026-12-06T16:56:04.504968+00:00"
       }
     },
-    "zn_pre": {},
+    "zn_pre": {
+      "tt132": "2026-12-07T13:30:00+08:00"
+    },
     "zn_used_yt": [
       "2026-12-07",
       "2026-12-08",

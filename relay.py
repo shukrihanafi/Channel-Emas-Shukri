@@ -853,47 +853,41 @@ def _dash_text(rs, ntesti=0):
     sched.sort(key=lambda x: x[:2])
     pend.sort()
     tk.sort(key=lambda x: x[:2])
-    for cap in (99, 14, 11, 9, 7, 5, 3, 1):  # muat had 4096 aksara Telegram (teks nampak, bukan tag HTML)
+    vis = lambda t: len(html.unescape(re.sub(r"<[^>]+>", "", t)))
+    lst = lambda items, i, cap, empty: [f"{n}. {x[i]}" for n, x in enumerate(items[:cap], 1)] \
+        + ([f"... +{len(items) - cap} lagi"] if len(items) > cap else []) + ([""] if items else [empty, ""])
+
+    def part1(cap):
         L = ["<b>STATUS MEDIA POSTING</b>", ""] + hdr("1️⃣ ON SCHEDULE")
-        for n, x in enumerate(sched, 1):
+        for n, x in enumerate(sched[:cap], 1):
             L += [f"{n}. {x[2]}", ""]
         if not sched:
             L += ["Tiada posting dijadualkan.", ""]
-        L += hdr("2️⃣ PENDING POST")
-        for n, x in enumerate(pend[:cap], 1):
-            L += [f"{n}. {x[1]}"]
-        L += ([f"... +{len(pend) - cap} lagi"] if len(pend) > cap else []) + ([""] if pend else [])
-        if not pend:
-            L += ["Tiada posting menunggu kelulusan.", ""]
-        L += hdr("3️⃣ 📣 TIKTOK POST") + ["#TikTok_Belum", ""]
-        for n, x in enumerate(tk[:cap], 1):
-            L += [f"{n}. {x[2]}"]
-        L += ([f"... +{len(tk) - cap} lagi"] if len(tk) > cap else []) + ([""] if tk else [])
-        if not tk:
-            L += ["Tiada video TikTok dalam senarai.", ""]
-        L += hdr("4️⃣ ▶️ YOUTUBE POST") + ["#YouTube_Belum", ""]
-        for n, x in enumerate(yl[:cap], 1):
-            L += [f"{n}. {x[1]}"]
-        L += ([f"... +{len(yl) - cap} lagi"] if len(yl) > cap else []) + ([""] if yl else [])
-        if not yl:
-            L += ["Tiada video YouTube dalam senarai.", ""]
-        L += hdr("5️⃣ ⭐️ FB PERSONAL POST") + ["#FB_Belum", ""]
-        for n, x in enumerate(fl[:cap], 1):
-            L += [f"{n}. {x[1]}"]
-        L += ([f"... +{len(fl) - cap} lagi"] if len(fl) > cap else []) + ([""] if fl else [])
-        if not fl:
-            L += ["Tiada video FB Personal dalam senarai.", ""]
+        L += hdr("2️⃣ PENDING POST") + lst(pend, 1, cap, "Tiada posting menunggu kelulusan.")
         leg = lambda ic, name, c, empty: [f"{ic} {name}", f"Jumlah: {count(c)}" if c else empty, ""]
-        L += hdr("6️⃣ LEGEND") + leg("🔴", "VIDEO @ 5 PLATFORM", vcnt, "Tiada video dalam proses.") \
-            + leg("📣", "VIDEO @ TIKTOK", tcnt, "Tiada video TikTok dalam senarai.") \
-            + leg("▶️", "VIDEO @ YOUTUBE", ycnt, "Tiada video YouTube dalam senarai.") \
-            + leg("⭐️", "VIDEO @ FB PERSONAL", fcnt, "Tiada video FB Personal dalam senarai.") \
+        L += hdr("3️⃣ LEGEND") + leg("🔴", "VIDEO @ 5 PLATFORM", vcnt, "Tiada video dalam proses.") \
             + leg("🟢", "NON VIDEO @ 5 PLATFORM", ncnt, "Tiada gambar / ayat dalam senarai.") \
-            + hdr("7️⃣ 🙋🏻‍♂️ TESTIMONI (Auto push)") + [f"Jumlah: {ntesti}", ""] + hdr("8️⃣ HASHTAG SEARCH") + [ "#Schedule", "#BelumPost", "#DonePost", "#TikTok_Belum", "#TikTok_Done", "#YouTube_Belum", "#YouTube_Done", "#FB_Belum", "#FB_Done", "#testimoni"]
-        txt = "\n".join(L)
-        if len(html.unescape(re.sub(r"<[^>]+>", "", txt))) <= 3950:
-            return txt
-    return "\n".join(L)
+            + hdr("4️⃣ 🙋🏻‍♂️ TESTIMONI (Auto push)") + [f"Jumlah: {ntesti}", ""] + hdr("5️⃣ HASHTAG SEARCH") \
+            + ["#Schedule", "#BelumPost", "#DonePost", "#testimoni", "", "Post manual TikTok / YouTube / FB: lihat pin STATUS POST MANUAL."]
+        return "\n".join(L)
+
+    def part2(cap):
+        L = ["<b>STATUS POST MANUAL</b>", "<i>TikTok · YouTube · FB Personal (belum DonePost)</i>", ""]
+        L += hdr("1️⃣ 📣 TIKTOK POST") + ["#TikTok_Belum", ""] + lst(tk, 2, cap, "Tiada video TikTok dalam senarai.")
+        L += hdr("2️⃣ ▶️ YOUTUBE POST") + ["#YouTube_Belum", ""] + lst(yl, 1, cap, "Tiada video YouTube dalam senarai.")
+        L += hdr("3️⃣ ⭐️ FB PERSONAL POST") + ["#FB_Belum", ""] + lst(fl, 1, cap, "Tiada video FB Personal dalam senarai.")
+        L += hdr("4️⃣ JUMLAH BELUM POST") + [f"📣 TikTok: {len(tk)}", f"▶️ YouTube: {len(yl)}", f"⭐️ FB Personal: {len(fl)}", "",
+                                              "#TikTok_Belum #TikTok_Done", "#YouTube_Belum #YouTube_Done", "#FB_Belum #FB_Done"]
+        return "\n".join(L)
+
+    out = []
+    for fn in (part1, part2):  # setiap pin muat had 4096 aksara Telegram (teks nampak, bukan tag HTML)
+        for cap in (99, 20, 15, 12, 9, 7, 5, 3, 1):
+            txt = fn(cap)
+            if vis(txt) <= 3950:
+                break
+        out.append(txt)
+    return tuple(out)
 
 
 def _gone(base, chat, mid):
@@ -953,23 +947,24 @@ def _sync_schedule(rs, base, owner, st=None):
         resp = _tg(base, "setChatTitle", chat_id=chat, title="MEDIA APPROVAL")
         if resp is None or resp.status_code >= 300:
             _tg(base, "sendMessage", chat_id=owner, text="ℹ️ Bot tidak dapat tukar nama kumpulan secara automatik. Sila tukar sendiri kepada MEDIA APPROVAL (Edit nama kumpulan).")
-    text = _dash_text(rs, len(((st or {}).get("testi") or {}).get("extra") or {}))
-    d = rs.setdefault("dash", {})
-    if d.get("text") == text and d.get("chat") == chat:
-        return
+    texts = _dash_text(rs, len(((st or {}).get("testi") or {}).get("extra") or {}))
     kw = dict(parse_mode="HTML", disable_web_page_preview="true")
-    if d.get("mid") and d.get("chat") == chat:
-        resp = _tg(base, "editMessageText", chat_id=chat, message_id=d["mid"], text=text, **kw)
-        if resp is not None and resp.status_code < 300:
-            d["text"] = text
-            return
-    resp = _tg(base, "sendMessage", chat_id=chat, text=text, **kw)
-    try:
-        mid = resp.json()["result"]["message_id"]
-    except Exception:
-        return
-    rs["dash"] = {"chat": chat, "mid": mid, "text": text}
-    _tg(base, "pinChatMessage", chat_id=chat, message_id=mid, disable_notification="true")
+    for key, text in (("dash", texts[0]), ("dash2", texts[1])):
+        d = rs.setdefault(key, {})
+        if d.get("text") == text and d.get("chat") == chat:
+            continue
+        if d.get("mid") and d.get("chat") == chat:
+            resp = _tg(base, "editMessageText", chat_id=chat, message_id=d["mid"], text=text, **kw)
+            if resp is not None and resp.status_code < 300:
+                d["text"] = text
+                continue
+        resp = _tg(base, "sendMessage", chat_id=chat, text=text, disable_notification="true", **kw)
+        try:
+            mid = resp.json()["result"]["message_id"]
+        except Exception:
+            continue
+        rs[key] = {"chat": chat, "mid": mid, "text": text}
+        _tg(base, "pinChatMessage", chat_id=chat, message_id=mid, disable_notification="true")
 
 
 def _mark_done(base, rec):

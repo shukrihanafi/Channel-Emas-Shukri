@@ -51,14 +51,26 @@ def _probe(video):
 
 
 def _thumb(video):
-    """Thumbnail JPEG (bingkai pertama) supaya video tidak kosong dalam galeri Telegram."""
-    out = video + ".thumb.jpg"
-    try:
-        subprocess.run([_ffmpeg(), "-y", "-v", "error", "-ss", "0.1", "-i", video, "-frames:v", "1", "-vf", "scale=320:-2", "-q:v", "4", out], check=True, capture_output=True)
-        return out if os.path.exists(out) else None
-    except Exception as e:
-        print("Thumbnail gagal:", e)
-        return None
+    """Thumbnail galeri Telegram = bingkai tajuk paling depan (bingkai pertama video, kad tajuk 0.1 saat). Jika bingkai itu gelap/kosong, cuba bingkai awal seterusnya yang paling terang."""
+    best, best_l = None, -1.0
+    for i, t in enumerate(("0", "0.04", "0.08", "0.3", "0.6", "1.0")):
+        out = f"{video}.thumb{i}.jpg"
+        try:
+            subprocess.run([_ffmpeg(), "-y", "-v", "error", "-ss", t, "-i", video, "-frames:v", "1", "-vf", "scale=320:-2", "-q:v", "3", out], check=True, capture_output=True)
+        except Exception:
+            continue
+        if not os.path.exists(out):
+            continue
+        try:
+            from PIL import Image, ImageStat
+            lum = ImageStat.Stat(Image.open(out).convert("L")).mean[0]
+        except Exception:
+            return out  # tiada PIL: terima bingkai pertama
+        if lum > best_l:
+            best, best_l = out, lum
+        if lum >= 35:  # cukup terang: guna bingkai ini (yang paling depan)
+            return out
+    return best
 
 
 def _enqueue(vid, caption, mid, tt=True, chat=None):

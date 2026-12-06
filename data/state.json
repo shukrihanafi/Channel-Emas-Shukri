@@ -645,6 +645,11 @@
         "yt_skip": true,
         "fb_skip": true,
         "fb_done_at": "2026-12-06T04:29:48.743481+00:00"
+      },
+      "220": {
+        "chat": "-1004451110392",
+        "mid": 220,
+        "status": "BelumPost"
       }
     },
     "dash": {

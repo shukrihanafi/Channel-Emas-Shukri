@@ -1135,9 +1135,30 @@ def _fill_titles(rs, base, token, owner):
 YT_COPY_FROM = 232  # hanya video baharu (nombor mesej ini ke atas) dapat mesej salin YouTube
 
 
+def _yt_fit(cap, title=""):
+    """Caption YouTube tanpa AI: ayat sebenar daripada caption siaran, kurang 100 aksara (termasuk #Shorts jika muat)."""
+    body = re.sub(r"(?im)^\s*shukriee\.com\s*$", "", (cap or "")).strip()
+    body = re.sub(r"\s+", " ", body).replace("...", "\u2026")
+    if not body:
+        return (re.sub(r"\s+", " ", title or "").strip()[:84] + " #Shorts").strip()
+    out = ""
+    for sent in re.split(r'(?<=[.!?"])\s+', body):
+        if out and len(out) + 1 + len(sent) > 90:
+            break
+        if not out and len(sent) > 90:
+            cut = sent[:88]
+            k = cut.rfind(",")
+            cut = cut[:k] if k > 40 else cut[:cut.rfind(" ")]
+            out = cut.rstrip(" ,.-\u2026") + "..."
+            break
+        out = (out + " " + sent).strip()
+    out = out.replace("\u2026", "...")
+    return out + (" #Shorts" if len(out) + 8 < 100 else "")
+
+
 def _yt_caption(title, cap):
-    """Satu caption YouTube Shorts, kurang 100 aksara (had YouTube). Claude tulis dalam gaya Shukri; jatuh balik ke tajuk thumbnail jika gagal."""
-    fallback = (re.sub(r"\s+", " ", title or "").strip()[:84].rstrip(" ,.-") + " #Shorts").strip()
+    """Satu caption YouTube Shorts kurang 100 aksara: ayat daripada caption siaran (Claude ringkaskan jika boleh, jika tidak potong ayat sebenar)."""
+    fallback = _yt_fit(cap, title)
     key = os.getenv("ANTHROPIC_API_KEY")
     if not key or not (cap or "").strip():
         return fallback
@@ -1146,15 +1167,17 @@ def _yt_caption(title, cap):
         import aiwatch
         r = requests.post("https://api.anthropic.com/v1/messages", timeout=60,
                           headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-                          json={"model": news.MODEL, "max_tokens": 80, "messages": [{"role": "user", "content":
-                                "Tulis SATU caption YouTube Shorts dalam bahasa Melayu santai, ringkas dan menarik, berdasarkan caption ini. "
-                                "WAJIB kurang 95 aksara (termasuk ruang dan hashtag). Mula dengan 'Amboi...' jika muat. Akhiri dengan #Shorts. "
-                                "Satu baris sahaja, tanpa tanda petik. Balas caption itu sahaja.\n\n" + cap[:700]}]})
+                          json={"model": news.MODEL, "max_tokens": 120, "messages": [{"role": "user", "content":
+                                "Ringkaskan caption siaran ini jadi SATU atau DUA ayat caption YouTube Shorts, bahasa Melayu santai, guna perkataan asal caption sebanyak mungkin. "
+                                "WAJIB kurang 90 aksara (termasuk ruang). Mula dengan 'Amboi...' jika caption asal begitu. Jangan letak hashtag. "
+                                "Satu baris, tanpa tanda petik, balas ayat itu sahaja.\n\n" + cap[:700]}]})
         aiwatch.check(r, "caption YouTube")
         r.raise_for_status()
         t = "".join(b.get("text", "") for b in r.json().get("content", []) if b.get("type") == "text").strip().splitlines()
         t = re.sub(r"\s+", " ", (t[0] if t else "")).strip().strip('"')
-        return t if t and len(t) < 100 else fallback
+        if t and len(t) < 90 and len(t) >= 30:
+            return t + (" #Shorts" if len(t) + 8 < 100 else "")
+        return fallback
     except Exception as e:
         print("Caption YouTube gagal:", str(e)[:100])
         return fallback
@@ -1166,7 +1189,7 @@ def _yt_copy(rs, base, owner):
     for v in list(rs.get("vids", {}).values()):
         if n >= 1:
             break
-        if v.get("yt_copy_v") == 2 or not v.get("title") or v.get("type", "Video") != "Video" or not v.get("chat") or not v.get("mid"):
+        if v.get("yt_copy_v") == 3 or not v.get("title") or v.get("type", "Video") != "Video" or not v.get("chat") or not v.get("mid"):
             continue
         old = v.get("yt_copy")
         if int(v["mid"]) < YT_COPY_FROM or v.get("yt") == "Done" or v.get("yt_skip") or old == -1:
@@ -1186,7 +1209,7 @@ def _yt_copy(rs, base, owner):
         else:
             r = _tg(base, "sendMessage", chat_id=v["chat"], reply_to_message_id=v["mid"], text=text, parse_mode="HTML", disable_notification="true")
             v["yt_copy"] = _sent_id(r) or -1
-        v["yt_copy_v"] = 2
+        v["yt_copy_v"] = 3
         n += 1
 
 

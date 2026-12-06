@@ -1135,28 +1135,41 @@ def _fill_titles(rs, base, token, owner):
 YT_COPY_FROM = 232  # hanya video baharu (nombor mesej ini ke atas) dapat mesej salin YouTube
 
 
-def _yt_texts(title, cap):
-    """Tajuk YouTube (maks 100 aksara termasuk #Shorts) dan keterangan ringkas daripada caption."""
-    ttl = re.sub(r"\s+", " ", title or "").strip()[:88].rstrip(" ,.-")
-    ttl = (ttl + " #Shorts").strip()
-    body = (cap or "").strip()
-    body = re.sub(r"(?im)^\s*shukriee\.com\s*$", "", body).strip()
-    if len(body) > 330:  # potong pada hujung ayat / perenggan
-        cut = body[:330]
-        k = max(cut.rfind(". "), cut.rfind("? "), cut.rfind("! "), cut.rfind("\n"))
-        body = (cut[:k + 1] if k > 120 else cut.rstrip() + "...").strip()
-    return ttl, (body + "\n\nshukriee.com\n#Shorts").strip()
+def _yt_caption(title, cap):
+    """Satu caption YouTube Shorts, kurang 100 aksara (had YouTube). Claude tulis dalam gaya Shukri; jatuh balik ke tajuk thumbnail jika gagal."""
+    fallback = (re.sub(r"\s+", " ", title or "").strip()[:84].rstrip(" ,.-") + " #Shorts").strip()
+    key = os.getenv("ANTHROPIC_API_KEY")
+    if not key or not (cap or "").strip():
+        return fallback
+    try:
+        import news
+        import aiwatch
+        r = requests.post("https://api.anthropic.com/v1/messages", timeout=60,
+                          headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+                          json={"model": news.MODEL, "max_tokens": 80, "messages": [{"role": "user", "content":
+                                "Tulis SATU caption YouTube Shorts dalam bahasa Melayu santai, ringkas dan menarik, berdasarkan caption ini. "
+                                "WAJIB kurang 95 aksara (termasuk ruang dan hashtag). Mula dengan 'Amboi...' jika muat. Akhiri dengan #Shorts. "
+                                "Satu baris sahaja, tanpa tanda petik. Balas caption itu sahaja.\n\n" + cap[:700]}]})
+        aiwatch.check(r, "caption YouTube")
+        r.raise_for_status()
+        t = "".join(b.get("text", "") for b in r.json().get("content", []) if b.get("type") == "text").strip().splitlines()
+        t = re.sub(r"\s+", " ", (t[0] if t else "")).strip().strip('"')
+        return t if t and len(t) < 100 else fallback
+    except Exception as e:
+        print("Caption YouTube gagal:", str(e)[:100])
+        return fallback
 
 
 def _yt_copy(rs, base, owner):
-    """Satu mesej khas YouTube untuk video baharu: tajuk (maks 100 aksara) dan keterangan dalam blok salin (tekan sekali untuk salin). Dipadam bila YouTube ditanda DonePost."""
+    """Satu mesej YouTube untuk video baharu: hanya satu caption (kurang 100 aksara) dalam blok salin. Dipadam bila YouTube ditanda DonePost."""
     n = 0
     for v in list(rs.get("vids", {}).values()):
         if n >= 1:
             break
-        if v.get("yt_copy") or not v.get("title") or v.get("type", "Video") != "Video" or not v.get("chat") or not v.get("mid"):
+        if v.get("yt_copy_v") == 2 or not v.get("title") or v.get("type", "Video") != "Video" or not v.get("chat") or not v.get("mid"):
             continue
-        if int(v["mid"]) < YT_COPY_FROM or v.get("yt") == "Done" or v.get("yt_skip"):
+        old = v.get("yt_copy")
+        if int(v["mid"]) < YT_COPY_FROM or v.get("yt") == "Done" or v.get("yt_skip") or old == -1:
             continue
         cap = v.get("cap")
         if cap is None:
@@ -1167,11 +1180,13 @@ def _yt_copy(rs, base, owner):
                 continue
             _tg(base, "deleteMessage", chat_id=owner, message_id=m["message_id"])
             cap = v["cap"] = (m.get("caption") or "")[:1000]
-        ttl, desc = _yt_texts(v["title"], cap)
-        text = (f"▶️ <b>YouTube Shorts: salin terus</b>\n\n<b>Tajuk</b> ({len(ttl)}/100)\n<code>{html.escape(ttl)}</code>\n\n"
-                f"<b>Keterangan</b>\n<code>{html.escape(desc)}</code>")
-        r = _tg(base, "sendMessage", chat_id=v["chat"], reply_to_message_id=v["mid"], text=text, parse_mode="HTML", disable_notification="true")
-        v["yt_copy"] = _sent_id(r) or -1
+        text = f"<code>{html.escape(_yt_caption(v['title'], cap))}</code>"
+        if old and old > 0:  # mesej format lama: ganti kandungan
+            _tg(base, "editMessageText", chat_id=v["chat"], message_id=old, text=text, parse_mode="HTML")
+        else:
+            r = _tg(base, "sendMessage", chat_id=v["chat"], reply_to_message_id=v["mid"], text=text, parse_mode="HTML", disable_notification="true")
+            v["yt_copy"] = _sent_id(r) or -1
+        v["yt_copy_v"] = 2
         n += 1
 
 

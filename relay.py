@@ -456,13 +456,14 @@ _ZN_ACC = {}
 
 
 def _zn_slot(rs):
-    """Slot TikTok seterusnya (13:00 waktu Malaysia), satu video sehari, tidak sebelum ZN_START."""
-    last = rs.get("zn_last")
-    d = max(ZN_START, (datetime.fromisoformat(last).date() + timedelta(days=1)) if last else ZN_START)
+    """Slot TikTok seterusnya (13:00 waktu Malaysia), satu video sehari, tidak sebelum ZN_START, melangkau tarikh yang sudah diguna."""
+    used = set(rs.setdefault("zn_used", []))
+    d = ZN_START
     now = _now().astimezone(MYT)
-    while datetime(d.year, d.month, d.day, ZN_HOUR, 0, tzinfo=MYT) < now + timedelta(minutes=20):
+    while d.isoformat() in used or datetime(d.year, d.month, d.day, ZN_HOUR, 0, tzinfo=MYT) < now + timedelta(minutes=20):
         d += timedelta(days=1)
-    rs["zn_last"] = d.isoformat()
+    used.add(d.isoformat())
+    rs["zn_used"] = sorted(used)
     return datetime(d.year, d.month, d.day, ZN_HOUR, 0, tzinfo=MYT).isoformat()
 
 
@@ -475,7 +476,10 @@ def _zn_enqueue(rs, key, it, rec, base, notify):
         return
     plats = {}
     if not rec.get("tt_skip"):
-        plats["tt"] = {"at": _zn_slot(rs)}
+        pre = rs.setdefault("zn_pre", {}).pop(str(it.get("mid")), None)  # tarikh yang Shukri tetapkan awal dengan arahan 'jadual'
+        plats["tt"] = {"at": pre or _zn_slot(rs)}
+        rs.setdefault("zn_sched", {})[key] = {"mid": it.get("mid"), "chat": it.get("chat"), "title": rec.get("title") or "",
+                                              "at": plats["tt"]["at"], "sent": False}
     if not rec.get("yt_skip"):
         plats["yt"] = {}
     if not plats:
@@ -521,6 +525,8 @@ def _process_zn(rs, base, token, notify):
                 if k == "tt":
                     zernio.tiktok_schedule(_ZN_ACC[plat], url, it["text"], it["plats"]["tt"]["at"])
                     t = datetime.fromisoformat(it["plats"]["tt"]["at"])
+                    if key in rs.get("zn_sched", {}):
+                        rs["zn_sched"][key]["sent"] = True
                     notify(f"✅ TikTok sudah dihantar ke jadual Zernio untuk {t:%d/%m/%Y} {t:%H:%M}.")
                 else:
                     title = _yt_caption(it.get("title") or "", it["text"])
@@ -539,12 +545,67 @@ def _process_zn(rs, base, token, notify):
                         rec[k] = "Belum"
                         rec[k + "_skip"] = False
                         del it["plats"][k]
+                        if k == "tt":
+                            rs.get("zn_sched", {}).pop(key, None)
                 if not it["plats"]:
                     del zn[key]
                 notify(f"⚠️ Zernio gagal selepas 3 percubaan, sila post manual (butang TikTok/YouTube kembali 'Belum'): {str(e)[:250]}")
                 _refresh_after(base, rec)
             elif it["tries"] == 1:
                 notify(f"⚠️ Zernio gagal (akan dicuba lagi dalam 10 minit): {str(e)[:250]}")
+
+
+ZN_CMD = re.compile(r"^jadual\s+(?:(?:tiktok|tt)\s+)?(\d+)\s+(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?(?:\s+(?:pukul\s+)?(\d{1,2})(?:[:.](\d{2}))?)?\s*$", re.I)
+
+
+def _zn_cmd(rs, m, base):
+    """Taip dalam MEDIA APPROVAL: 'jadual 150 8/12 13:00' = tukar tarikh/masa TikTok auto video itu (masa lalai 13:00).
+    Hanya selagi video masih disimpan bot (belum dihantar ke Zernio)."""
+    mt = ZN_CMD.match((m.get("text") or "").strip())
+    if not mt:
+        return False
+    chat = m["chat"]["id"]
+    mid, dd, mm, yy, hh, mi = mt.groups()
+    now = _now().astimezone(MYT)
+    reply = lambda t: _tg(base, "sendMessage", chat_id=chat, text=t)
+    try:
+        year = (int(yy) + (2000 if len(yy) == 2 else 0)) if yy else now.year
+        at = datetime(year, int(mm), int(dd), int(hh) if hh else ZN_HOUR, int(mi) if mi else 0, tzinfo=MYT)
+        if not yy and at < now:
+            at = at.replace(year=year + 1)
+    except ValueError:
+        _tg(base, "deleteMessage", chat_id=chat, message_id=m["message_id"])
+        reply("⚠️ Tarikh/masa tak sah. Contoh: jadual 150 8/12 13:00")
+        return True
+    _tg(base, "deleteMessage", chat_id=chat, message_id=m["message_id"])
+    if at < now + timedelta(minutes=20):
+        reply("⚠️ Masa itu sudah lepas (atau kurang 20 minit lagi). Pilih masa yang lebih jauh.")
+        return True
+    iso = at.isoformat()
+    when = f"{at:%d/%m/%Y} {at:%H:%M}"
+    zs = rs.get("zn_sched", {})
+    key = next((k for k, v in zs.items() if str(v.get("mid")) == mid), None)
+    if key:
+        if zs[key].get("sent"):
+            reply(f"⚠️ Video {mid} sudah dihantar ke Zernio. Tukar masa terus dalam Zernio (zernio.com, Posts).")
+            return True
+        old = zs[key]["at"]
+        used = set(rs.get("zn_used", []))
+        used.discard(datetime.fromisoformat(old).date().isoformat())
+        used.add(at.date().isoformat())
+        rs["zn_used"] = sorted(used)
+        zs[key]["at"] = iso
+        z = rs.get("zn", {}).get(key)
+        if z and "tt" in z["plats"]:
+            z["plats"]["tt"]["at"] = iso
+        reply(f"✅ TikTok video {mid} ditukar ke {when}.")
+        return True
+    if str(mid) in rs.get("vids", {}) and not rs["vids"][str(mid)].get("delivered"):
+        rs.setdefault("zn_pre", {})[str(mid)] = iso
+        reply(f"✅ Video {mid}: bila diluluskan, TikTok akan dijadual {when}.")
+        return True
+    reply(f"⚠️ Video {mid} tiada dalam giliran TikTok auto (mungkin sudah disiar manual atau belum diluluskan).")
+    return True
 
 
 def _refresh_after(base, rec):
@@ -981,12 +1042,20 @@ def _dash_text(rs, ntesti=0):
             + ["#Schedule", "#BelumPost", "#DonePost", "#testimoni", "", "Post manual TikTok / YouTube / FB: lihat pin STATUS POST MANUAL."]
         return "\n".join(L)
 
+    zs = rs.setdefault("zn_sched", {})
+    for k in [k for k, v in zs.items() if datetime.fromisoformat(v["at"]) < now - timedelta(days=1)]:
+        del zs[k]
+    za = sorted(zs.values(), key=lambda v: v["at"])
+    zline = lambda v: (lambda t: f"🗓 {t:%d/%m} ({DAYS[t.weekday()]}) {t:%H:%M} · <b>{ttx(v)}</b> · {lk(v)}\n     "
+                                 + ("✅ sudah di Zernio" if v.get("sent") else "⏳ bot simpan (hantar 3 hari awal)"))(datetime.fromisoformat(v["at"]).astimezone(MYT))
+
     def part2(cap):
         L = ["<b>STATUS POST MANUAL</b>", "<i>TikTok · YouTube · FB Personal (belum DonePost)</i>", ""]
         L += hdr("1️⃣ 📣 TIKTOK POST") + ["#TikTok_Belum", ""] + lst(tk, 2, cap, "Tiada video TikTok dalam senarai.")
         L += hdr("2️⃣ ▶️ YOUTUBE POST") + ["#YouTube_Belum", ""] + lst(yl, 1, cap, "Tiada video YouTube dalam senarai.")
         L += hdr("3️⃣ ⭐️ FB PERSONAL POST") + ["#FB_Belum", ""] + lst(fl, 1, cap, "Tiada video FB Personal dalam senarai.")
-        L += hdr("4️⃣ JUMLAH BELUM POST") + [f"📣 TikTok: {len(tk)}", f"▶️ YouTube: {len(yl)}", f"⭐️ FB Personal: {len(fl)}", "",
+        L += hdr("4️⃣ 🗓 TIKTOK AUTO (Zernio)") + ["Tukar: jadual 150 8/12 13:00", ""] + lst([(0, zline(v)) for v in za], 1, cap, "Tiada jadual TikTok auto.")
+        L += hdr("5️⃣ JUMLAH BELUM POST") + [f"📣 TikTok: {len(tk)}", f"▶️ YouTube: {len(yl)}", f"⭐️ FB Personal: {len(fl)}", "",
                                               "#TikTok_Belum #TikTok_Done", "#YouTube_Belum #YouTube_Done", "#FB_Belum #FB_Done"]
         return "\n".join(L)
 
@@ -1459,7 +1528,7 @@ def run(st, notify=print, poll=0):
                     ex["rep"] = resp.json()["result"]["message_id"]
                 except Exception:
                     pass
-            elif str(m.get("from", {}).get("id")) == owner and _pin_cmd(rs, m, base):
+            elif str(m.get("from", {}).get("id")) == owner and (_pin_cmd(rs, m, base) or _zn_cmd(rs, m, base)):
                 pass  # arahan kemas kini pin (cth "buang 150 tiktok")
             elif str(m.get("from", {}).get("id")) == owner:
                 try:

@@ -81,12 +81,12 @@ def tiktok_schedule(account_id, url, caption, when_iso):
     })
 
 
-def youtube_now(account_id, url, title, description):
-    """Muat naik YouTube Shorts terus (awam)."""
+def youtube_schedule(account_id, url, title, description, when_iso):
+    """Jadual YouTube Shorts (awam) pada when_iso (ISO 8601 dengan zon waktu)."""
     return _post({
         "content": description[:5000],
         "mediaItems": [{"type": "video", "url": url}],
         "platforms": [{"platform": "youtube", "accountId": account_id,
                        "platformSpecificData": {"title": title[:100], "visibility": "public", "madeForKids": False}}],
-        "publishNow": True,
+        "scheduledFor": when_iso,
     })

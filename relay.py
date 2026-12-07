@@ -7,6 +7,7 @@ Video disokong sehingga 20 MB (had muat turun bot Telegram). Mesej bermula denga
 C) Video siap edit: dihantar ke chat peribadi OLEH BOT (send_for_approval.py) dengan butang. Tiada apa disiar sehingga Shukri tekan
    Approve sekarang / pilih jadual. Butang diproses di sini (callback_query); item dijadual disimpan dalam state["relay"]["pending"].
 """
+import subprocess
 import os, re, tempfile, json, html
 from datetime import datetime, timedelta, timezone
 import requests
@@ -647,7 +648,15 @@ def _process_zn(rs, base, token, notify):
                 at = it["plats"][k]["at"]
                 t = datetime.fromisoformat(at)
                 if k == "tt":
-                    resp = zernio.tiktok_schedule(_ZN_ACC[plat], url, it["text"], at)
+                    cover = None
+                    try:  # kulit TikTok = bingkai 0.1 saat video (thumbnail Shukri)
+                        jpg = path + ".cover.jpg"
+                        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "0.1", "-i", path, "-frames:v", "1",
+                                        "-q:v", "2", jpg], check=True, timeout=60)
+                        cover = zernio.upload(jpg)
+                    except Exception as e:
+                        print("Kulit gagal dibuat, guna masa sahaja:", e)
+                    resp = zernio.tiktok_schedule(_ZN_ACC[plat], url, it["text"], at, cover_url=cover)
                 else:
                     title = _yt_caption(it.get("title") or "", it["text"])
                     resp = zernio.youtube_schedule(_ZN_ACC[plat], url, title, it["text"], at)

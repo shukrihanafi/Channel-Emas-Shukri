@@ -42,7 +42,7 @@ def upload(path):
     """Muat naik fail video ke simpanan Zernio, pulangkan publicUrl."""
     name = os.path.basename(path)
     ctype = mimetypes.guess_type(name)[0] or "video/mp4"
-    if not ctype.startswith("video/"):
+    if not (ctype.startswith("video/") or ctype.startswith("image/")):
         ctype = "video/mp4"
     size = os.path.getsize(path)
     r = requests.post(f"{BASE}/media/presign", headers=_h(), timeout=30,
@@ -69,15 +69,18 @@ def _post(body):
     return j
 
 
-def tiktok_schedule(account_id, url, caption, when_iso):
+def tiktok_schedule(account_id, url, caption, when_iso, cover_url=None):
     """Jadual video TikTok awam pada when_iso (ISO 8601 dengan zon waktu, cth 2027-01-05T13:00:00+08:00)."""
+    ts = {"privacy_level": "PUBLIC_TO_EVERYONE", "content_preview_confirmed": True,
+          "express_consent_given": True, "allow_comment": True, "allow_duet": True, "allow_stitch": True,
+          "video_cover_timestamp_ms": 100}  # kulit = bingkai 0.1 saat (thumbnail Shukri)
+    if cover_url:
+        ts["video_cover_image_url"] = cover_url  # gambar bingkai 0.1 saat yang sama; gambar menang atas masa
     return _post({
         "content": caption[:2200],
         "mediaItems": [{"type": "video", "url": url}],
         "platforms": [{"platform": "tiktok", "accountId": account_id}],
-        "tiktokSettings": {"privacy_level": "PUBLIC_TO_EVERYONE", "content_preview_confirmed": True,
-                           "express_consent_given": True, "allow_comment": True, "allow_duet": True, "allow_stitch": True,
-                           "video_cover_timestamp_ms": 100},  # kulit = bingkai 0.1 saat (thumbnail Shukri)
+        "tiktokSettings": ts,
         "scheduledFor": when_iso,
     })
 

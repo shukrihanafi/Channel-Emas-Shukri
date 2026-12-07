@@ -736,8 +736,16 @@ def _zn_cmd(rs, m, base):
     txt = (m.get("text") or "").strip()
     if re.match(r"^(tiktok|tt|youtube|yt|5|lima|semua)\s+\d+\s+\d{1,2}/\d", txt, re.I):
         txt = "jadual " + txt  # boleh taip terus: tt 134 7/12 15:00
+    loose = re.match(r"^(?:jadual\s+)?(?:tiktok|tt|youtube|yt|5|lima|semua)?\s*\d+\s+\d{1,2}/\d", txt, re.I) and \
+        re.match(r"^(jadual|tiktok|tt|youtube|yt|5|lima|semua)\b", txt, re.I)
+    txt = re.sub(r"(\d/\d{1,2}(?:/\d{2,4})?\s+(?:pukul\s+)?)(\d{1,2})(\d{2})\s*$", r"\1\2:\3", txt)  # 1230 -> 12:30
     mt = ZN_CMD.match(txt)
     if not mt:
+        if loose:  # nampak seperti arahan tetapi format salah: jangan jadikan ia post teks
+            chat0 = m["chat"]["id"]
+            _tg(base, "deleteMessage", chat_id=chat0, message_id=m["message_id"])
+            _tg(base, "sendMessage", chat_id=chat0, text="⚠️ Format tak betul. Contoh: tt 134 7/12 15:00 atau yt 134 8/12 13:00 atau 5 134 30/12 11:15")
+            return True
         return False
     chat = m["chat"]["id"]
     pl, mid, dd, mm, yy, hh, mi = mt.groups()

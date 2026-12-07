@@ -12,13 +12,16 @@ acc = zernio.accounts()["youtube"]
 def save():
     json.dump(out, open("debug/yt_fix.json", "w"), indent=1, default=str)
 
-for mid in ("136", "142", "134"):
+OWNER = os.environ["TELEGRAM_CHAT_ID"]
+for mid in ("142",):
     rec = st["vids"][mid]
     sc = st["zn_sched_yt"][f"a{mid}"]
     at = sc["at"]
     o = out.setdefault(mid, {"at": at})
     try:
-        path = relay._fetch_file(BASE, TOKEN, rec["fid"])
+        fid, ctext, _sz = relay._msg_media(st, BASE, OWNER, rec)
+        rec["capf"] = ctext
+        path = relay._fetch_file(BASE, TOKEN, fid)
         cover = zernio.cover_from_video(path)
         o["cover"] = bool(cover)
         if not cover:

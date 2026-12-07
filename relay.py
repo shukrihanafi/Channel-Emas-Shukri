@@ -627,6 +627,25 @@ def _process_zn_upd(rs, notify):
     rs["zn_upd"] = left
 
 
+def _zn_skip_nothumb(rs, key, it, rec, notify):
+    """Video tiada thumbnail Shukri di bingkai pertama: langkau terus, tidak masuk Zernio (TikTok / YouTube)."""
+    names = []
+    for k in list(it["plats"]):
+        sk, ukey, skipf, _, nm = ZN_KEYS[k]
+        sc = rs.get(sk, {}).pop(key, None)
+        if sc:
+            u = set(rs.get(ukey, []))
+            u.discard(datetime.fromisoformat(sc["at"]).astimezone(MYT).date().isoformat())
+            rs[ukey] = sorted(u)
+        names.append(nm)
+        if rec is not None and not it.get("rc"):
+            rec[k], rec[skipf], rec["zn_" + k] = "Done", True, "nothumb"
+    if rec is not None:
+        rec["norecycle"] = True
+    rs["zn"].pop(key, None)
+    notify(f"⏭ Video {it['mid']}{(' (' + it['title'] + ')') if it.get('title') else ''} dilangkau untuk {' dan '.join(names)}: tiada thumbnail kau di bingkai pertama, jadi tidak dihantar ke Zernio. Video lain dalam barisan anjak ke atas.")
+
+
 def _process_zn(rs, base, token, notify):
     if rs.get("zn_upd") and zernio.enabled():
         _process_zn_upd(rs, notify)
@@ -647,6 +666,10 @@ def _process_zn(rs, base, token, notify):
             path = _fetch_file(base, token, it["file_id"])
             if not _ZN_ACC:
                 _ZN_ACC.update(zernio.accounts())
+            fixed = any((rs.get(ZN_KEYS[k][0], {}).get(key) or {}).get("fixed") for k in todo)  # tarikh pilihan Shukri: jangan langkau
+            if not fixed and zernio.has_thumbnail(path) is False:
+                _zn_skip_nothumb(rs, key, it, rec, notify)
+                continue
             for k in todo:
                 plat = "tiktok" if k == "tt" else "youtube"
                 if plat not in _ZN_ACC:

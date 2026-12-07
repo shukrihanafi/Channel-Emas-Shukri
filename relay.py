@@ -785,6 +785,13 @@ def _zn_compact(rs, notify):
     for k in ("tt", "yt"):
         sk, ukey, _, start, nm = ZN_KEYS[k]
         zs = rs.get(sk, {})
+        for key, v in zs.items():  # tajuk video mungkin siap selepas masuk giliran: kemas kini
+            tt = (rs.get("vids", {}).get(str(v.get("mid"))) or {}).get("title")
+            if tt and not v.get("title"):
+                v["title"] = tt
+                z = rs.get("zn", {}).get(key)
+                if z and not z.get("title"):
+                    z["title"] = tt
         waiting = {u["key"] for u in rs.get("zn_upd") or [] if u["k"] == k}
         mov, occ = [], set()
         for key, v in zs.items():
@@ -1468,8 +1475,9 @@ def _dash_text(rs, ntesti=0):
         for k in [k for k, v in zs.items()
                   if datetime.fromisoformat(v["at"]) < now - ((timedelta(minutes=15) if v.get("rep") else timedelta(minutes=60)) if v.get("sent") else timedelta(days=1))]:  # sudah siar: hilang dari senarai
             del zs[k]
-    zline = lambda v: (lambda t: ("♻️ " if v.get("rc") else "") + f"🗓 {t:%d/%m} ({DAYS[t.weekday()]}) {t:%H:%M} · <b>{ttx(v)}</b> · {lk(v)}\n     "
-                                 + ("✅ sudah di Zernio" if v.get("sent") else "⏳ bot simpan (hantar 3 hari awal)"))(datetime.fromisoformat(v["at"]).astimezone(MYT))
+    ztt = lambda v: html.escape(v.get("title") or (vids.get(str(v.get("mid"))) or {}).get("title") or "Video (tiada tajuk)")
+    zline = lambda v: (lambda t: ("♻️ " if v.get("rc") else "") + f"🗓 {t:%d/%m} ({DAYS[t.weekday()]}) {t:%H:%M} · <b>{ztt(v)}</b> · {lk(v)}\n     "
+                                 + ("✅ sudah di Zernio (disiar ikut jadual)" if v.get("sent") else "⏳ bot simpan (hantar 3 hari awal)"))(datetime.fromisoformat(v["at"]).astimezone(MYT))
     za = sorted(rs["zn_sched"].values(), key=lambda v: v["at"])
     ya = sorted(rs["zn_sched_yt"].values(), key=lambda v: v["at"])
 

@@ -976,11 +976,27 @@ def _rc_cmd(rs, m, base, owner):
         pool = {k: v for k, v in rs.get("vids", {}).items() if v.get("rc_only")}
         w = mb.group(1).lower()
         if w == "senarai":
-            if not pool:
-                reply0("Senarai ulangan (video lama yang kau hantar) kosong.")
-            else:
-                reply0(f"♻️ Video lama dalam senarai ulangan ({len(pool)}):\n" + "\n".join(f"{k}: {v.get('title') or '(tiada tajuk)'}" for k, v in pool.items())
-                       + "\n\nBuang satu: ulang buang 501 · Buang semua: ulang buang semua")
+            allv = {k: v for k, v in rs.get("vids", {}).items() if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid")}
+            used = {str(x) for x in rs.get("rc_used", [])}
+            queued = {str(x.get("mid")) for x in rs.get("zn_sched", {}).values()}
+            ok = {k: v for k, v in allv.items() if not v.get("norecycle")}
+            out = {k: v for k, v in allv.items() if v.get("norecycle")}
+            def row(k, v):
+                st = "⏳" if k in queued else ("✔" if k in used else "○")
+                return f"{st} {k}{' 🆕' if v.get('rc_only') else ''}: {v.get('title') or '(tiada tajuk)'}"
+            lines = [f"♻️ SENARAI ULANGAN TIKTOK ({len(ok)} video)", "○ belum diulang kitaran ini · ✔ sudah diulang · ⏳ dah dijadual · 🆕 video lama tambahan kau", ""]
+            lines += [row(k, v) for k, v in ok.items()]
+            if out:
+                lines += ["", f"⛔ Dikeluarkan daripada ulangan ({len(out)}):"] + [f"{k}: {v.get('title') or '(tiada tajuk)'}" for k, v in out.items()]
+            lines += ["", "Keluarkan: jangan 150 · Masuk semula: ulang 150 · Buang video tambahan 🆕: ulang buang 501"]
+            txt2, buf = "\n".join(lines), ""
+            for ln in lines:
+                if len(buf) + len(ln) + 1 > 3800:
+                    reply0(buf)
+                    buf = ""
+                buf += ln + "\n"
+            if buf.strip():
+                reply0(buf)
             return True
         gone = list(pool) if "semua" in w else ([mb.group(2)] if mb.group(2) in pool else [])
         if not gone:

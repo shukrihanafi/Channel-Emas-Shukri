@@ -969,18 +969,43 @@ RC_CMD = re.compile(r"^(jangan|ulang)\s+(?:(?:tt|tiktok)\s+)?(\d+)(?:\s+(\d{1,2}
 def _rc_cmd(rs, m, base, owner):
     """'jangan 150' = keluarkan video daripada ulangan; 'ulang 150' = masukkan semula; 'ulang 150 8/12 13:00' = ulang di TikTok pada masa itu."""
     txt = (m.get("text") or "").strip()
+    mb = re.match(r"(?i)^#?ulang\s+(senarai|buang\s+semua|buang\s+(\d+))\s*$", txt)
+    if mb:
+        chat = m["chat"]["id"]
+        reply0 = lambda t: _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text=t)
+        pool = {k: v for k, v in rs.get("vids", {}).items() if v.get("rc_only")}
+        w = mb.group(1).lower()
+        if w == "senarai":
+            if not pool:
+                reply0("Senarai ulangan (video lama yang kau hantar) kosong.")
+            else:
+                reply0(f"♻️ Video lama dalam senarai ulangan ({len(pool)}):\n" + "\n".join(f"{k}: {v.get('title') or '(tiada tajuk)'}" for k, v in pool.items())
+                       + "\n\nBuang satu: ulang buang 501 · Buang semua: ulang buang semua")
+            return True
+        gone = list(pool) if "semua" in w else ([mb.group(2)] if mb.group(2) in pool else [])
+        if not gone:
+            reply0("⚠️ Nombor itu tiada dalam senarai video lama. Taip: ulang senarai")
+            return True
+        for k in gone:
+            for sk in ("zn_sched",):
+                for zk in [zk for zk, zv in rs.get(sk, {}).items() if str(zv.get("mid")) == k and zv.get("rc") and not zv.get("sent")]:
+                    rs[sk].pop(zk, None)
+                    rs.get("zn", {}).pop(zk, None)
+            rs["rc_used"] = [x for x in rs.get("rc_used", []) if str(x) != k]
+            rs["vids"].pop(k, None)
+        reply0(f"✅ {len(gone)} video lama dibuang daripada senarai ulangan. Boleh hantar semula (taip: ulang mula). Video asal dalam kumpulan ini, padam sendiri jika perlu.")
+        return True
     md = re.match(r"(?i)^#?ulang\s+(mula|siap)\s*$", txt)
     if md:
         chat = m["chat"]["id"]
-        _tg(base, "deleteMessage", chat_id=chat, message_id=m["message_id"])
         if md.group(1).lower() == "mula":
             rs["rc_mode"] = True
             rs["rc_cnt"] = {"ok": 0, "skip": 0, "big": 0}
-            _tg(base, "sendMessage", chat_id=chat, text="♻️ Mod ULANGAN hidup. Hantar semua video lama di sini (tak perlu caption). Bila siap, taip: ulang siap")
+            _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text="♻️ Mod ULANGAN hidup. Hantar semua video lama di sini (tak perlu caption). Bila siap, taip: ulang siap")
         else:
             c = rs.pop("rc_cnt", {"ok": 0, "skip": 0, "big": 0})
             rs["rc_mode"] = False
-            _tg(base, "sendMessage", chat_id=chat, text=f"✅ Mod ULANGAN tutup. Masuk ulangan TikTok: {c['ok']} video. Dilangkau (tiada thumbnail): {c['skip']}. Terlalu besar: {c['big']}. Bot guna video ini bila TikTok tiada video baru.")
+            _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text=f"✅ Mod ULANGAN tutup. Masuk ulangan TikTok: {c['ok']} video. Dilangkau (tiada thumbnail): {c['skip']}. Terlalu besar: {c['big']}. Bot guna video ini bila TikTok tiada video baru.")
         return True
     txt = re.sub(r"(\d/\d{1,2}(?:/\d{2,4})?\s+(?:pukul\s+)?)(\d{1,2})(\d{2})\s*$", r"\1\2:\3", txt)
     mt = RC_CMD.match(txt)
@@ -988,8 +1013,7 @@ def _rc_cmd(rs, m, base, owner):
         return False
     chat = m["chat"]["id"]
     cmd, mid, dd, mm, yy, hh, mi = mt.groups()
-    reply = lambda t: _tg(base, "sendMessage", chat_id=chat, text=t)
-    _tg(base, "deleteMessage", chat_id=chat, message_id=m["message_id"])
+    reply = lambda t: _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text=t)
     rec = rs.get("vids", {}).get(mid)
     if not rec or rec.get("type", "Video") != "Video" or not rec.get("chat"):
         reply(f"⚠️ Video {mid} tiada dalam senarai.")
@@ -1035,8 +1059,7 @@ def _zn_cmd(rs, m, base):
     if not mt:
         if loose:  # nampak seperti arahan tetapi format salah: jangan jadikan ia post teks
             chat0 = m["chat"]["id"]
-            _tg(base, "deleteMessage", chat_id=chat0, message_id=m["message_id"])
-            _tg(base, "sendMessage", chat_id=chat0, text="⚠️ Format tak betul. Contoh: tt 134 7/12 15:00 atau yt 134 8/12 13:00 atau 5 134 30/12 11:15")
+            _tg(base, "sendMessage", chat_id=chat0, reply_to_message_id=m["message_id"], text="⚠️ Format tak betul. Contoh: tt 134 7/12 15:00 atau yt 134 8/12 13:00 atau 5 134 30/12 11:15")
             return True
         return False
     chat = m["chat"]["id"]
@@ -1045,8 +1068,7 @@ def _zn_cmd(rs, m, base):
     k = "yt" if plc in ("youtube", "yt") else "tt"
     nm = ZN_KEYS[k][4]
     now = _now().astimezone(MYT)
-    reply = lambda t: _tg(base, "sendMessage", chat_id=chat, text=t)
-    _tg(base, "deleteMessage", chat_id=chat, message_id=m["message_id"])
+    reply = lambda t: _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text=t)
     try:
         year = (int(yy) + (2000 if len(yy) == 2 else 0)) if yy else now.year
         at = datetime(year, int(mm), int(dd), int(hh) if hh else ZN_HOUR, int(mi) if mi else 0, tzinfo=MYT)
@@ -2051,9 +2073,12 @@ def _pin_cmd(rs, m, base):
             kb = _after_keyboard(rs, v, key) if any(v.get(k) in ("Belum", "Done") for k in ("tt", "yt", "fb")) \
                 else approval_keyboard("main", "video", (), rs, key)
             _tg(base, "editMessageReplyMarkup", chat_id=v["chat"], message_id=v["mid"], reply_markup=json.dumps(kb))
-    _tg(base, "deleteMessage", chat_id=chat, message_id=m["message_id"])
+    good = [n for n in nums if n not in bad]
+    if good:
+        _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"],
+            text=f"✅ Video {', '.join(good)}: {plat} ditanda " + ("sudah siap (keluar daripada senarai)." if nd else "belum siap (masuk semula senarai)."))
     if bad:
-        _tg(base, "sendMessage", chat_id=chat, text="⚠️ Nombor video tak jumpa: " + ", ".join(bad))
+        _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text="⚠️ Nombor video tak jumpa: " + ", ".join(bad))
     return True
 
 

@@ -1,0 +1,255 @@
+{
+ "132": {
+  "http": 200,
+  "body": {
+   "post": {
+    "_id": "6b159c87cf055b53a7b6ae75",
+    "userId": {
+     "id": "6b1589e890160f5751debcc5",
+     "name": "shukri",
+     "image": "https://lh3.googleusercontent.com/a/ACg8ocKj-Ldxs4TYEejYMuu9P1EQyGAOIDjpCz_ROYk3B96RdufKIJw=s96-c"
+    },
+    "workspaceId": "6b1589e890160f5751debcc7",
+    "title": "",
+    "content": "Amboi... duit simpanan makin susut, tapi tak perasan pun?\n\nRamai dah mula tukar ke emas sebab nilai duit kita dimakan inflasi senyap-senyap. Tapi cara simpan pun kena betul, jangan main hentam.\n\nMula dengan RM100 pun boleh. Tengok video ni sampai habis, baru faham kenapa lambat mula memang rugi.\n\nshukriee.com",
+    "mediaItems": [
+     {
+      "_id": "6b159c89cf055b53a7b6ae83",
+      "url": "https://media.zernio.com/media/1796578437294_4226690e759b621f_file_84.mp4",
+      "type": "video"
+     }
+    ],
+    "scheduledFor": "2026-12-07T02:00:00.000Z",
+    "timezone": "UTC",
+    "status": "published",
+    "tags": [],
+    "hashtags": [],
+    "mentions": [],
+    "visibility": "public",
+    "crosspostingEnabled": true,
+    "metadata": {
+     "usageCounted": true
+    },
+    "publishingClaimedAt": "2026-12-07T02:00:21.346Z",
+    "recycling": {
+     "enabled": false,
+     "gapFreq": "month",
+     "recycleCount": 0,
+     "contentVariations": [],
+     "contentVariationIndex": 0
+    },
+    "lastEnqueuedAt": "2026-12-07T02:00:35.653Z",
+    "createdAt": "2026-12-06T17:34:01.853Z",
+    "updatedAt": "2026-12-07T02:06:31.566Z",
+    "platforms": [
+     {
+      "_id": "6b159c89cf055b53a7b6ae81",
+      "platform": "tiktok",
+      "accountId": {
+       "_id": "6b158ab4f287e66baa58b996",
+       "platform": "tiktok",
+       "username": "shukrieepg",
+       "displayName": "Shukri | Master Emas & Wang",
+       "profilePicture": "https://media.zernio.com/media/tiktok-avatars/1796573876163_4ed4e2dc79c03c48_tiktok-avatar--000lL6yhgKFzNF1Z8v5OiEyI-CBJ2cxDP8u.jpg",
+       "isActive": true,
+       "profileId": "6b1589e890160f5751debcc9"
+      },
+      "profileId": "6b1589e890160f5751debcc9",
+      "customMedia": [],
+      "scheduledFor": "2026-12-07T02:00:00.000Z",
+      "platformSpecificData": {
+       "tiktokSettings": {
+        "allow_duet": true,
+        "allow_stitch": true,
+        "allow_comment": true,
+        "privacy_level": "PUBLIC_TO_EVERYONE",
+        "express_consent_given": true,
+        "content_preview_confirmed": true
+       },
+       "tiktokUploadTimeoutAt": "2026-12-07T02:02:39.923Z",
+       "tiktokBusinessPublishId": "v_pub_url~v2.7716376622898890773",
+       "tiktokBusinessReconciledAt": "2026-12-07T02:05:26.222Z",
+       "tiktokBusinessReconciledReason": "already-resolved"
+      },
+      "status": "published",
+      "publishedAt": "2026-12-07T02:02:50.364Z",
+      "platformPostId": "7716376158195010822",
+      "platformPostUrl": "https://www.tiktok.com/@shukrieepg/video/7716376158195010822",
+      "publishAttempts": 1,
+      "contentHash": "925a9ed79cad515e89b203a74d7fc9fb"
+     }
+    ]
+   }
+  }
+ },
+ "136": {
+  "http": 200,
+  "body": {
+   "post": {
+    "_id": "6b162f659a8a1a601721ff00",
+    "userId": {
+     "id": "6b1589e890160f5751debcc5",
+     "name": "shukri",
+     "image": "https://lh3.googleusercontent.com/a/ACg8ocKj-Ldxs4TYEejYMuu9P1EQyGAOIDjpCz_ROYk3B96RdufKIJw=s96-c"
+    },
+    "workspaceId": "6b1589e890160f5751debcc7",
+    "title": "",
+    "content": "Amboi... masih tunggu harga emas turun lagi? Harga paling rendah tu, siapa yang tahu?\n\nTunggu gaji naik, tunggu duit lebih, akhirnya tak mula-mula juga. Mula ikut kemampuan, kumpul gram demi gram.\n\nEsok belum tentu sama. Jangan sampai menyesal kemudian.\n\nshukriee.com",
+    "mediaItems": [
+     {
+      "_id": "6b162f679a8a1a601721ff03",
+      "url": "https://media.zernio.com/media/1796616028227_ec4de17a0843eee6_file_86.mp4",
+      "type": "video"
+     }
+    ],
+    "scheduledFor": "2026-12-07T04:30:00.000Z",
+    "timezone": "UTC",
+    "status": "published",
+    "tags": [],
+    "hashtags": [],
+    "mentions": [],
+    "visibility": "public",
+    "crosspostingEnabled": true,
+    "metadata": {
+     "usageCounted": true
+    },
+    "publishingClaimedAt": "2026-12-07T04:30:21.299Z",
+    "recycling": {
+     "enabled": false,
+     "gapFreq": "month",
+     "recycleCount": 0,
+     "contentVariations": [],
+     "contentVariationIndex": 0
+    },
+    "lastEnqueuedAt": "2026-12-07T04:30:35.821Z",
+    "createdAt": "2026-12-07T04:00:39.041Z",
+    "updatedAt": "2026-12-07T05:38:45.393Z",
+    "platforms": [
+     {
+      "_id": "6b162f679a8a1a601721ff01",
+      "platform": "tiktok",
+      "accountId": {
+       "_id": "6b158ab4f287e66baa58b996",
+       "platform": "tiktok",
+       "username": "shukrieepg",
+       "displayName": "Shukri | Master Emas & Wang",
+       "profilePicture": "https://media.zernio.com/media/tiktok-avatars/1796573876163_4ed4e2dc79c03c48_tiktok-avatar--000lL6yhgKFzNF1Z8v5OiEyI-CBJ2cxDP8u.jpg",
+       "isActive": true,
+       "profileId": "6b1589e890160f5751debcc9"
+      },
+      "profileId": "6b1589e890160f5751debcc9",
+      "customMedia": [],
+      "scheduledFor": "2026-12-07T04:30:00.000Z",
+      "platformSpecificData": {
+       "tiktokSettings": {
+        "allow_duet": true,
+        "allow_stitch": true,
+        "allow_comment": true,
+        "privacy_level": "PUBLIC_TO_EVERYONE",
+        "express_consent_given": true,
+        "video_cover_timestamp_ms": 100,
+        "content_preview_confirmed": true
+       },
+       "tiktokUploadTimeoutAt": "2026-12-07T04:30:42.769Z",
+       "tiktokBusinessPublishId": "v_pub_url~v2.7716414699034576904",
+       "tiktokBusinessReconciledAt": "2026-12-07T04:35:26.144Z",
+       "tiktokBusinessReconciledReason": "already-resolved"
+      },
+      "status": "published",
+      "publishedAt": "2026-12-07T04:30:54.491Z",
+      "platformPostId": "7716414887827688710",
+      "platformPostUrl": "https://www.tiktok.com/@shukrieepg/video/7716414887827688710",
+      "removedFromPlatformAt": "2026-12-07T05:38:45.358Z",
+      "publishAttempts": 1,
+      "contentHash": "563357909db1ab8d831d9124ff7ee57d"
+     }
+    ]
+   }
+  }
+ },
+ "142": {
+  "http": 200,
+  "body": {
+   "post": {
+    "_id": "6b16477f9c7e06e284d344e7",
+    "userId": {
+     "id": "6b1589e890160f5751debcc5",
+     "name": "shukri",
+     "image": "https://lh3.googleusercontent.com/a/ACg8ocKj-Ldxs4TYEejYMuu9P1EQyGAOIDjpCz_ROYk3B96RdufKIJw=s96-c"
+    },
+    "workspaceId": "6b1589e890160f5751debcc7",
+    "title": "",
+    "content": "Amboi... duit habis pergi mana ye? Selalu rasa gaji baru masuk, tup-tup dah kosong?\n\nAda orang dah lama tahu ke mana setiap ringgit pergi, sebab dia mula dengan satu tabiat mudah: simpan emas.\n\nNak tahu macam mana emas boleh didik kita urus duit? Tengok sampai habis, jangan ketinggalan.\n\nshukriee.com",
+    "mediaItems": [
+     {
+      "_id": "6b1647809c7e06e284d344f6",
+      "url": "https://media.zernio.com/media/1796622202828_6f106ff8603f5c63_file_88.mp4",
+      "type": "video"
+     }
+    ],
+    "scheduledFor": "2026-12-07T06:00:00.000Z",
+    "timezone": "UTC",
+    "status": "published",
+    "tags": [],
+    "hashtags": [],
+    "mentions": [],
+    "visibility": "public",
+    "crosspostingEnabled": true,
+    "metadata": {
+     "usageCounted": true
+    },
+    "publishingClaimedAt": "2026-12-07T06:00:21.200Z",
+    "recycling": {
+     "enabled": false,
+     "gapFreq": "month",
+     "recycleCount": 0,
+     "contentVariations": [],
+     "contentVariationIndex": 0
+    },
+    "lastEnqueuedAt": "2026-12-07T06:00:35.773Z",
+    "createdAt": "2026-12-07T05:43:28.405Z",
+    "updatedAt": "2026-12-07T06:05:38.794Z",
+    "platforms": [
+     {
+      "_id": "6b1647809c7e06e284d344f4",
+      "platform": "tiktok",
+      "accountId": {
+       "_id": "6b158ab4f287e66baa58b996",
+       "platform": "tiktok",
+       "username": "shukrieepg",
+       "displayName": "Shukri | Master Emas & Wang",
+       "profilePicture": "https://media.zernio.com/media/tiktok-avatars/1796573876163_4ed4e2dc79c03c48_tiktok-avatar--000lL6yhgKFzNF1Z8v5OiEyI-CBJ2cxDP8u.jpg",
+       "isActive": true,
+       "profileId": "6b1589e890160f5751debcc9"
+      },
+      "profileId": "6b1589e890160f5751debcc9",
+      "customMedia": [],
+      "scheduledFor": "2026-12-07T06:00:00.000Z",
+      "platformSpecificData": {
+       "tiktokSettings": {
+        "allow_duet": true,
+        "allow_stitch": true,
+        "allow_comment": true,
+        "privacy_level": "PUBLIC_TO_EVERYONE",
+        "express_consent_given": true,
+        "video_cover_image_url": "https://media.zernio.com/media/1796622205652_86e8ae103cf8eb61_file_88.mp4.cover.jpg",
+        "video_cover_timestamp_ms": 10,
+        "content_preview_confirmed": true
+       },
+       "tiktokUploadTimeoutAt": "2026-12-07T06:00:41.656Z",
+       "tiktokBusinessPublishId": "v_pub_url~v2.7716437936644229126",
+       "tiktokBusinessReconciledAt": "2026-12-07T06:05:26.429Z",
+       "tiktokBusinessReconciledReason": "already-resolved"
+      },
+      "status": "published",
+      "publishedAt": "2026-12-07T06:00:51.419Z",
+      "platformPostId": "7716438047335779591",
+      "platformPostUrl": "https://www.tiktok.com/@shukrieepg/video/7716438047335779591",
+      "publishAttempts": 1,
+      "contentHash": "f04753187d3652cb59d54beb43a292aa"
+     }
+    ]
+   }
+  }
+ }
+}

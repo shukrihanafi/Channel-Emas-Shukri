@@ -1000,12 +1000,12 @@ def _rc_cmd(rs, m, base, owner):
         chat = m["chat"]["id"]
         if md.group(1).lower() == "mula":
             rs["rc_mode"] = True
-            rs["rc_cnt"] = {"ok": 0, "skip": 0, "big": 0}
+            rs["rc_cnt"] = {"ok": 0, "skip": 0, "big": 0, "dup": 0}
             _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text="♻️ Mod ULANGAN hidup. Hantar semua video lama di sini (tak perlu caption). Bila siap, taip: ulang siap")
         else:
-            c = rs.pop("rc_cnt", {"ok": 0, "skip": 0, "big": 0})
+            c = rs.pop("rc_cnt", {"ok": 0, "skip": 0, "big": 0, "dup": 0})
             rs["rc_mode"] = False
-            _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text=f"✅ Mod ULANGAN tutup. Masuk ulangan TikTok: {c['ok']} video. Dilangkau (tiada thumbnail): {c['skip']}. Terlalu besar: {c['big']}. Bot guna video ini bila TikTok tiada video baru.")
+            _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text=f"✅ Mod ULANGAN tutup. Masuk ulangan TikTok: {c['ok']} video. Dilangkau (tiada thumbnail): {c['skip']}. Terlalu besar: {c['big']}. Sudah ada (duplicate, tidak ditambah): {c.get('dup', 0)}. Bot guna video ini bila TikTok tiada video baru.")
         return True
     txt = re.sub(r"(\d/\d{1,2}(?:/\d{2,4})?\s+(?:pukul\s+)?)(\d{1,2})(\d{2})\s*$", r"\1\2:\3", txt)
     mt = RC_CMD.match(txt)
@@ -1249,6 +1249,7 @@ def _rc_intake(rs, m, base, notify):
     v = _vid_obj(m)
     chat, mid = m["chat"]["id"], m["message_id"]
     c = rs.setdefault("rc_cnt", {"ok": 0, "skip": 0, "big": 0})
+    c.setdefault("dup", 0)
     react = lambda e: _tg(base, "setMessageReaction", chat_id=chat, message_id=mid, reaction=json.dumps([{"type": "emoji", "emoji": e}]))
     if str(mid) in rs.get("vids", {}):
         return
@@ -1256,8 +1257,24 @@ def _rc_intake(rs, m, base, notify):
         c["big"] += 1
         _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=mid, text="⚠️ Video ini lebih 20 MB, bot tak boleh baca. Hantar semula sebagai VIDEO (bukan Fail) atau kecilkan dahulu.")
         return
+    def dup_say(k0, why):
+        c["dup"] += 1
+        react("🤔")
+        o = rs["vids"].get(k0) or {}
+        _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=mid,
+            text=f"♻️ Video ini sudah ada ({why}): nombor {k0}{(' · ' + o['title']) if o.get('title') else ''}. Tidak ditambah lagi.")
+    fuid = v.get("file_unique_id")
+    if fuid:
+        for k0, o in rs.get("vids", {}).items():
+            if o.get("fuid") == fuid:
+                return dup_say(k0, "fail yang sama")
     token = base.rsplit("/bot", 1)[-1]
     path = _fetch_file(base, token, v["file_id"])
+    fp = zernio.video_fp(path)
+    if fp:
+        for k0, o in rs.get("vids", {}).items():
+            if o.get("fp") and zernio.fp_same(fp, o["fp"]):
+                return dup_say(k0, "isi video sama")
     if zernio.has_thumbnail(path) is False:
         c["skip"] += 1
         react("👎")
@@ -1269,11 +1286,16 @@ def _rc_intake(rs, m, base, notify):
         title = _read_title(jpg) if jpg else ""
     except Exception as e:
         print("Baca tajuk ulangan gagal:", e)
+    nt = re.sub(r"[^a-z0-9]", "", title.lower())
+    if len(nt) >= 8:
+        for k0, o in rs.get("vids", {}).items():
+            if o.get("type", "Video") == "Video" and re.sub(r"[^a-z0-9]", "", (o.get("title") or "").lower()) == nt:
+                return dup_say(k0, "tajuk thumbnail sama")
     cap = (m.get("caption") or "").strip()
     cap = re.sub(r"(?i)#ulang\w*", "", cap).strip()
     cap = cap if cap.startswith("Amboi") else _simple_caption(title)
     rs.setdefault("vids", {})[str(mid)] = {"chat": chat, "mid": mid, "type": "Video", "status": "Ulang", "title": title, "title_v": 4,
-                                           "fid": v["file_id"], "capf": cap, "fsize": v.get("file_size") or 0, "delivered": True, "rc_only": True,
+                                           "fid": v["file_id"], "capf": cap, "fsize": v.get("file_size") or 0, "delivered": True, "rc_only": True, "fuid": fuid, "fp": fp,
                                            "tt": "Done", "yt": "Done", "fb": "Done", "tt_skip": True, "yt_skip": True, "fb_skip": True,
                                            "zn_tt": "rc", "zn_yt": "rc"}
     c["ok"] += 1

@@ -195,6 +195,40 @@ def has_thumbnail(path):
         return None
 
 
+def video_fp(path):
+    """Cap jari visual video: dHash 3 bingkai (2s, 5s, 9s). Senarai integer; kosong jika gagal."""
+    import subprocess
+    out = []
+    try:
+        import imageio_ffmpeg
+        from PIL import Image
+        for t in ("2", "5", "9"):
+            jpg = f"{path}.fp{t}.jpg"
+            try:
+                subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-ss", t, "-i", path, "-frames:v", "1", "-q:v", "5", jpg],
+                               check=True, timeout=60)
+                px = list(Image.open(jpg).convert("L").resize((9, 8)).getdata())
+            except Exception:
+                continue
+            h = 0
+            for y in range(8):
+                for x in range(8):
+                    h = (h << 1) | (1 if px[y * 9 + x] > px[y * 9 + x + 1] else 0)
+            out.append(h)
+    except Exception as e:
+        print("Cap jari video gagal:", e)
+    return out
+
+
+def fp_same(a, b):
+    """Dua cap jari sama video? Sekurang-kurangnya 2 bingkai hampir serupa (atau semua bingkai jika kurang)."""
+    n = min(len(a), len(b))
+    if n == 0:
+        return False
+    close = sum(1 for i in range(n) if bin(a[i] ^ b[i]).count("1") <= 6)
+    return close >= min(2, n)
+
+
 def frame0_jpg(path):
     """Simpan bingkai pertama video sebagai JPEG dan pulangkan laluannya (None jika gagal)."""
     import subprocess

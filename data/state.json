@@ -654,13 +654,13 @@
         "mid": 134,
         "status": "Approve",
         "lbl": "⏰ Schedule @ 06/12 (Sun) 23:15",
-        "tt_skip": true,
+        "tt_skip": false,
         "title_v": 4,
         "title": "EMAS JATUH, PANIK KE?",
         "due": "2026-12-06T15:15:00+00:00",
         "type": "Video",
         "sid": 133,
-        "tt": "Done",
+        "tt": "Belum",
         "yt": "Done",
         "fb": "Belum",
         "rem_ids": [],
@@ -1444,7 +1444,9 @@
         "due": "2026-12-06T16:56:04.504968+00:00"
       }
     },
-    "zn_pre": {},
+    "zn_pre": {
+      "tt134": "2026-12-07T15:00:00+08:00"
+    },
     "zn_used_yt": [
       "2026-12-07",
       "2026-12-08",

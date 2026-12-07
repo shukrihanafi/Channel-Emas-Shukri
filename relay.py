@@ -760,9 +760,13 @@ def _zn_cmd(rs, m, base):
         reply(f"✅ {nm} video {mid} ditukar ke {when}.")
         return True
     v = rs.get("vids", {}).get(str(mid))
-    if v and v.get("type", "Video") == "Video" and not v.get("delivered") and not v.get(ZN_KEYS[k][2]):
+    if v and v.get("type", "Video") == "Video":
+        # arahan jelas daripada Shukri: walaupun video ditanda siap/langkau sebelum ini, masukkan semula ke giliran
+        v[k] = "Belum"
+        v[ZN_KEYS[k][2]] = False
+        v.pop("zn_" + k, None)
         rs.setdefault("zn_pre", {})[f"{k}{mid}"] = iso
-        reply(f"✅ Video {mid}: {nm} akan dijadual {when} bila video masuk jadual.")
+        reply(f"✅ Video {mid}: {nm} akan disiar {when}.")
         return True
     reply(f"⚠️ Video {mid} tiada dalam giliran {nm} auto (mungkin sudah disiar manual).")
     return True

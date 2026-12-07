@@ -1,0 +1,30 @@
+{
+ "136": {
+  "at": "2026-12-09T13:00:00+08:00",
+  "cover": true,
+  "zid": "6b15932f2d12954b19c1dbde",
+  "wait_s": 158333,
+  "deleted": true,
+  "new_zid": "6b1675d6ece844750ac305f6",
+  "mode": "recreate"
+ },
+ "142": {
+  "at": "2026-12-10T13:00:00+08:00",
+  "err": "'fid'"
+ },
+ "134": {
+  "at": "2026-12-07T17:10:00+08:00",
+  "cover": true,
+  "zid": "6b159324e12b2638e23777c7",
+  "wait_s": 523,
+  "mode": "after_publish",
+  "status": "published",
+  "meta": {
+   "success": true,
+   "message": "Video metadata updated on youtube successfully",
+   "updatedFields": [
+    "thumbnailUrl"
+   ]
+  }
+ }
+}

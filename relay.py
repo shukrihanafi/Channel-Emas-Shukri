@@ -648,15 +648,7 @@ def _process_zn(rs, base, token, notify):
                 at = it["plats"][k]["at"]
                 t = datetime.fromisoformat(at)
                 if k == "tt":
-                    cover = None
-                    try:  # kulit TikTok = bingkai 0.1 saat video (thumbnail Shukri)
-                        jpg = path + ".cover.jpg"
-                        import imageio_ffmpeg  # komputer GitHub tiada ffmpeg sendiri; guna yang dibawa pakej ini
-                        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-ss", "0.1", "-i", path,
-                                        "-frames:v", "1", "-q:v", "2", jpg], check=True, timeout=60)
-                        cover = zernio.upload(jpg)
-                    except Exception as e:
-                        print("Kulit gagal dibuat, guna masa sahaja:", e)
+                    cover = zernio.cover_from_video(path)  # kulit = bingkai pertama video
                     resp = zernio.tiktok_schedule(_ZN_ACC[plat], url, it["text"], at, cover_url=cover)
                 else:
                     title = _yt_caption(it.get("title") or "", it["text"])

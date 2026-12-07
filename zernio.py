@@ -73,9 +73,9 @@ def tiktok_schedule(account_id, url, caption, when_iso, cover_url=None):
     """Jadual video TikTok awam pada when_iso (ISO 8601 dengan zon waktu, cth 2027-01-05T13:00:00+08:00)."""
     ts = {"privacy_level": "PUBLIC_TO_EVERYONE", "content_preview_confirmed": True,
           "express_consent_given": True, "allow_comment": True, "allow_duet": True, "allow_stitch": True,
-          "video_cover_timestamp_ms": 100}  # kulit = bingkai 0.1 saat (thumbnail Shukri)
+          "video_cover_timestamp_ms": 10}  # kulit = bingkai pertama video (thumbnail Shukri ialah bingkai 0)
     if cover_url:
-        ts["video_cover_image_url"] = cover_url  # gambar bingkai 0.1 saat yang sama; gambar menang atas masa
+        ts["video_cover_image_url"] = cover_url  # gambar bingkai pertama yang sama; gambar menang atas masa
     return _post({
         "content": caption[:2200],
         "mediaItems": [{"type": "video", "url": url}],
@@ -124,3 +124,19 @@ def find_post_id(platform, old_iso):
         if platform in plats and abs((t - want).total_seconds()) < 60:
             return p.get("_id") or p.get("id")
     return None
+
+
+def cover_from_video(path):
+    """Ambil bingkai pertama video (thumbnail Shukri ada pada bingkai 0), muat naik, pulangkan URL gambar. Gagal -> None."""
+    import subprocess
+    try:
+        import imageio_ffmpeg
+        jpg = path + ".cover.jpg"
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-ss", "0", "-i", path,
+                        "-frames:v", "1", "-q:v", "2", jpg], check=True, timeout=60)
+        if os.path.getsize(jpg) > 15 * 1024 * 1024:
+            return None
+        return upload(jpg)
+    except Exception as e:
+        print("Kulit gagal dibuat, guna masa sahaja:", e)
+        return None

@@ -37,3 +37,10 @@ for t in ("0", "0.1", "0.5"):
     subprocess.run([FF, "-y", "-loglevel", "error", "-ss", t, "-i", path, "-frames:v", "1", "-vf", "scale=360:-1",
                     "-q:v", "5", f"debug/f_{t}.jpg"])
 print("klar")
+
+u = zernio.cover_from_video(path)
+print("COVER_URL", u)
+if u:
+    g = requests.get(u, timeout=30)
+    open("debug/cover_check.txt", "w").write(f"{u}\n{g.status_code} {g.headers.get('content-type')} {len(g.content)}")
+    open("debug/cover_dl.jpg", "wb").write(g.content)

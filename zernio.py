@@ -148,3 +148,20 @@ def get_post(post_id):
     if r.status_code >= 400:
         raise RuntimeError(f"Zernio baca post {r.status_code}: {_err(r)}")
     return r.json().get("post") or r.json()
+
+
+def delete_post(post_id):
+    """Padam satu post Zernio yang belum siar."""
+    r = requests.delete(f"{BASE}/posts/{post_id}", headers=_h(), timeout=30)
+    if r.status_code >= 400:
+        raise RuntimeError(f"Zernio padam {r.status_code}: {_err(r)}")
+    return True
+
+
+def set_youtube_thumbnail(post_id, thumb_url):
+    """Tukar thumbnail video YouTube yang sudah siar melalui Zernio."""
+    r = requests.post(f"{BASE}/posts/{post_id}/update-metadata", headers=_h(),
+                      json={"platform": "youtube", "thumbnailUrl": thumb_url}, timeout=60)
+    if r.status_code >= 400:
+        raise RuntimeError(f"Zernio thumbnail {r.status_code}: {_err(r)}")
+    return r.json()

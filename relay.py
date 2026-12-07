@@ -1755,6 +1755,27 @@ def _gone(base, chat, mid):
     return "not found" in d or "message_id_invalid" in d
 
 
+def _zn_purge(rs, mid):
+    """Video dipadam: buang semua jadual TikTok / YouTube di bot dan di Zernio (jika belum siar)."""
+    for k in ("tt", "yt"):
+        sk, ukey = ZN_KEYS[k][0], ZN_KEYS[k][1]
+        for key, sc in [(a, b) for a, b in rs.get(sk, {}).items() if str(b.get("mid")) == str(mid)]:
+            if sc.get("sent") and sc.get("zid") and not sc.get("rep") and zernio.enabled():
+                try:
+                    zernio.delete_post(sc["zid"])
+                except Exception as e:
+                    print("Padam jadual Zernio gagal:", e)
+            rs[sk].pop(key, None)
+            rs.get("zn", {}).pop(key, None)
+            u = set(rs.get(ukey, []))
+            try:
+                u.discard(datetime.fromisoformat(sc["at"]).astimezone(MYT).date().isoformat())
+            except Exception:
+                pass
+            rs[ukey] = sorted(u)
+    rs["rc_used"] = [x for x in rs.get("rc_used", []) if str(x) != str(mid)]
+
+
 def _sweep_deleted(rs, base, owner, notify, st=None):
     """Sync laporan bila Shukri padam posting asal: buang rekod (dan jadual) yang mesejnya sudah tiada. Sahkan 2 kali berturut-turut."""
     now = _now()
@@ -1772,8 +1793,12 @@ def _sweep_deleted(rs, base, owner, notify, st=None):
             _tg(base, "deleteMessage", chat_id=e["chat"], message_id=e["rep"])
         del st["testi"]["extra"][k]
     vids = rs.get("vids", {})
+    queued = {str(x.get("mid")) for sk in ("zn_sched", "zn_sched_yt") for x in rs.get(sk, {}).values()}
     for k, v in list(vids.items()):
-        if v.get("delivered") or not v.get("chat") or not v.get("mid"):
+        if not v.get("chat") or not v.get("mid") or v.get("rc_arch") or v.get("rc_only"):
+            continue
+        listed = str(v["mid"]) in queued or any(v.get(f) == "Belum" for f in ("tt", "yt", "fb"))
+        if v.get("delivered") and not listed:
             continue
         if not _gone(base, v["chat"], v["mid"]):
             v.pop("miss", None)
@@ -1784,6 +1809,9 @@ def _sweep_deleted(rs, base, owner, notify, st=None):
         for pk in [pk for pk, it in rs.get("pending", {}).items() if str(it.get("mid")) == str(v["mid"]) and it.get("chat") == v["chat"]]:
             del rs["pending"][pk]
         _unreport(base, owner, v)
+        if listed:
+            _zn_purge(rs, v["mid"])
+            notify(f"🗑 Video {v['mid']}{(' (' + v['title'] + ')') if v.get('title') else ''} sudah kau padam, jadi bot buang daripada senarai pin dan jadual TikTok / YouTube. Video lain anjak ke atas.")
         del vids[k]
 
 
@@ -2089,15 +2117,23 @@ PIN_CMD = re.compile(rf"^(?:({PIN_WORDS})\s+(?:({PIN_PLAT})\s+)?([\d\s,]+?)|({PI
 
 def _pin_cmd(rs, m, base):
     """Arahan taip dalam MEDIA APPROVAL untuk edit senarai pin: 'buang 150 tiktok' (tanda sudah post), 'belum 150 youtube' (kembali belum). Nombor = hujung link video dalam pin. Mesej arahan dipadam."""
-    mt = PIN_CMD.match((m.get("text") or "").strip())
-    if not mt:
+    toks = re.split(r"[\s,]+", (m.get("text") or "").strip().lower())
+    if len(toks) < 2 or not re.fullmatch(PIN_WORDS, toks[0]):
         return False
-    g = mt.groups()
-    cmd = (g[0] or g[3]).lower()
-    nums = re.findall(r"\d+", g[2] if g[0] else g[4])
-    plat = (g[1] if g[0] else g[5] or "semua") or "semua"
-    plat = plat.lower()
-    keys = {"tiktok": ["tt"], "tt": ["tt"], "youtube": ["yt"], "yt": ["yt"], "fb": ["fb"], "facebook": ["fb"], "semua": ["tt", "yt", "fb"]}[plat]
+    pm = {"tiktok": "tt", "tt": "tt", "youtube": "yt", "yt": "yt", "fb": "fb", "facebook": "fb", "semua": "all"}
+    nums, kk = [], []
+    for t in toks[1:]:
+        if t.isdigit():
+            nums.append(t)
+        elif t in pm:
+            kk += ["tt", "yt", "fb"] if pm[t] == "all" else [pm[t]]
+        else:
+            return False
+    if not nums:
+        return False
+    cmd = toks[0]
+    keys = [k for k in ("tt", "yt", "fb") if k in kk] or ["tt", "yt", "fb"]
+    plat = " + ".join({"tt": "TikTok", "yt": "YouTube", "fb": "FB"}[k] for k in keys)
     chat, vids, bad = m["chat"]["id"], rs.setdefault("vids", {}), []
     nd = cmd != "belum"
     for n in nums:

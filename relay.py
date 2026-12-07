@@ -661,6 +661,8 @@ def _process_zn(rs, base, token, notify):
                     title = _yt_caption(it.get("title") or "", it["text"])
                     cover = zernio.cover_from_video(path)  # thumbnail = bingkai pertama video (sama macam TikTok)
                     resp = zernio.youtube_schedule(_ZN_ACC[plat], url, title, it["text"], at, cover_url=cover)
+                if not cover:
+                    notify(f"⚠️ {ZN_KEYS[k][4]} video {it['mid']}: bot tak dapat ambil gambar thumbnail, video disiar dengan gambar biasa.")
                 sc = rs.get(ZN_KEYS[k][0], {}).get(key)
                 if sc:
                     sc["sent"] = True

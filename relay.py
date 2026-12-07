@@ -1573,7 +1573,16 @@ def _dash_text(rs, ntesti=0):
     for k in [k for k, v in vids.items() if (alldone(v) and old(v, 48))
               or (v.get("type", "Video") == "Video" and v.get("delivered") and not v.get("tt") and not v.get("yt") and not v.get("fb"))
               or (v.get("type", "Video") != "Video" and v.get("delivered") and old(v, 48))]:
-        del vids[k]
+        v = vids[k]
+        if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid") and not v.get("norecycle") and not v.get("rc_arch") and not v.get("rc_only"):
+            # video yang sudah selesai siar tidak dibuang terus: simpan ringkas supaya kekal dalam senarai ulangan TikTok
+            vids[k] = {"chat": v["chat"], "mid": v["mid"], "type": "Video", "status": "Ulang", "title": v.get("title") or "", "title_v": 4,
+                       "fid": v.get("fid"), "capf": v.get("capf"), "fsize": v.get("fsize") or 0, "delivered": True, "rc_arch": True,
+                       "tt": "Done", "yt": "Done", "fb": "Done", "tt_skip": True, "yt_skip": True, "fb_skip": True, "zn_tt": "rc", "zn_yt": "rc"}
+            if vids[k]["fid"] is None:
+                vids[k].pop("fid"), vids[k].pop("capf")
+        else:
+            del vids[k]
     link = lambda v: _msg_link(v.get("chat"), v.get("mid")) or "(MEDIA APPROVAL)"
     ttl = lambda v: (f"🎬 {html.escape(v['title'])}\n" if v.get("title") else "")
     today = now.astimezone(MYT).date()

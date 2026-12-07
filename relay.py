@@ -1300,6 +1300,7 @@ def _rc_intake(rs, m, base, notify):
                                            "zn_tt": "rc", "zn_yt": "rc"}
     c["ok"] += 1
     react("👍")
+    _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=mid, text=f"✅ Masuk ulangan: nombor {mid}{(' · ' + title) if title else ''}")
 
 
 def _media_to_approval(rs, m, base, notify):

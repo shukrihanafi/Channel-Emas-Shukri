@@ -833,7 +833,7 @@ def _zn_report(rs, notify):
                 notify(f"⚠️ {nm} video {sc['mid']} belum tersiar 30 minit selepas masanya (status: {st or 'tidak diketahui'}). Semak di zernio.com.")
 
 
-RC_CMD = re.compile(r"^(jangan|ulang)\s+(\d+)(?:\s+(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?(?:\s+(?:pukul\s+)?(\d{1,2})(?:[:.](\d{2}))?)?)?\s*$", re.I)
+RC_CMD = re.compile(r"^(jangan|ulang)\s+(?:(?:tt|tiktok)\s+)?(\d+)(?:\s+(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?(?:\s+(?:pukul\s+)?(\d{1,2})(?:[:.](\d{2}))?)?)?\s*$", re.I)
 
 
 def _rc_cmd(rs, m, base, owner):

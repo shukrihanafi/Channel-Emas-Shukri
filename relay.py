@@ -1213,7 +1213,8 @@ def _dash_text(rs, ntesti=0):
 
     for sk in ("zn_sched", "zn_sched_yt"):
         zs = rs.setdefault(sk, {})
-        for k in [k for k, v in zs.items() if datetime.fromisoformat(v["at"]) < now - timedelta(days=1)]:
+        for k in [k for k, v in zs.items()
+                  if datetime.fromisoformat(v["at"]) < now - (timedelta(minutes=15) if v.get("sent") else timedelta(days=1))]:  # sudah siar: hilang dari senarai
             del zs[k]
     zline = lambda v: (lambda t: f"🗓 {t:%d/%m} ({DAYS[t.weekday()]}) {t:%H:%M} · <b>{ttx(v)}</b> · {lk(v)}\n     "
                                  + ("✅ sudah di Zernio" if v.get("sent") else "⏳ bot simpan (hantar 3 hari awal)"))(datetime.fromisoformat(v["at"]).astimezone(MYT))

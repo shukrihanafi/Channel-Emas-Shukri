@@ -29,11 +29,11 @@ tok = os.getenv("TELEGRAM_BOT_TOKEN")
 base = f"https://api.telegram.org/bot{tok}"
 fid = st["vids"]["136"]["fid"]
 path = relay._fetch_file(base, tok, fid)
-info = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-                       "stream=codec_name,width,height,r_frame_rate,start_time,duration:format=start_time,duration",
-                       "-of", "json", path], capture_output=True, text=True).stdout
-open("debug/probe.json", "w").write(info)
+import imageio_ffmpeg
+FF = imageio_ffmpeg.get_ffmpeg_exe()
+info = subprocess.run([FF, "-i", path], capture_output=True, text=True).stderr
+open("debug/probe.txt", "w").write(info[-1500:])
 for t in ("0", "0.1", "0.5"):
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", t, "-i", path, "-frames:v", "1", "-vf", "scale=360:-1",
+    subprocess.run([FF, "-y", "-loglevel", "error", "-ss", t, "-i", path, "-frames:v", "1", "-vf", "scale=360:-1",
                     "-q:v", "5", f"debug/f_{t}.jpg"])
 print("klar")

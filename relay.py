@@ -757,9 +757,13 @@ def _zn_make_recycle(rs, base, owner, rec, at, notify):
     u = set(rs.setdefault("zn_used", []))
     u.add(at[:10])
     rs["zn_used"] = sorted(u)
+    ru = rs.setdefault("rc_used", [])
+    if mid not in ru:
+        ru.append(mid)
     t = datetime.fromisoformat(at)
     notify(f"♻️ Ulang TikTok: video {mid} ({rec.get('title') or ''}) pada {t:%d/%m/%Y} {t:%H:%M}.\n"
-           f"Tukar masa: tt {mid} {t.day}/{t.month} hh:mm · Keluarkan daripada ulangan: jangan {mid}")
+           f"Video ini tak akan diulang lagi sehingga semua video lain sudah diulang.\n"
+           f"Nak tukar masa: tt {mid} {t.day}/{t.month} hh:mm")
     return True
 
 
@@ -795,8 +799,7 @@ def _zn_recycle(rs, base, owner, notify):
     if not fresh:
         return
     rec = random.choice(fresh)
-    if _zn_make_recycle(rs, base, owner, rec, at.isoformat(), notify):
-        rs.setdefault("rc_used", []).append(rec["mid"])
+    _zn_make_recycle(rs, base, owner, rec, at.isoformat(), notify)
 
 
 def _zn_report(rs, notify):

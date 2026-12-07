@@ -1,4 +1,4 @@
-name: Zernio shape
+name: Thumb check
 on:
   workflow_dispatch:
 permissions:
@@ -11,16 +11,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests
-      - name: Baca
+      - run: pip install -r requirements.txt
+      - name: Semak
         env:
-          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
-        run: python zernio_shape.py
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python thumb_check.py
       - name: Simpan
         run: |
           git config user.name channel-bot
           git config user.email bot@users.noreply.github.com
           git add debug
-          git commit -m "zernio shape" || exit 0
+          git commit -m "thumb check" || exit 0
           git pull --rebase -q || true
           git push

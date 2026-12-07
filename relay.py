@@ -596,7 +596,32 @@ def _zn_sync(rs, base, owner, notify):
         notify("🤖 Auto Zernio, masuk giliran:\n" + "\n".join(lines))
 
 
+def _process_zn_upd(rs, notify):
+    """Tukar masa post yang sudah di Zernio (senarai rs['zn_upd'] = [{k, key, at}])."""
+    left = []
+    for u in rs.get("zn_upd") or []:
+        sc = rs.get(ZN_KEYS[u["k"]][0], {}).get(u["key"])
+        if not sc:
+            continue
+        try:
+            zid = sc.get("zid") or zernio.find_post_id("youtube" if u["k"] == "yt" else "tiktok", sc["at"])
+            if not zid:
+                raise RuntimeError("post tidak ditemui di Zernio")
+            zernio.update_time(zid, u["at"])
+            sc["zid"], sc["at"] = zid, u["at"]
+            notify(f"✅ {ZN_KEYS[u['k']][4]} video {sc['mid']} di Zernio ditukar ke {datetime.fromisoformat(u['at']):%d/%m %H:%M}.")
+        except Exception as e:
+            u["n"] = u.get("n", 0) + 1
+            if u["n"] < 3:
+                left.append(u)
+            else:
+                notify(f"⚠️ Tak dapat tukar masa di Zernio: {str(e)[:200]}")
+    rs["zn_upd"] = left
+
+
 def _process_zn(rs, base, token, notify):
+    if rs.get("zn_upd") and zernio.enabled():
+        _process_zn_upd(rs, notify)
     zn = rs.get("zn") or {}
     if not zn or not zernio.enabled():
         return
@@ -699,7 +724,10 @@ ZN_CMD = re.compile(r"^jadual\s+(?:(tiktok|tt|youtube|yt|5|lima|semua)\s+)?(\d+)
 def _zn_cmd(rs, m, base):
     """Taip dalam MEDIA APPROVAL: 'jadual 150 8/12 13:00' (TikTok) atau 'jadual yt 150 8/12 13:00' (YouTube) = tukar tarikh/masa video itu.
     Hanya selagi video masih disimpan bot (belum dihantar ke Zernio)."""
-    mt = ZN_CMD.match((m.get("text") or "").strip())
+    txt = (m.get("text") or "").strip()
+    if re.match(r"^(tiktok|tt|youtube|yt|5|lima|semua)\s+\d+\s+\d{1,2}/\d", txt, re.I):
+        txt = "jadual " + txt  # boleh taip terus: tt 134 7/12 15:00
+    mt = ZN_CMD.match(txt)
     if not mt:
         return False
     chat = m["chat"]["id"]
@@ -716,7 +744,7 @@ def _zn_cmd(rs, m, base):
         if not yy and at < now:
             at = at.replace(year=year + 1)
     except ValueError:
-        reply("⚠️ Tarikh/masa tak sah. Contoh: jadual 150 8/12 13:00")
+        reply("⚠️ Tarikh/masa tak sah. Contoh: tt 150 8/12 13:00")
         return True
     if plc in ("5", "lima", "semua"):  # tukar masa siaran 5 platform (selagi masih jadual dalam bot)
         key5 = f"a{mid}"
@@ -1226,15 +1254,15 @@ def _dash_text(rs, ntesti=0):
         L += hdr("1️⃣ 📣 TIKTOK POST") + ["#TikTok_Belum", ""] + lst(tk, 2, cap, "Tiada video TikTok dalam senarai.")
         L += hdr("2️⃣ ▶️ YOUTUBE POST") + ["#YouTube_Belum", ""] + lst(yl, 1, cap, "Tiada video YouTube dalam senarai.")
         L += hdr("3️⃣ ⭐️ FB PERSONAL POST") + ["#FB_Belum", ""] + lst(fl, 1, cap, "Tiada video FB Personal dalam senarai.")
-        L += hdr("4️⃣ 🗓 TIKTOK AUTO (Zernio)") + ["Tukar: jadual 150 8/12 13:00", ""] + lst([(0, zline(v)) for v in za], 1, cap, "Tiada jadual TikTok auto.")
-        L += hdr("5️⃣ 🗓 YOUTUBE AUTO (Zernio)") + ["Tukar: jadual yt 150 8/12 13:00", ""] + lst([(0, zline(v)) for v in ya], 1, cap, "Tiada jadual YouTube auto.")
+        L += hdr("4️⃣ 🗓 TIKTOK AUTO (Zernio)") + ["Tukar: tt 150 8/12 13:00", ""] + lst([(0, zline(v)) for v in za], 1, cap, "Tiada jadual TikTok auto.")
+        L += hdr("5️⃣ 🗓 YOUTUBE AUTO (Zernio)") + ["Tukar: yt 150 8/12 13:00", ""] + lst([(0, zline(v)) for v in ya], 1, cap, "Tiada jadual YouTube auto.")
         L += hdr("6️⃣ JUMLAH BELUM POST") + [f"📣 TikTok: {len(tk)}", f"▶️ YouTube: {len(yl)}", f"⭐️ FB Personal: {len(fl)}", "",
                                               "#TikTok_Belum #TikTok_Done", "#YouTube_Belum #YouTube_Done", "#FB_Belum #FB_Done"]
         L += [""] + hdr("7️⃣ ✏️ CARA TUKAR TARIKH / MASA") + [
             "Taip dalam MEDIA APPROVAL (nombor = nombor mesej video, waktu Malaysia):",
-            "• 5 platform: <code>jadual 5 150 30/12 11:15</code>",
-            "• YouTube: <code>jadual yt 150 8/12 13:00</code>",
-            "• TikTok: <code>jadual 150 8/12 13:00</code>",
+            "• 5 platform: <code>5 150 30/12 11:15</code>",
+            "• YouTube: <code>yt 150 8/12 13:00</code>",
+            "• TikTok: <code>tt 150 8/12 13:00</code>",
             "Kalau video sudah di Zernio, bot ubah masa di Zernio terus.",
             "Auto post dan Post sekarang: terus siar ke semua platform termasuk TikTok dan YouTube."]
         return "\n".join(L)

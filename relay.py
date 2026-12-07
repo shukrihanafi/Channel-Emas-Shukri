@@ -655,15 +655,19 @@ def _process_zn(rs, base, token, notify):
                 at = it["plats"][k]["at"]
                 t = datetime.fromisoformat(at)
                 if k == "tt":
-                    cover = zernio.cover_from_video(path)  # kulit = bingkai pertama video
+                    cover = zernio.cover_retry(path)  # kulit = bingkai pertama video
+                    if not cover:  # kulit TikTok tidak boleh ditukar selepas siar: jangan hantar tanpa gambar
+                        raise RuntimeError("gambar thumbnail tak dapat diambil daripada video")
                     resp = zernio.tiktok_schedule(_ZN_ACC[plat], url, it["text"], at, cover_url=cover)
                 else:
                     title = _yt_caption(it.get("title") or "", it["text"])
-                    cover = zernio.cover_from_video(path)  # thumbnail = bingkai pertama video (sama macam TikTok)
+                    cover = zernio.cover_retry(path)  # thumbnail = bingkai pertama video (sama macam TikTok)
                     resp = zernio.youtube_schedule(_ZN_ACC[plat], url, title, it["text"], at, cover_url=cover)
-                if not cover:
-                    notify(f"⚠️ {ZN_KEYS[k][4]} video {it['mid']}: bot tak dapat ambil gambar thumbnail, video disiar dengan gambar biasa.")
                 sc = rs.get(ZN_KEYS[k][0], {}).get(key)
+                if not cover:
+                    notify(f"⚠️ YouTube video {it['mid']}: gambar thumbnail tak dapat diambil. Bot akan cuba tukar sendiri selepas video disiar.")
+                    if sc:
+                        sc["fixthumb"] = True
                 if sc:
                     sc["sent"] = True
                     sc["zid"] = ((resp or {}).get("post") or {}).get("_id") or ""
@@ -889,6 +893,7 @@ def _zn_report(rs, notify):
             if st == "published":
                 url = pl.get("platformPostUrl") or ""
                 sc["rep"] = True
+                sc["rep_at"] = now.isoformat()
                 notify(f"✅ {nm} video {sc['mid']} ({sc.get('title') or ''}) sudah disiar{(chr(10) + url) if url else ''}")
             elif st in ("failed", "error", "cancelled"):
                 sc["rep"] = True
@@ -897,6 +902,36 @@ def _zn_report(rs, notify):
             elif now > at + timedelta(minutes=30):
                 sc["rep"] = True
                 notify(f"⚠️ {nm} video {sc['mid']} belum tersiar 30 minit selepas masanya (status: {st or 'tidak diketahui'}). Semak di zernio.com.")
+
+
+def _zn_fixthumb(rs, base, notify):
+    """YouTube yang dihantar tanpa thumbnail: selepas disiar, bot ambil bingkai pertama video dan tukar thumbnail sendiri (3 percubaan)."""
+    if not zernio.enabled() or not base:
+        return
+    token = base.rsplit("/bot", 1)[-1]
+    now = _now()
+    for key, sc in list(rs.get("zn_sched_yt", {}).items()):
+        if not sc.get("fixthumb") or not sc.get("rep") or not sc.get("zid"):
+            continue
+        last = sc.get("fix_at") or sc.get("rep_at")
+        if last and now < datetime.fromisoformat(last) + timedelta(seconds=(60 if not sc.get("fix_at") else 120)):
+            continue
+        sc["fix_at"] = now.isoformat()
+        try:
+            rec = rs.get("vids", {}).get(str(sc["mid"])) or {}
+            if not rec.get("fid"):
+                raise RuntimeError("video tidak dapat dibaca")
+            cover = zernio.cover_retry(_fetch_file(base, token, rec["fid"]))
+            if not cover:
+                raise RuntimeError("gambar thumbnail tak dapat diambil")
+            zernio.set_youtube_thumbnail(sc["zid"], cover)
+            sc.pop("fixthumb", None)
+            notify(f"🖼 Thumbnail YouTube video {sc['mid']} ditukar sendiri oleh bot.")
+        except Exception as e:
+            sc["fixn"] = sc.get("fixn", 0) + 1
+            if sc["fixn"] >= 3:
+                sc.pop("fixthumb", None)
+                notify(f"⚠️ YouTube video {sc['mid']}: bot gagal tukar thumbnail ({str(e)[:150]}). Beritahu Claude nombor video ini.")
 
 
 RC_CMD = re.compile(r"^(jangan|ulang)\s+(?:(?:tt|tiktok)\s+)?(\d+)(?:\s+(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?(?:\s+(?:pukul\s+)?(\d{1,2})(?:[:.](\d{2}))?)?)?\s*$", re.I)
@@ -1475,7 +1510,7 @@ def _dash_text(rs, ntesti=0):
     for sk in ("zn_sched", "zn_sched_yt"):
         zs = rs.setdefault(sk, {})
         for k in [k for k, v in zs.items()
-                  if datetime.fromisoformat(v["at"]) < now - ((timedelta(minutes=15) if v.get("rep") else timedelta(minutes=60)) if v.get("sent") else timedelta(days=1))]:  # sudah siar: hilang dari senarai
+                  if not v.get("fixthumb") and datetime.fromisoformat(v["at"]) < now - ((timedelta(minutes=15) if v.get("rep") else timedelta(minutes=60)) if v.get("sent") else timedelta(days=1))]:  # sudah siar: hilang dari senarai
             del zs[k]
     ztt = lambda v: html.escape(v.get("title") or (vids.get(str(v.get("mid"))) or {}).get("title") or "Video (tiada tajuk)")
     zline = lambda v: (lambda t: ("♻️ " if v.get("rc") else "") + f"🗓 {t:%d/%m} ({DAYS[t.weekday()]}) {t:%H:%M} · <b>{ztt(v)}</b> · {lk(v)}\n     "
@@ -2055,7 +2090,7 @@ def run(st, notify=print, poll=0):
         return done  # kerja kemas-kini berat cukup setiap 20 saat (pin sudah disegerakkan selepas klik)
     rs["maint_at"] = _now().isoformat()
     try:  # kerja kemas-kini diletak selepas butang dijawab supaya klik tidak menunggu
-        for fn in (_auto_schedule, lambda a, b, c, d: _zn_compact(a, d), _zn_sync, _zn_recycle, lambda a, b, c, d: _zn_report(a, d)):  # video baharu terus dijadual; masuk giliran Zernio
+        for fn in (_auto_schedule, lambda a, b, c, d: _zn_compact(a, d), _zn_sync, _zn_recycle, lambda a, b, c, d: _zn_report(a, d), lambda a, b, c, d: _zn_fixthumb(a, b, d)):  # video baharu terus dijadual; masuk giliran Zernio
             try:
                 fn(rs, base, owner, notify)
             except Exception as e:

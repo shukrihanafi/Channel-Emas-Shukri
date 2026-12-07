@@ -165,3 +165,14 @@ def set_youtube_thumbnail(post_id, thumb_url):
     if r.status_code >= 400:
         raise RuntimeError(f"Zernio thumbnail {r.status_code}: {_err(r)}")
     return r.json()
+
+
+def cover_retry(path, n=3):
+    """cover_from_video dengan beberapa percubaan (rangkaian / ffmpeg kadang-kadang gagal sekali)."""
+    import time
+    for i in range(n):
+        c = cover_from_video(path)
+        if c:
+            return c
+        time.sleep(3)
+    return None

@@ -176,3 +176,20 @@ def cover_retry(path, n=3):
             return c
         time.sleep(3)
     return None
+
+
+def has_thumbnail(path):
+    """Bingkai pertama video ialah papan thumbnail merah Shukri? True / False; None jika tak dapat semak (jangan sekat video)."""
+    import subprocess
+    try:
+        import imageio_ffmpeg
+        from PIL import Image
+        jpg = path + ".f0.jpg"
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-ss", "0", "-i", path, "-frames:v", "1",
+                        "-vf", "scale=216:-1", "-q:v", "4", jpg], check=True, timeout=60)
+        px = list(Image.open(jpg).convert("RGB").resize((24, 40)).getdata())
+        r, g, b = (sum(p[i] for p in px) / len(px) for i in range(3))
+        return bool(r > 70 and r > 1.7 * g and r > 1.7 * b)
+    except Exception as e:
+        print("Semak thumbnail gagal:", e)
+        return None

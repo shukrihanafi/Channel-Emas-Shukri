@@ -1421,14 +1421,22 @@ def _dash_text(rs, ntesti=0):
 
     def part2(cap):
         L = ["<b>STATUS POST MANUAL</b>", "<i>TikTok · YouTube · FB Personal (belum DonePost)</i>", ""]
-        L += hdr("1️⃣ 📣 TIKTOK POST") + ["#TikTok_Belum", ""] + lst(tk, 2, cap, "Tiada video TikTok dalam senarai.")
-        L += hdr("2️⃣ ▶️ YOUTUBE POST") + ["#YouTube_Belum", ""] + lst(yl, 1, cap, "Tiada video YouTube dalam senarai.")
+        zm = {str(v.get("mid")) for v in za}
+        ym = {str(v.get("mid")) for v in ya}
+        tk2 = [x for x in tk if str(x[1]) not in zm]
+        yl2 = [x for x in yl if str(x[0]) not in ym]
+        L += hdr("1️⃣ 📣 TIKTOK") + ["Auto (Zernio) · tukar: tt 150 8/12 13:00", ""] \
+            + (lst([(0, zline(v)) for v in za], 1, cap, "") if za else []) \
+            + (["Belum dalam jadual (#TikTok_Belum):"] + lst(tk2, 2, cap, "") if tk2 else []) \
+            + ([] if (za or tk2) else ["Tiada video TikTok dalam senarai.", ""])
+        L += hdr("2️⃣ ▶️ YOUTUBE") + ["Auto (Zernio) · tukar: yt 150 8/12 13:00", ""] \
+            + (lst([(0, zline(v)) for v in ya], 1, cap, "") if ya else []) \
+            + (["Belum dalam jadual (#YouTube_Belum):"] + lst(yl2, 1, cap, "") if yl2 else []) \
+            + ([] if (ya or yl2) else ["Tiada video YouTube dalam senarai.", ""])
         L += hdr("3️⃣ ⭐️ FB PERSONAL POST") + ["#FB_Belum", ""] + lst(fl, 1, cap, "Tiada video FB Personal dalam senarai.")
-        L += hdr("4️⃣ 🗓 TIKTOK AUTO (Zernio)") + ["Tukar: tt 150 8/12 13:00", ""] + lst([(0, zline(v)) for v in za], 1, cap, "Tiada jadual TikTok auto.")
-        L += hdr("5️⃣ 🗓 YOUTUBE AUTO (Zernio)") + ["Tukar: yt 150 8/12 13:00", ""] + lst([(0, zline(v)) for v in ya], 1, cap, "Tiada jadual YouTube auto.")
-        L += hdr("6️⃣ JUMLAH BELUM POST") + [f"📣 TikTok: {len(tk)}", f"▶️ YouTube: {len(yl)}", f"⭐️ FB Personal: {len(fl)}", "",
-                                              "#TikTok_Belum #TikTok_Done", "#YouTube_Belum #YouTube_Done", "#FB_Belum #FB_Done"]
-        L += [""] + hdr("7️⃣ ✏️ CARA TUKAR TARIKH / MASA") + [
+        L += hdr("4️⃣ JUMLAH") + [f"📣 TikTok: {len(za)} dalam jadual auto, {len(tk2)} belum", f"▶️ YouTube: {len(ya)} dalam jadual auto, {len(yl2)} belum", f"⭐️ FB Personal: {len(fl)} belum", "",
+                                  "#TikTok_Belum #TikTok_Done", "#YouTube_Belum #YouTube_Done", "#FB_Belum #FB_Done"]
+        L += [""] + hdr("5️⃣ ✏️ CARA TUKAR TARIKH / MASA") + [
             "Taip dalam MEDIA APPROVAL (nombor = nombor mesej video, waktu Malaysia):",
             "• 5 platform: <code>5 150 30/12 11:15</code>",
             "• YouTube: <code>yt 150 8/12 13:00</code>",

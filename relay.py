@@ -969,6 +969,19 @@ RC_CMD = re.compile(r"^(jangan|ulang)\s+(?:(?:tt|tiktok)\s+)?(\d+)(?:\s+(\d{1,2}
 def _rc_cmd(rs, m, base, owner):
     """'jangan 150' = keluarkan video daripada ulangan; 'ulang 150' = masukkan semula; 'ulang 150 8/12 13:00' = ulang di TikTok pada masa itu."""
     txt = (m.get("text") or "").strip()
+    md = re.match(r"(?i)^#?ulang\s+(mula|siap)\s*$", txt)
+    if md:
+        chat = m["chat"]["id"]
+        _tg(base, "deleteMessage", chat_id=chat, message_id=m["message_id"])
+        if md.group(1).lower() == "mula":
+            rs["rc_mode"] = True
+            rs["rc_cnt"] = {"ok": 0, "skip": 0, "big": 0}
+            _tg(base, "sendMessage", chat_id=chat, text="♻️ Mod ULANGAN hidup. Hantar semua video lama di sini (tak perlu caption). Bila siap, taip: ulang siap")
+        else:
+            c = rs.pop("rc_cnt", {"ok": 0, "skip": 0, "big": 0})
+            rs["rc_mode"] = False
+            _tg(base, "sendMessage", chat_id=chat, text=f"✅ Mod ULANGAN tutup. Masuk ulangan TikTok: {c['ok']} video. Dilangkau (tiada thumbnail): {c['skip']}. Terlalu besar: {c['big']}. Bot guna video ini bila TikTok tiada video baru.")
+        return True
     txt = re.sub(r"(\d/\d{1,2}(?:/\d{2,4})?\s+(?:pukul\s+)?)(\d{1,2})(\d{2})\s*$", r"\1\2:\3", txt)
     mt = RC_CMD.match(txt)
     if not mt:
@@ -1166,6 +1179,83 @@ def _video_to_approval(rs, m, base, notify):
         pass
     if resp is None or resp.status_code >= 300:
         notify(f"⚠️ Gagal sediakan butang kelulusan untuk video dalam kumpulan: {(resp.text[:200] if resp is not None else 'tiada jawapan')}")
+
+
+def _simple_caption(title):
+    """Caption ringkas untuk video lama (tiada caption) berdasarkan tajuk thumbnail: mula 'Amboi...', perenggan pendek, akhir 'shukriee.com'."""
+    t = (title or "").strip()
+    fallback = (f"Amboi... {t.capitalize()}\n\n" if t else "Amboi... ada satu perkara ramai terlepas pandang.\n\n") + "Tengok video ini sampai habis, mungkin ada yang kena dengan kau.\n\nshukriee.com"
+    key = os.getenv("ANTHROPIC_API_KEY")
+    if not key or not t:
+        return fallback
+    try:
+        import news
+        import aiwatch
+        r = requests.post("https://api.anthropic.com/v1/messages", timeout=60,
+                          headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+                          json={"model": news.MODEL, "max_tokens": 250, "messages": [{"role": "user", "content":
+                                "Tulis caption TikTok ringkas dalam bahasa Melayu untuk video tentang menyimpan emas (Public Gold) bertajuk: " + t + "\n"
+                                "Peraturan: mula dengan 'Amboi...' diikuti soalan atau teaser menarik (sedikit FOMO atau sindiran ringan); "
+                                "2 atau 3 perenggan pendek dipisahkan baris kosong; jangan reka fakta, harga atau janji untung; "
+                                "baris terakhir 'shukriee.com' sahaja. Balas caption sahaja."}]})
+        aiwatch.check(r, "caption ulangan")
+        r.raise_for_status()
+        c = "".join(b.get("text", "") for b in r.json().get("content", []) if b.get("type") == "text").strip()
+        if not c.startswith("Amboi"):
+            return fallback
+        if not c.rstrip().endswith("shukriee.com"):
+            c = c.rstrip() + "\n\nshukriee.com"
+        return c[:900]
+    except Exception as e:
+        print("Caption ulangan gagal:", e)
+        return fallback
+
+
+def _rc_wanted(rs, m):
+    """Video ini untuk ulangan TikTok? Ya jika mod ulangan hidup, caption ada #ulang, atau album yang captionnya ada #ulang."""
+    gid = m.get("media_group_id")
+    if "#ulang" in (m.get("caption") or "").lower():
+        if gid:
+            rs.setdefault("rc_gids", []).append(gid)
+            rs["rc_gids"] = rs["rc_gids"][-20:]
+        return True
+    return bool(rs.get("rc_mode") or (gid and gid in rs.get("rc_gids", [])))
+
+
+def _rc_intake(rs, m, base, notify):
+    """Video lama (ada thumbnail Shukri, tiada caption) dihantar untuk ULANGAN TikTok sahaja: tiada butang kelulusan, tidak disiar ke 5 platform."""
+    v = _vid_obj(m)
+    chat, mid = m["chat"]["id"], m["message_id"]
+    c = rs.setdefault("rc_cnt", {"ok": 0, "skip": 0, "big": 0})
+    react = lambda e: _tg(base, "setMessageReaction", chat_id=chat, message_id=mid, reaction=json.dumps([{"type": "emoji", "emoji": e}]))
+    if str(mid) in rs.get("vids", {}):
+        return
+    if (v.get("file_size") or 0) > MAX_VIDEO:
+        c["big"] += 1
+        _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=mid, text="⚠️ Video ini lebih 20 MB, bot tak boleh baca. Hantar semula sebagai VIDEO (bukan Fail) atau kecilkan dahulu.")
+        return
+    token = base.rsplit("/bot", 1)[-1]
+    path = _fetch_file(base, token, v["file_id"])
+    if zernio.has_thumbnail(path) is False:
+        c["skip"] += 1
+        react("👎")
+        _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=mid, text="⏭ Dilangkau: tiada thumbnail kau di bingkai pertama video ini, jadi tidak masuk ulangan.")
+        return
+    title = ""
+    try:
+        jpg = zernio.frame0_jpg(path)
+        title = _read_title(jpg) if jpg else ""
+    except Exception as e:
+        print("Baca tajuk ulangan gagal:", e)
+    cap = (m.get("caption") or "").strip()
+    cap = re.sub(r"(?i)#ulang\w*", "", cap).strip()
+    cap = cap if cap.startswith("Amboi") else _simple_caption(title)
+    rs.setdefault("vids", {})[str(mid)] = {"chat": chat, "mid": mid, "type": "Video", "status": "Ulang", "title": title, "title_v": 4,
+                                           "fid": v["file_id"], "capf": cap, "fsize": v.get("file_size") or 0, "delivered": True, "rc_only": True,
+                                           "tt": "Done", "yt": "Done", "fb": "Done", "tt_skip": True, "yt_skip": True, "fb_skip": True,
+                                           "zn_tt": "rc", "zn_yt": "rc"}
+    c["ok"] += 1
+    react("👍")
 
 
 def _media_to_approval(rs, m, base, notify):
@@ -2044,6 +2134,11 @@ def run(st, notify=print, poll=0):
                     ex["rep"] = resp.json()["result"]["message_id"]
                 except Exception:
                     pass
+            elif str(m.get("from", {}).get("id")) == owner and _vid_obj(m) and _rc_wanted(rs, m):
+                try:
+                    _rc_intake(rs, m, base, notify)
+                except Exception as e:
+                    notify(f"⚠️ Gagal masukkan video ke ulangan: {str(e)[:200]}")
             elif str(m.get("from", {}).get("id")) == owner and (_pin_cmd(rs, m, base) or _zn_cmd(rs, m, base) or _rc_cmd(rs, m, base, owner)):
                 pass  # arahan kemas kini pin (cth "buang 150 tiktok")
             elif str(m.get("from", {}).get("id")) == owner:

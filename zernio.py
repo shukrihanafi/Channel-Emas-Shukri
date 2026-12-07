@@ -193,3 +193,17 @@ def has_thumbnail(path):
     except Exception as e:
         print("Semak thumbnail gagal:", e)
         return None
+
+
+def frame0_jpg(path):
+    """Simpan bingkai pertama video sebagai JPEG dan pulangkan laluannya (None jika gagal)."""
+    import subprocess
+    try:
+        import imageio_ffmpeg
+        jpg = path + ".t0.jpg"
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-ss", "0", "-i", path, "-frames:v", "1", "-q:v", "3", jpg],
+                       check=True, timeout=60)
+        return jpg
+    except Exception as e:
+        print("Bingkai pertama gagal:", e)
+        return None

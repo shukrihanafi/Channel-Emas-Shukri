@@ -76,7 +76,8 @@ def tiktok_schedule(account_id, url, caption, when_iso):
         "mediaItems": [{"type": "video", "url": url}],
         "platforms": [{"platform": "tiktok", "accountId": account_id}],
         "tiktokSettings": {"privacy_level": "PUBLIC_TO_EVERYONE", "content_preview_confirmed": True,
-                           "express_consent_given": True, "allow_comment": True, "allow_duet": True, "allow_stitch": True},
+                           "express_consent_given": True, "allow_comment": True, "allow_duet": True, "allow_stitch": True,
+                           "video_cover_timestamp_ms": 100},  # kulit = bingkai 0.1 saat (thumbnail Shukri)
         "scheduledFor": when_iso,
     })
 

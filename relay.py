@@ -588,7 +588,8 @@ def _zn_sync(rs, base, owner, notify):
             rec["zn_" + k], rec[k], rec[ZN_KEYS[k][2]] = True, "Done", True
             rec.setdefault("zn_set", []).append(k)
             t = datetime.fromisoformat(at)
-            parts.append(f"{ZN_KEYS[k][4]} " + ("sekarang" if (rec.get("auto") or pend.get(key, {}).get("auto")) else f"{t:%d/%m}"))
+            tm = t.astimezone(MYT)
+            parts.append(f"{ZN_KEYS[k][4]} " + (f"sekarang ({tm:%H:%M})" if (rec.get("auto") or pend.get(key, {}).get("auto")) else f"{tm:%d/%m/%Y} {tm:%H:%M}"))
         if "yt" in todo:
             _drop_yt_copy(base, rec)
         _refresh_after(rs, base, rec)

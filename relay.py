@@ -652,7 +652,8 @@ def _process_zn(rs, base, token, notify):
                     resp = zernio.tiktok_schedule(_ZN_ACC[plat], url, it["text"], at, cover_url=cover)
                 else:
                     title = _yt_caption(it.get("title") or "", it["text"])
-                    resp = zernio.youtube_schedule(_ZN_ACC[plat], url, title, it["text"], at)
+                    cover = zernio.cover_from_video(path)  # thumbnail = bingkai pertama video (sama macam TikTok)
+                    resp = zernio.youtube_schedule(_ZN_ACC[plat], url, title, it["text"], at, cover_url=cover)
                 sc = rs.get(ZN_KEYS[k][0], {}).get(key)
                 if sc:
                     sc["sent"] = True

@@ -140,3 +140,11 @@ def cover_from_video(path):
     except Exception as e:
         print("Kulit gagal dibuat, guna masa sahaja:", e)
         return None
+
+
+def get_post(post_id):
+    """Keadaan satu post Zernio (status keseluruhan dan setiap platform)."""
+    r = requests.get(f"{BASE}/posts/{post_id}", headers=_h(), timeout=30)
+    if r.status_code >= 400:
+        raise RuntimeError(f"Zernio baca post {r.status_code}: {_err(r)}")
+    return r.json().get("post") or r.json()

@@ -1,6 +1,7 @@
 """Semakan sementara: apa Zernio simpan untuk post TikTok dan bingkai video pada 0 / 0.1 / 0.5 saat."""
 import os, json, subprocess, requests, zernio, relay
 
+os.makedirs("debug", exist_ok=True)
 st = json.load(open("data/state.json"))["relay"]
 out = {}
 for mid in ("136", "134"):

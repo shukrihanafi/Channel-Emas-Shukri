@@ -651,17 +651,23 @@ def _process_zn(rs, base, token, notify):
                 plat = "tiktok" if k == "tt" else "youtube"
                 if plat not in _ZN_ACC:
                     raise RuntimeError(f"akaun {plat} tidak ditemui di Zernio")
-                url = zernio.upload(path)
                 at = it["plats"][k]["at"]
                 t = datetime.fromisoformat(at)
+                cover = zernio.cover_retry(path)  # thumbnail / kulit = bingkai pertama video
+                if not cover and t - _now() > timedelta(hours=2):
+                    # masih jauh dari masa siar: cuba lagi sejam kemudian (tidak dikira gagal), tiada apa-apa yang perlu Shukri buat
+                    it["due"] = (_now() + timedelta(hours=1)).isoformat()
+                    if not it.get("cover_warn"):
+                        it["cover_warn"] = True
+                        notify(f"⚠️ {ZN_KEYS[k][4]} video {it['mid']}: gambar thumbnail belum dapat diambil. Bot cuba semula setiap jam sebelum masa siar.")
+                    continue
+                url = zernio.upload(path)
                 if k == "tt":
-                    cover = zernio.cover_retry(path)  # kulit = bingkai pertama video
                     if not cover:  # kulit TikTok tidak boleh ditukar selepas siar: jangan hantar tanpa gambar
                         raise RuntimeError("gambar thumbnail tak dapat diambil daripada video")
                     resp = zernio.tiktok_schedule(_ZN_ACC[plat], url, it["text"], at, cover_url=cover)
                 else:
                     title = _yt_caption(it.get("title") or "", it["text"])
-                    cover = zernio.cover_retry(path)  # thumbnail = bingkai pertama video (sama macam TikTok)
                     resp = zernio.youtube_schedule(_ZN_ACC[plat], url, title, it["text"], at, cover_url=cover)
                 sc = rs.get(ZN_KEYS[k][0], {}).get(key)
                 if not cover:

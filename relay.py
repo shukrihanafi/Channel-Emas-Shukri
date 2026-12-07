@@ -584,7 +584,7 @@ def _zn_sync(rs, base, owner, notify):
             else:
                 at = pre or _zn_slot(rs, k)
             it["plats"][k] = {"at": at}
-            rs.setdefault(ZN_KEYS[k][0], {})[key] = {"mid": rec["mid"], "chat": rec["chat"], "title": rec.get("title") or "", "at": at, "sent": False}
+            rs.setdefault(ZN_KEYS[k][0], {})[key] = dict({"mid": rec["mid"], "chat": rec["chat"], "title": rec.get("title") or "", "at": at, "sent": False}, **({"fixed": True} if pre else {}))
             rec["zn_" + k], rec[k], rec[ZN_KEYS[k][2]] = True, "Done", True
             rec.setdefault("zn_set", []).append(k)
             tm = datetime.fromisoformat(at).astimezone(MYT)
@@ -612,7 +612,7 @@ def _process_zn_upd(rs, notify):
         if not sc:
             continue
         try:
-            zid = sc.get("zid") or zernio.find_post_id("youtube" if u["k"] == "yt" else "tiktok", sc["at"])
+            zid = sc.get("zid") or zernio.find_post_id("youtube" if u["k"] == "yt" else "tiktok", u.get("old") or sc["at"])
             if not zid:
                 raise RuntimeError("post tidak ditemui di Zernio")
             zernio.update_time(zid, u["at"])
@@ -773,6 +773,52 @@ def _zn_make_recycle(rs, base, owner, rec, at, notify):
            f"Video ini tak akan diulang lagi sehingga semua video lain sudah diulang.\n"
            f"Nak tukar masa: tt {mid} {t.day}/{t.month} hh:mm")
     return True
+
+
+def _zn_compact(rs, notify):
+    """Susunan rapat: video yang sudah disiar / dikeluarkan tidak meninggalkan hari kosong. Video di bawah anjak ke atas,
+    video baharu sentiasa paling akhir (ikut nombor video). Tarikh pilihan Shukri (fixed), ulangan dan masa bukan 13:00 tidak diusik."""
+    if not zernio.enabled():
+        return
+    now = _now().astimezone(MYT)
+    msgs = []
+    for k in ("tt", "yt"):
+        sk, ukey, _, start, nm = ZN_KEYS[k]
+        zs = rs.get(sk, {})
+        waiting = {u["key"] for u in rs.get("zn_upd") or [] if u["k"] == k}
+        mov, occ = [], set()
+        for key, v in zs.items():
+            t = datetime.fromisoformat(v["at"]).astimezone(MYT)
+            if v.get("rc") or v.get("fixed") or (t.hour, t.minute) != (ZN_HOUR, 0) or t < now + timedelta(minutes=30) or key in waiting:
+                occ.add(t.date())
+            else:
+                mov.append((int(v["mid"]), key, v))
+        if not mov:
+            continue
+        mov.sort(key=lambda x: x[0])
+        d = max(start, now.date())
+        moved = []
+        for mid, key, v in mov:
+            while d in occ or datetime(d.year, d.month, d.day, ZN_HOUR, 0, tzinfo=MYT) < now + timedelta(minutes=30):
+                d += timedelta(days=1)
+            new = datetime(d.year, d.month, d.day, ZN_HOUR, 0, tzinfo=MYT).isoformat()
+            old = v["at"]
+            if datetime.fromisoformat(old).astimezone(MYT).date() != d:
+                v["at"] = new
+                z = rs.get("zn", {}).get(key)
+                if z and k in z["plats"]:
+                    z["plats"][k]["at"] = new
+                if v.get("sent"):
+                    rs.setdefault("zn_upd", []).append({"k": k, "key": key, "at": new, "old": old})
+                moved.append(f"{mid} → {d:%d/%m}")
+            d += timedelta(days=1)
+        if moved:
+            keep = {x for x in rs.get(ukey, []) if x < now.date().isoformat()}
+            keep |= {datetime.fromisoformat(v["at"]).astimezone(MYT).date().isoformat() for v in zs.values()}
+            rs[ukey] = sorted(keep)
+            msgs.append(f"🔄 Susunan {nm} dirapatkan (tiada hari kosong, video baru paling akhir):\n" + ", ".join(moved[:10]) + (f" … +{len(moved) - 10} lagi" if len(moved) > 10 else ""))
+    if msgs:
+        notify("\n\n".join(msgs))
 
 
 def _zn_recycle(rs, base, owner, notify):
@@ -959,6 +1005,7 @@ def _zn_cmd(rs, m, base):
         used.add(at.date().isoformat())
         rs[ukey] = sorted(used)
         zs[key]["at"] = iso
+        zs[key]["fixed"] = True  # tarikh pilihan Shukri: susunan automatik tidak mengubahnya
         z = rs.get("zn", {}).get(key)
         if z and k in z["plats"]:
             z["plats"][k]["at"] = iso
@@ -1998,7 +2045,7 @@ def run(st, notify=print, poll=0):
         return done  # kerja kemas-kini berat cukup setiap 20 saat (pin sudah disegerakkan selepas klik)
     rs["maint_at"] = _now().isoformat()
     try:  # kerja kemas-kini diletak selepas butang dijawab supaya klik tidak menunggu
-        for fn in (_auto_schedule, _zn_sync, _zn_recycle, lambda a, b, c, d: _zn_report(a, d)):  # video baharu terus dijadual; masuk giliran Zernio
+        for fn in (_auto_schedule, lambda a, b, c, d: _zn_compact(a, d), _zn_sync, _zn_recycle, lambda a, b, c, d: _zn_report(a, d)):  # video baharu terus dijadual; masuk giliran Zernio
             try:
                 fn(rs, base, owner, notify)
             except Exception as e:

@@ -587,15 +587,21 @@ def _zn_sync(rs, base, owner, notify):
             rs.setdefault(ZN_KEYS[k][0], {})[key] = {"mid": rec["mid"], "chat": rec["chat"], "title": rec.get("title") or "", "at": at, "sent": False}
             rec["zn_" + k], rec[k], rec[ZN_KEYS[k][2]] = True, "Done", True
             rec.setdefault("zn_set", []).append(k)
-            t = datetime.fromisoformat(at)
-            tm = t.astimezone(MYT)
-            parts.append(f"{ZN_KEYS[k][4]} " + (f"sekarang ({tm:%H:%M})" if (rec.get("auto") or pend.get(key, {}).get("auto")) else f"{tm:%d/%m/%Y} {tm:%H:%M}"))
+            tm = datetime.fromisoformat(at).astimezone(MYT)
+            auto_now = bool(rec.get("auto") or pend.get(key, {}).get("auto"))
+            if auto_now:
+                st_txt = f"terus siar sekarang ({tm:%H:%M})"
+            else:
+                snd = tm - ZN_LEAD
+                st_txt = (f"{tm:%d/%m/%Y} {tm:%H:%M} · ✅ dihantar ke Zernio" if _now().astimezone(MYT) >= snd
+                          else f"{tm:%d/%m/%Y} {tm:%H:%M} · ⏳ bot simpan, hantar ke Zernio {snd:%d/%m}")
+            parts.append(f"{'📣' if k == 'tt' else '▶️'} {ZN_KEYS[k][4]}: {st_txt}")
         if "yt" in todo:
             _drop_yt_copy(base, rec)
         _refresh_after(rs, base, rec)
-        lines.append(f"{rec['mid']}: " + ", ".join(parts))
+        lines.append(f"🤖 Video {rec['mid']}" + (f" ({rec['title']})" if rec.get("title") else "") + " masuk giliran TikTok / YouTube:\n" + "\n".join(parts))
     if lines:
-        notify("🤖 Auto Zernio, masuk giliran:\n" + "\n".join(lines))
+        notify("\n\n".join(lines))
 
 
 def _process_zn_upd(rs, notify):
@@ -661,7 +667,7 @@ def _process_zn(rs, base, token, notify):
                     sc["zid"] = ((resp or {}).get("post") or {}).get("_id") or ""
                 del it["plats"][k]
                 CHECKPOINT()
-                notify(f"✅ {ZN_KEYS[k][4]} video {it['mid']} sudah di jadual Zernio: {t:%d/%m/%Y} {t:%H:%M}.")
+                pass  # laporan masuk giliran sudah beritahu; laporan seterusnya selepas benar-benar disiar
             if not it["plats"]:
                 del zn[key]
         except Exception as e:

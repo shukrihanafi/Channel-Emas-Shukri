@@ -1095,7 +1095,8 @@
         "zn_set": [
           "yt"
         ],
-        "lblfix": true
+        "lblfix": true,
+        "norecycle": true
       },
       "215": {
         "chat": "-1004451110392",

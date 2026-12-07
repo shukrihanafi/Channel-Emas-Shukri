@@ -1380,20 +1380,6 @@
         "tries": 0,
         "due": "2026-12-06T16:55:00.700088+00:00"
       },
-      "a213": {
-        "chat": -1004451110392,
-        "mid": 213,
-        "text": "Amboi...\n\nEmas apa boleh keluar dari akaun GAP?\nTengok video ringkas ini ok.\n\nshukriee.com",
-        "file_id": "BAACAgUAAyEGAAMBCU6N-AAD1WsUtwsfGMcTVZiRGS_jhHaBRv7nAAIvKQACY4qgVG_6ZqN1Ifk8PQQ",
-        "title": "Keluarkan Emas Melalui GAP",
-        "plats": {
-          "yt": {
-            "at": "2026-12-20T13:00:00+08:00"
-          }
-        },
-        "tries": 0,
-        "due": "2026-12-06T16:56:02.965316+00:00"
-      },
       "a217": {
         "chat": "-1004451110392",
         "mid": 217,
@@ -1437,7 +1423,6 @@
       "2026-12-17",
       "2026-12-18",
       "2026-12-19",
-      "2026-12-20",
       "2026-12-21",
       "2026-12-22"
     ],
@@ -1526,13 +1511,6 @@
         "chat": "-1004451110392",
         "title": "DINAR TERBARU PUBLIC GOLD",
         "at": "2026-12-19T13:00:00+08:00",
-        "sent": false
-      },
-      "a213": {
-        "mid": 213,
-        "chat": -1004451110392,
-        "title": "Keluarkan Emas Melalui GAP",
-        "at": "2026-12-20T13:00:00+08:00",
         "sent": false
       },
       "a217": {

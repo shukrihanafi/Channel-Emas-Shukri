@@ -176,14 +176,12 @@ def add_music(video, mood, seed, out, music_lufs=-27.0, force=False):
     Tidak menambah jika video sudah ada muzik / tak pasti (kecuali force)."""
     ff = _ff()
     if not has_audio(video):
-        info = "video tiada audio: muzik sahaja"
-        vo = False
-    else:
-        vo = True
-        if not force:
-            hm = has_music(video)
-            if hm is not False:
-                return None, ("video sudah ada muzik" if hm else "tak pasti ada muzik atau tidak")
+        return None, "video tiada audio"
+    vo = True
+    if not force:
+        hm = has_music(video)
+        if hm is not False:
+            return None, ("video sudah ada muzik" if hm else "tak pasti ada muzik atau tidak")
     m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", subprocess.run([ff, "-i", video], capture_output=True, text=True).stderr)
     dur = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
     tmp = out + ".tmp"

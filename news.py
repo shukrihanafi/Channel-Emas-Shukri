@@ -163,10 +163,19 @@ def fetch_article(url):
     body = re.sub(r"(?is)<(script|style|nav|header|footer).*?</\1>", " ", page)
     paras = [html.unescape(re.sub(r"<[^>]+>", " ", p)).strip() for p in re.findall(r"(?is)<p[^>]*>(.*?)</p>", body)]
     paras = [re.sub(r"\s+", " ", re.sub(r"\$\{[^}]*\}", " ", p)).strip() for p in paras]
-    paras = [p for p in paras if len(p) > 60]
+    paras = [p for p in paras if len(p) > 60 and not BOILER.search(p)]
     return {"url": url, "title": _meta(page, "og:title") or "", "desc": _meta(page, "og:description"),
             "date": _meta(page, "article:published_time"), "text": "\n".join(paras)[:12000],
             "image": _meta(page, "og:image"), "site": _meta(page, "og:site_name"), "paras": paras[:4]}
+
+
+BOILER = re.compile(r"providing gold investors|since 19\d\d|all rights reserved|subscribe to|sign up for|cookie|privacy policy|copyright", re.I)
+MIN_TEXT = 400  # kurang daripada ini = bukan artikel sebenar (halaman kosong / berbayar / hanya tajuk)
+REFUSE = re.compile(r"teks yang diberi|tidak dapat meringkas|tidak dapat merumus|tiada (?:sebab|maklumat|kandungan|artikel)|tidak mencukupi|ayat pengenalan laman|artikel (?:ini )?tidak|tidak ada kandungan|tidak disertakan", re.I)
+
+
+class NotEnough(Exception):
+    """Artikel tiada isi sebenar (hanya tajuk / halaman kosong / berbayar): jangan siar."""
 
 
 class ApiKeyError(Exception):
@@ -191,7 +200,9 @@ def summarise(a):
         'Struktur: (a) hook atau persoalan menarik; (b) fakta utama daripada berita; (c) pandangan atau kesan berkaitan simpanan emas; '
         '(d) akhiri dengan satu soalan untuk menggalakkan perbincangan. Elakkan ayat terlalu formal dan terlalu menjual. '
         'Maksimum satu emoji jika benar-benar sesuai; tiada hashtag berlebihan (maksimum satu). Tiada pautan.\n\n'
-        f"TAJUK ASAL: {a['title']}\nARTIKEL:\n{a['text'] or a['desc']}"
+        'PENTING: jika artikel di bawah TIADA isi berita sebenar (hanya tajuk, tagline laman, halaman kosong atau berbayar) sehingga anda tidak dapat meringkaskan isinya, '
+        'balas JSON ini sahaja: {"tidak_cukup": true}. Jangan sekali-kali menulis ringkasan yang menyatakan teks tidak mencukupi.\n\n'
+        f"TAJUK ASAL: {a['title']}\nARTIKEL:\n{a['text']}"
     )
     r = requests.post("https://api.anthropic.com/v1/messages", timeout=90,
                       headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
@@ -210,6 +221,10 @@ def summarise(a):
     except ValueError:
         print("JSON AI rosak: %r" % txt[:300])
         raise
+    if j.get("tidak_cukup") or not j.get("tajuk") or not j.get("ringkasan"):
+        raise NotEnough("AI: artikel tiada isi")
+    if REFUSE.search(j["ringkasan"]) or REFUSE.search(j.get("threads") or ""):
+        raise NotEnough("ringkasan menyatakan teks tidak cukup")
     a["threads"] = (j.get("threads") or "").strip()
     return j["tajuk"].strip().upper(), j["ringkasan"].strip()
 
@@ -333,6 +348,11 @@ def run(st, send, dt, out="out", notify=print):
                 print(f"Calon {name} dilangkau (berita jenayah): {a['title'][:80]}")
                 n["posted"].append(url)  # jangan pilih lagi
                 continue
+            if len(a["text"]) < MIN_TEXT:
+                print(f"Calon {name} dilangkau (tiada isi artikel, {len(a['text'])} aksara): {a['title'][:80]}")
+                if not forced:
+                    n["posted"].append(url)
+                continue
             res = summarise(a)
             if res is None:
                 if not test:
@@ -352,6 +372,11 @@ def run(st, send, dt, out="out", notify=print):
             except Exception:
                 pass
             img = screenshot(url, f"{out}/berita.png", a["title"], a, src_name)
+        except NotEnough as e:  # artikel kosong: langkau, jangan siar, cuba calon lain
+            print(f"Calon {name} dilangkau (isi tidak cukup): {e}")
+            if not forced:
+                n["posted"].append(url)
+            continue
         except ApiKeyError as e:  # bukan salah sumber: jangan cuba calon lain, beritahu pemilik
             print(f"Kunci API Anthropic bermasalah: {e}")
             notify("⚠️ Kunci API Anthropic bermasalah, berita BM hari ini tidak dihantar. "

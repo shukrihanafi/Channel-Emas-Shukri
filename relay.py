@@ -1676,9 +1676,13 @@ def _media_to_approval(rs, m, base, notify):
         notify(f"⚠️ Gagal sediakan butang kelulusan untuk {typ} dalam kumpulan: {(resp.text[:200] if resp is not None else 'tiada jawapan')}")
 
 
+_LMAP = {}
+
+
 def _msg_link(chat, mid):
     """Pautan terus ke mesej di kumpulan peribadi (hanya ada untuk supergroup, id bermula -100)."""
     s = str(chat)
+    mid = _LMAP.get(str(mid), mid)
     return f"https://t.me/c/{s[4:]}/{mid}" if s.startswith("-100") and mid else None
 
 
@@ -2419,6 +2423,19 @@ def _sync_schedule(rs, base, owner, st=None):
                 _tg(base, "unpinChatMessage", chat_id=chat, message_id=d["mid"])
                 _tg(base, "deleteMessage", chat_id=chat, message_id=d["mid"])
             rs[key] = {}
+    n = 0  # satu kali: salin video lama ke chat supaya pautan nombor boleh lompat (maks 6 sekali jalan)
+    for k, v in sorted((rs.get("vids") or {}).items(), key=lambda z: int(z[0])):
+        if n >= 6 or int(k) > 300 or v.get("lmid") or v.get("rc_arch") or str(v.get("chat")) != str(chat) or not v.get("mid"):
+            continue
+        r = _tg(base, "copyMessage", chat_id=chat, from_chat_id=v["chat"], message_id=v["mid"], disable_notification="true")
+        try:
+            v["lmid"] = r.json()["result"]["message_id"]
+        except Exception:
+            break
+        n += 1
+        __import__("time").sleep(1.5)
+    _LMAP.clear()
+    _LMAP.update({str(v["mid"]): v["lmid"] for v in (rs.get("vids") or {}).values() if v.get("lmid") and v.get("mid")})
     _dash_text(rs, len(((st or {}).get("testi") or {}).get("extra") or {}))  # kemas kini rekod (arkib, bersih jadual) dan senarai untuk pin
     dp = rs.get("diag_probe")
     if dp and dp.get("mid"):  # padam mesej ujian pautan selepas 25 minit

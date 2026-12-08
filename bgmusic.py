@@ -268,16 +268,16 @@ def has_audio(path):
     return "Audio:" in r
 
 
-def add_music(video, mood, seed, out, music_lufs=-31.0, force=False):
+def add_music(video, mood, seed, out, music_lufs=-31.0, force=False, uncertain_add=False):
     """Campur muzik di bawah suara video; strim video disalin (tiada kehilangan kualiti). Pulangkan (laluan, mesej).
-    Tidak menambah jika video sudah ada muzik / tak pasti (kecuali force)."""
+    Semak dulu: sudah ada muzik = tidak ditambah. Tak pasti = tidak ditambah (kecuali uncertain_add). force = tambah tanpa semak."""
     ff = _ff()
     if not has_audio(video):
         return None, "video tiada audio"
     vo = True
     if not force:
         hm = has_music(video)
-        if hm is not False:
+        if hm is True or (hm is None and not uncertain_add):
             return None, ("video sudah ada muzik" if hm else "tak pasti ada muzik atau tidak")
     m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", subprocess.run([ff, "-i", video], capture_output=True, text=True).stderr)
     dur = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))

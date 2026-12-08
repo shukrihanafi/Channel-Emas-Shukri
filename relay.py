@@ -673,7 +673,7 @@ def _rc_music(rs, rec, path, notify, force=False):
         if mid not in moods:
             moods[mid] = bgmusic.pick_mood(rec.get("title"), avoid=rs.get("bgm_last"), seed=int(mid))
             rs["bgm_last"] = moods[mid]
-        out, msg = bgmusic.add_music(path, moods[mid], int(mid), path + ".m.mp4", force=True)
+        out, msg = bgmusic.add_music(path, moods[mid], int(mid), path + ".m.mp4", force=bool(rec.get("bgm_paksa")), uncertain_add=True)
         print(f"Muzik video {mid}: {msg}")
         if out:
             return out, moods[mid], msg
@@ -1041,7 +1041,7 @@ def _rc_cmd(rs, m, base, owner):
             if mood:
                 _tg_push(base, chat, f"🎵 Contoh video {mc.group(1)} dengan muzik ({mood}).\nBegini bot hantar ke TikTok bila video ini diulang. Tak suka muzik ini: ulang muzik {mc.group(1)} (tukar mood).", out, video=True)
             else:
-                reply0(f"⚠️ Muzik tidak ditambah: {msg}.")
+                reply0(f"⚠️ Muzik tidak ditambah: {msg}. Kalau video ini sebenarnya TIADA muzik, taip: ulang paksa muzik {mc.group(1)}")
         except Exception as e:
             print("Contoh muzik gagal:", e)
             reply0("⚠️ Contoh muzik gagal, cuba lagi.")
@@ -1059,6 +1059,15 @@ def _rc_cmd(rs, m, base, owner):
             rs["bgm_force"] = (rs.get("bgm_force", []) + [f"a{nm}"])[-40:]
         _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"],
             text=f"📤 Video {ms.group(1)} dihantar semula dengan butang. Tekan Schedule atau Post sekarang untuk siar ke 5 platform + TikTok + YouTube. Muzik latar ditambah sendiri sebelum siar (jika video belum ada muzik). Video ini kekal dalam senarai ulangan.")
+        return True
+    mp = re.match(r"(?i)^#?ulang\s+paksa\s+muzik\s+(\d+)\s*$", txt)
+    if mp:
+        rec = rs.get("vids", {}).get(mp.group(1))
+        ok = bool(rec and rec.get("rc_only"))
+        if ok:
+            rec["bgm_paksa"] = True
+        _tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"],
+            text=(f"✅ Video {mp.group(1)}: muzik akan ditambah walaupun bot rasa video ini sudah ada muzik. Taip: ulang contoh {mp.group(1)}" if ok else "⚠️ Hanya untuk video lama tambahan (🆕). Taip: ulang senarai"))
         return True
     mu = re.match(r"(?i)^#?ulang\s+muzik\s+(\d+)\s*$", txt)
     if mu:

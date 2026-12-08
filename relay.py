@@ -1148,7 +1148,6 @@ BANTUAN = "\n".join([
     "• TikTok: " + C("tt 150 8/12 13:00"),
     "• YouTube: " + C("yt 150 8/12 13:00"),
     "Kalau video sudah di Zernio, bot ubah masa terus di sana.",
-    "• Nak tengok videonya (kalau pautan nombor tak lompat): " + C("tengok 150"),
     "",
     "━━━━━━━━━━━━━━",
     "<b>📌 EDIT SENARAI PIN</b>",
@@ -1190,8 +1189,8 @@ BANTUAN_BTN = [("🕐 5 platform", "5 150 30/12 11:15"), ("🕐 TikTok", "tt 150
                ("♻️ Senarai", "ulang senarai"), ("♻️ Mula", "ulang mula"), ("♻️ Siap", "ulang siap"),
                ("♻️ Buang", "ulang buang 281"), ("♻️ Masuk semula", "ulang 281"), ("♻️ Ikut masa", "ulang 281 8/12 13:00"),
                ("♻️ Keluarkan", "jangan 281"), ("♻️ Betul tajuk", "ulang tajuk 366 TAJUK BARU"), ("♻️ Henti harian", "ulang sosial henti"), ("♻️ Mula harian", "ulang sosial mula"),
-               ("👁 Tengok video", "tengok 150"), ("🎵 Contoh", "ulang contoh 281"), ("🎵 Tukar", "ulang muzik 281"), ("🎵 Tanpa", "ulang tanpa muzik 281"), ("🎵 Paksa", "ulang paksa muzik 281"), ("🎵 Siar semula", "ulang siar 281")]
-_BR = [3, 3, 2, 2, 2, 2, 2, 1, 3, 2]  # bilangan butang setiap baris
+               ("🎵 Contoh", "ulang contoh 281"), ("🎵 Tukar", "ulang muzik 281"), ("🎵 Tanpa", "ulang tanpa muzik 281"), ("🎵 Paksa", "ulang paksa muzik 281"), ("🎵 Siar semula", "ulang siar 281")]
+_BR = [3, 3, 2, 2, 2, 2, 2, 3, 2]  # bilangan butang setiap baris
 def _bantuan_rows():
     out, i = [], 0
     for n in _BR:
@@ -1206,16 +1205,6 @@ def _rc_cmd(rs, m, base, owner):
     txt = (m.get("text") or "").strip()
     if re.match(r"(?i)^#?(ulang\s+)?(bantuan|arahan|help)\s*$", txt):
         _tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=BANTUAN, parse_mode="HTML", reply_markup=BANTUAN_KB)
-        return True
-    mv = re.match(r"(?i)^#?(tengok|lihat)\s+(\d+)\s*$", txt)
-    if mv:  # hantar salinan video itu di sini (jalan walaupun pautan nombor tidak dapat lompat)
-        rec = rs.get("vids", {}).get(mv.group(2))
-        ok = False
-        if rec and rec.get("chat") and rec.get("mid"):
-            r = _tg(base, "copyMessage", chat_id=m["chat"]["id"], from_chat_id=rec["chat"], message_id=rec["mid"], reply_to_message_id=m["message_id"])
-            ok = r is not None and r.status_code < 300
-        if not ok:
-            _tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=f"⚠️ Video {mv.group(2)} tiada dalam senarai atau sudah dipadam.")
         return True
     mr = re.match(r"(?i)^#?ulang\s+sosial\s+(henti|mula)\s*$", txt)
     if mr:
@@ -1687,18 +1676,6 @@ def _media_to_approval(rs, m, base, notify):
         notify(f"⚠️ Gagal sediakan butang kelulusan untuk {typ} dalam kumpulan: {(resp.text[:200] if resp is not None else 'tiada jawapan')}")
 
 
-def _tengok_kb(text):
-    """Butang nombor di bawah pin GILIRAN: tekan, bot hantar video itu di chat (jalan walaupun pautan lompat gagal)."""
-    ids, seen = [], set()
-    for n in re.findall(r'/(\d+)">', text):
-        if n not in seen:
-            seen.add(n); ids.append(n)
-    if not ids:
-        return ""
-    rows = [[{"text": n, "callback_data": f"tv:{n}"} for n in ids[i:i + 6]] for i in range(0, len(ids), 6)]
-    return json.dumps({"inline_keyboard": rows})
-
-
 def _msg_link(chat, mid):
     """Pautan terus ke mesej di kumpulan peribadi (hanya ada untuk supergroup, id bermula -100)."""
     s = str(chat)
@@ -1730,12 +1707,6 @@ def _handle_callback(rs, cb, owner, base, notify):
         if sid:
             _tg(base, "editMessageText", chat_id=chat, message_id=sid, text=tag)
         mark(markup)
-    if data.startswith("tv:"):  # tengok video: hantar salinan ke chat ini
-        rec = rs.get("vids", {}).get(data[3:])
-        r = None
-        if rec and rec.get("chat") and rec.get("mid"):
-            r = _tg(base, "copyMessage", chat_id=chat, from_chat_id=rec["chat"], message_id=rec["mid"])
-        return ans("Video dihantar di bawah." if r is not None and r.status_code < 300 else "Video tidak ditemui.")
     if data == "noop":
         return ans("Sudah diproses.")
     if data == "cx":  # batal jadual (hanya jika belum disiar)
@@ -2344,7 +2315,7 @@ def _ringkas_text(rs):
     L += ["", "<b>Perlu kau buat:</b>"]
     todo = [f"⭐️ FB Personal belum post: {len(_PIN.get('fb', []))}", f"⏳ Menunggu kelulusan: {len(_PIN.get('pend', []))}"]
     L += todo
-    L += ["", f"Video baru dalam giliran: {len(dd)} · Video ulangan sedia: {n7}", "Nak tengok video: tekan nombor di bawah.", "Arahan? taip: bantuan"]
+    L += ["", f"Video baru dalam giliran: {len(dd)} · Video ulangan sedia: {n7}", "Arahan? taip: bantuan"]
     return "\n".join(L)
 
 
@@ -2353,7 +2324,7 @@ def _giliran_text(rs):
     today, due, yt, tt = _pin_nums(rs)
     lk = lambda v: (lambda u: f'<a href="{u}">{v["mid"]}</a>' if u else str(v["mid"]))(_msg_link(v.get("chat"), v.get("mid")))
     sc = _PIN.get("sched", [])
-    L = [f"<b>📋 GILIRAN POSTING 5 PLATFORM ({len(sc)})</b>", f"<i>{P5}</i>", "<i>Nak tengok video: tekan nombor di bawah mesej ini.</i>", ""]
+    L = [f"<b>📋 GILIRAN POSTING 5 PLATFORM ({len(sc)})</b>", f"<i>{P5}</i>", ""]
     for v in sc:
         t, typ, ti = _vline(v)
         L.append(f"{t:%d/%m %H:%M} · {ti} · {lk(v)}")
@@ -2449,11 +2420,24 @@ def _sync_schedule(rs, base, owner, st=None):
                 _tg(base, "deleteMessage", chat_id=chat, message_id=d["mid"])
             rs[key] = {}
     _dash_text(rs, len(((st or {}).get("testi") or {}).get("extra") or {}))  # kemas kini rekod (arkib, bersih jadual) dan senarai untuk pin
+    dp = rs.get("diag_probe")
+    if dp and dp.get("mid"):  # padam mesej ujian pautan selepas 25 minit
+        if (datetime.now(MYT) - datetime.fromisoformat(dp["t"])).total_seconds() > 1500:
+            _tg(base, "deleteMessage", chat_id=chat, message_id=dp["mid"])
+            rs["diag_probe"] = {"done": True}
+    elif not dp and _msg_link(chat, 1):
+        ids = [("Pin RINGKASAN", (rs.get("dash") or {}).get("mid")), ("Video 366", 366), ("Video 271", 271), ("Video 189", 189), ("Video 140", 140), ("Video 132", 132)]
+        lines = [f'{nm}: <a href="{_msg_link(chat, m)}">{m}</a>' for nm, m in ids if m]
+        r = _tg(base, "sendMessage", chat_id=chat, parse_mode="HTML", disable_notification="true",
+                text="🔎 UJI PAUTAN (sementara, hilang sendiri). Tekan satu-satu dan beritahu aku mana yang TAK jalan:\n" + "\n".join(lines))
+        try:
+            rs["diag_probe"] = {"mid": r.json()["result"]["message_id"], "t": datetime.now(MYT).isoformat()}
+        except Exception:
+            rs["diag_probe"] = {"done": True}
     kw = dict(parse_mode="HTML", disable_web_page_preview="true")
     for key, text in (("dash", _ringkas_text(rs)), ("dash2", _giliran_text(rs)), ("dash3", BANTUAN)):
         d = rs.setdefault(key, {})
-        kbj = BANTUAN_KB if key == "dash3" else _tengok_kb(text)
-        text = re.sub(r'<a href="[^"]+">(\d+)</a>', r'\1', text)
+        kbj = BANTUAN_KB if key == "dash3" else ""
         mk = {"reply_markup": kbj} if kbj else {}
         sig = text + kbj
         if d.get("text") == sig and d.get("chat") == chat:

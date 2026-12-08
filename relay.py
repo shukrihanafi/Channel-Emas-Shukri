@@ -2210,8 +2210,9 @@ def _stok_text(rs):
         if tanpa_ulang:
             r.append(f"Cukup sampai: <b>{fm(cukup)}</b> ({max((cukup - today).days + 1, 0)} hari lagi)")
         else:
-            r.append(f"Video baru habis: {fm(baru_habis)}")
-            r.append(f"Cukup sampai: <b>{fm(cukup)}</b> ({max((cukup - today).days + 1, 0)} hari lagi, termasuk video lama diulang)")
+            r.append(f"Video baru: sampai {fm(baru_habis)}")
+            r.append(f"Video ulangan (video lama): {fm(baru_habis + timedelta(days=1))} hingga <b>{fm(cukup)}</b>")
+            r.append(f"Cukup sampai: <b>{fm(cukup)}</b> ({max((cukup - today).days + 1, 0)} hari lagi)")
         return r
     L = ["<b>📆 POSTING CUKUP SAMPAI BILA</b>",
          "<i>Tambah video baru sebelum tarikh 'Cukup sampai', supaya tiada hari kosong. Bila kau tambah video, tarikh anjak ke depan sendiri.</i>", ""]
@@ -2219,7 +2220,7 @@ def _stok_text(rs):
     L += blok("▶️", "YOUTUBE", lastyt, lastyt + timedelta(days=n7)) + [""]
     L += blok("🎵", "TIKTOK", lasttt, lasttt + timedelta(days=ntt)) + ["Auto TikTok bermula " + fm(ZN_START) + ". Sebelum itu kau post sendiri.", ""]
     L += blok("💬", "TELEGRAM · WHATSAPP", last5, last5, tanpa_ulang=True) + ["Tiada video lama diulang di sini.", ""]
-    L += ["Contoh: 'Cukup sampai 28/01' bermakna sampai 28 Jan kau tak perlu risau, bot ada video untuk disiar setiap hari."]
+    L += ["Maksud: selepas video baru habis, hari-hari seterusnya diisi video ulangan (video lama) sehingga tarikh 'Cukup sampai'. Selepas itu video lama mula diulang kali kedua."]
     return "\n".join(L)
 
 

@@ -1014,6 +1014,15 @@ def _zn_fixthumb(rs, base, notify):
 RC_CMD = re.compile(r"^(jangan|ulang)\s+(?:(?:tt|tiktok)\s+)?(\d+)(?:\s+(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?(?:\s+(?:pukul\s+)?(\d{1,2})(?:[:.](\d{2}))?)?)?\s*$", re.I)
 
 
+def _rc_remove(rs, k):
+    """Buang satu video lama tambahan (🆕) daripada senarai ulangan, termasuk jadual ulangan yang belum dihantar ke Zernio."""
+    for zk in [zk for zk, zv in rs.get("zn_sched", {}).items() if str(zv.get("mid")) == str(k) and zv.get("rc") and not zv.get("sent")]:
+        rs["zn_sched"].pop(zk, None)
+        rs.get("zn", {}).pop(zk, None)
+    rs["rc_used"] = [x for x in rs.get("rc_used", []) if str(x) != str(k)]
+    rs["vids"].pop(str(k), None)
+
+
 def _rc_cmd(rs, m, base, owner):
     """'jangan 150' = keluarkan video daripada ulangan; 'ulang 150' = masukkan semula; 'ulang 150 8/12 13:00' = ulang di TikTok pada masa itu."""
     txt = (m.get("text") or "").strip()
@@ -1098,12 +1107,7 @@ def _rc_cmd(rs, m, base, owner):
             reply0("⚠️ Nombor itu tiada dalam senarai video lama. Taip: ulang senarai")
             return True
         for k in gone:
-            for sk in ("zn_sched",):
-                for zk in [zk for zk, zv in rs.get(sk, {}).items() if str(zv.get("mid")) == k and zv.get("rc") and not zv.get("sent")]:
-                    rs[sk].pop(zk, None)
-                    rs.get("zn", {}).pop(zk, None)
-            rs["rc_used"] = [x for x in rs.get("rc_used", []) if str(x) != k]
-            rs["vids"].pop(k, None)
+            _rc_remove(rs, k)
         reply0(f"✅ {len(gone)} video lama dibuang daripada senarai ulangan. Boleh hantar semula (taip: ulang mula). Video asal dalam kumpulan ini, padam sendiri jika perlu.")
         return True
     md = re.match(r"(?i)^#?ulang\s+(mula|siap)\s*$", txt)
@@ -2234,10 +2238,15 @@ def _pin_cmd(rs, m, base):
     plat = " + ".join({"tt": "TikTok", "yt": "YouTube", "fb": "FB"}[k] for k in keys)
     chat, vids, bad = m["chat"]["id"], rs.setdefault("vids", {}), []
     nd = cmd != "belum"
+    removed = []
     for n in nums:
         v = vids.get(n)
         if not v or v.get("type", "Video") != "Video":
             bad.append(n)
+            continue
+        if v.get("rc_only") and nd:  # video lama tambahan (🆕): tiada dalam pin, 'buang' = keluarkan terus daripada senarai ulangan
+            _rc_remove(rs, n)
+            removed.append(n)
             continue
         if "yt" in keys and nd:
             _drop_yt_copy(base, v)
@@ -2255,7 +2264,10 @@ def _pin_cmd(rs, m, base):
             kb = _after_keyboard(rs, v, key) if any(v.get(k) in ("Belum", "Done") for k in ("tt", "yt", "fb")) \
                 else approval_keyboard("main", "video", (), rs, key)
             _tg(base, "editMessageReplyMarkup", chat_id=v["chat"], message_id=v["mid"], reply_markup=json.dumps(kb))
-    good = [n for n in nums if n not in bad]
+    if removed:
+        _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"],
+            text=f"✅ Video {', '.join(removed)} (video lama tambahan) dibuang daripada senarai ulangan. Tak akan diulang lagi. Boleh hantar semula (taip: ulang mula).")
+    good = [n for n in nums if n not in bad and n not in removed]
     if good:
         _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"],
             text=f"✅ Video {', '.join(good)}: {plat} ditanda " + ("sudah siap (keluar daripada senarai)." if nd else "belum siap (masuk semula senarai)."))

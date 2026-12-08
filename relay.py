@@ -2386,6 +2386,22 @@ def _sync_schedule(rs, base, owner, st=None):
                 if any(x in (fm.get("text") or "") for x in marks):
                     _tg(base, "unpinChatMessage", chat_id=chat, message_id=c)
                     _tg(base, "deleteMessage", chat_id=chat, message_id=c)
+    if not rs.get("diag_link3"):  # satu kali: sahkan mesej wujud dengan teruskan (forward) ke bot chat lalu padam serta-merta
+        rs["diag_link3"] = {}
+        for k in ("140", "189", "271", "366"):
+            v = (rs.get("vids") or {}).get(k)
+            if not (v and v.get("mid")):
+                continue
+            __import__("time").sleep(2)
+            r = _tg(base, "forwardMessage", chat_id=owner, from_chat_id=v["chat"], message_id=v["mid"], disable_notification="true")
+            try:
+                j = r.json()
+            except Exception:
+                j = {}
+            res = j.get("result") or {}
+            rs["diag_link3"][k] = [None if r is None else r.status_code, res.get("forward_date"), (j.get("description") or "")[:100], bool(res.get("video")), bool(res.get("caption"))]
+            if res.get("message_id"):
+                _tg(base, "deleteMessage", chat_id=owner, message_id=res["message_id"])
     if not rs.get("diag_link2"):  # satu kali: semak (tanpa kesan nampak) sama ada mesej video yang dipaut memang wujud
         rs["diag_link2"] = {}
         for k in ("132", "140", "142", "189", "271", "366"):

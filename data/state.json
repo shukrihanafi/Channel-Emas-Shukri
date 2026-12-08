@@ -645,7 +645,8 @@
           "yt",
           "tt"
         ],
-        "zn_tt": true
+        "zn_tt": true,
+        "lmid": 409
       },
       "134": {
         "chat": "-1004451110392",
@@ -679,7 +680,8 @@
           "yt",
           "tt"
         ],
-        "zn_tt": true
+        "zn_tt": true,
+        "lmid": 410
       },
       "136": {
         "chat": "-1004451110392",
@@ -711,7 +713,8 @@
         "fid": "BAACAgUAAyEGAAMBCU6N-AADiGsWCH86KUgvPcO8lUiZIY5XdoKRAALUIgAC4froV5CWqd9IPTUxPQQ",
         "capf": "Amboi... masih tunggu harga emas turun lagi? Harga paling rendah tu, siapa yang tahu?\n\nTunggu gaji naik, tunggu duit lebih, akhirnya tak mula-mula juga. Mula ikut kemampuan, kumpul gram demi gram.\n\nEsok belum tentu sama. Jangan sampai menyesal kemudian.\n\nshukriee.com",
         "fsize": 18980215,
-        "zn_tt": true
+        "zn_tt": true,
+        "lmid": 411
       },
       "138": {
         "chat": "-1004451110392",
@@ -734,7 +737,8 @@
         "delivered": true,
         "done_at": "2026-12-08T15:19:51.701447+00:00",
         "fixed": true,
-        "kbrows": true
+        "kbrows": true,
+        "lmid": 412
       },
       "140": {
         "chat": "-1004451110392",
@@ -753,7 +757,8 @@
         "fb": "Belum",
         "rem_sent": true,
         "rep": 1424,
-        "lblfix": true
+        "lblfix": true,
+        "lmid": 413
       },
       "142": {
         "chat": "-1004451110392",
@@ -778,7 +783,8 @@
           "yt",
           "tt"
         ],
-        "zn_tt": true
+        "zn_tt": true,
+        "lmid": 414
       },
       "144": {
         "chat": "-1004451110392",
@@ -801,7 +807,8 @@
         "yt_skip": true,
         "zn_set": [
           "yt"
-        ]
+        ],
+        "lmid": 415
       },
       "146": {
         "chat": "-1004451110392",
@@ -824,7 +831,8 @@
         "yt_skip": true,
         "zn_set": [
           "yt"
-        ]
+        ],
+        "lmid": 416
       },
       "148": {
         "chat": "-1004451110392",
@@ -847,7 +855,8 @@
         "yt_skip": true,
         "zn_set": [
           "yt"
-        ]
+        ],
+        "lmid": 417
       },
       "160": {
         "chat": "-1004451110392",
@@ -879,7 +888,8 @@
         "yt_skip": true,
         "zn_set": [
           "yt"
-        ]
+        ],
+        "lmid": 418
       },
       "179": {
         "chat": "-1004451110392",
@@ -904,7 +914,8 @@
         "yt_skip": true,
         "zn_set": [
           "yt"
-        ]
+        ],
+        "lmid": 419
       },
       "185": {
         "chat": "-1004451110392",
@@ -929,7 +940,8 @@
         "yt_skip": true,
         "zn_set": [
           "yt"
-        ]
+        ],
+        "lmid": 420
       },
       "189": {
         "chat": "-1004451110392",
@@ -954,7 +966,8 @@
         "yt_skip": true,
         "zn_set": [
           "yt"
-        ]
+        ],
+        "lmid": 421
       },
       "193": {
         "chat": "-1004451110392",
@@ -980,7 +993,8 @@
         "zn_set": [
           "yt"
         ],
-        "lblfix": true
+        "lblfix": true,
+        "lmid": 422
       },
       "195": {
         "chat": "-1004451110392",
@@ -1002,7 +1016,8 @@
         "yt": "Done",
         "fb": "Belum",
         "rem_sent": true,
-        "lblfix": true
+        "lblfix": true,
+        "lmid": 423
       },
       "197": {
         "chat": "-1004451110392",
@@ -1023,7 +1038,8 @@
         "yt": "Done",
         "fb": "Belum",
         "rem_sent": true,
-        "lblfix": true
+        "lblfix": true,
+        "lmid": 424
       },
       "205": {
         "chat": "-1004451110392",
@@ -1048,7 +1064,8 @@
         "zn_set": [
           "yt"
         ],
-        "lblfix": true
+        "lblfix": true,
+        "lmid": 425
       },
       "210": {
         "chat": "-1004451110392",
@@ -1069,7 +1086,8 @@
         "yt": "Done",
         "fb": "Belum",
         "rem_sent": true,
-        "lblfix": true
+        "lblfix": true,
+        "lmid": 426
       },
       "213": {
         "chat": -1004451110392,
@@ -1095,7 +1113,8 @@
           "yt"
         ],
         "lblfix": true,
-        "norecycle": true
+        "norecycle": true,
+        "lmid": 427
       },
       "215": {
         "chat": "-1004451110392",
@@ -1116,7 +1135,8 @@
         "yt": "Done",
         "fb": "Belum",
         "rem_sent": true,
-        "lblfix": true
+        "lblfix": true,
+        "lmid": 428
       },
       "217": {
         "chat": "-1004451110392",
@@ -1141,7 +1161,8 @@
         "zn_set": [
           "yt"
         ],
-        "lblfix": true
+        "lblfix": true,
+        "lmid": 429
       },
       "218": {
         "chat": "-1004451110392",
@@ -1186,7 +1207,8 @@
         "zn_set": [
           "yt"
         ],
-        "lblfix": true
+        "lblfix": true,
+        "lmid": 430
       },
       "226": {
         "chat": "-1004451110392",
@@ -1207,7 +1229,8 @@
         "yt": "Done",
         "fb": "Belum",
         "rem_sent": true,
-        "lblfix": true
+        "lblfix": true,
+        "lmid": 431
       },
       "232": {
         "chat": "-1004451110392",
@@ -1231,7 +1254,8 @@
         "yt": "Done",
         "fb": "Belum",
         "rem_sent": true,
-        "lblfix": true
+        "lblfix": true,
+        "lmid": 432
       },
       "251": {
         "chat": "-1004451110392",
@@ -1258,7 +1282,8 @@
         "lblfix": true,
         "title_v": 4,
         "cap": "Amboi... gaji dah ada, tapi simpanan tetap kosong? Masalahnya bukan pada gaji.\n\nRupanya ada cara simpan yang lebih mudah dan boleh mula kecil-kecilan. Tengok sebelum terlepas.\n\nshukriee.com",
-        "title": "KERJA 2 TAHUN TAK ADA SAVING?"
+        "title": "KERJA 2 TAHUN TAK ADA SAVING?",
+        "lmid": 433
       },
       "271": {
         "chat": "-1004451110392",
@@ -1285,7 +1310,8 @@
         "lblfix": true,
         "title_v": 4,
         "cap": "Amboi... emas turun, ramai terus panik. Tapi tahu tak siapa yang diam-diam masih kumpul?\n\nBila harga turun, duit yang sama dapat lebih gram. Nak mula pun tak perlu modal besar. Jangan jadi orang yang tunggu semua orang bercakap baru nak start.\n\nshukriee.com",
-        "title": "EMAS TURUN RAMAI TAKUT?"
+        "title": "EMAS TURUN RAMAI TAKUT?",
+        "lmid": 434
       },
       "317": {
         "chat": -1004451110392,
@@ -1987,16 +2013,16 @@
     "dash": {
       "chat": -1004451110392,
       "mid": 391,
-      "text": "<b>📌 RINGKASAN · Rabu 9/12</b>\n\n<b>Hari ini:</b>\n11:15 → Telegram · WhatsApp · FB · Threads · IG\n      TERLUPA SIMPA · <a href=\"https://t.me/c/4451110392/140\">140</a>\n13:00 → YouTube\n      SEBELUM KENAL EMAS DUIT PERGI MANA · <a href=\"https://t.me/c/4451110392/142\">142</a>\n\n<b>ZERNIO (TikTok · YouTube)</b>\nYouTube: 4 dari 14 sudah masuk Zernio\n  ✅ 09/12 · SEBELUM KENAL EMAS DUI · <a href=\"https://t.me/c/4451110392/142\">142</a>\n  ✅ 10/12 · LELAKI MISKIN?! · <a href=\"https://t.me/c/4451110392/144\">144</a>\n  ✅ 11/12 · SIMPAN EMAS SEKALI JE? · <a href=\"https://t.me/c/4451110392/146\">146</a>\nTikTok: 0 dari 2 sudah masuk Zernio\n  ⏳ 05/01 · KERJA 2 TAHUN TAK ADA · <a href=\"https://t.me/c/4451110392/251\">251</a>\n  ⏳ 06/01 · EMAS TURUN RAMAI TAKUT · <a href=\"https://t.me/c/4451110392/271\">271</a>\n⏳ = bot hantar ke Zernio 3 hari sebelum tarikh\n\n<b>CUKUP SAMPAI</b>\nFacebook · Threads · IG: 28/01 (51 hari)\nYouTube: 21/01 (44 hari)\nTikTok: 25/02 (79 hari)\nTelegram · WhatsApp: 29/12 (21 hari)\n\n<b>Perlu kau buat:</b>\n⭐️ FB Personal belum post: 26\n⏳ Menunggu kelulusan: 0\n\nVideo baru dalam giliran: 21 · Video ulangan sedia: 30\nArahan? taip: bantuan"
+      "text": "<b>📌 RINGKASAN · Rabu 9/12</b>\n\n<b>Hari ini:</b>\n11:15 → Telegram · WhatsApp · FB · Threads · IG\n      TERLUPA SIMPA · <a href=\"https://t.me/c/4451110392/413\">140</a>\n13:00 → YouTube\n      SEBELUM KENAL EMAS DUIT PERGI MANA · <a href=\"https://t.me/c/4451110392/414\">142</a>\n\n<b>ZERNIO (TikTok · YouTube)</b>\nYouTube: 4 dari 14 sudah masuk Zernio\n  ✅ 09/12 · SEBELUM KENAL EMAS DUI · <a href=\"https://t.me/c/4451110392/414\">142</a>\n  ✅ 10/12 · LELAKI MISKIN?! · <a href=\"https://t.me/c/4451110392/415\">144</a>\n  ✅ 11/12 · SIMPAN EMAS SEKALI JE? · <a href=\"https://t.me/c/4451110392/416\">146</a>\nTikTok: 0 dari 2 sudah masuk Zernio\n  ⏳ 05/01 · KERJA 2 TAHUN TAK ADA · <a href=\"https://t.me/c/4451110392/433\">251</a>\n  ⏳ 06/01 · EMAS TURUN RAMAI TAKUT · <a href=\"https://t.me/c/4451110392/434\">271</a>\n⏳ = bot hantar ke Zernio 3 hari sebelum tarikh\n\n<b>CUKUP SAMPAI</b>\nFacebook · Threads · IG: 28/01 (51 hari)\nYouTube: 21/01 (44 hari)\nTikTok: 25/02 (79 hari)\nTelegram · WhatsApp: 29/12 (21 hari)\n\n<b>Perlu kau buat:</b>\n⭐️ FB Personal belum post: 26\n⏳ Menunggu kelulusan: 0\n\nVideo baru dalam giliran: 21 · Video ulangan sedia: 30\nArahan? taip: bantuan"
     },
     "title_try": true,
-    "sweep_at": "2026-12-08T23:08:50.341318+00:00",
+    "sweep_at": "2026-12-08T23:14:00.895675+00:00",
     "dash2": {
       "chat": -1004451110392,
       "mid": 393,
-      "text": "<b>📋 GILIRAN POSTING 5 PLATFORM (21)</b>\n<i>Telegram · WhatsApp · FB · Threads · IG</i>\n\n09/12 11:15 · TERLUPA SIMPA · <a href=\"https://t.me/c/4451110392/140\">140</a>\n10/12 23:15 · SEBELUM KENAL EMAS DUIT PERGI MANA · <a href=\"https://t.me/c/4451110392/142\">142</a>\n11/12 11:15 · LELAKI MISKIN?! · <a href=\"https://t.me/c/4451110392/144\">144</a>\n12/12 23:15 · SIMPAN EMAS SEKALI JE? · <a href=\"https://t.me/c/4451110392/146\">146</a>\n13/12 11:15 · AR-RAHNU TANPA PELAN? BAHAYA! · <a href=\"https://t.me/c/4451110392/148\">148</a>\n14/12 23:15 · DEALER BUKAN SEKADAR PENJUAL · <a href=\"https://t.me/c/4451110392/179\">179</a>\n15/12 11:15 · GAJI NAIK SIMPANAN? · <a href=\"https://t.me/c/4451110392/185\">185</a>\n16/12 23:15 · PESAN IBU FARID SIMPAN SEDIKIT · <a href=\"https://t.me/c/4451110392/189\">189</a>\n17/12 11:15 · TUNGGU HARGA SAMPAI BILA? · <a href=\"https://t.me/c/4451110392/193\">193</a>\n18/12 23:15 · TABIAT KECIL IMPAK BESAR · <a href=\"https://t.me/c/4451110392/195\">195</a>\n19/12 11:15 · GAP AUTO DEBIT MUDAH JE..! · <a href=\"https://t.me/c/4451110392/197\">197</a>\n20/12 23:15 · DINAR TERBARU PUBLIC GOLD · <a href=\"https://t.me/c/4451110392/205\">205</a>\n21/12 11:15 · SIMPAN EMAS LATIH DISIPLIN · <a href=\"https://t.me/c/4451110392/210\">210</a>\n22/12 23:15 · Keluarkan Emas Melalui GAP · <a href=\"https://t.me/c/4451110392/213\">213</a>\n23/12 11:15 · NAK RUMAH? 4.17G SEBULAN · <a href=\"https://t.me/c/4451110392/215\">215</a>\n24/12 23:15 · ORANG LAIN DAH MULA · <a href=\"https://t.me/c/4451110392/217\">217</a>\n25/12 11:15 · AWAK SIMPAN DUIT SAYA SIMPAN EMAS · <a href=\"https://t.me/c/4451110392/222\">222</a>\n26/12 23:15 · SIMPAN SEDIKIT JADI 12 DINAR · <a href=\"https://t.me/c/4451110392/226\">226</a>\n27/12 11:15 · TUNGGU HARGA MURAH? SAMPAI BILA · <a href=\"https://t.me/c/4451110392/232\">232</a>\n28/12 23:15 · KERJA 2 TAHUN TAK ADA SAVING? · <a href=\"https://t.me/c/4451110392/251\">251</a>\n29/12 11:15 · EMAS TURUN RAMAI TAKUT? · <a href=\"https://t.me/c/4451110392/271\">271</a>\n\n<b>▶️ YOUTUBE (auto)</b>\n09/12 hingga 22/12 (14 video)\n<b>🎵 TIKTOK (auto)</b>\n05/01 · 06/01\n\n<b>⭐️ FB Personal (post sendiri) belum dalam jadual (26)</b> #FB_Belum\n<a href=\"https://t.me/c/4451110392/132\">132</a> · <a href=\"https://t.me/c/4451110392/134\">134</a> · <a href=\"https://t.me/c/4451110392/136\">136</a> · <a href=\"https://t.me/c/4451110392/138\">138</a> · <a href=\"https://t.me/c/4451110392/140\">140</a> · <a href=\"https://t.me/c/4451110392/142\">142</a> · <a href=\"https://t.me/c/4451110392/144\">144</a> · <a href=\"https://t.me/c/4451110392/146\">146</a> · <a href=\"https://t.me/c/4451110392/148\">148</a> · <a href=\"https://t.me/c/4451110392/160\">160</a> · <a href=\"https://t.me/c/4451110392/179\">179</a> · <a href=\"https://t.me/c/4451110392/185\">185</a> · <a href=\"https://t.me/c/4451110392/189\">189</a> · <a href=\"https://t.me/c/4451110392/193\">193</a> · <a href=\"https://t.me/c/4451110392/195\">195</a> · <a href=\"https://t.me/c/4451110392/197\">197</a> · <a href=\"https://t.me/c/4451110392/205\">205</a> · <a href=\"https://t.me/c/4451110392/210\">210</a> · <a href=\"https://t.me/c/4451110392/213\">213</a> · <a href=\"https://t.me/c/4451110392/215\">215</a> · <a href=\"https://t.me/c/4451110392/217\">217</a> · <a href=\"https://t.me/c/4451110392/222\">222</a> · <a href=\"https://t.me/c/4451110392/226\">226</a> · <a href=\"https://t.me/c/4451110392/232\">232</a> · <a href=\"https://t.me/c/4451110392/251\">251</a> · <a href=\"https://t.me/c/4451110392/271\">271</a>\n\n🙋🏻‍♂️ Testimoni auto push: 3"
+      "text": "<b>📋 GILIRAN POSTING 5 PLATFORM (21)</b>\n<i>Telegram · WhatsApp · FB · Threads · IG</i>\n\n09/12 11:15 · TERLUPA SIMPA · <a href=\"https://t.me/c/4451110392/413\">140</a>\n10/12 23:15 · SEBELUM KENAL EMAS DUIT PERGI MANA · <a href=\"https://t.me/c/4451110392/414\">142</a>\n11/12 11:15 · LELAKI MISKIN?! · <a href=\"https://t.me/c/4451110392/415\">144</a>\n12/12 23:15 · SIMPAN EMAS SEKALI JE? · <a href=\"https://t.me/c/4451110392/416\">146</a>\n13/12 11:15 · AR-RAHNU TANPA PELAN? BAHAYA! · <a href=\"https://t.me/c/4451110392/417\">148</a>\n14/12 23:15 · DEALER BUKAN SEKADAR PENJUAL · <a href=\"https://t.me/c/4451110392/419\">179</a>\n15/12 11:15 · GAJI NAIK SIMPANAN? · <a href=\"https://t.me/c/4451110392/420\">185</a>\n16/12 23:15 · PESAN IBU FARID SIMPAN SEDIKIT · <a href=\"https://t.me/c/4451110392/421\">189</a>\n17/12 11:15 · TUNGGU HARGA SAMPAI BILA? · <a href=\"https://t.me/c/4451110392/422\">193</a>\n18/12 23:15 · TABIAT KECIL IMPAK BESAR · <a href=\"https://t.me/c/4451110392/423\">195</a>\n19/12 11:15 · GAP AUTO DEBIT MUDAH JE..! · <a href=\"https://t.me/c/4451110392/424\">197</a>\n20/12 23:15 · DINAR TERBARU PUBLIC GOLD · <a href=\"https://t.me/c/4451110392/425\">205</a>\n21/12 11:15 · SIMPAN EMAS LATIH DISIPLIN · <a href=\"https://t.me/c/4451110392/426\">210</a>\n22/12 23:15 · Keluarkan Emas Melalui GAP · <a href=\"https://t.me/c/4451110392/427\">213</a>\n23/12 11:15 · NAK RUMAH? 4.17G SEBULAN · <a href=\"https://t.me/c/4451110392/428\">215</a>\n24/12 23:15 · ORANG LAIN DAH MULA · <a href=\"https://t.me/c/4451110392/429\">217</a>\n25/12 11:15 · AWAK SIMPAN DUIT SAYA SIMPAN EMAS · <a href=\"https://t.me/c/4451110392/430\">222</a>\n26/12 23:15 · SIMPAN SEDIKIT JADI 12 DINAR · <a href=\"https://t.me/c/4451110392/431\">226</a>\n27/12 11:15 · TUNGGU HARGA MURAH? SAMPAI BILA · <a href=\"https://t.me/c/4451110392/432\">232</a>\n28/12 23:15 · KERJA 2 TAHUN TAK ADA SAVING? · <a href=\"https://t.me/c/4451110392/433\">251</a>\n29/12 11:15 · EMAS TURUN RAMAI TAKUT? · <a href=\"https://t.me/c/4451110392/434\">271</a>\n\n<b>▶️ YOUTUBE (auto)</b>\n09/12 hingga 22/12 (14 video)\n<b>🎵 TIKTOK (auto)</b>\n05/01 · 06/01\n\n<b>⭐️ FB Personal (post sendiri) belum dalam jadual (26)</b> #FB_Belum\n<a href=\"https://t.me/c/4451110392/409\">132</a> · <a href=\"https://t.me/c/4451110392/410\">134</a> · <a href=\"https://t.me/c/4451110392/411\">136</a> · <a href=\"https://t.me/c/4451110392/412\">138</a> · <a href=\"https://t.me/c/4451110392/413\">140</a> · <a href=\"https://t.me/c/4451110392/414\">142</a> · <a href=\"https://t.me/c/4451110392/415\">144</a> · <a href=\"https://t.me/c/4451110392/416\">146</a> · <a href=\"https://t.me/c/4451110392/417\">148</a> · <a href=\"https://t.me/c/4451110392/418\">160</a> · <a href=\"https://t.me/c/4451110392/419\">179</a> · <a href=\"https://t.me/c/4451110392/420\">185</a> · <a href=\"https://t.me/c/4451110392/421\">189</a> · <a href=\"https://t.me/c/4451110392/422\">193</a> · <a href=\"https://t.me/c/4451110392/423\">195</a> · <a href=\"https://t.me/c/4451110392/424\">197</a> · <a href=\"https://t.me/c/4451110392/425\">205</a> · <a href=\"https://t.me/c/4451110392/426\">210</a> · <a href=\"https://t.me/c/4451110392/427\">213</a> · <a href=\"https://t.me/c/4451110392/428\">215</a> · <a href=\"https://t.me/c/4451110392/429\">217</a> · <a href=\"https://t.me/c/4451110392/430\">222</a> · <a href=\"https://t.me/c/4451110392/431\">226</a> · <a href=\"https://t.me/c/4451110392/432\">232</a> · <a href=\"https://t.me/c/4451110392/433\">251</a> · <a href=\"https://t.me/c/4451110392/434\">271</a>\n\n🙋🏻‍♂️ Testimoni auto push: 3"
     },
-    "maint_at": "2026-12-08T23:09:12.874637+00:00",
+    "maint_at": "2026-12-08T23:14:22.795559+00:00",
     "zn_sched": {
       "a251": {
         "mid": 251,

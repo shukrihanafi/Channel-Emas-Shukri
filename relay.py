@@ -11,7 +11,7 @@ import subprocess
 import os, re, tempfile, json, html
 from datetime import datetime, timedelta, timezone
 import requests
-import whapi, fb, zernio
+import whapi, fb, zernio, bgmusic
 
 MAX_VIDEO = 20 * 1024 * 1024  # had muat turun fail oleh bot Telegram
 
@@ -646,6 +646,30 @@ def _zn_skip_nothumb(rs, key, it, rec, notify):
     notify(f"⏭ Video {it['mid']}{(' (' + it['title'] + ')') if it.get('title') else ''} dilangkau untuk {' dan '.join(names)}: tiada thumbnail kau di bingkai pertama, jadi tidak dihantar ke Zernio. Video lain dalam barisan anjak ke atas.")
 
 
+def _rc_music(rs, rec, path, notify, force=False):
+    """Video lama tambahan (tiada muzik): campur muzik latar asli di bawah suara sebelum hantar ke TikTok. Gagal / sudah ada muzik = guna video asal."""
+    mid = str(rec.get("mid"))
+    try:
+        moods = rs.setdefault("bgm_mood", {})
+        if mid not in moods:
+            moods[mid] = bgmusic.pick_mood(rec.get("title"), avoid=rs.get("bgm_last"), seed=int(mid))
+            rs["bgm_last"] = moods[mid]
+        out, msg = bgmusic.add_music(path, moods[mid], int(mid), path + ".m.mp4", force=force)
+        print(f"Muzik video {mid}: {msg}")
+        if out:
+            return out, moods[mid], msg
+        if not rec.get("music_note"):
+            rec["music_note"] = msg
+            notify(f"🎵 Video {mid}: muzik tidak ditambah ({msg}). Video asal dihantar.")
+        return path, None, msg
+    except Exception as e:
+        print("Muzik gagal:", e)
+        if not rec.get("music_note"):
+            rec["music_note"] = "gagal"
+            notify(f"🎵 Video {mid}: muzik gagal ditambah, video asal dihantar.")
+        return path, None, "gagal"
+
+
 def _process_zn(rs, base, token, notify):
     if rs.get("zn_upd") and zernio.enabled():
         _process_zn_upd(rs, notify)
@@ -664,6 +688,8 @@ def _process_zn(rs, base, token, notify):
             continue
         try:
             path = _fetch_file(base, token, it["file_id"])
+            if it.get("rc") and rec.get("rc_only") and not rec.get("nomusic"):
+                path = _rc_music(rs, rec, path, notify)[0]
             if not _ZN_ACC:
                 _ZN_ACC.update(zernio.accounts())
             fixed = any((rs.get(ZN_KEYS[k][0], {}).get(key) or {}).get("fixed") for k in todo)  # tarikh pilihan Shukri: jangan langkau
@@ -969,6 +995,39 @@ RC_CMD = re.compile(r"^(jangan|ulang)\s+(?:(?:tt|tiktok)\s+)?(\d+)(?:\s+(\d{1,2}
 def _rc_cmd(rs, m, base, owner):
     """'jangan 150' = keluarkan video daripada ulangan; 'ulang 150' = masukkan semula; 'ulang 150 8/12 13:00' = ulang di TikTok pada masa itu."""
     txt = (m.get("text") or "").strip()
+    mc = re.match(r"(?i)^#?ulang\s+contoh\s+(\d+)\s*$", txt)
+    if mc:
+        chat = m["chat"]["id"]
+        reply0 = lambda t: _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text=t)
+        rec = rs.get("vids", {}).get(mc.group(1))
+        if not rec or not rec.get("rc_only") or not rec.get("fid"):
+            reply0("⚠️ Contoh muzik hanya untuk video lama tambahan (🆕). Taip: ulang senarai")
+            return True
+        reply0("🎵 Sedang buat contoh dengan muzik, tunggu sebentar...")
+        try:
+            path = _fetch_file(base, base.rsplit("/bot", 1)[-1], rec["fid"])
+            out, mood, msg = _rc_music(rs, rec, path, lambda *a: None)
+            if mood:
+                _tg_push(base, chat, f"🎵 Contoh video {mc.group(1)} dengan muzik ({mood}).\nBegini bot hantar ke TikTok bila video ini diulang. Tak suka muzik ini: ulang muzik {mc.group(1)} (tukar mood).", out, video=True)
+            else:
+                reply0(f"⚠️ Muzik tidak ditambah: {msg}.")
+        except Exception as e:
+            print("Contoh muzik gagal:", e)
+            reply0("⚠️ Contoh muzik gagal, cuba lagi.")
+        return True
+    mu = re.match(r"(?i)^#?ulang\s+muzik\s+(\d+)\s*$", txt)
+    if mu:
+        chat = m["chat"]["id"]
+        rec = rs.get("vids", {}).get(mu.group(1))
+        if not rec or not rec.get("rc_only"):
+            _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text="⚠️ Hanya untuk video lama tambahan (🆕). Taip: ulang senarai")
+            return True
+        cur = rs.setdefault("bgm_mood", {}).get(mu.group(1))
+        order = ["tenang", "ceria", "tegas", "mewah"]
+        rs["bgm_mood"][mu.group(1)] = order[(order.index(cur) + 1) % 4] if cur in order else order[0]
+        rs["bgm_last"] = rs["bgm_mood"][mu.group(1)]
+        _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text=f"🎵 Video {mu.group(1)}: mood muzik ditukar kepada {rs['bgm_mood'][mu.group(1)]}. Taip: ulang contoh {mu.group(1)} untuk dengar.")
+        return True
     mb = re.match(r"(?i)^#?ulang\s+(senarai|buang\s+semua|buang\s+(\d+))\s*$", txt)
     if mb:
         chat = m["chat"]["id"]

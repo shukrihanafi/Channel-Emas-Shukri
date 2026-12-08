@@ -1513,7 +1513,7 @@ def _rc_intake(rs, m, base, notify):
     cap = re.sub(r"(?i)#ulang\w*", "", cap).strip()
     cap = cap if cap.startswith("Amboi") else _simple_caption(title)
     rs.setdefault("vids", {})[str(mid)] = {"chat": chat, "mid": mid, "type": "Video", "status": "Ulang", "title": title, "title_v": 4,
-                                           "fid": v["file_id"], "capf": cap, "fsize": v.get("file_size") or 0, "delivered": True, "rc_only": True, "fuid": fuid, "fp": fp,
+                                           "fid": v["file_id"], "capf": cap, "fsize": v.get("file_size") or 0, "delivered": True, "fixed": True, "rc_only": True, "fuid": fuid, "fp": fp,
                                            "tt": "Done", "yt": "Done", "fb": "Done", "tt_skip": True, "yt_skip": True, "fb_skip": True,
                                            "zn_tt": "rc", "zn_yt": "rc"}
     c["ok"] += 1
@@ -2033,6 +2033,14 @@ def _sync_schedule(rs, base, owner, st=None):
         resp = _tg(base, "setChatTitle", chat_id=chat, title="MEDIA APPROVAL")
         if resp is None or resp.status_code >= 300:
             _tg(base, "sendMessage", chat_id=owner, text="ℹ️ Bot tidak dapat tukar nama kumpulan secara automatik. Sila tukar sendiri kepada MEDIA APPROVAL (Edit nama kumpulan).")
+    if not rs.get("pin_v3"):  # satu kali: hantar semula 3 pin di bahagian bawah chat supaya tekan pin terus lompat ke situ
+        rs["pin_v3"] = True
+        for key in ("dash", "dash2", "dash3"):
+            d = rs.get(key) or {}
+            if d.get("mid") and d.get("chat") == chat:
+                _tg(base, "unpinChatMessage", chat_id=chat, message_id=d["mid"])
+                _tg(base, "deleteMessage", chat_id=chat, message_id=d["mid"])
+            rs[key] = {}
     texts = _dash_text(rs, len(((st or {}).get("testi") or {}).get("extra") or {}))
     kw = dict(parse_mode="HTML", disable_web_page_preview="true")
     for key, text in (("dash", texts[0]), ("dash2", texts[1]), ("dash3", BANTUAN)):
@@ -2074,6 +2082,9 @@ def _fix_delivered(rs, base):
     for v in list(rs.get("vids", {}).values()):
         if n >= 5:
             break
+        if v.get("rc_only") or v.get("rc_arch"):  # video ulangan: tiada status / butang; jangan sunting mesej lain
+            v["fixed"] = True
+            continue
         if v.get("delivered") and not v.get("fixed"):
             _mark_done(base, v)
             n += 1

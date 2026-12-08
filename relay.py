@@ -1044,7 +1044,7 @@ def _rc_remove(rs, k):
 C = lambda t: f"<code>{t}</code>"
 BANTUAN = "\n".join([
     "<b>📖 ARAHAN CHAT</b>",
-    "<i>Tekan arahan (kotak kelabu) untuk salin, tampal, tukar nombor video.</i>",
+    "<i>Tekan butang 📋 di bawah mesej ini: arahan terus tersalin. Tampal di chat, tukar nombor video, hantar.</i>",
     "",
     "━━━━━━━━━━━━━━",
     "<b>🕐 TUKAR TARIKH / MASA</b>",
@@ -1087,11 +1087,20 @@ BANTUAN = "\n".join([
 ])
 
 
+BANTUAN_BTN = [("5 platform: tukar masa", "5 150 30/12 11:15"), ("TikTok: tukar masa", "tt 150 8/12 13:00"), ("YouTube: tukar masa", "yt 150 8/12 13:00"),
+               ("Buang dari pin (semua)", "buang 150"), ("Buang platform tertentu", "buang tt yt fb 150"), ("Kembali belum post", "belum 150 tt"),
+               ("Senarai ulangan", "ulang senarai"), ("Mula hantar video lama", "ulang mula"), ("Habis hantar", "ulang siap"),
+               ("Buang dari ulangan", "ulang buang 281"), ("Masuk semula ke ulangan", "ulang 281"), ("Ulang pada masa", "ulang 281 8/12 13:00"),
+               ("Keluarkan dari ulangan", "jangan 281"), ("Contoh muzik", "ulang contoh 281"), ("Tukar muzik", "ulang muzik 281"),
+               ("Tanpa muzik", "ulang tanpa muzik 281"), ("Paksa muzik", "ulang paksa muzik 281"), ("Siar semula", "ulang siar 281")]
+BANTUAN_KB = json.dumps({"inline_keyboard": [[{"text": "📋 " + a, "copy_text": {"text": b}}] for a, b in BANTUAN_BTN]})
+
+
 def _rc_cmd(rs, m, base, owner):
     """'jangan 150' = keluarkan video daripada ulangan; 'ulang 150' = masukkan semula; 'ulang 150 8/12 13:00' = ulang di TikTok pada masa itu."""
     txt = (m.get("text") or "").strip()
     if re.match(r"(?i)^#?(ulang\s+)?(bantuan|arahan|help)\s*$", txt):
-        _tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=BANTUAN, parse_mode="HTML")
+        _tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=BANTUAN, parse_mode="HTML", reply_markup=BANTUAN_KB)
         return True
     mc = re.match(r"(?i)^#?ulang\s+contoh\s+(\d+)\s*$", txt)
     if mc:
@@ -2028,19 +2037,21 @@ def _sync_schedule(rs, base, owner, st=None):
     kw = dict(parse_mode="HTML", disable_web_page_preview="true")
     for key, text in (("dash", texts[0]), ("dash2", texts[1]), ("dash3", BANTUAN)):
         d = rs.setdefault(key, {})
-        if d.get("text") == text and d.get("chat") == chat:
+        mk = {"reply_markup": BANTUAN_KB} if key == "dash3" else {}
+        sig = text + (BANTUAN_KB if mk else "")
+        if d.get("text") == sig and d.get("chat") == chat:
             continue
         if d.get("mid") and d.get("chat") == chat:
-            resp = _tg(base, "editMessageText", chat_id=chat, message_id=d["mid"], text=text, **kw)
+            resp = _tg(base, "editMessageText", chat_id=chat, message_id=d["mid"], text=text, **kw, **mk)
             if resp is not None and resp.status_code < 300:
-                d["text"] = text
+                d["text"] = sig
                 continue
-        resp = _tg(base, "sendMessage", chat_id=chat, text=text, disable_notification="true", **kw)
+        resp = _tg(base, "sendMessage", chat_id=chat, text=text, disable_notification="true", **kw, **mk)
         try:
             mid = resp.json()["result"]["message_id"]
         except Exception:
             continue
-        rs[key] = {"chat": chat, "mid": mid, "text": text}
+        rs[key] = {"chat": chat, "mid": mid, "text": sig}
         _tg(base, "pinChatMessage", chat_id=chat, message_id=mid, disable_notification="true")
 
 

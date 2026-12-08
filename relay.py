@@ -2320,13 +2320,13 @@ def _ringkas_text(rs):
     n7 = len([v for v in p7 if str(v["mid"]) not in used7]) or len(p7)
     ntt = len([v for v in pool if str(v["mid"]) not in {str(x) for x in rs.get("rc_used", [])}]) or len(pool)
     f = lambda d: f"{d:%d/%m} ({max((d - today).days + 1, 0)} hari)"
-    L += ["", "<b>CUKUP SAMPAI</b>",
+    CS = ["", "<b>CUKUP SAMPAI</b>",
           f"Facebook · Threads · IG: {f(last5 + timedelta(days=n7))}",
           f"YouTube: {f(lastyt + timedelta(days=n7))}",
           f"TikTok: {f(lasttt + timedelta(days=ntt))}",
           f"Telegram · WhatsApp: {f(last5)}"]
     if (last5 - today).days + 1 <= 7:
-        L.append(f"⚠️ Tambah video baru sebelum {fm(last5)}")
+        CS.append(f"⚠️ Tambah video baru sebelum {fm(last5)}")
     L += ["", "<b>ZERNIO (TikTok · YouTube)</b>"]
     warn = []
     for nm, lst in (("YouTube", yt), ("TikTok", tt)):
@@ -2340,10 +2340,11 @@ def _ringkas_text(rs):
     L.append("⏳ = bot hantar ke Zernio 3 hari sebelum tarikh")
     if warn:
         L += ["⚠️ " + w for w in warn[:3]]
+    L += CS
     L += ["", "<b>Perlu kau buat:</b>"]
     todo = [f"⭐️ FB Personal belum post: {len(_PIN.get('fb', []))}", f"⏳ Menunggu kelulusan: {len(_PIN.get('pend', []))}"]
     L += todo
-    L += ["", f"Video baru dalam giliran: {len(dd)} · Video ulangan sedia: {n7}", "Arahan? taip: bantuan"]
+    L += ["", f"Video baru dalam giliran: {len(dd)} · Video ulangan sedia: {n7}", "Nak tengok video: tekan nombor di bawah.", "Arahan? taip: bantuan"]
     return "\n".join(L)
 
 
@@ -2451,7 +2452,8 @@ def _sync_schedule(rs, base, owner, st=None):
     kw = dict(parse_mode="HTML", disable_web_page_preview="true")
     for key, text in (("dash", _ringkas_text(rs)), ("dash2", _giliran_text(rs)), ("dash3", BANTUAN)):
         d = rs.setdefault(key, {})
-        kbj = BANTUAN_KB if key == "dash3" else (_tengok_kb(text) if key == "dash2" else "")
+        kbj = BANTUAN_KB if key == "dash3" else _tengok_kb(text)
+        text = re.sub(r'<a href="[^"]+">(\d+)</a>', r'\1', text)
         mk = {"reply_markup": kbj} if kbj else {}
         sig = text + kbj
         if d.get("text") == sig and d.get("chat") == chat:

@@ -235,33 +235,13 @@
   "bb_last": 2,
   "relay": {
     "offset": 991464351,
-    "wa_done": "a136",
+    "wa_done": "a138",
     "tries": 0,
-    "tg_done": "a136",
-    "fb_done": "a136",
-    "th_done": "a136",
-    "ig_done": "a136",
+    "tg_done": "a138",
+    "fb_done": "a138",
+    "th_done": "a138",
+    "ig_done": "a138",
     "pending": {
-      "a138": {
-        "vid": {
-          "duration": 0,
-          "width": 320,
-          "height": 320,
-          "file_name": "video.mp4",
-          "mime_type": "video/mp4",
-          "file_id": "BAACAgUAAyEGAAMBCU6N-AADimsTZPA7qyVKSy-B4L3tE7UQUIl0AAIiIwAC4froV223WrTLKVWiPQQ",
-          "file_unique_id": "AgADIiMAAuH66Fc",
-          "file_size": 19471534
-        },
-        "photo": null,
-        "text": "Amboi... muka kacak macam ni pun dikata scam?\n\nKalau betul scam, berani ke tunjuk muka, team, award dan bukti depan-depan macam ni?\n\nTengok sampai habis, lepas tu baru nilai sendiri. Jangan sampai ketinggalan.\n\nshukriee.com",
-        "due": "2026-12-08T15:15:00+00:00",
-        "tries": 0,
-        "mid": 138,
-        "tt": true,
-        "chat": -1004451110392,
-        "sid": 137
-      },
       "a140": {
         "vid": {
           "duration": 0,
@@ -746,7 +726,7 @@
       "138": {
         "chat": "-1004451110392",
         "mid": 138,
-        "status": "Schedule",
+        "status": "Approve",
         "lbl": "⏰ Schedule @ 08/12 (Tue) 23:15",
         "tt_skip": true,
         "title_v": 4,
@@ -760,7 +740,11 @@
         "fb": "Belum",
         "rem_sent": true,
         "rep": 1399,
-        "lblfix": true
+        "lblfix": true,
+        "delivered": true,
+        "done_at": "2026-12-08T15:19:51.701447+00:00",
+        "fixed": true,
+        "kbrows": true
       },
       "140": {
         "chat": "-1004451110392",
@@ -2013,16 +1997,16 @@
     "dash": {
       "chat": -1004451110392,
       "mid": 391,
-      "text": "<b>STATUS MEDIA POSTING</b>\n\n━━━━━━━━━━━━━━\n<b>1️⃣ ON SCHEDULE</b>\n━━━━━━━━━━━━━━\n\n1. 🔴 Video Today 08/12 (Tue) 23:15\n     <b>SCAM KE? TENGOK BUKTI</b> · <a href=\"https://t.me/c/4451110392/138\">138</a>\n\n2. 🔴 Video Esok 09/12 (Wed) 11:15\n     <b>TERLUPA SIMPA</b> · <a href=\"https://t.me/c/4451110392/140\">140</a>\n\n3. 🔴 Video Lusa 10/12 (Thu) 23:15\n     <b>SEBELUM KENAL EMAS DUIT PERGI MANA?</b> · <a href=\"https://t.me/c/4451110392/142\">142</a>\n\n4. 🔴 Video 11/12 (Fri) 11:15\n     <b>LELAKI MISKIN?!</b> · <a href=\"https://t.me/c/4451110392/144\">144</a>\n\n5. 🔴 Video 12/12 (Sat) 23:15\n     <b>SIMPAN EMAS SEKALI JE?</b> · <a href=\"https://t.me/c/4451110392/146\">146</a>\n\n6. 🔴 Video 13/12 (Sun) 11:15\n     <b>AR-RAHNU TANPA PELAN? BAHAYA!</b> · <a href=\"https://t.me/c/4451110392/148\">148</a>\n\n7. 🔴 Video 14/12 (Mon) 23:15\n     <b>DEALER BUKAN SEKADAR PENJUAL</b> · <a href=\"https://t.me/c/4451110392/179\">179</a>\n\n8. 🔴 Video 15/12 (Tue) 11:15\n     <b>GAJI NAIK SIMPANAN?</b> · <a href=\"https://t.me/c/4451110392/185\">185</a>\n\n9. 🔴 Video 16/12 (Wed) 23:15\n     <b>PESAN IBU FARID SIMPAN SEDIKIT</b> · <a href=\"https://t.me/c/4451110392/189\">189</a>\n\n10. 🔴 Video 17/12 (Thu) 11:15\n     <b>TUNGGU HARGA SAMPAI BILA?</b> · <a href=\"https://t.me/c/4451110392/193\">193</a>\n\n11. 🔴 Video 18/12 (Fri) 23:15\n     <b>TABIAT KECIL IMPAK BESAR</b> · <a href=\"https://t.me/c/4451110392/195\">195</a>\n\n12. 🔴 Video 19/12 (Sat) 11:15\n     <b>GAP AUTO DEBIT MUDAH JE..!</b> · <a href=\"https://t.me/c/4451110392/197\">197</a>\n\n13. 🔴 Video 20/12 (Sun) 23:15\n     <b>DINAR TERBARU PUBLIC GOLD</b> · <a href=\"https://t.me/c/4451110392/205\">205</a>\n\n14. 🔴 Video 21/12 (Mon) 11:15\n     <b>SIMPAN EMAS LATIH DISIPLIN</b> · <a href=\"https://t.me/c/4451110392/210\">210</a>\n\n15. 🔴 Video 22/12 (Tue) 23:15\n     <b>Keluarkan Emas Melalui GAP</b> · <a href=\"https://t.me/c/4451110392/213\">213</a>\n\n16. 🔴 Video 23/12 (Wed) 11:15\n     <b>NAK RUMAH? 4.17G SEBULAN</b> · <a href=\"https://t.me/c/4451110392/215\">215</a>\n\n17. 🔴 Video 24/12 (Thu) 23:15\n     <b>ORANG LAIN DAH MULA,</b> · <a href=\"https://t.me/c/4451110392/217\">217</a>\n\n18. 🔴 Video 25/12 (Fri) 11:15\n     <b>AWAK SIMPAN DUIT SAYA SIMPAN EMAS</b> · <a href=\"https://t.me/c/4451110392/222\">222</a>\n\n19. 🔴 Video 26/12 (Sat) 23:15\n     <b>SIMPAN SEDIKIT JADI 12 DINAR</b> · <a href=\"https://t.me/c/4451110392/226\">226</a>\n\n20. 🔴 Video 27/12 (Sun) 11:15\n     <b>TUNGGU HARGA MURAH? SAMPAI BILA</b> · <a href=\"https://t.me/c/4451110392/232\">232</a>\n\n21. 🔴 Video 28/12 (Mon) 23:15\n     <b>KERJA 2 TAHUN TAK ADA SAVING?</b> · <a href=\"https://t.me/c/4451110392/251\">251</a>\n\n22. 🔴 Video 29/12 (Tue) 11:15\n     <b>EMAS TURUN RAMAI TAKUT?</b> · <a href=\"https://t.me/c/4451110392/271\">271</a>\n\n━━━━━━━━━━━━━━\n<b>2️⃣ PENDING POST</b>\n━━━━━━━━━━━━━━\n\nTiada posting menunggu kelulusan.\n\n━━━━━━━━━━━━━━\n<b>3️⃣ LEGEND</b>\n━━━━━━━━━━━━━━\n\n🔴 VIDEO @ 5 PLATFORM\nJumlah: 22 Schedule\n\n🟢 NON VIDEO @ 5 PLATFORM\nTiada gambar / ayat dalam senarai.\n\n━━━━━━━━━━━━━━\n<b>4️⃣ 🙋🏻‍♂️ TESTIMONI (Auto push)</b>\n━━━━━━━━━━━━━━\n\nJumlah: 3\n\n━━━━━━━━━━━━━━\n<b>5️⃣ HASHTAG SEARCH</b>\n━━━━━━━━━━━━━━\n\n#Schedule\n#BelumPost\n#DonePost\n#testimoni\n\nPost manual TikTok / YouTube / FB: lihat pin STATUS POST MANUAL."
+      "text": "<b>STATUS MEDIA POSTING</b>\n\n━━━━━━━━━━━━━━\n<b>1️⃣ ON SCHEDULE</b>\n━━━━━━━━━━━━━━\n\n1. 🔴 Video Esok 09/12 (Wed) 11:15\n     <b>TERLUPA SIMPA</b> · <a href=\"https://t.me/c/4451110392/140\">140</a>\n\n2. 🔴 Video Lusa 10/12 (Thu) 23:15\n     <b>SEBELUM KENAL EMAS DUIT PERGI MANA?</b> · <a href=\"https://t.me/c/4451110392/142\">142</a>\n\n3. 🔴 Video 11/12 (Fri) 11:15\n     <b>LELAKI MISKIN?!</b> · <a href=\"https://t.me/c/4451110392/144\">144</a>\n\n4. 🔴 Video 12/12 (Sat) 23:15\n     <b>SIMPAN EMAS SEKALI JE?</b> · <a href=\"https://t.me/c/4451110392/146\">146</a>\n\n5. 🔴 Video 13/12 (Sun) 11:15\n     <b>AR-RAHNU TANPA PELAN? BAHAYA!</b> · <a href=\"https://t.me/c/4451110392/148\">148</a>\n\n6. 🔴 Video 14/12 (Mon) 23:15\n     <b>DEALER BUKAN SEKADAR PENJUAL</b> · <a href=\"https://t.me/c/4451110392/179\">179</a>\n\n7. 🔴 Video 15/12 (Tue) 11:15\n     <b>GAJI NAIK SIMPANAN?</b> · <a href=\"https://t.me/c/4451110392/185\">185</a>\n\n8. 🔴 Video 16/12 (Wed) 23:15\n     <b>PESAN IBU FARID SIMPAN SEDIKIT</b> · <a href=\"https://t.me/c/4451110392/189\">189</a>\n\n9. 🔴 Video 17/12 (Thu) 11:15\n     <b>TUNGGU HARGA SAMPAI BILA?</b> · <a href=\"https://t.me/c/4451110392/193\">193</a>\n\n10. 🔴 Video 18/12 (Fri) 23:15\n     <b>TABIAT KECIL IMPAK BESAR</b> · <a href=\"https://t.me/c/4451110392/195\">195</a>\n\n11. 🔴 Video 19/12 (Sat) 11:15\n     <b>GAP AUTO DEBIT MUDAH JE..!</b> · <a href=\"https://t.me/c/4451110392/197\">197</a>\n\n12. 🔴 Video 20/12 (Sun) 23:15\n     <b>DINAR TERBARU PUBLIC GOLD</b> · <a href=\"https://t.me/c/4451110392/205\">205</a>\n\n13. 🔴 Video 21/12 (Mon) 11:15\n     <b>SIMPAN EMAS LATIH DISIPLIN</b> · <a href=\"https://t.me/c/4451110392/210\">210</a>\n\n14. 🔴 Video 22/12 (Tue) 23:15\n     <b>Keluarkan Emas Melalui GAP</b> · <a href=\"https://t.me/c/4451110392/213\">213</a>\n\n15. 🔴 Video 23/12 (Wed) 11:15\n     <b>NAK RUMAH? 4.17G SEBULAN</b> · <a href=\"https://t.me/c/4451110392/215\">215</a>\n\n16. 🔴 Video 24/12 (Thu) 23:15\n     <b>ORANG LAIN DAH MULA,</b> · <a href=\"https://t.me/c/4451110392/217\">217</a>\n\n17. 🔴 Video 25/12 (Fri) 11:15\n     <b>AWAK SIMPAN DUIT SAYA SIMPAN EMAS</b> · <a href=\"https://t.me/c/4451110392/222\">222</a>\n\n18. 🔴 Video 26/12 (Sat) 23:15\n     <b>SIMPAN SEDIKIT JADI 12 DINAR</b> · <a href=\"https://t.me/c/4451110392/226\">226</a>\n\n19. 🔴 Video 27/12 (Sun) 11:15\n     <b>TUNGGU HARGA MURAH? SAMPAI BILA</b> · <a href=\"https://t.me/c/4451110392/232\">232</a>\n\n20. 🔴 Video 28/12 (Mon) 23:15\n     <b>KERJA 2 TAHUN TAK ADA SAVING?</b> · <a href=\"https://t.me/c/4451110392/251\">251</a>\n\n21. 🔴 Video 29/12 (Tue) 11:15\n     <b>EMAS TURUN RAMAI TAKUT?</b> · <a href=\"https://t.me/c/4451110392/271\">271</a>\n\n━━━━━━━━━━━━━━\n<b>2️⃣ PENDING POST</b>\n━━━━━━━━━━━━━━\n\nTiada posting menunggu kelulusan.\n\n━━━━━━━━━━━━━━\n<b>3️⃣ LEGEND</b>\n━━━━━━━━━━━━━━\n\n🔴 VIDEO @ 5 PLATFORM\nJumlah: 21 Schedule\n\n🟢 NON VIDEO @ 5 PLATFORM\nTiada gambar / ayat dalam senarai.\n\n━━━━━━━━━━━━━━\n<b>4️⃣ 🙋🏻‍♂️ TESTIMONI (Auto push)</b>\n━━━━━━━━━━━━━━\n\nJumlah: 3\n\n━━━━━━━━━━━━━━\n<b>5️⃣ HASHTAG SEARCH</b>\n━━━━━━━━━━━━━━\n\n#Schedule\n#BelumPost\n#DonePost\n#testimoni\n\nPost manual TikTok / YouTube / FB: lihat pin STATUS POST MANUAL."
     },
     "title_try": true,
-    "sweep_at": "2026-12-08T15:13:10.518802+00:00",
+    "sweep_at": "2026-12-08T15:19:52.929767+00:00",
     "dash2": {
       "chat": -1004451110392,
       "mid": 393,
       "text": "<b>STATUS POST MANUAL</b>\n<i>TikTok · YouTube · FB Personal (belum DonePost)</i>\n\n━━━━━━━━━━━━━━\n<b>1️⃣ 📣 TIKTOK</b>\n━━━━━━━━━━━━━━\n\nAuto (Zernio)\n\n1. 🗓 05/01 (Tue) 13:00 · <b>KERJA 2 TAHUN TAK ADA SAVING?</b> · <a href=\"https://t.me/c/4451110392/251\">251</a>\n     ⏳ bot simpan (hantar 3 hari awal)\n2. 🗓 06/01 (Wed) 13:00 · <b>EMAS TURUN RAMAI TAKUT?</b> · <a href=\"https://t.me/c/4451110392/271\">271</a>\n     ⏳ bot simpan (hantar 3 hari awal)\n\n━━━━━━━━━━━━━━\n<b>2️⃣ ▶️ YOUTUBE</b>\n━━━━━━━━━━━━━━\n\nAuto (Zernio)\n\n1. 🗓 09/12 (Wed) 13:00 · <b>SEBELUM KENAL EMAS DUIT PERGI MANA?</b> · <a href=\"https://t.me/c/4451110392/142\">142</a>\n     ✅ sudah di Zernio (disiar ikut jadual)\n2. 🗓 10/12 (Thu) 13:00 · <b>LELAKI MISKIN?!</b> · <a href=\"https://t.me/c/4451110392/144\">144</a>\n     ✅ sudah di Zernio (disiar ikut jadual)\n3. 🗓 11/12 (Fri) 13:00 · <b>SIMPAN EMAS SEKALI JE?</b> · <a href=\"https://t.me/c/4451110392/146\">146</a>\n     ✅ sudah di Zernio (disiar ikut jadual)\n4. 🗓 12/12 (Sat) 13:00 · <b>AR-RAHNU TANPA PELAN? BAHAYA!</b> · <a href=\"https://t.me/c/4451110392/148\">148</a>\n     ⏳ bot simpan (hantar 3 hari awal)\n5. 🗓 13/12 (Sun) 13:00 · <b>5 TAHUN LAGI, APA YANG ANDA ADA?</b> · <a href=\"https://t.me/c/4451110392/160\">160</a>\n     ⏳ bot simpan (hantar 3 hari awal)\n6. 🗓 14/12 (Mon) 13:00 · <b>DEALER BUKAN SEKADAR PENJUAL</b> · <a href=\"https://t.me/c/4451110392/179\">179</a>\n     ⏳ bot simpan (hantar 3 hari awal)\n7. 🗓 15/12 (Tue) 13:00 · <b>GAJI NAIK SIMPANAN?</b> · <a href=\"https://t.me/c/4451110392/185\">185</a>\n     ⏳ bot simpan (hantar 3 hari awal)\n8. 🗓 16/12 (Wed) 13:00 · <b>PESAN IBU FARID SIMPAN SEDIKIT</b> · <a href=\"https://t.me/c/4451110392/189\">189</a>\n     ⏳ bot simpan (hantar 3 hari awal)\n9. 🗓 17/12 (Thu) 13:00 · <b>TUNGGU HARGA SAMPAI BILA?</b> · <a href=\"https://t.me/c/4451110392/193\">193</a>\n     ⏳ bot simpan (hantar 3 hari awal)\n10. 🗓 18/12 (Fri) 13:00 · <b>DINAR TERBARU PUBLIC GOLD</b> · <a href=\"https://t.me/c/4451110392/205\">205</a>\n     ⏳ bot simpan (hantar 3 hari awal)\n11. 🗓 19/12 (Sat) 13:00 · <b>ORANG LAIN DAH MULA,</b> · <a href=\"https://t.me/c/4451110392/217\">217</a>\n     ⏳ bot simpan (hantar 3 hari awal)\n12. 🗓 20/12 (Sun) 13:00 · <b>AWAK SIMPAN DUIT SAYA SIMPAN EMAS</b> · <a href=\"https://t.me/c/4451110392/222\">222</a>\n     ⏳ bot simpan (hantar 3 hari awal)\n13. 🗓 21/12 (Mon) 13:00 · <b>KERJA 2 TAHUN TAK ADA SAVING?</b> · <a href=\"https://t.me/c/4451110392/251\">251</a>\n     ✅ sudah di Zernio (disiar ikut jadual)\n14. 🗓 22/12 (Tue) 13:00 · <b>EMAS TURUN RAMAI TAKUT?</b> · <a href=\"https://t.me/c/4451110392/271\">271</a>\n     ⏳ bot simpan (hantar 3 hari awal)\n\n━━━━━━━━━━━━━━\n<b>3️⃣ ⭐️ FB PERSONAL POST</b>\n━━━━━━━━━━━━━━\n\n#FB_Belum\n\n1. ⭐️ <b>DUIT KITA BOCOR?</b> · <a href=\"https://t.me/c/4451110392/132\">132</a>\n2. ⭐️ <b>EMAS JATUH, PANIK KE?</b> · <a href=\"https://t.me/c/4451110392/134\">134</a>\n3. ⭐️ <b>ANDA AKAN MENYESAL?</b> · <a href=\"https://t.me/c/4451110392/136\">136</a>\n4. ⭐️ <b>SCAM KE? TENGOK BUKTI</b> · <a href=\"https://t.me/c/4451110392/138\">138</a>\n5. ⭐️ <b>TERLUPA SIMPA</b> · <a href=\"https://t.me/c/4451110392/140\">140</a>\n6. ⭐️ <b>SEBELUM KENAL EMAS DUIT PERGI MANA?</b> · <a href=\"https://t.me/c/4451110392/142\">142</a>\n7. ⭐️ <b>LELAKI MISKIN?!</b> · <a href=\"https://t.me/c/4451110392/144\">144</a>\n8. ⭐️ <b>SIMPAN EMAS SEKALI JE?</b> · <a href=\"https://t.me/c/4451110392/146\">146</a>\n9. ⭐️ <b>AR-RAHNU TANPA PELAN? BAHAYA!</b> · <a href=\"https://t.me/c/4451110392/148\">148</a>\n10. ⭐️ <b>5 TAHUN LAGI, APA YANG ANDA ADA?</b> · <a href=\"https://t.me/c/4451110392/160\">160</a>\n11. ⭐️ <b>DEALER BUKAN SEKADAR PENJUAL</b> · <a href=\"https://t.me/c/4451110392/179\">179</a>\n12. ⭐️ <b>GAJI NAIK SIMPANAN?</b> · <a href=\"https://t.me/c/4451110392/185\">185</a>\n13. ⭐️ <b>PESAN IBU FARID SIMPAN SEDIKIT</b> · <a href=\"https://t.me/c/4451110392/189\">189</a>\n14. ⭐️ <b>TUNGGU HARGA SAMPAI BILA?</b> · <a href=\"https://t.me/c/4451110392/193\">193</a>\n15. ⭐️ <b>TABIAT KECIL IMPAK BESAR</b> · <a href=\"https://t.me/c/4451110392/195\">195</a>\n16. ⭐️ <b>GAP AUTO DEBIT MUDAH JE..!</b> · <a href=\"https://t.me/c/4451110392/197\">197</a>\n17. ⭐️ <b>DINAR TERBARU PUBLIC GOLD</b> · <a href=\"https://t.me/c/4451110392/205\">205</a>\n18. ⭐️ <b>SIMPAN EMAS LATIH DISIPLIN</b> · <a href=\"https://t.me/c/4451110392/210\">210</a>\n19. ⭐️ <b>Keluarkan Emas Melalui GAP</b> · <a href=\"https://t.me/c/4451110392/213\">213</a>\n20. ⭐️ <b>NAK RUMAH? 4.17G SEBULAN</b> · <a href=\"https://t.me/c/4451110392/215\">215</a>\n21. ⭐️ <b>ORANG LAIN DAH MULA,</b> · <a href=\"https://t.me/c/4451110392/217\">217</a>\n22. ⭐️ <b>AWAK SIMPAN DUIT SAYA SIMPAN EMAS</b> · <a href=\"https://t.me/c/4451110392/222\">222</a>\n23. ⭐️ <b>SIMPAN SEDIKIT JADI 12 DINAR</b> · <a href=\"https://t.me/c/4451110392/226\">226</a>\n24. ⭐️ <b>TUNGGU HARGA MURAH? SAMPAI BILA</b> · <a href=\"https://t.me/c/4451110392/232\">232</a>\n25. ⭐️ <b>KERJA 2 TAHUN TAK ADA SAVING?</b> · <a href=\"https://t.me/c/4451110392/251\">251</a>\n26. ⭐️ <b>EMAS TURUN RAMAI TAKUT?</b> · <a href=\"https://t.me/c/4451110392/271\">271</a>\n\n━━━━━━━━━━━━━━\n<b>4️⃣ JUMLAH</b>\n━━━━━━━━━━━━━━\n\n📣 TikTok: 2 dalam jadual auto, 0 belum\n▶️ YouTube: 14 dalam jadual auto, 0 belum\n⭐️ FB Personal: 26 belum\n\n#TikTok_Belum #TikTok_Done\n#YouTube_Belum #YouTube_Done\n#FB_Belum #FB_Done\n\nArahan tukar tarikh dan lain-lain: lihat pin ARAHAN CHAT."
     },
-    "maint_at": "2026-12-08T15:13:40.682834+00:00",
+    "maint_at": "2026-12-08T15:20:17.099301+00:00",
     "zn_sched": {
       "a251": {
         "mid": 251,
@@ -2334,7 +2318,7 @@
     "bgm_mood": {
       "281": "ceria"
     },
-    "bgm_last": "ceria",
+    "bgm_last": "tegas",
     "dash3": {
       "chat": -1004451110392,
       "mid": 395,
@@ -2346,7 +2330,10 @@
       "mid": 401,
       "text": "<b>♻️ VIDEO ULANGAN</b>\n<i>Video lama diulang auto ikut giliran. Senarai penuh: taip ulang senarai</i>\n\n━━━━━━━━━━━━━━\n<b>📊 RINGKASAN</b>\n━━━━━━━━━━━━━━\nJumlah dalam giliran: 50 (🆕 video lama tambahan: 24)\n✔ Sudah diulang kitaran ini: 0\n⏳ Dijadual: 0\n○ Belum diulang: 50\n\n🎵 Muzik video 🆕: sudah ada 0 · bot letak 24\n\n━━━━━━━━━━━━━━\n<b>📣 ULANGAN HARIAN 13:00</b>\n━━━━━━━━━━━━━━\nFacebook · Threads · Instagram · YouTube (TikTok ikut jadual di bawah)\nMula: 2026-12-09 · hanya pada hari tiada video baru (sama macam TikTok) · jam 13:00\n\n━━━━━━━━━━━━━━\n<b>🗓 DIJADUAL SETERUSNYA</b>\n━━━━━━━━━━━━━━\n\nTiada ulangan dijadual.\n\n━━━━━━━━━━━━━━\n<b>📋 SEMUA VIDEO ULANGAN</b>\n━━━━━━━━━━━━━━\n<i>⏳ dijadual · ○ belum diulang · ✔ sudah diulang · 🆕 video lama tambahan. Tekan nombor untuk ke video.</i>\n\n○ <b>DUIT KITA BOCOR?</b> · <a href=\"https://t.me/c/4451110392/132\">132</a>\n○ <b>EMAS JATUH, PANIK KE?</b> · <a href=\"https://t.me/c/4451110392/134\">134</a>\n○ <b>ANDA AKAN MENYESAL?</b> · <a href=\"https://t.me/c/4451110392/136\">136</a>\n○ <b>SCAM KE? TENGOK BUKTI</b> · <a href=\"https://t.me/c/4451110392/138\">138</a>\n○ <b>TERLUPA SIMPA</b> · <a href=\"https://t.me/c/4451110392/140\">140</a>\n○ <b>SEBELUM KENAL EMAS DUIT PERGI MANA?</b> · <a href=\"https://t.me/c/4451110392/142\">142</a>\n○ <b>LELAKI MISKIN?!</b> · <a href=\"https://t.me/c/4451110392/144\">144</a>\n○ <b>SIMPAN EMAS SEKALI JE?</b> · <a href=\"https://t.me/c/4451110392/146\">146</a>\n○ <b>AR-RAHNU TANPA PELAN? BAHAYA!</b> · <a href=\"https://t.me/c/4451110392/148\">148</a>\n○ <b>5 TAHUN LAGI, APA YANG ANDA ADA?</b> · <a href=\"https://t.me/c/4451110392/160\">160</a>\n○ <b>DEALER BUKAN SEKADAR PENJUAL</b> · <a href=\"https://t.me/c/4451110392/179\">179</a>\n○ <b>GAJI NAIK SIMPANAN?</b> · <a href=\"https://t.me/c/4451110392/185\">185</a>\n○ <b>PESAN IBU FARID SIMPAN SEDIKIT</b> · <a href=\"https://t.me/c/4451110392/189\">189</a>\n○ <b>TUNGGU HARGA SAMPAI BILA?</b> · <a href=\"https://t.me/c/4451110392/193\">193</a>\n○ <b>TABIAT KECIL IMPAK BESAR</b> · <a href=\"https://t.me/c/4451110392/195\">195</a>\n○ <b>GAP AUTO DEBIT MUDAH JE..!</b> · <a href=\"https://t.me/c/4451110392/197\">197</a>\n○ <b>DINAR TERBARU PUBLIC GOLD</b> · <a href=\"https://t.me/c/4451110392/205\">205</a>\n○ <b>SIMPAN EMAS LATIH DISIPLIN</b> · <a href=\"https://t.me/c/4451110392/210\">210</a>\n○ <b>NAK RUMAH? 4.17G SEBULAN</b> · <a href=\"https://t.me/c/4451110392/215\">215</a>\n○ <b>ORANG LAIN DAH MULA</b> · <a href=\"https://t.me/c/4451110392/217\">217</a>\n○ <b>200 DEALER BELAJAR VIDEO DENGAN AI</b> · <a href=\"https://t.me/c/4451110392/218\">218</a>\n○ <b>AWAK SIMPAN DUIT SAYA SIMPAN EMAS</b> · <a href=\"https://t.me/c/4451110392/222\">222</a>\n○ <b>SIMPAN SEDIKIT JADI 12 DINAR</b> · <a href=\"https://t.me/c/4451110392/226\">226</a>\n○ <b>TUNGGU HARGA MURAH? SAMPAI BILA</b> · <a href=\"https://t.me/c/4451110392/232\">232</a>\n○ <b>KERJA 2 TAHUN TAK ADA SAVING?</b> · <a href=\"https://t.me/c/4451110392/251\">251</a>\n○ <b>EMAS TURUN RAMAI TAKUT?</b> · <a href=\"https://t.me/c/4451110392/271\">271</a>\n○ 🆕 <b>15 MINIT JE SIMPAN EMAS</b> · <a href=\"https://t.me/c/4451110392/317\">317</a>\n○ 🆕 <b>BIAR SEMANGAT</b> · <a href=\"https://t.me/c/4451110392/318\">318</a>\n○ 🆕 <b>UNTUNG RM10,000</b> · <a href=\"https://t.me/c/4451110392/321\">321</a>\n○ 🆕 <b>JUAL EMAS HARGA TINGGI</b> · <a href=\"https://t.me/c/4451110392/322\">322</a>\n○ 🆕 <b>PAGI PETANG SIMPAN EMAS</b> · <a href=\"https://t.me/c/4451110392/323\">323</a>\n○ 🆕 <b>JANGAN TUNGGU HARGA TURUN</b> · <a href=\"https://t.me/c/4451110392/336\">336</a>\n○ 🆕 <b>HOBI MAHAL MEMBAZIR...!</b> · <a href=\"https://t.me/c/4451110392/337\">337</a>\n○ 🆕 <b>DAH BERSEDIA HILANG KERJA?</b> · <a href=\"https://t.me/c/4451110392/339\">339</a>\n○ 🆕 <b>MANA UNTUNG? EMAS, TH ATAU ASB</b> · <a href=\"https://t.me/c/4451110392/340\">340</a>\n○ 🆕 <b>TEKNIK AVERAGING EMAS</b> · <a href=\"https://t.me/c/4451110392/341\">341</a>\n○ 🆕 <b>BARANG KEMAS PG JEWEL</b> · <a href=\"https://t.me/c/4451110392/343\">343</a>\n○ 🆕 <b>BOLEH BUAT APA DENGAN RM100?</b> · <a href=\"https://t.me/c/4451110392/345\">345</a>\n○ 🆕 <b>ISTERI JANGAN HALANG SUAMI</b> · <a href=\"https://t.me/c/4451110392/346\">346</a>\n○ 🆕 <b>AKAUN GAP HARAM...!</b> · <a href=\"https://t.me/c/4451110392/347\">347</a>\n○ 🆕 <b>UMUR 18 TAHUN DAH SIMPAN EMAS</b> · <a href=\"https://t.me/c/4451110392/348\">348</a>\n○ 🆕 <b>TRIP MEWAH CAPETOWN, AFRIKA</b> · <a href=\"https://t.me/c/4451110392/349\">349</a>\n○ 🆕 <b>SIMPAN ANDA BERKABUS?</b> · <a href=\"https://t.me/c/4451110392/350\">350</a>\n○ 🆕 <b>HARGA EMAS TURUN MULA SEKARANG!</b> · <a href=\"https://t.me/c/4451110392/354\">354</a>\n○ 🆕 <b>SIMPAN EMAS DI MANA SAJA</b> · <a href=\"https://t.me/c/4451110392/356\">356</a>\n○ 🆕 <b>KEPERCAYAAN 100% UNTUK SAYA</b> · <a href=\"https://t.me/c/4451110392/365\">365</a>\n○ 🆕 <b>FORMULA GAJI</b> · <a href=\"https://t.me/c/4451110392/366\">366</a>\n○ 🆕 <b>GAJI RM3,000? URU</b> · <a href=\"https://t.me/c/4451110392/367\">367</a>\n○ 🆕 <b>EMAS FIZIKAL BUKAN DIGITAL</b> · <a href=\"https://t.me/c/4451110392/369\">369</a>\n○ 🆕 <b>BACA DULU SEBELUM TUDUH!</b> · <a href=\"https://t.me/c/4451110392/370\">370</a>"
     },
-    "rc7_start": "2026-12-09"
+    "rc7_start": "2026-12-09",
+    "bgm_cap": {
+      "2126530308": "tegas"
+    }
   },
   "testi": {
     "used": [

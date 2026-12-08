@@ -2020,6 +2020,36 @@ def _sweep_deleted(rs, base, owner, notify, st=None):
         del vids[k]
 
 
+def _rc_pin_text(rs):
+    """Pin VIDEO ULANGAN: ringkasan kitaran ulangan TikTok (siapa sudah diulang, dijadual, belum)."""
+    vids = {k: v for k, v in rs.get("vids", {}).items() if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid") and not v.get("norecycle")}
+    used = {str(x) for x in rs.get("rc_used", [])}
+    sch = sorted((x for x in rs.get("zn_sched", {}).values() if x.get("rc")), key=lambda x: x["at"])
+    queued = {str(x.get("mid")) for x in sch}
+    new = {k: v for k, v in vids.items() if v.get("rc_only")}
+    done = [k for k in vids if k in used and k not in queued]
+    todo = [k for k in vids if k not in used and k not in queued]
+    SEP = "━━━━━━━━━━━━━━"
+    L = ["<b>♻️ VIDEO ULANGAN TIKTOK</b>", "<i>Video lama diulang auto ikut giliran (TikTok sahaja). Senarai penuh: taip ulang senarai</i>", "", SEP, "<b>📊 RINGKASAN</b>", SEP,
+         f"Jumlah dalam giliran: {len(vids)} (🆕 video lama tambahan: {len(new)})",
+         f"✔ Sudah diulang kitaran ini: {len(done)}", f"⏳ Dijadual: {len(sch)}", f"○ Belum diulang: {len(todo)}"]
+    if new:
+        n = lambda t: sum(1 for v in new.values() if v.get("music") == t)
+        L += ["", f"🎵 Muzik video 🆕: sudah ada {n('ada')} · bot letak {n('tiada') + n('ragu')}"]
+    L += ["", SEP, "<b>🗓 DIJADUAL SETERUSNYA</b>", SEP, ""]
+    if not sch:
+        L += ["Tiada ulangan dijadual."]
+    for x in sch[:10]:
+        t = datetime.fromisoformat(x["at"]).astimezone(MYT)
+        v = vids.get(str(x.get("mid"))) or {}
+        u = _msg_link(x.get("chat") or v.get("chat"), x.get("mid"))
+        ttl = html.escape(x.get("title") or v.get("title") or "Video (tiada tajuk)")
+        L.append(f"{'🆕 ' if v.get('rc_only') else ''}{t:%d/%m} ({DAYS[t.weekday()]}) {t:%H:%M} · <b>{ttl}</b>" + (f' · <a href="{u}">{x.get("mid")}</a>' if u else ""))
+    if len(sch) > 10:
+        L.append(f"... +{len(sch) - 10} lagi")
+    return "\n".join(L)
+
+
 def _sync_schedule(rs, base, owner, st=None):
     """Satu mesej laporan pusat di kumpulan MEDIA APPROVAL; disunting di tempat bila status berubah (boleh di-pin)."""
     chat = rs.get("video_chat")
@@ -2043,7 +2073,7 @@ def _sync_schedule(rs, base, owner, st=None):
             rs[key] = {}
     texts = _dash_text(rs, len(((st or {}).get("testi") or {}).get("extra") or {}))
     kw = dict(parse_mode="HTML", disable_web_page_preview="true")
-    for key, text in (("dash", texts[0]), ("dash2", texts[1]), ("dash3", BANTUAN)):
+    for key, text in (("dash", texts[0]), ("dash2", texts[1]), ("dash3", BANTUAN), ("dash4", _rc_pin_text(rs))):
         d = rs.setdefault(key, {})
         mk = {"reply_markup": BANTUAN_KB} if key == "dash3" else {}
         sig = text + (BANTUAN_KB if mk else "")

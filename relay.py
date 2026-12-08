@@ -1041,9 +1041,34 @@ def _rc_remove(rs, k):
     rs["vids"].pop(str(k), None)
 
 
+BANTUAN = (
+    "📖 SENARAI ARAHAN (taip 'bantuan' bila-bila masa)\n\n"
+    "🔁 VIDEO ULANGAN\n"
+    "• ulang senarai : tengok semua video ulangan\n"
+    "• ulang mula : mula hantar video lama tambahan\n"
+    "• ulang siap : habis hantar, bot beri ringkasan muzik\n"
+    "• ulang buang 281 : buang video dari ulangan\n"
+    "• ulang 281 : masukkan semula ke ulangan\n"
+    "• ulang 281 8/12 13:00 : ulang pada masa itu\n"
+    "• jangan 281 : keluarkan dari ulangan\n\n"
+    "🎵 MUZIK (video lama 🆕)\n"
+    "• ulang contoh 281 : dengar contoh dengan muzik\n"
+    "• ulang muzik 281 : tukar jenis muzik\n"
+    "• ulang tanpa muzik 281 : jangan letak muzik\n"
+    "• ulang paksa muzik 281 : mesti letak muzik\n"
+    "• ulang siar 281 : hantar semula dengan butang untuk siar ke semua\n\n"
+    "📌 SENARAI PIN\n"
+    "• Buang 281 : buang dari senarai belum post\n"
+    "• Buang tt yt fb 273 : buang platform tertentu sahaja"
+)
+
+
 def _rc_cmd(rs, m, base, owner):
     """'jangan 150' = keluarkan video daripada ulangan; 'ulang 150' = masukkan semula; 'ulang 150 8/12 13:00' = ulang di TikTok pada masa itu."""
     txt = (m.get("text") or "").strip()
+    if re.match(r"(?i)^#?(ulang\s+)?(bantuan|arahan|help)\s*$", txt):
+        _tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=BANTUAN)
+        return True
     mc = re.match(r"(?i)^#?ulang\s+contoh\s+(\d+)\s*$", txt)
     if mc:
         chat = m["chat"]["id"]

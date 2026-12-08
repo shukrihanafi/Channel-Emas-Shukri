@@ -1184,13 +1184,20 @@ BANTUAN = "\n".join([
 ])
 
 
-BANTUAN_BTN = [("5 platform: tukar masa", "5 150 30/12 11:15"), ("TikTok: tukar masa", "tt 150 8/12 13:00"), ("YouTube: tukar masa", "yt 150 8/12 13:00"),
-               ("Buang dari pin (semua)", "buang 150"), ("Buang platform tertentu", "buang tt yt fb 150"), ("Kembali belum post", "belum 150 tt"),
-               ("Senarai ulangan", "ulang senarai"), ("Mula hantar video lama", "ulang mula"), ("Habis hantar", "ulang siap"),
-               ("Buang dari ulangan", "ulang buang 281"), ("Masuk semula ke ulangan", "ulang 281"), ("Ulang pada masa", "ulang 281 8/12 13:00"),
-               ("Keluarkan dari ulangan", "jangan 281"), ("Betulkan tajuk", "ulang tajuk 366 TAJUK BARU"), ("Henti ulangan harian", "ulang sosial henti"), ("Hidupkan ulangan harian", "ulang sosial mula"), ("Contoh muzik", "ulang contoh 281"), ("Tukar muzik", "ulang muzik 281"),
-               ("Tanpa muzik", "ulang tanpa muzik 281"), ("Paksa muzik", "ulang paksa muzik 281"), ("Siar semula", "ulang siar 281")]
-BANTUAN_KB = json.dumps({"inline_keyboard": [[{"text": "📋 " + a, "copy_text": {"text": b}}] for a, b in BANTUAN_BTN]})
+BANTUAN_BTN = [("🕐 5 platform", "5 150 30/12 11:15"), ("🕐 TikTok", "tt 150 8/12 13:00"), ("🕐 YouTube", "yt 150 8/12 13:00"),
+               ("📌 Buang semua", "buang 150"), ("📌 Buang platform", "buang tt yt fb 150"), ("📌 Belum post", "belum 150 tt"),
+               ("♻️ Senarai", "ulang senarai"), ("♻️ Mula", "ulang mula"), ("♻️ Siap", "ulang siap"),
+               ("♻️ Buang", "ulang buang 281"), ("♻️ Masuk semula", "ulang 281"), ("♻️ Ikut masa", "ulang 281 8/12 13:00"),
+               ("♻️ Keluarkan", "jangan 281"), ("♻️ Betul tajuk", "ulang tajuk 366 TAJUK BARU"), ("♻️ Henti harian", "ulang sosial henti"), ("♻️ Mula harian", "ulang sosial mula"),
+               ("🎵 Contoh", "ulang contoh 281"), ("🎵 Tukar", "ulang muzik 281"), ("🎵 Tanpa", "ulang tanpa muzik 281"), ("🎵 Paksa", "ulang paksa muzik 281"), ("🎵 Siar semula", "ulang siar 281")]
+_BR = [3, 3, 2, 2, 2, 2, 2, 3, 2]  # bilangan butang setiap baris
+def _bantuan_rows():
+    out, i = [], 0
+    for n in _BR:
+        out.append([{"text": a, "copy_text": {"text": b}} for a, b in BANTUAN_BTN[i:i + n]])
+        i += n
+    return out
+BANTUAN_KB = json.dumps({"inline_keyboard": _bantuan_rows()})
 
 
 def _rc_cmd(rs, m, base, owner):

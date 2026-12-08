@@ -1073,6 +1073,7 @@ BANTUAN = "\n".join([
     "• Masukkan semula ke ulangan: " + C("ulang 281"),
     "• Ulang pada masa tertentu: " + C("ulang 281 8/12 13:00"),
     "• Keluarkan dari ulangan: " + C("jangan 281"),
+    "• Betulkan tajuk video: " + C("ulang tajuk 366 TAJUK BARU"),
     "",
     "━━━━━━━━━━━━━━",
     "<b>🎵 MUZIK (video lama 🆕)</b>",
@@ -1091,7 +1092,7 @@ BANTUAN_BTN = [("5 platform: tukar masa", "5 150 30/12 11:15"), ("TikTok: tukar 
                ("Buang dari pin (semua)", "buang 150"), ("Buang platform tertentu", "buang tt yt fb 150"), ("Kembali belum post", "belum 150 tt"),
                ("Senarai ulangan", "ulang senarai"), ("Mula hantar video lama", "ulang mula"), ("Habis hantar", "ulang siap"),
                ("Buang dari ulangan", "ulang buang 281"), ("Masuk semula ke ulangan", "ulang 281"), ("Ulang pada masa", "ulang 281 8/12 13:00"),
-               ("Keluarkan dari ulangan", "jangan 281"), ("Contoh muzik", "ulang contoh 281"), ("Tukar muzik", "ulang muzik 281"),
+               ("Keluarkan dari ulangan", "jangan 281"), ("Betulkan tajuk", "ulang tajuk 366 TAJUK BARU"), ("Contoh muzik", "ulang contoh 281"), ("Tukar muzik", "ulang muzik 281"),
                ("Tanpa muzik", "ulang tanpa muzik 281"), ("Paksa muzik", "ulang paksa muzik 281"), ("Siar semula", "ulang siar 281")]
 BANTUAN_KB = json.dumps({"inline_keyboard": [[{"text": "📋 " + a, "copy_text": {"text": b}}] for a, b in BANTUAN_BTN]})
 
@@ -1101,6 +1102,16 @@ def _rc_cmd(rs, m, base, owner):
     txt = (m.get("text") or "").strip()
     if re.match(r"(?i)^#?(ulang\s+)?(bantuan|arahan|help)\s*$", txt):
         _tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=BANTUAN, parse_mode="HTML", reply_markup=BANTUAN_KB)
+        return True
+    mt_ = re.match(r"(?i)^#?ulang\s+tajuk\s+(\d+)\s+(.{2,80})$", txt)
+    if mt_:
+        rec = rs.get("vids", {}).get(mt_.group(1))
+        ok = bool(rec and rec.get("rc_only"))
+        if ok:
+            rec["title"] = _clean_title(mt_.group(2).strip())[:80].upper()
+            rec["capf"] = _simple_caption(rec["title"])
+        _tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"],
+            text=(f"✅ Tajuk video {mt_.group(1)} ditukar: {rec['title']}" if ok else "⚠️ Hanya untuk video lama tambahan (🆕). Taip: ulang senarai"))
         return True
     mc = re.match(r"(?i)^#?ulang\s+contoh\s+(\d+)\s*$", txt)
     if mc:

@@ -247,19 +247,26 @@ def _lufs(cmd):
 
 
 def has_music(path):
-    """Semak sama ada video sudah ada muzik latar (jeda suara tak senyap). True / False / None (tak pasti)."""
+    """Semak sama ada video sudah ada muzik latar. True = pasti ada muzik; False = pasti tiada; None = tak pasti.
+    Muzik = bunyi RENDAH yang BERTERUSAN sepanjang jeda suara. Bunyi effect (whoosh, pop) hanyalah letupan pendek dengan senyap di antaranya,
+    jadi tidak dikira muzik; bunyi bising / desir pun tidak dikira muzik."""
     ff = _ff()
     r = subprocess.run([ff, "-v", "error", "-i", path, "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, timeout=300)
     a = np.frombuffer(r.stdout, np.float32)
     if len(a) < 16000 * 3:
         return None
     fr = 800; n = len(a) // fr
-    db = 20 * np.log10(np.sqrt((a[:n * fr].reshape(n, fr) ** 2).mean(1) + 1e-12))
-    rel = np.percentile(db, 6) - np.percentile(db, 90)
-    if rel > -30:
-        return True
+    db = 20 * np.log10(np.sqrt((a[:n * fr].reshape(n, fr) ** 2).mean(1)) + 1e-9)
+    sp = np.percentile(db, 90)
+    rel = np.percentile(db, 6) - sp
+    quiet = db < sp - 10
     if rel < -38:
         return False
+    if rel > -30 and quiet.sum() >= 10:
+        cont = float((db[quiet] > sp - 36).mean())  # peratus jeda yang ada lapisan bunyi berterusan
+        sd = float(db[quiet].std())
+        if cont >= .9 and sd <= 8:
+            return True
     return None
 
 

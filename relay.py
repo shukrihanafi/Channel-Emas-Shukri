@@ -2202,24 +2202,24 @@ def _stok_text(rs):
     n7 = len([v for v in p7 if str(v["mid"]) not in {str(x) for x in rs.get("rc7_used", [])}]) or len(p7)
     ntt = len([v for v in pool if str(v["mid"]) not in {str(x) for x in rs.get("rc_used", [])}]) or len(pool)
     days = lambda last: (last - today).days + 1
-    L = ["<b>📆 POSTING BERTAHAN SAMPAI BILA</b>", f"<i>Kiraan hari ini {fm(today)}. Tambah video baru, tarikh anjak ke depan sendiri.</i>", "",
-         SEP, "<b>🎬 VIDEO BARU (sudah dalam giliran)</b>", SEP]
-    if due:
-        L.append(f"Telegram · WhatsApp · Facebook · Threads · Instagram:\n<b>sampai {fm(due[-1].date())}</b> · {len(due)} video · {days(due[-1].date())} hari")
-    else:
-        L.append("Telegram · WhatsApp · Facebook · Threads · Instagram: <b>tiada video baru dalam giliran</b>")
-    L.append("")
-    L.append(f"YouTube: <b>sampai {fm(yt[-1])}</b> · {len(yt)} video · {days(yt[-1])} hari" if yt else "YouTube: <b>tiada video baru dalam giliran</b>")
-    L.append(f"TikTok: <b>{fm(tt[0])} hingga {fm(tt[-1])}</b> · {len(tt)} video (auto TikTok bermula {fm(ZN_START)}; sebelum itu kau post manual)" if tt else f"TikTok: tiada video baru dalam giliran (auto bermula {fm(ZN_START)})")
-    L += ["", SEP, "<b>♻️ DISAMBUNG DENGAN ULANGAN</b>", SEP,
-          "Hari tiada video baru diisi video lama. Setiap video lama diulang sekali dahulu sebelum kitaran mula semula, jadi tidak pernah kosong.", ""]
     last5 = due[-1].date() if due else today - timedelta(days=1)
     lastyt = yt[-1] if yt else today - timedelta(days=1)
     lasttt = tt[-1] if tt else max(ZN_START, today) - timedelta(days=1)
-    L.append(f"Facebook · Threads · Instagram: ulangan mula {fm(last5 + timedelta(days=1))}\n{n7} video lama belum diulang = <b>sampai {fm(last5 + timedelta(days=n7))}</b> sebelum ada yang diulang kali kedua")
-    L.append(f"YouTube: ulangan mula {fm(lastyt + timedelta(days=1))}\n{n7} video lama = <b>sampai {fm(lastyt + timedelta(days=n7))}</b> sebelum ada yang diulang kali kedua")
-    L.append(f"TikTok: ulangan mula {fm(lasttt + timedelta(days=1))}\n{ntt} video = <b>sampai {fm(lasttt + timedelta(days=ntt))}</b> sebelum ada yang diulang kali kedua")
-    L += ["", "Telegram dan WhatsApp tidak diulang: selepas video baru habis, mereka senyap sehingga ada video baru."]
+    def blok(ikon, nama, baru_habis, cukup, tanpa_ulang=False):
+        r = [f"<b>{ikon} {nama}</b>"]
+        if tanpa_ulang:
+            r.append(f"Cukup sampai: <b>{fm(cukup)}</b> ({max((cukup - today).days + 1, 0)} hari lagi)")
+        else:
+            r.append(f"Video baru habis: {fm(baru_habis)}")
+            r.append(f"Cukup sampai: <b>{fm(cukup)}</b> ({max((cukup - today).days + 1, 0)} hari lagi, termasuk video lama diulang)")
+        return r
+    L = ["<b>📆 POSTING CUKUP SAMPAI BILA</b>",
+         "<i>Tambah video baru sebelum tarikh 'Cukup sampai', supaya tiada hari kosong. Bila kau tambah video, tarikh anjak ke depan sendiri.</i>", ""]
+    L += blok("📘", "FACEBOOK · THREADS · INSTAGRAM", last5, last5 + timedelta(days=n7)) + [""]
+    L += blok("▶️", "YOUTUBE", lastyt, lastyt + timedelta(days=n7)) + [""]
+    L += blok("🎵", "TIKTOK", lasttt, lasttt + timedelta(days=ntt)) + ["Auto TikTok bermula " + fm(ZN_START) + ". Sebelum itu kau post sendiri.", ""]
+    L += blok("💬", "TELEGRAM · WHATSAPP", last5, last5, tanpa_ulang=True) + ["Tiada video lama diulang di sini.", ""]
+    L += ["Contoh: 'Cukup sampai 28/01' bermakna sampai 28 Jan kau tak perlu risau, bot ada video untuk disiar setiap hari."]
     return "\n".join(L)
 
 

@@ -668,6 +668,8 @@ def _zn_skip_nothumb(rs, key, it, rec, notify):
 def _rc_music(rs, rec, path, notify, force=False):
     """Video lama tambahan (tiada muzik): campur muzik latar asli di bawah suara sebelum hantar ke TikTok. Gagal / sudah ada muzik = guna video asal."""
     mid = str(rec.get("mid"))
+    if rec.get("bgm_tanpa") or (rec.get("music") == "ada" and not rec.get("bgm_paksa")):  # keputusan yang Shukri sudah nampak semasa upload
+        return path, None, "tanpa muzik (ikut keputusan semasa upload)" if not rec.get("bgm_tanpa") else "tanpa muzik (arahan Shukri)"
     try:
         moods = rs.setdefault("bgm_mood", {})
         if mid not in moods:
@@ -1014,6 +1016,22 @@ def _zn_fixthumb(rs, base, notify):
 RC_CMD = re.compile(r"^(jangan|ulang)\s+(?:(?:tt|tiktok)\s+)?(\d+)(?:\s+(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?(?:\s+(?:pukul\s+)?(\d{1,2})(?:[:.](\d{2}))?)?)?\s*$", re.I)
 
 
+def _music_summary(c):
+    """Ringkasan muzik untuk disahkan Shukri selepas 'ulang siap'."""
+    a, t, g = c.get("m_ada", []), c.get("m_tiada", []), c.get("m_ragu", [])
+    if not (a or t or g):
+        return ""
+    L = ["", "", "🎵 MUZIK LATAR (sila semak):"]
+    if a:
+        L.append(f"• Sudah ada muzik, TAK ditambah ({len(a)}): " + ", ".join(map(str, a)))
+    if t:
+        L.append(f"• Tiada muzik, akan ditambah ({len(t)}): " + ", ".join(map(str, t)))
+    if g:
+        L.append(f"• Tak pasti, akan ditambah ({len(g)}): " + ", ".join(map(str, g)))
+    L += ["", "Bot silap? Taip:", "ulang tanpa muzik 281 (jangan tambah muzik)", "ulang paksa muzik 281 (mesti tambah muzik)", "Dengar dulu: ulang contoh 281"]
+    return "\n".join(L)
+
+
 def _rc_remove(rs, k):
     """Buang satu video lama tambahan (🆕) daripada senarai ulangan, termasuk jadual ulangan yang belum dihantar ke Zernio."""
     for zk in [zk for zk, zv in rs.get("zn_sched", {}).items() if str(zv.get("mid")) == str(k) and zv.get("rc") and not zv.get("sent")]:
@@ -1060,12 +1078,23 @@ def _rc_cmd(rs, m, base, owner):
         _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"],
             text=f"📤 Video {ms.group(1)} dihantar semula dengan butang. Tekan Schedule atau Post sekarang untuk siar ke 5 platform + TikTok + YouTube. Muzik latar ditambah sendiri sebelum siar (jika video belum ada muzik). Video ini kekal dalam senarai ulangan.")
         return True
+    mn = re.match(r"(?i)^#?ulang\s+tanpa\s+muzik\s+(\d+)\s*$", txt)
+    if mn:
+        rec = rs.get("vids", {}).get(mn.group(1))
+        ok = bool(rec and rec.get("rc_only"))
+        if ok:
+            rec["bgm_tanpa"] = True
+            rec.pop("bgm_paksa", None)
+        _tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"],
+            text=(f"✅ Video {mn.group(1)}: bot TAK akan tambah muzik. Mahu muzik semula: ulang paksa muzik {mn.group(1)}" if ok else "⚠️ Hanya untuk video lama tambahan (🆕). Taip: ulang senarai"))
+        return True
     mp = re.match(r"(?i)^#?ulang\s+paksa\s+muzik\s+(\d+)\s*$", txt)
     if mp:
         rec = rs.get("vids", {}).get(mp.group(1))
         ok = bool(rec and rec.get("rc_only"))
         if ok:
             rec["bgm_paksa"] = True
+            rec.pop("bgm_tanpa", None)
         _tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"],
             text=(f"✅ Video {mp.group(1)}: muzik akan ditambah walaupun bot rasa video ini sudah ada muzik. Taip: ulang contoh {mp.group(1)}" if ok else "⚠️ Hanya untuk video lama tambahan (🆕). Taip: ulang senarai"))
         return True
@@ -1096,8 +1125,11 @@ def _rc_cmd(rs, m, base, owner):
             out = {k: v for k, v in allv.items() if v.get("norecycle")}
             def row(k, v):
                 st = "⏳" if k in queued else ("✔" if k in used else "○")
-                return f"{st} {k}{' 🆕' if v.get('rc_only') else ''}: {v.get('title') or '(tiada tajuk)'}"
-            lines = [f"♻️ SENARAI ULANGAN TIKTOK ({len(ok)} video)", "○ belum diulang kitaran ini · ✔ sudah diulang · ⏳ dah dijadual · 🆕 video lama tambahan kau", ""]
+                mm = ""
+                if v.get("rc_only"):
+                    mm = " 🔇" if v.get("bgm_tanpa") or (v.get("music") == "ada" and not v.get("bgm_paksa")) else " 🎵"
+                return f"{st} {k}{' 🆕' if v.get('rc_only') else ''}{mm}: {v.get('title') or '(tiada tajuk)'}"
+            lines = [f"♻️ SENARAI ULANGAN TIKTOK ({len(ok)} video)", "○ belum diulang kitaran ini · ✔ sudah diulang · ⏳ dah dijadual · 🆕 video lama tambahan kau · 🎵 bot letak muzik · 🔇 tak letak muzik", ""]
             lines += [row(k, v) for k, v in ok.items()]
             if out:
                 lines += ["", f"⛔ Dikeluarkan daripada ulangan ({len(out)}):"] + [f"{k}: {v.get('title') or '(tiada tajuk)'}" for k, v in out.items()]
@@ -1124,12 +1156,13 @@ def _rc_cmd(rs, m, base, owner):
         chat = m["chat"]["id"]
         if md.group(1).lower() == "mula":
             rs["rc_mode"] = True
-            rs["rc_cnt"] = {"ok": 0, "skip": 0, "big": 0, "dup": 0}
+            rs["rc_cnt"] = {"ok": 0, "skip": 0, "big": 0, "dup": 0, "m_ada": [], "m_tiada": [], "m_ragu": []}
             _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text="♻️ Mod ULANGAN hidup. Hantar semua video lama di sini (tak perlu caption). Bila siap, taip: ulang siap")
         else:
             c = rs.pop("rc_cnt", {"ok": 0, "skip": 0, "big": 0, "dup": 0})
             rs["rc_mode"] = False
-            _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text=f"✅ Mod ULANGAN tutup. Masuk ulangan TikTok: {c['ok']} video. Dilangkau (tiada thumbnail): {c['skip']}. Terlalu besar: {c['big']}. Sudah ada (duplicate, tidak ditambah): {c.get('dup', 0)}. Bot guna video ini bila TikTok tiada video baru.")
+            _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text=f"✅ Mod ULANGAN tutup. Masuk ulangan TikTok: {c['ok']} video. Dilangkau (tiada thumbnail): {c['skip']}. Terlalu besar: {c['big']}. Sudah ada (duplicate, tidak ditambah): {c.get('dup', 0)}. Bot guna video ini bila TikTok tiada video baru."
+                 + _music_summary(c))
         return True
     txt = re.sub(r"(\d/\d{1,2}(?:/\d{2,4})?\s+(?:pukul\s+)?)(\d{1,2})(\d{2})\s*$", r"\1\2:\3", txt)
     mt = RC_CMD.match(txt)
@@ -1426,8 +1459,17 @@ def _rc_intake(rs, m, base, notify):
                                            "tt": "Done", "yt": "Done", "fb": "Done", "tt_skip": True, "yt_skip": True, "fb_skip": True,
                                            "zn_tt": "rc", "zn_yt": "rc"}
     c["ok"] += 1
+    try:
+        hm = bgmusic.has_music(path)
+    except Exception as e:
+        print("Semak muzik gagal:", e)
+        hm = None
+    mk = "ada" if hm is True else ("tiada" if hm is False else "ragu")
+    rs["vids"][str(mid)]["music"] = mk
+    c.setdefault("m_" + mk, []).append(mid)
     react("👍")
-    _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=mid, text=f"✅ Masuk ulangan: nombor {mid}{(' · ' + title) if title else ''}")
+    mt = {"ada": "🎵 Sudah ada muzik: bot TAK tambah muzik", "tiada": "🎵 Tiada muzik: bot akan letak muzik", "ragu": "🎵 Tak pasti (mungkin effect / bising): bot akan letak muzik"}[mk]
+    _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=mid, text=f"✅ Masuk ulangan: nombor {mid}{(' · ' + title) if title else ''}\n{mt}")
 
 
 def _media_to_approval(rs, m, base, notify):

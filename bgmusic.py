@@ -19,6 +19,11 @@ MOODS = {
 }
 
 
+KEYWORDS = [("tegas", r"jangan|tunggu|rugi|bahaya|scam|menyesal|bocor|miskin|takut|panik|jatuh|turun|susah"),
+            ("mewah", r"dinar|emas batang|koleksi|gram|rumah|bar emas|pelan|12 dinar|dealer"),
+            ("ceria", r"mudah|tip|mula|auto|sebulan|naik|jimat|hobi|cara|rahsia")]
+
+
 def pick_mood(title, avoid=None, seed=0):
     t = (title or "").lower()
     for m, rx in KEYWORDS:

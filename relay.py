@@ -1687,6 +1687,18 @@ def _media_to_approval(rs, m, base, notify):
         notify(f"⚠️ Gagal sediakan butang kelulusan untuk {typ} dalam kumpulan: {(resp.text[:200] if resp is not None else 'tiada jawapan')}")
 
 
+def _tengok_kb(text):
+    """Butang nombor di bawah pin GILIRAN: tekan, bot hantar video itu di chat (jalan walaupun pautan lompat gagal)."""
+    ids, seen = [], set()
+    for n in re.findall(r'/(\d+)">', text):
+        if n not in seen:
+            seen.add(n); ids.append(n)
+    if not ids:
+        return ""
+    rows = [[{"text": n, "callback_data": f"tv:{n}"} for n in ids[i:i + 6]] for i in range(0, len(ids), 6)]
+    return json.dumps({"inline_keyboard": rows})
+
+
 def _msg_link(chat, mid):
     """Pautan terus ke mesej di kumpulan peribadi (hanya ada untuk supergroup, id bermula -100)."""
     s = str(chat)
@@ -1718,6 +1730,12 @@ def _handle_callback(rs, cb, owner, base, notify):
         if sid:
             _tg(base, "editMessageText", chat_id=chat, message_id=sid, text=tag)
         mark(markup)
+    if data.startswith("tv:"):  # tengok video: hantar salinan ke chat ini
+        rec = rs.get("vids", {}).get(data[3:])
+        r = None
+        if rec and rec.get("chat") and rec.get("mid"):
+            r = _tg(base, "copyMessage", chat_id=chat, from_chat_id=rec["chat"], message_id=rec["mid"])
+        return ans("Video dihantar di bawah." if r is not None and r.status_code < 300 else "Video tidak ditemui.")
     if data == "noop":
         return ans("Sudah diproses.")
     if data == "cx":  # batal jadual (hanya jika belum disiar)
@@ -2334,7 +2352,7 @@ def _giliran_text(rs):
     today, due, yt, tt = _pin_nums(rs)
     lk = lambda v: (lambda u: f'<a href="{u}">{v["mid"]}</a>' if u else str(v["mid"]))(_msg_link(v.get("chat"), v.get("mid")))
     sc = _PIN.get("sched", [])
-    L = [f"<b>📋 GILIRAN POSTING 5 PLATFORM ({len(sc)})</b>", f"<i>{P5}</i>", ""]
+    L = [f"<b>📋 GILIRAN POSTING 5 PLATFORM ({len(sc)})</b>", f"<i>{P5}</i>", "<i>Nak tengok video: tekan nombor di bawah mesej ini.</i>", ""]
     for v in sc:
         t, typ, ti = _vline(v)
         L.append(f"{t:%d/%m %H:%M} · {ti} · {lk(v)}")
@@ -2433,8 +2451,9 @@ def _sync_schedule(rs, base, owner, st=None):
     kw = dict(parse_mode="HTML", disable_web_page_preview="true")
     for key, text in (("dash", _ringkas_text(rs)), ("dash2", _giliran_text(rs)), ("dash3", BANTUAN)):
         d = rs.setdefault(key, {})
-        mk = {"reply_markup": BANTUAN_KB} if key == "dash3" else {}
-        sig = text + (BANTUAN_KB if mk else "")
+        kbj = BANTUAN_KB if key == "dash3" else (_tengok_kb(text) if key == "dash2" else "")
+        mk = {"reply_markup": kbj} if kbj else {}
+        sig = text + kbj
         if d.get("text") == sig and d.get("chat") == chat:
             continue
         if d.get("mid") and d.get("chat") == chat:

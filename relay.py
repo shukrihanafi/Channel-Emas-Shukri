@@ -2369,7 +2369,7 @@ def _sync_schedule(rs, base, owner, st=None):
         for k in ("132", "140", "142", "189", "271", "366"):
             v = (rs.get("vids") or {}).get(k)
             if v and v.get("mid"):
-                time.sleep(1.5)
+                __import__("time").sleep(1.5)
                 r = _tg(base, "setMessageReaction", chat_id=v["chat"], message_id=v["mid"], reaction="[]")
                 rs["diag_link2"][k] = [None if r is None else r.status_code, None if r is None else (r.text or "")[:160]]
     if not rs.get("pin_3"):  # satu kali: gabungkan kepada 3 pin (buang pin ulangan dan pin cukup-sampai yang berasingan)

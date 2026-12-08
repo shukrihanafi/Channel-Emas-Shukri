@@ -1041,33 +1041,57 @@ def _rc_remove(rs, k):
     rs["vids"].pop(str(k), None)
 
 
-BANTUAN = (
-    "📖 SENARAI ARAHAN (taip 'bantuan' bila-bila masa)\n\n"
-    "🔁 VIDEO ULANGAN\n"
-    "• ulang senarai : tengok semua video ulangan\n"
-    "• ulang mula : mula hantar video lama tambahan\n"
-    "• ulang siap : habis hantar, bot beri ringkasan muzik\n"
-    "• ulang buang 281 : buang video dari ulangan\n"
-    "• ulang 281 : masukkan semula ke ulangan\n"
-    "• ulang 281 8/12 13:00 : ulang pada masa itu\n"
-    "• jangan 281 : keluarkan dari ulangan\n\n"
-    "🎵 MUZIK (video lama 🆕)\n"
-    "• ulang contoh 281 : dengar contoh dengan muzik\n"
-    "• ulang muzik 281 : tukar jenis muzik\n"
-    "• ulang tanpa muzik 281 : jangan letak muzik\n"
-    "• ulang paksa muzik 281 : mesti letak muzik\n"
-    "• ulang siar 281 : hantar semula dengan butang untuk siar ke semua\n\n"
-    "📌 SENARAI PIN\n"
-    "• Buang 281 : buang dari senarai belum post\n"
-    "• Buang tt yt fb 273 : buang platform tertentu sahaja"
-)
+C = lambda t: f"<code>{t}</code>"
+BANTUAN = "\n".join([
+    "<b>📖 ARAHAN CHAT</b>",
+    "<i>Tekan arahan (kotak kelabu) untuk salin, tampal, tukar nombor video.</i>",
+    "",
+    "━━━━━━━━━━━━━━",
+    "<b>🕐 TUKAR TARIKH / MASA</b>",
+    "━━━━━━━━━━━━━━",
+    "Nombor = nombor video (pautan dalam senarai). Waktu Malaysia.",
+    "• 5 platform: " + C("5 150 30/12 11:15"),
+    "• TikTok: " + C("tt 150 8/12 13:00"),
+    "• YouTube: " + C("yt 150 8/12 13:00"),
+    "Kalau video sudah di Zernio, bot ubah masa terus di sana.",
+    "",
+    "━━━━━━━━━━━━━━",
+    "<b>📌 EDIT SENARAI PIN</b>",
+    "━━━━━━━━━━━━━━",
+    "• Tanda sudah post (semua): " + C("buang 150"),
+    "• Tanda platform tertentu: " + C("buang tt yt fb 150"),
+    "• Kembali belum post: " + C("belum 150 tt"),
+    "",
+    "━━━━━━━━━━━━━━",
+    "<b>♻️ VIDEO ULANGAN</b>",
+    "━━━━━━━━━━━━━━",
+    "• Tengok semua video ulangan: " + C("ulang senarai"),
+    "• Mula hantar video lama tambahan: " + C("ulang mula"),
+    "• Habis hantar (bot beri ringkasan muzik): " + C("ulang siap"),
+    "• Buang satu dari ulangan: " + C("ulang buang 281"),
+    "• Buang semua video lama tambahan: " + C("ulang buang semua"),
+    "• Masukkan semula ke ulangan: " + C("ulang 281"),
+    "• Ulang pada masa tertentu: " + C("ulang 281 8/12 13:00"),
+    "• Keluarkan dari ulangan: " + C("jangan 281"),
+    "",
+    "━━━━━━━━━━━━━━",
+    "<b>🎵 MUZIK (video lama 🆕)</b>",
+    "━━━━━━━━━━━━━━",
+    "• Dengar contoh dengan muzik: " + C("ulang contoh 281"),
+    "• Tukar jenis muzik: " + C("ulang muzik 281"),
+    "• Jangan letak muzik: " + C("ulang tanpa muzik 281"),
+    "• Mesti letak muzik: " + C("ulang paksa muzik 281"),
+    "• Hantar semula dengan butang, siar ke semua: " + C("ulang siar 281"),
+    "",
+    "Lupa arahan? Taip " + C("bantuan"),
+])
 
 
 def _rc_cmd(rs, m, base, owner):
     """'jangan 150' = keluarkan video daripada ulangan; 'ulang 150' = masukkan semula; 'ulang 150 8/12 13:00' = ulang di TikTok pada masa itu."""
     txt = (m.get("text") or "").strip()
     if re.match(r"(?i)^#?(ulang\s+)?(bantuan|arahan|help)\s*$", txt):
-        _tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=BANTUAN)
+        _tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=BANTUAN, parse_mode="HTML")
         return True
     mc = re.match(r"(?i)^#?ulang\s+contoh\s+(\d+)\s*$", txt)
     if mc:
@@ -1891,24 +1915,18 @@ def _dash_text(rs, ntesti=0):
         ym = {str(v.get("mid")) for v in ya}
         tk2 = [x for x in tk if str(x[1]) not in zm]
         yl2 = [x for x in yl if str(x[0]) not in ym]
-        L += hdr("1️⃣ 📣 TIKTOK") + ["Auto (Zernio) · tukar: tt 150 8/12 13:00", ""] \
+        L += hdr("1️⃣ 📣 TIKTOK") + ["Auto (Zernio)", ""] \
             + (lst([(0, zline(v)) for v in za], 1, cap, "") if za else []) \
             + (["Belum dalam jadual (#TikTok_Belum):"] + lst(tk2, 2, cap, "") if tk2 else []) \
             + ([] if (za or tk2) else ["Tiada video TikTok dalam senarai.", ""])
-        L += hdr("2️⃣ ▶️ YOUTUBE") + ["Auto (Zernio) · tukar: yt 150 8/12 13:00", ""] \
+        L += hdr("2️⃣ ▶️ YOUTUBE") + ["Auto (Zernio)", ""] \
             + (lst([(0, zline(v)) for v in ya], 1, cap, "") if ya else []) \
             + (["Belum dalam jadual (#YouTube_Belum):"] + lst(yl2, 1, cap, "") if yl2 else []) \
             + ([] if (ya or yl2) else ["Tiada video YouTube dalam senarai.", ""])
         L += hdr("3️⃣ ⭐️ FB PERSONAL POST") + ["#FB_Belum", ""] + lst(fl, 1, cap, "Tiada video FB Personal dalam senarai.")
         L += hdr("4️⃣ JUMLAH") + [f"📣 TikTok: {len(za)} dalam jadual auto, {len(tk2)} belum", f"▶️ YouTube: {len(ya)} dalam jadual auto, {len(yl2)} belum", f"⭐️ FB Personal: {len(fl)} belum", "",
                                   "#TikTok_Belum #TikTok_Done", "#YouTube_Belum #YouTube_Done", "#FB_Belum #FB_Done"]
-        L += [""] + hdr("5️⃣ ✏️ CARA TUKAR TARIKH / MASA") + [
-            "Taip dalam MEDIA APPROVAL (nombor = nombor mesej video, waktu Malaysia):",
-            "• 5 platform: <code>5 150 30/12 11:15</code>",
-            "• YouTube: <code>yt 150 8/12 13:00</code>",
-            "• TikTok: <code>tt 150 8/12 13:00</code>",
-            "Kalau video sudah di Zernio, bot ubah masa di Zernio terus.",
-            "Auto post dan Post sekarang: terus siar ke semua platform termasuk TikTok dan YouTube."]
+        L += ["", "Arahan tukar tarikh dan lain-lain: lihat pin ARAHAN CHAT."]
         return "\n".join(L)
 
     out = []
@@ -2008,7 +2026,7 @@ def _sync_schedule(rs, base, owner, st=None):
             _tg(base, "sendMessage", chat_id=owner, text="ℹ️ Bot tidak dapat tukar nama kumpulan secara automatik. Sila tukar sendiri kepada MEDIA APPROVAL (Edit nama kumpulan).")
     texts = _dash_text(rs, len(((st or {}).get("testi") or {}).get("extra") or {}))
     kw = dict(parse_mode="HTML", disable_web_page_preview="true")
-    for key, text in (("dash", texts[0]), ("dash2", texts[1])):
+    for key, text in (("dash", texts[0]), ("dash2", texts[1]), ("dash3", BANTUAN)):
         d = rs.setdefault(key, {})
         if d.get("text") == text and d.get("chat") == chat:
             continue

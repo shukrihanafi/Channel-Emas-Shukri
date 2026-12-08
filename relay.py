@@ -948,6 +948,88 @@ def _zn_recycle(rs, base, owner, notify):
     _zn_make_recycle(rs, base, owner, rec, at.isoformat(), notify)
 
 
+RC7_PLATS = (("fb", "Facebook"), ("th", "Threads"), ("ig", "Instagram"), ("yt", "YouTube"))
+
+
+def _rc7_pick(rs):
+    """Pilih video lama untuk ulangan harian (kitaran sendiri: semua diulang sekali dahulu sebelum mula semula)."""
+    import random
+    used = {str(x) for x in rs.get("rc7_used", [])}
+    pool = [v for v in rs.get("vids", {}).values() if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid") and v.get("fid")
+            and not v.get("norecycle") and (v.get("rc_only") or v.get("rc_arch"))]
+    fresh = [v for v in pool if str(v["mid"]) not in used]
+    if not fresh:
+        rs["rc7_used"], fresh = [], pool
+    return random.choice(fresh) if fresh else None
+
+
+def _process_rc7(st, rs, base, token, owner, notify):
+    """Ulangan harian jam 13:00 ke Facebook Page, Threads, Instagram dan YouTube (Telegram / WhatsApp / TikTok tidak termasuk).
+    Satu video sehari; setiap platform ditanda siap sendiri supaya tidak disiar dua kali jika ada yang gagal dan dicuba semula."""
+    if rs.get("rc7_off"):
+        return
+    now = _now().astimezone(MYT)
+    start = datetime.fromisoformat(rs.setdefault("rc7_start", "2026-12-09")).date()
+    slot = datetime(now.year, now.month, now.day, ZN_HOUR, 0, tzinfo=MYT)
+    if now.date() < start or now < slot:
+        return
+    cur = rs.get("rc7")
+    if not cur or cur.get("date") != now.date().isoformat():
+        if now > slot + timedelta(hours=4):
+            return  # terlalu lewat: langkau hari ini
+        rec = _rc7_pick(rs)
+        if not rec:
+            return
+        cur = rs["rc7"] = {"date": now.date().isoformat(), "mid": rec["mid"], "done": [], "tries": 0,
+                           "text": _recycle_caption(rs, strip_tag(rec.get("capf") or ""))}
+        rs.setdefault("rc7_used", []).append(rec["mid"])
+        CHECKPOINT()
+    todo = [(p, n) for p, n in RC7_PLATS if p not in cur["done"]]
+    if not todo or cur.get("giveup") or (cur.get("next") and now < datetime.fromisoformat(cur["next"])):
+        return
+    rec = rs.get("vids", {}).get(str(cur["mid"])) or {}
+    if not rec.get("fid"):
+        cur["giveup"] = True
+        notify(f"⚠️ Ulangan harian: video {cur['mid']} tidak dapat dibaca, hari ini dilangkau.")
+        return
+    path = _fetch_file(base, token, rec["fid"])
+    if rec.get("rc_only"):
+        path = _rc_music(rs, rec, path, notify)[0]
+    text, errs = cur["text"], []
+    import threads, instagram
+    for p, nm in todo:
+        try:
+            if p == "fb":
+                if fb.enabled():
+                    fb.post(text, video_path=path)
+            elif p in ("th", "ig"):
+                if (threads if p == "th" else instagram).enabled():
+                    _post_social(st, p, text, path, True)
+            elif zernio.enabled():
+                if not _ZN_ACC:
+                    _ZN_ACC.update(zernio.accounts())
+                if "youtube" not in _ZN_ACC:
+                    raise RuntimeError("akaun youtube tidak ditemui di Zernio")
+                cover = zernio.cover_retry(path)
+                url = zernio.upload(path)
+                zernio.youtube_schedule(_ZN_ACC["youtube"], url, _yt_caption(rec.get("title") or "", text), text,
+                                        (_now() + timedelta(minutes=3)).isoformat(), cover_url=cover)
+            cur["done"].append(p)
+            CHECKPOINT()
+        except Exception as e:
+            errs.append(f"{nm}: {str(e)[:120]}")
+    if errs:
+        cur["tries"] += 1
+        cur["next"] = (_now() + timedelta(minutes=10)).isoformat()
+        if cur["tries"] >= 3:
+            cur["giveup"] = True
+            notify(f"⚠️ Ulangan harian video {cur['mid']} gagal selepas 3 percubaan (siap: {', '.join(n for p, n in RC7_PLATS if p in cur['done']) or 'tiada'}). " + " | ".join(errs))
+        elif cur["tries"] == 1:
+            notify(f"⚠️ Ulangan harian video {cur['mid']}: ada yang gagal, bot cuba lagi dalam 10 minit. " + " | ".join(errs))
+    else:
+        notify(f"♻️ Ulangan harian 13:00: video {cur['mid']}{(' · ' + rec['title']) if rec.get('title') else ''} sudah disiar ke Facebook, Threads, Instagram dan YouTube.")
+
+
 def _zn_report(rs, notify):
     """Selepas Zernio benar-benar menyiar TikTok / YouTube: laporan di Telegram (pautan video); gagal / lambat pun dilaporkan."""
     if not zernio.enabled():
@@ -1074,6 +1156,8 @@ BANTUAN = "\n".join([
     "• Ulang pada masa tertentu: " + C("ulang 281 8/12 13:00"),
     "• Keluarkan dari ulangan: " + C("jangan 281"),
     "• Betulkan tajuk video: " + C("ulang tajuk 366 TAJUK BARU"),
+    "• Henti ulangan harian FB/Threads/IG/YouTube: " + C("ulang sosial henti"),
+    "• Hidupkan semula: " + C("ulang sosial mula"),
     "",
     "━━━━━━━━━━━━━━",
     "<b>🎵 MUZIK (video lama 🆕)</b>",
@@ -1092,7 +1176,7 @@ BANTUAN_BTN = [("5 platform: tukar masa", "5 150 30/12 11:15"), ("TikTok: tukar 
                ("Buang dari pin (semua)", "buang 150"), ("Buang platform tertentu", "buang tt yt fb 150"), ("Kembali belum post", "belum 150 tt"),
                ("Senarai ulangan", "ulang senarai"), ("Mula hantar video lama", "ulang mula"), ("Habis hantar", "ulang siap"),
                ("Buang dari ulangan", "ulang buang 281"), ("Masuk semula ke ulangan", "ulang 281"), ("Ulang pada masa", "ulang 281 8/12 13:00"),
-               ("Keluarkan dari ulangan", "jangan 281"), ("Betulkan tajuk", "ulang tajuk 366 TAJUK BARU"), ("Contoh muzik", "ulang contoh 281"), ("Tukar muzik", "ulang muzik 281"),
+               ("Keluarkan dari ulangan", "jangan 281"), ("Betulkan tajuk", "ulang tajuk 366 TAJUK BARU"), ("Henti ulangan harian", "ulang sosial henti"), ("Hidupkan ulangan harian", "ulang sosial mula"), ("Contoh muzik", "ulang contoh 281"), ("Tukar muzik", "ulang muzik 281"),
                ("Tanpa muzik", "ulang tanpa muzik 281"), ("Paksa muzik", "ulang paksa muzik 281"), ("Siar semula", "ulang siar 281")]
 BANTUAN_KB = json.dumps({"inline_keyboard": [[{"text": "📋 " + a, "copy_text": {"text": b}}] for a, b in BANTUAN_BTN]})
 
@@ -1102,6 +1186,13 @@ def _rc_cmd(rs, m, base, owner):
     txt = (m.get("text") or "").strip()
     if re.match(r"(?i)^#?(ulang\s+)?(bantuan|arahan|help)\s*$", txt):
         _tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=BANTUAN, parse_mode="HTML", reply_markup=BANTUAN_KB)
+        return True
+    mr = re.match(r"(?i)^#?ulang\s+sosial\s+(henti|mula)\s*$", txt)
+    if mr:
+        rs["rc7_off"] = mr.group(1).lower() == "henti"
+        _tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"],
+            text=("⏸ Ulangan harian ke Facebook, Threads, Instagram dan YouTube dihentikan. Mula semula: ulang sosial mula" if rs["rc7_off"]
+                  else "▶️ Ulangan harian jam 1 petang ke Facebook, Threads, Instagram dan YouTube dihidupkan."))
         return True
     mt_ = re.match(r"(?i)^#?ulang\s+tajuk\s+(\d+)\s+(.{2,80})$", txt)
     if mt_:
@@ -2041,12 +2132,21 @@ def _rc_pin_text(rs):
     done = [k for k in vids if k in used and k not in queued]
     todo = [k for k in vids if k not in used and k not in queued]
     SEP = "━━━━━━━━━━━━━━"
-    L = ["<b>♻️ VIDEO ULANGAN TIKTOK</b>", "<i>Video lama diulang auto ikut giliran (TikTok sahaja). Senarai penuh: taip ulang senarai</i>", "", SEP, "<b>📊 RINGKASAN</b>", SEP,
+    L = ["<b>♻️ VIDEO ULANGAN</b>", "<i>Video lama diulang auto ikut giliran. Senarai penuh: taip ulang senarai</i>", "", SEP, "<b>📊 RINGKASAN</b>", SEP,
          f"Jumlah dalam giliran: {len(vids)} (🆕 video lama tambahan: {len(new)})",
          f"✔ Sudah diulang kitaran ini: {len(done)}", f"⏳ Dijadual: {len(sch)}", f"○ Belum diulang: {len(todo)}"]
     if new:
         n = lambda t: sum(1 for v in new.values() if v.get("music") == t)
         L += ["", f"🎵 Muzik video 🆕: sudah ada {n('ada')} · bot letak {n('tiada') + n('ragu')}"]
+    c7 = rs.get("rc7") or {}
+    L += ["", SEP, "<b>📣 ULANGAN HARIAN 13:00</b>", SEP,
+          "Facebook · Threads · Instagram · YouTube (TikTok ikut jadual di bawah)" + (" — <b>DIHENTIKAN</b>" if rs.get("rc7_off") else ""),
+          f"Mula: {rs.get('rc7_start', '2026-12-09')} · satu video sehari · selesai kitaran sendiri dahulu sebelum ulang semula"]
+    if c7.get("mid"):
+        r7 = rs.get("vids", {}).get(str(c7["mid"])) or {}
+        u7 = _msg_link(r7.get("chat"), c7["mid"])
+        L.append(f"Terakhir ({c7.get('date')}): <b>{html.escape(_clean_title(r7.get('title')) or 'Video')}</b>" + (f' · <a href="{u7}">{c7["mid"]}</a>' if u7 else "")
+                 + (" ✅" if len(c7.get("done", [])) >= 4 else " ⏳"))
     L += ["", SEP, "<b>🗓 DIJADUAL SETERUSNYA</b>", SEP, ""]
     if not sch:
         L += ["Tiada ulangan dijadual."]
@@ -2595,6 +2695,10 @@ def run(st, notify=print, poll=0):
         _process_zn(rs, base, token, notify)
     except Exception as e:
         notify(f"⚠️ Zernio: ralat tidak dijangka: {str(e)[:200]}")
+    try:
+        _process_rc7(st, rs, base, token, owner, notify)
+    except Exception as e:
+        notify(f"⚠️ Ulangan harian gagal: {str(e)[:200]}")
     try:
         _sweep_deleted(rs, base, owner, notify, st)
     except Exception as e:

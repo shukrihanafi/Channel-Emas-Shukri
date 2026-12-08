@@ -2047,7 +2047,20 @@ def _rc_pin_text(rs):
         L.append(f"{'🆕 ' if v.get('rc_only') else ''}{t:%d/%m} ({DAYS[t.weekday()]}) {t:%H:%M} · <b>{ttl}</b>" + (f' · <a href="{u}">{x.get("mid")}</a>' if u else ""))
     if len(sch) > 10:
         L.append(f"... +{len(sch) - 10} lagi")
-    return "\n".join(L)
+    lk = lambda k: (lambda u: f'<a href="{u}">{k}</a>' if u else str(k))(_msg_link(vids[k].get("chat"), vids[k].get("mid")))
+    ttl = lambda k: html.escape((_clean_title(vids[k].get("title")) or "Video (tiada tajuk)")[:38])
+    rows = [("⏳", k) for k in vids if k in queued] + [("○", k) for k in todo] + [("✔", k) for k in done]
+    rows.sort(key=lambda r: ("⏳○✔".index(r[0]), int(r[1])))
+    vis = lambda t: len(html.unescape(re.sub(r"<[^>]+>", "", t)))
+    head = L + ["", SEP, "<b>📋 SEMUA VIDEO ULANGAN</b>", SEP, "<i>⏳ dijadual · ○ belum diulang · ✔ sudah diulang · 🆕 video lama tambahan. Tekan nombor untuk ke video.</i>", ""]
+    body = []
+    for ic, k in rows:
+        body.append(f"{ic} {'🆕 ' if vids[k].get('rc_only') else ''}<b>{ttl(k)}</b> · {lk(k)}")
+        if vis("\n".join(head + body)) > 3900:
+            body.pop()
+            body.append(f"... +{len(rows) - len(body)} lagi (taip ulang senarai)")
+            break
+    return "\n".join(head + body)
 
 
 def _sync_schedule(rs, base, owner, st=None):
@@ -2165,6 +2178,11 @@ def _fix_sched_labels(rs, base):
         rec["lblfix"] = True
 
 
+def _clean_title(t):
+    """Buang ayat tambahan model yang tersasul (cth 'SIMPAN ANDA BERKABUS? Wait, let me ...')."""
+    return re.split(r"\s*(?:Wait\b|Let me\b|Hmm\b|Note\b)", t or "")[0].strip(" ,.-")
+
+
 def _read_title(path):
     """Baca tajuk pada thumbnail video (0.1 saat pertama) guna Claude; kosong jika gagal."""
     key = os.getenv("ANTHROPIC_API_KEY")
@@ -2186,6 +2204,7 @@ def _read_title(path):
     r.raise_for_status()
     t = "".join(b.get("text", "") for b in r.json().get("content", []) if b.get("type") == "text").strip().splitlines()
     t = (t[0] if t else "").strip().strip('"')
+    t = _clean_title(t)
     return "" if not t or t.upper().startswith("TIADA") else t[:80]
 
 

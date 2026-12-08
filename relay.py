@@ -1152,8 +1152,8 @@ BANTUAN = "\n".join([
     "━━━━━━━━━━━━━━",
     "<b>📌 EDIT SENARAI PIN</b>",
     "━━━━━━━━━━━━━━",
-    "• Tanda sudah post (semua): " + C("buang 150"),
-    "• Tanda platform tertentu: " + C("buang tt yt fb 150"),
+    "• Dah post di FB Personal: " + C("done fb 150"),
+    "• Dah post TikTok / YouTube: " + C("done tt 150") + " atau " + C("done yt 150"),
     "• Kembali belum post: " + C("belum 150 tt"),
     "",
     "━━━━━━━━━━━━━━",
@@ -1185,12 +1185,12 @@ BANTUAN = "\n".join([
 
 
 BANTUAN_BTN = [("🕐 5 platform", "5 150 30/12 11:15"), ("🕐 TikTok", "tt 150 8/12 13:00"), ("🕐 YouTube", "yt 150 8/12 13:00"),
-               ("📌 Buang semua", "buang 150"), ("📌 Buang platform", "buang tt yt fb 150"), ("📌 Belum post", "belum 150 tt"),
+               ("✅ Done FB", "done fb 150"), ("✅ Done TikTok", "done tt 150"), ("✅ Done YouTube", "done yt 150"), ("↩️ Belum post", "belum fb 150"),
                ("♻️ Senarai", "ulang senarai"), ("♻️ Mula", "ulang mula"), ("♻️ Siap", "ulang siap"),
                ("♻️ Buang", "ulang buang 281"), ("♻️ Masuk semula", "ulang 281"), ("♻️ Ikut masa", "ulang 281 8/12 13:00"),
                ("♻️ Keluarkan", "jangan 281"), ("♻️ Betul tajuk", "ulang tajuk 366 TAJUK BARU"), ("♻️ Henti harian", "ulang sosial henti"), ("♻️ Mula harian", "ulang sosial mula"),
                ("🎵 Contoh", "ulang contoh 281"), ("🎵 Tukar", "ulang muzik 281"), ("🎵 Tanpa", "ulang tanpa muzik 281"), ("🎵 Paksa", "ulang paksa muzik 281"), ("🎵 Siar semula", "ulang siar 281")]
-_BR = [3, 3, 2, 2, 2, 2, 2, 3, 2]  # bilangan butang setiap baris
+_BR = [3, 2, 2, 2, 2, 2, 2, 2, 3, 2]  # bilangan butang setiap baris
 def _bantuan_rows():
     out, i = [], 0
     for n in _BR:

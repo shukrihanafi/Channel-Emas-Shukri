@@ -39,7 +39,7 @@ def _fetch_file(base, token, file_id):
     return path
 
 
-def _music_path(rs, path, text):
+def _music_path(rs, path, text, akey=None):
     """Video tanpa muzik latar: campur muzik asli di bawah suara (semua platform guna fail yang sama). Sudah ada muzik / tak pasti / gagal = fail asal."""
     try:
         import zlib
@@ -50,7 +50,7 @@ def _music_path(rs, path, text):
             rs["bgm_last"] = mm[key]
             while len(mm) > 80:
                 mm.pop(next(iter(mm)))
-        out, msg = bgmusic.add_music(path, mm[key], int(key) % 1000, path + ".m.mp4")
+        out, msg = bgmusic.add_music(path, mm[key], int(key) % 1000, path + ".m.mp4", force=bool(akey) and akey in rs.get("bgm_force", []))
         print(f"Muzik latar: {msg}")
         return out or path
     except Exception as e:
@@ -341,7 +341,7 @@ def _deliver(st, rs, key, text, vid, photo, from_channel, notify, base, token, t
     """Hantar satu posting ke semua platform. vid/photo = objek Telegram (ada file_id) atau None. Pulangkan senarai destinasi.
     key = id unik (update_id atau id kelulusan) untuk bendera elak-hantar-dua-kali apabila diulang."""
     if vid:
-        path = _music_path(rs, _fetch_file(base, token, vid["file_id"]), text)
+        path = _music_path(rs, _fetch_file(base, token, vid["file_id"]), text, key)
     else:
         path = _fetch_file(base, token, photo[-1]["file_id"]) if photo else None
     parts = []
@@ -673,7 +673,7 @@ def _rc_music(rs, rec, path, notify, force=False):
         if mid not in moods:
             moods[mid] = bgmusic.pick_mood(rec.get("title"), avoid=rs.get("bgm_last"), seed=int(mid))
             rs["bgm_last"] = moods[mid]
-        out, msg = bgmusic.add_music(path, moods[mid], int(mid), path + ".m.mp4", force=force)
+        out, msg = bgmusic.add_music(path, moods[mid], int(mid), path + ".m.mp4", force=True)
         print(f"Muzik video {mid}: {msg}")
         if out:
             return out, moods[mid], msg
@@ -711,7 +711,7 @@ def _process_zn(rs, base, token, notify):
                 if rec.get("rc_only"):
                     path = _rc_music(rs, rec, path, notify)[0]
             else:
-                path = _music_path(rs, path, it.get("text"))
+                path = _music_path(rs, path, it.get("text"), key)
             if not _ZN_ACC:
                 _ZN_ACC.update(zernio.accounts())
             fixed = any((rs.get(ZN_KEYS[k][0], {}).get(key) or {}).get("fixed") for k in todo)  # tarikh pilihan Shukri: jangan langkau
@@ -1044,8 +1044,10 @@ def _rc_cmd(rs, m, base, owner):
         if not rec or not rec.get("rc_only") or not rec.get("fid"):
             _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text="⚠️ Hanya untuk video lama tambahan (🆕). Taip: ulang senarai")
             return True
-        _video_to_approval(rs, {"chat": {"id": chat}, "message_id": m["message_id"], "video": {"file_id": rec["fid"], "file_size": rec.get("fsize") or 0},
+        nm = _video_to_approval(rs, {"chat": {"id": chat}, "message_id": m["message_id"], "video": {"file_id": rec["fid"], "file_size": rec.get("fsize") or 0},
                                 "caption": rec.get("capf") or ""}, base, lambda t: _tg(base, "sendMessage", chat_id=chat, text=t))
+        if nm:
+            rs["bgm_force"] = (rs.get("bgm_force", []) + [f"a{nm}"])[-40:]
         _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"],
             text=f"📤 Video {ms.group(1)} dihantar semula dengan butang. Tekan Schedule atau Post sekarang untuk siar ke 5 platform + TikTok + YouTube. Muzik latar ditambah sendiri sebelum siar (jika video belum ada muzik). Video ini kekal dalam senarai ulangan.")
         return True
@@ -1248,7 +1250,7 @@ def _process_redo(st, rs, base, token, notify):
         it = redo[key]
         if datetime.fromisoformat(it["due"]) > _now():
             continue
-        path = _music_path(rs, _fetch_file(base, token, it["vid"]["file_id"]), it.get("text"))
+        path = _music_path(rs, _fetch_file(base, token, it["vid"]["file_id"]), it.get("text"), key)
         for name in list(it["plats"]):
             label = "Threads" if name == "th" else "Instagram"
             try:
@@ -1304,12 +1306,15 @@ def _video_to_approval(rs, m, base, notify):
     if is_video:
         data["supports_streaming"] = "true"
     resp = _tg(base, method, **data)
+    new_mid = None
     try:
-        _vrec(rs, chat, resp.json()["result"]["message_id"])
+        new_mid = resp.json()["result"]["message_id"]
+        _vrec(rs, chat, new_mid)
     except Exception:
         pass
     if resp is None or resp.status_code >= 300:
         notify(f"⚠️ Gagal sediakan butang kelulusan untuk video dalam kumpulan: {(resp.text[:200] if resp is not None else 'tiada jawapan')}")
+    return new_mid
 
 
 def _simple_caption(title):

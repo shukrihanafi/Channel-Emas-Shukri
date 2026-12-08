@@ -1138,7 +1138,7 @@ def _rc_remove(rs, k):
 C = lambda t: f"<code>{t}</code>"
 BANTUAN = "\n".join([
     "<b>📖 ARAHAN CHAT</b>",
-    "<i>Tekan butang 📋 di bawah mesej ini: arahan terus tersalin. Tampal di chat, tukar nombor video, hantar.</i>",
+    "<i>Tekan butang di bawah mesej ini: arahan terus tersalin. Tampal di chat, tukar nombor video, hantar.</i>",
     "",
     "━━━━━━━━━━━━━━",
     "<b>🕐 TUKAR TARIKH / MASA</b>",

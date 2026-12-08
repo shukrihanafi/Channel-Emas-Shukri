@@ -1148,6 +1148,7 @@ BANTUAN = "\n".join([
     "• TikTok: " + C("tt 150 8/12 13:00"),
     "• YouTube: " + C("yt 150 8/12 13:00"),
     "Kalau video sudah di Zernio, bot ubah masa terus di sana.",
+    "• Nak tengok videonya (kalau pautan nombor tak lompat): " + C("tengok 150"),
     "",
     "━━━━━━━━━━━━━━",
     "<b>📌 EDIT SENARAI PIN</b>",
@@ -1189,8 +1190,8 @@ BANTUAN_BTN = [("🕐 5 platform", "5 150 30/12 11:15"), ("🕐 TikTok", "tt 150
                ("♻️ Senarai", "ulang senarai"), ("♻️ Mula", "ulang mula"), ("♻️ Siap", "ulang siap"),
                ("♻️ Buang", "ulang buang 281"), ("♻️ Masuk semula", "ulang 281"), ("♻️ Ikut masa", "ulang 281 8/12 13:00"),
                ("♻️ Keluarkan", "jangan 281"), ("♻️ Betul tajuk", "ulang tajuk 366 TAJUK BARU"), ("♻️ Henti harian", "ulang sosial henti"), ("♻️ Mula harian", "ulang sosial mula"),
-               ("🎵 Contoh", "ulang contoh 281"), ("🎵 Tukar", "ulang muzik 281"), ("🎵 Tanpa", "ulang tanpa muzik 281"), ("🎵 Paksa", "ulang paksa muzik 281"), ("🎵 Siar semula", "ulang siar 281")]
-_BR = [3, 3, 2, 2, 2, 2, 2, 3, 2]  # bilangan butang setiap baris
+               ("👁 Tengok video", "tengok 150"), ("🎵 Contoh", "ulang contoh 281"), ("🎵 Tukar", "ulang muzik 281"), ("🎵 Tanpa", "ulang tanpa muzik 281"), ("🎵 Paksa", "ulang paksa muzik 281"), ("🎵 Siar semula", "ulang siar 281")]
+_BR = [3, 3, 2, 2, 2, 2, 2, 1, 3, 2]  # bilangan butang setiap baris
 def _bantuan_rows():
     out, i = [], 0
     for n in _BR:
@@ -1205,6 +1206,16 @@ def _rc_cmd(rs, m, base, owner):
     txt = (m.get("text") or "").strip()
     if re.match(r"(?i)^#?(ulang\s+)?(bantuan|arahan|help)\s*$", txt):
         _tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=BANTUAN, parse_mode="HTML", reply_markup=BANTUAN_KB)
+        return True
+    mv = re.match(r"(?i)^#?(tengok|lihat)\s+(\d+)\s*$", txt)
+    if mv:  # hantar salinan video itu di sini (jalan walaupun pautan nombor tidak dapat lompat)
+        rec = rs.get("vids", {}).get(mv.group(2))
+        ok = False
+        if rec and rec.get("chat") and rec.get("mid"):
+            r = _tg(base, "copyMessage", chat_id=m["chat"]["id"], from_chat_id=rec["chat"], message_id=rec["mid"], reply_to_message_id=m["message_id"])
+            ok = r is not None and r.status_code < 300
+        if not ok:
+            _tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=f"⚠️ Video {mv.group(2)} tiada dalam senarai atau sudah dipadam.")
         return True
     mr = re.match(r"(?i)^#?ulang\s+sosial\s+(henti|mula)\s*$", txt)
     if mr:

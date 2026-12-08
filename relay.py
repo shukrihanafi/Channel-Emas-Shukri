@@ -2364,6 +2364,13 @@ def _sync_schedule(rs, base, owner, st=None):
                 if any(x in (fm.get("text") or "") for x in marks):
                     _tg(base, "unpinChatMessage", chat_id=chat, message_id=c)
                     _tg(base, "deleteMessage", chat_id=chat, message_id=c)
+    if not rs.get("diag_link"):  # satu kali: semak (tanpa kesan nampak) sama ada mesej video yang dipaut memang wujud
+        rs["diag_link"] = {}
+        for k in ("132", "140", "142", "189", "271", "366"):
+            v = (rs.get("vids") or {}).get(k)
+            if v and v.get("mid"):
+                r = _tg(base, "setMessageReaction", chat_id=v["chat"], message_id=v["mid"], reaction="[]")
+                rs["diag_link"][k] = [None if r is None else r.status_code, None if r is None else (r.text or "")[:160]]
     if not rs.get("pin_3"):  # satu kali: gabungkan kepada 3 pin (buang pin ulangan dan pin cukup-sampai yang berasingan)
         rs["pin_3"] = True
         for key in ("dash4", "dash5"):

@@ -955,8 +955,8 @@ def _rc7_pick(rs):
     """Pilih video lama untuk ulangan harian (kitaran sendiri: semua diulang sekali dahulu sebelum mula semula)."""
     import random
     used = {str(x) for x in rs.get("rc7_used", [])}
-    pool = [v for v in rs.get("vids", {}).values() if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid") and v.get("fid")
-            and not v.get("norecycle") and (v.get("rc_only") or v.get("rc_arch"))]
+    pool = [v for v in rs.get("vids", {}).values() if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid")
+            and not v.get("norecycle") and (v.get("rc_only") or v.get("rc_arch") or v.get("delivered"))]
     fresh = [v for v in pool if str(v["mid"]) not in used]
     if not fresh:
         rs["rc7_used"], fresh = [], pool
@@ -998,6 +998,8 @@ def _process_rc7(st, rs, base, token, owner, notify):
     if not cur.get("mid") or not todo or cur.get("giveup") or (cur.get("next") and now < datetime.fromisoformat(cur["next"])):
         return
     rec = rs.get("vids", {}).get(str(cur["mid"])) or {}
+    if not rec.get("fid"):
+        _msg_media(rs, base, owner, rec)  # baca dari mesej kelulusan (disimpan dalam rekod)
     if not rec.get("fid"):
         cur["giveup"] = True
         notify(f"⚠️ Ulangan harian: video {cur['mid']} tidak dapat dibaca, hari ini dilangkau.")
@@ -2186,6 +2188,41 @@ def _rc_pin_text(rs):
     return "\n".join(head + body)
 
 
+def _stok_text(rs):
+    """Pin: video yang ada sekarang boleh bertahan sampai bila untuk setiap platform (anjak sendiri bila video baru ditambah)."""
+    today = _now().astimezone(MYT).date()
+    fm = lambda d: f"{d:%d/%m/%Y}"
+    SEP = "━━━━━━━━━━━━━━"
+    due = sorted(datetime.fromisoformat(i["due"]).astimezone(MYT) for i in rs.get("pending", {}).values() if i.get("vid"))
+    due = [x for x in due if x.date() >= today]
+    yt = sorted(d for d in (datetime.fromisoformat(x["at"]).astimezone(MYT).date() for x in rs.get("zn_sched_yt", {}).values() if not x.get("rc")) if d >= today)
+    tt = sorted(d for d in (datetime.fromisoformat(x["at"]).astimezone(MYT).date() for x in rs.get("zn_sched", {}).values() if not x.get("rc")) if d >= today)
+    pool = [v for v in rs.get("vids", {}).values() if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid") and not v.get("norecycle")]
+    p7 = [v for v in pool if v.get("rc_only") or v.get("rc_arch") or v.get("delivered")]
+    n7 = len([v for v in p7 if str(v["mid"]) not in {str(x) for x in rs.get("rc7_used", [])}]) or len(p7)
+    ntt = len([v for v in pool if str(v["mid"]) not in {str(x) for x in rs.get("rc_used", [])}]) or len(pool)
+    days = lambda last: (last - today).days + 1
+    L = ["<b>📆 POSTING BERTAHAN SAMPAI BILA</b>", f"<i>Kiraan hari ini {fm(today)}. Tambah video baru, tarikh anjak ke depan sendiri.</i>", "",
+         SEP, "<b>🎬 VIDEO BARU (sudah dalam giliran)</b>", SEP]
+    if due:
+        L.append(f"Telegram · WhatsApp · Facebook · Threads · Instagram:\n<b>sampai {fm(due[-1].date())}</b> · {len(due)} video · {days(due[-1].date())} hari")
+    else:
+        L.append("Telegram · WhatsApp · Facebook · Threads · Instagram: <b>tiada video baru dalam giliran</b>")
+    L.append("")
+    L.append(f"YouTube: <b>sampai {fm(yt[-1])}</b> · {len(yt)} video · {days(yt[-1])} hari" if yt else "YouTube: <b>tiada video baru dalam giliran</b>")
+    L.append(f"TikTok: <b>{fm(tt[0])} hingga {fm(tt[-1])}</b> · {len(tt)} video (auto TikTok bermula {fm(ZN_START)}; sebelum itu kau post manual)" if tt else f"TikTok: tiada video baru dalam giliran (auto bermula {fm(ZN_START)})")
+    L += ["", SEP, "<b>♻️ DISAMBUNG DENGAN ULANGAN</b>", SEP,
+          "Hari tiada video baru diisi video lama. Setiap video lama diulang sekali dahulu sebelum kitaran mula semula, jadi tidak pernah kosong.", ""]
+    last5 = due[-1].date() if due else today - timedelta(days=1)
+    lastyt = yt[-1] if yt else today - timedelta(days=1)
+    lasttt = tt[-1] if tt else max(ZN_START, today) - timedelta(days=1)
+    L.append(f"Facebook · Threads · Instagram: ulangan mula {fm(last5 + timedelta(days=1))}\n{n7} video lama belum diulang = <b>sampai {fm(last5 + timedelta(days=n7))}</b> sebelum ada yang diulang kali kedua")
+    L.append(f"YouTube: ulangan mula {fm(lastyt + timedelta(days=1))}\n{n7} video lama = <b>sampai {fm(lastyt + timedelta(days=n7))}</b> sebelum ada yang diulang kali kedua")
+    L.append(f"TikTok: ulangan mula {fm(lasttt + timedelta(days=1))}\n{ntt} video = <b>sampai {fm(lasttt + timedelta(days=ntt))}</b> sebelum ada yang diulang kali kedua")
+    L += ["", "Telegram dan WhatsApp tidak diulang: selepas video baru habis, mereka senyap sehingga ada video baru."]
+    return "\n".join(L)
+
+
 def _sync_schedule(rs, base, owner, st=None):
     """Satu mesej laporan pusat di kumpulan MEDIA APPROVAL; disunting di tempat bila status berubah (boleh di-pin)."""
     chat = rs.get("video_chat")
@@ -2207,9 +2244,28 @@ def _sync_schedule(rs, base, owner, st=None):
                 _tg(base, "unpinChatMessage", chat_id=chat, message_id=d["mid"])
                 _tg(base, "deleteMessage", chat_id=chat, message_id=d["mid"])
             rs[key] = {}
+    if not rs.get("pin_dedupe"):  # satu kali: cari dan buang salinan pin kembar yang tertinggal (kenal pasti melalui tajuk)
+        rs["pin_dedupe"] = True
+        known = {rs.get(k, {}).get("mid") for k in ("dash", "dash2", "dash3", "dash4", "dash5")} - {None}
+        if known:
+            marks = ("ARAHAN CHAT", "VIDEO ULANGAN", "STATUS MEDIA POSTING", "STATUS POST MANUAL", "POSTING BERTAHAN")
+            for c in range(min(known) - 2, max(known) + 8):
+                if c in known:
+                    continue
+                f = _tg(base, "forwardMessage", chat_id=owner, from_chat_id=chat, message_id=c, disable_notification="true")
+                try:
+                    fm = f.json()["result"] if f is not None and f.status_code < 300 else None
+                except Exception:
+                    fm = None
+                if not fm:
+                    continue
+                _tg(base, "deleteMessage", chat_id=owner, message_id=fm["message_id"])
+                if any(x in (fm.get("text") or "") for x in marks):
+                    _tg(base, "unpinChatMessage", chat_id=chat, message_id=c)
+                    _tg(base, "deleteMessage", chat_id=chat, message_id=c)
     texts = _dash_text(rs, len(((st or {}).get("testi") or {}).get("extra") or {}))
     kw = dict(parse_mode="HTML", disable_web_page_preview="true")
-    for key, text in (("dash", texts[0]), ("dash2", texts[1]), ("dash3", BANTUAN), ("dash4", _rc_pin_text(rs))):
+    for key, text in (("dash", texts[0]), ("dash2", texts[1]), ("dash3", BANTUAN), ("dash4", _rc_pin_text(rs)), ("dash5", _stok_text(rs))):
         d = rs.setdefault(key, {})
         mk = {"reply_markup": BANTUAN_KB} if key == "dash3" else {}
         sig = text + (BANTUAN_KB if mk else "")
@@ -2217,9 +2273,12 @@ def _sync_schedule(rs, base, owner, st=None):
             continue
         if d.get("mid") and d.get("chat") == chat:
             resp = _tg(base, "editMessageText", chat_id=chat, message_id=d["mid"], text=text, **kw, **mk)
-            if resp is not None and resp.status_code < 300:
+            if resp is not None and (resp.status_code < 300 or "not modified" in (resp.text or "")):
                 d["text"] = sig
                 continue
+            # gagal sunting: buang mesej lama supaya tidak ada dua salinan
+            _tg(base, "unpinChatMessage", chat_id=chat, message_id=d["mid"])
+            _tg(base, "deleteMessage", chat_id=chat, message_id=d["mid"])
         resp = _tg(base, "sendMessage", chat_id=chat, text=text, disable_notification="true", **kw, **mk)
         try:
             mid = resp.json()["result"]["message_id"]

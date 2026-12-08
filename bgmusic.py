@@ -268,7 +268,7 @@ def has_audio(path):
     return "Audio:" in r
 
 
-def add_music(video, mood, seed, out, music_lufs=-27.0, force=False):
+def add_music(video, mood, seed, out, music_lufs=-31.0, force=False):
     """Campur muzik di bawah suara video; strim video disalin (tiada kehilangan kualiti). Pulangkan (laluan, mesej).
     Tidak menambah jika video sudah ada muzik / tak pasti (kecuali force)."""
     ff = _ff()
@@ -285,8 +285,9 @@ def add_music(video, mood, seed, out, music_lufs=-27.0, force=False):
     os.makedirs(tmp, exist_ok=True)
     bgm = os.path.join(tmp, "bgm.wav")
     make_music(mood, dur + 3, bgm, seed)
-    CH = "highpass=f=150,equalizer=f=2500:t=q:w=1:g=4"
-    SC = "sidechaincompress=threshold=0.03:ratio=3:attack=20:release=500"
+    # beri ruang untuk suara: buang dentuman rendah, kurangkan 'lumpur' 250 Hz dan julat jelas suara (2 kHz); sidechain lebih kuat
+    CH = "highpass=f=120,equalizer=f=250:t=q:w=1:g=-3,equalizer=f=2200:t=q:w=.8:g=-3"
+    SC = "sidechaincompress=threshold=0.02:ratio=6:attack=10:release=400"
     run = lambda a: subprocess.run([ff, "-v", "error", "-y"] + a, check=True, timeout=600)
     if vo:
         base = os.path.join(tmp, "voice.wav")

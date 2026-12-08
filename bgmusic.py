@@ -5,19 +5,18 @@ import os, re, subprocess, wave, zlib
 import numpy as np
 
 SR = 44100
+# Muzik motivasi / semangat: piano, string hangat, bass, dram kemas, melodi panjang, reverb.
+# prog = senarai (akar MIDI, minor?) setiap kord; semua set dalam kunci major/minor yang menaikkan semangat.
 MOODS = {
-    "tenang": dict(bpm=84, prog=[[[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], [[57, 60, 64], [55, 59, 62], [53, 57, 60], [55, 59, 62]]],
-                   pad=.5, bass=.55, lead=.5, drums=.55, hat=.5, shaker=0, snare=.5),
-    "ceria": dict(bpm=104, prog=[[[48, 52, 55], [55, 59, 62], [57, 60, 64], [53, 57, 60]], [[53, 57, 60], [48, 52, 55], [55, 59, 62], [57, 60, 64]]],
-                  pad=.3, bass=.7, lead=.7, drums=.85, hat=.8, shaker=1, snare=.8),
-    "tegas": dict(bpm=100, prog=[[[50, 53, 57], [46, 50, 53], [53, 57, 60], [48, 52, 55]], [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]]],
-                  pad=.35, bass=.9, lead=.55, drums=1.0, hat=.7, shaker=0, snare=1.0),
-    "mewah": dict(bpm=78, prog=[[[48, 52, 59], [53, 57, 64], [57, 60, 67], [55, 59, 66]], [[53, 57, 64], [55, 59, 66], [48, 52, 59], [57, 60, 67]]],
-                  pad=.55, bass=.5, lead=.6, drums=.5, hat=.55, shaker=0, snare=.5),
+    "ceria": dict(bpm=112, progs=[[(48, 0), (55, 0), (57, 1), (53, 0)], [(50, 0), (57, 0), (59, 1), (55, 0)], [(55, 0), (50, 0), (52, 1), (48, 0)]],
+                  kick="four", clap=1.0, hat=.8, shaker=1, pad=.55, piano=.9, lead=.8, bass=.9, arp="up"),
+    "tenang": dict(bpm=90, progs=[[(48, 0), (57, 1), (53, 0), (55, 0)], [(50, 0), (59, 1), (55, 0), (57, 0)], [(53, 0), (48, 0), (50, 1), (55, 0)]],
+                   kick="half", clap=.55, hat=.45, shaker=0, pad=.7, piano=1.0, lead=.6, bass=.7, arp="slow"),
+    "tegas": dict(bpm=104, progs=[[(57, 1), (53, 0), (48, 0), (55, 0)], [(52, 1), (48, 0), (55, 0), (50, 0)], [(50, 1), (46, 0), (53, 0), (48, 0)]],
+                  kick="drive", clap=1.1, hat=.7, shaker=0, pad=.5, piano=.7, lead=.75, bass=1.0, arp="up"),
+    "mewah": dict(bpm=82, progs=[[(50, 0), (57, 0), (59, 1), (55, 0)], [(48, 0), (55, 0), (53, 0), (57, 1)], [(53, 0), (50, 1), (55, 0), (48, 0)]],
+                  kick="half", clap=.45, hat=.4, shaker=0, pad=.95, piano=.8, lead=.7, bass=.65, arp="slow"),
 }
-KEYWORDS = [("tegas", r"jangan|tunggu|rugi|bahaya|scam|menyesal|bocor|miskin|takut|panik|jatuh|turun|susah"),
-            ("mewah", r"dinar|emas batang|koleksi|gram|rumah|bar emas|pelan|12 dinar|dealer"),
-            ("ceria", r"mudah|tip|mula|auto|sebulan|naik|jimat|hobi|cara|rahsia")]
 
 
 def pick_mood(title, avoid=None, seed=0):
@@ -35,104 +34,202 @@ def _write(path, L, R):
     w.writeframes((np.stack([L, R], 1) * 32767).astype("<i2").tobytes()); w.close()
 
 
-def make_music(mood, seconds, out, seed=0):
-    """Jana muzik `seconds` saat ke fail wav stereo."""
-    M = MOODS[mood]
-    rng = np.random.default_rng(seed * 7919 + zlib.crc32(mood.encode()))
-    n = int(SR * seconds); L = np.zeros(n); R = np.zeros(n)
-    hz = lambda m: 440 * 2 ** ((m - 69) / 12)
-    beat = 60 / M["bpm"]; step = beat / 4; bar = 4 * beat
-    prog = M["prog"][seed % len(M["prog"])]
+def _lp(x, fc, order=4):
+    """Penapis lulus-rendah (domain frekuensi): buang bunyi tajam supaya bunyi hangat, bukan 'plink'."""
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    return np.fft.irfft(X / (1 + (f / fc) ** order), len(x))
 
-    def put(s, at, pan=0.0, g=1.0):
+
+def _hp(x, fc):
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    return np.fft.irfft(X * (1 - 1 / (1 + (f / fc) ** 4)), len(x))
+
+
+def _reverb(x, rng, decay=.55, length=1.6, wet=.3):
+    """Reverb ringkas: konvolusi dengan hingar yang mereput (ruang kecil-sederhana)."""
+    m = int(SR * length)
+    t = np.arange(m) / SR
+    ir = rng.standard_normal(m) * np.exp(-t / decay)
+    ir = _lp(ir, 5500, 2) * np.minimum(1, t / .012)
+    ir /= np.sqrt((ir ** 2).sum()) + 1e-9
+    n = len(x) + m
+    sz = 1 << (n - 1).bit_length()
+    y = np.fft.irfft(np.fft.rfft(x, sz) * np.fft.rfft(ir, sz), sz)[:len(x)]
+    return x * (1 - wet * .5) + y * wet * 1.3
+
+
+def make_music(mood, seconds, out, seed=0, bpm=None):
+    """Jana muzik motivasi `seconds` saat ke fail wav stereo."""
+    M = dict(MOODS[mood])
+    if bpm:
+        M["bpm"] = float(bpm)
+    rng = np.random.default_rng(seed * 7919 + zlib.crc32(mood.encode()))
+    n = int(SR * (seconds + 2)); T = seconds
+    beat = 60 / M["bpm"]; step = beat / 4; bar = 4 * beat
+    prog = M["progs"][seed % len(M["progs"])]
+    hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+    bus = {k: [np.zeros(n), np.zeros(n)] for k in ("piano", "pad", "lead", "bass", "drum")}
+
+    def put(name, s, at, pan=0.0, g=1.0):
         a = int(at * SR)
         if a >= n:
             return
         e = min(n, a + len(s))
-        L[a:e] += s[:e - a] * g * (1 - pan) / 2 * 2 ** 0.5 / 1.0
-        R[a:e] += s[:e - a] * g * (1 + pan) / 2 * 2 ** 0.5 / 1.0
+        bus[name][0][a:e] += s[:e - a] * g * (1 - pan) * .7071 * 1.4
+        bus[name][1][a:e] += s[:e - a] * g * (1 + pan) * .7071 * 1.4
 
-    def tone(f, dur, kind):
+    def piano(f, dur):
+        m = int(SR * max(dur, .3)); x = np.arange(m) / SR
+        s = np.zeros(m)
+        tau = 2.2 - min(1.3, max(0, (f - 130) / 700))
+        for k in range(1, 9):
+            fk = f * k * np.sqrt(1 + .0004 * k * k)
+            if fk > 9000:
+                break
+            s += (1 / k ** .85) * np.sin(2 * np.pi * fk * x + rng.random() * .3) * np.exp(-x / (tau / (1 + .35 * (k - 1))))
+        s *= np.minimum(1, x / .004) * np.minimum(1, np.maximum(0, (dur + .5 - x) / .4))
+        th = rng.standard_normal(int(SR * .012)); th = th * np.exp(-np.arange(len(th)) / (SR * .003)) * .05
+        s[:len(th)] += th
+        return s
+
+    def strings(f, dur, det):
         m = int(SR * dur); x = np.arange(m) / SR
-        if kind == "pad":
-            s = sum(np.sin(2 * np.pi * f * (1 + d) * x + p) for d, p in [(0, 0), (.004, 1), (-.004, 2)]) + .25 * np.sin(2 * np.pi * 2 * f * x)
-            e = np.minimum(1, x / .7) * np.minimum(1, np.maximum(0, (dur - x) / 1.2))
-        elif kind == "bass":
-            s = np.sin(2 * np.pi * f * x) + .45 * np.sin(2 * np.pi * 2 * f * x) + .2 * np.sin(2 * np.pi * 3 * f * x)
-            e = np.exp(-4.0 * x) * np.minimum(1, x / .004) * .8 + .2 * np.minimum(1, x / .004) * np.minimum(1, np.maximum(0, (dur - x) / .05))
-        else:  # lead: petikan cerah dengan sedikit saw
-            s = sum((1 / k) * np.sin(2 * np.pi * k * f * x) for k in range(1, 7)) * (1 + .15 * np.sin(2 * np.pi * 5.5 * x))
-            e = np.exp(-4.2 * x) * np.minimum(1, x / .004)
-        return s * e
+        s = np.zeros(m)
+        for d in det:
+            ff = f * 2 ** (d / 1200)
+            for k in range(1, 12):
+                s += (1 / k ** 1.1) * np.sin(2 * np.pi * ff * k * x + k * d)
+        s *= np.minimum(1, x / .55) * np.minimum(1, np.maximum(0, (dur - x) / .9)) * (1 + .06 * np.sin(2 * np.pi * 4.8 * x))
+        return s
 
-    def kick(dur=.34):
-        x = np.arange(int(SR * dur)) / SR
-        f = 48 + 90 * np.exp(-28 * x)
-        return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-9 * x) * 1.2
+    def lead(f, dur):
+        m = int(SR * dur); x = np.arange(m) / SR
+        vib = 1 + .0045 * np.sin(2 * np.pi * 5.4 * x) * np.minimum(1, np.maximum(0, (x - .25) / .4))
+        ph = 2 * np.pi * np.cumsum(f * vib) / SR
+        s = sum((1 / k ** .95) * np.sin(k * ph + .2 * k) for k in range(1, 16))
+        s += .5 * sum((1 / k ** .95) * np.sin(k * ph * 1.004) for k in range(1, 12))
+        return s * np.minimum(1, x / .03) * np.minimum(1, np.maximum(0, (dur - x) / .25)) * (.75 + .25 * np.minimum(1, x / .5))
 
-    def snare(dur=.22):
-        x = np.arange(int(SR * dur)) / SR
-        nz = rng.standard_normal(len(x))
-        nz = nz - np.convolve(nz, np.ones(8) / 8, "same")  # buang bahagian rendah
-        return (nz * .7 * np.exp(-17 * x) + np.sin(2 * np.pi * 190 * x) * .5 * np.exp(-22 * x))
+    def bassnote(f, dur):
+        m = int(SR * dur); x = np.arange(m) / SR
+        s = np.sin(2 * np.pi * f * x) + .4 * np.sin(2 * np.pi * 2 * f * x) + .15 * np.sin(2 * np.pi * 3 * f * x)
+        s = np.tanh(1.6 * s)
+        return s * np.minimum(1, x / .006) * np.minimum(1, np.maximum(0, (dur - x) / .06)) * (.75 + .25 * np.exp(-x / .5))
 
-    def hat(dur=.06, op=False):
-        d = .22 if op else dur
+    def kick():
+        x = np.arange(int(SR * .38)) / SR
+        f = 46 + 110 * np.exp(-32 * x)
+        s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-7.5 * x) * 1.15
+        s[:int(SR * .004)] += rng.standard_normal(int(SR * .004)) * .15
+        return s
+
+    def clap():
+        s = np.zeros(int(SR * .32)); x = np.arange(len(s)) / SR
+        for off, g in ((0, 1), (.011, .8), (.022, .7)):
+            nz = _hp(_lp(rng.standard_normal(len(s)), 4200, 2), 900) * np.exp(-(x - off).clip(0) * 38) * (x >= off) * g
+            s += nz
+        tail = _hp(_lp(rng.standard_normal(len(s)), 3000, 2), 700) * np.exp(-x * 11) * .35
+        return (s + tail) * .8
+
+    def hat(op=False):
+        d = .25 if op else .07
         x = np.arange(int(SR * d)) / SR
-        nz = rng.standard_normal(len(x))
-        nz = nz - np.convolve(nz, np.ones(4) / 4, "same")
-        return nz * np.exp(-(14 if op else 60) * x) * .35
+        return _hp(rng.standard_normal(len(x)), 6500) * np.exp(-x * (16 if op else 70)) * .30
 
-    kk, sn = kick(), snare()
-    hh, oh = hat(), hat(op=True)
-    # corak melodi 2 bar (dalam nada kord / pentatonik), berulang dengan sedikit ubahan
-    motif = [rng.choice([0, 1, 2, 2, 4]) for _ in range(8)]
-    for b in range(int(seconds / bar) + 2):
-        ch = prog[b % 4]; t0 = b * bar; root = ch[0]
-        intro = b < 2
-        # kord pad
-        for i, m in enumerate(ch):
-            put(tone(hz(m - 12), bar + 1.2, "pad"), t0, .35 * (i - 1), M["pad"] * .6)
-            put(tone(hz(m), bar + 1.2, "pad"), t0, .35 * (1 - i), M["pad"] * .3)
-        # bass bergerak
-        for k, (st, off) in enumerate([(0, 0), (6, 0), (8, 12), (11, 7), (14, 0)]):
-            if intro and k > 1:
-                continue
-            put(tone(hz(root - 24 + off), step * 3.2, "bass"), t0 + st * step, 0, M["bass"] * .85)
-        # dram bermula bar ke-2
-        if not intro:
-            for st in ([0, 7, 10] if M["drums"] > .8 else [0, 10]):
-                put(kk, t0 + st * step, 0, M["drums"] * .9)
-            for st in (4, 12):
-                put(sn, t0 + st * step, .1, M["snare"] * .55)
-            for st in range(0, 16, 2):
-                put(hh, t0 + st * step + (step * .12 if st % 4 else 0), .3, M["hat"] * (.9 if st % 4 == 0 else .55))
-            put(oh, t0 + 14 * step, .3, M["hat"] * .45)
-            if M["shaker"]:
-                for st in range(1, 16, 2):
-                    put(hh, t0 + st * step, -.3, M["hat"] * .3)
-        # melodi (lead) dengan gema
-        if b >= 1:
-            sc = [0, 2, 4, 7, 9, 12]  # pentatonik besar relatif akar
+    KK, CL, HH, OH = kick(), clap(), hat(), hat(True)
+    sc = [0, 2, 4, 5, 7, 9, 11]
+    nbar = int(T / bar) + 2
+    kicks = []
+    # corak melodi (derajat nota kord, panjang dalam 1/16) berubah lembut setiap 2 bar
+    for b in range(nbar):
+        r, minor = prog[b % 4]
+        t0 = b * bar
+        tri = [r % 12 + 60, (r + (3 if minor else 4)) % 12 + 60, (r + 7) % 12 + 60]
+        tri = sorted(tri)
+        intro = b < 1
+        build = b < 2
+        full = b >= 2
+        # string pad: kord penuh + akar rendah
+        for i, nt in enumerate(tri):
+            for oc in (-12, 0):
+                put("pad", strings(hz(nt + oc), bar + 1.4, (-9, 9)), t0, .5 * (i - 1) * (1 if oc else -1), M["pad"] * (.3 if oc else .8) * (0.55 if intro else 1))
+        put("pad", strings(hz(r % 12 + 36), bar + 1.4, (-5, 5)), t0, 0, M["pad"] * .3)
+        # piano arpeggio
+        ext = [tri[0], tri[1], tri[2], tri[0] + 12]
+        if M["arp"] == "up":
+            pat = [0, 1, 2, 3, 2, 1, 2, 3]
             for k in range(8):
-                if (b + k) % 3 == 2 and rng.random() < .6:
-                    continue
-                idx = (motif[k] + (b // 2) % 2 * (1 if k % 4 == 3 else 0)) % len(ch)
-                mnote = ch[idx] + 24 + (12 if k in (3, 7) and rng.random() < .3 else 0)
-                put(tone(hz(mnote), 1.0, "lead"), t0 + k * 2 * step, .45 * np.sin(k + b), M["lead"] * .32)
-    # gema ringan pada seluruh campuran
-    d = int(beat * .75 * SR)
-    for ch_ in (L, R):
-        e = ch_.copy()
-        ch_[d:] += e[:-d] * .28
-        ch_[2 * d:] += e[:-d * 2] * .12
-    env = np.minimum(1, np.arange(n) / SR / 1.5) * np.minimum(1, (seconds - np.arange(n) / SR) / 2.5)
-    L *= env; R *= env
-    k = 5
-    L = np.pad((np.cumsum(np.insert(L, 0, 0))[k:] - np.cumsum(np.insert(L, 0, 0))[:-k]) / k, (0, k))[:n]  # lembutkan puncak tajam
-    R = np.pad((np.cumsum(np.insert(R, 0, 0))[k:] - np.cumsum(np.insert(R, 0, 0))[:-k]) / k, (0, k))[:n]
-    pk = max(abs(L).max(), abs(R).max()); L /= pk; R /= pk
-    _write(out, L * .85, R * .85)
+                put("piano", piano(hz(ext[pat[k]]), step * 3.4), t0 + k * 2 * step, .2 * np.sin(k), M["piano"] * (.9 if k % 2 == 0 else .6))
+        else:
+            pat = [0, 2, 3, 2]
+            for k in range(4):
+                put("piano", piano(hz(ext[pat[k]]), beat * 1.6), t0 + k * beat, .15 * np.sin(k), M["piano"])
+            put("piano", piano(hz(tri[0] - 12), bar), t0, 0, M["piano"] * .55)
+        if not intro:
+            # bass
+            root = r % 12 + 36
+            if M["kick"] in ("four", "drive"):
+                for st, off in ((0, 0), (3, 0), (6, 12), (8, 0), (11, 0), (14, 7)):
+                    put("bass", bassnote(hz(root + off), step * 2.6), t0 + st * step, 0, M["bass"] * .85)
+            else:
+                for st, off in ((0, 0), (8, 0), (14, 7)):
+                    put("bass", bassnote(hz(root + off), step * (7 if st == 0 else 5)), t0 + st * step, 0, M["bass"] * .8)
+            # melodi (lead): nota panjang yang membina, sama ada naik atau turun mengikut bar
+            if b >= 2:
+                up = [tri[0] + 12, tri[1] + 12, tri[2] + 12, tri[0] + 24]
+                shape = [[0, 1, 2, 1], [1, 2, 3, 2], [2, 1, 0, 1], [1, 2, 1, 3]][(b // 2 + seed) % 4]
+                lens = [(0, 6), (6, 4), (10, 4), (14, 2)] if M["arp"] == "up" else [(0, 8), (8, 6), (14, 2)]
+                for i, (st, ln) in enumerate(lens):
+                    nt = up[shape[i % 4]]
+                    put("lead", lead(hz(nt), step * ln + .15), t0 + st * step, .12 * (-1) ** i, M["lead"] * .55)
+        if not build:
+            pass
+        # dram
+        if b >= 1:
+            kpat = {"four": [0, 4, 8, 12], "drive": [0, 3, 8, 10, 12], "half": [0, 8]}[M["kick"]]
+            if b == 1:  # bar pembinaan: hanya hi-hat + snare roll ringan
+                kpat = []
+                for st in (8, 10, 12, 13, 14, 15):
+                    put("drum", CL, t0 + st * step, .1, M["clap"] * (.25 + .05 * st / 4))
+            for st in kpat:
+                put("drum", KK, t0 + st * step, 0, .95)
+                kicks.append(t0 + st * step)
+            if b >= 2:
+                for st in (4, 12):
+                    put("drum", CL, t0 + st * step, .1, M["clap"] * .75)
+                for st in range(0, 16, 2):
+                    put("drum", HH, t0 + st * step + (step * .1 if st % 4 else 0), .3, M["hat"] * (1 if st % 4 == 0 else .55))
+                put("drum", OH, t0 + 14 * step, .3, M["hat"] * .5)
+                if M["shaker"]:
+                    for st in range(1, 16, 2):
+                        put("drum", HH, t0 + st * step, -.3, M["hat"] * .28)
+    # pam sidechain: pad / bass menunduk sebentar bila kick berbunyi (rasa moden dan bernafas)
+    duck = np.ones(n)
+    for kt in kicks:
+        a = int(kt * SR); m = int(SR * .3)
+        if a < n:
+            e = min(n, a + m)
+            duck[a:e] = np.minimum(duck[a:e], 1 - .45 * np.exp(-np.arange(e - a) / (SR * .09)))
+    out_ch = []
+    for c in (0, 1):
+        pad = _lp(bus["pad"][c], 3800) * duck
+        pia = _lp(bus["piano"][c], 9000)
+        led = _lp(bus["lead"][c], 5500)
+        bas = _lp(bus["bass"][c], 700, 4) * duck
+        drm = bus["drum"][c]
+        mel = _reverb(pad * .9 + pia * .85 + led * .9, np.random.default_rng(seed + 5 + c), wet=.33)
+        out_ch.append(mel * .8 + bas * .8 + drm * .95)
+    L, R = out_ch
+    t = np.arange(n) / SR
+    env = np.minimum(1, t / .6) * np.minimum(1, np.maximum(0, (seconds + .8 - t) / 2.2))
+    L = L * env; R = R * env
+    pk = np.percentile(np.abs(np.concatenate([L, R])), 99.5) + 1e-9  # skala ikut puncak biasa, bukan puncak kick tunggal
+    L = np.tanh(L / pk * .8); R = np.tanh(R / pk * .8)
+    L, R = L[:int(SR * (seconds + 2))], R[:int(SR * (seconds + 2))]
+    pk = max(abs(L).max(), abs(R).max()) + 1e-9
+    _write(out, L / pk * .88, R / pk * .88)
     return out
 
 

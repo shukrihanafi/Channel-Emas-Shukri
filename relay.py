@@ -2814,7 +2814,7 @@ def _pin_cmd(rs, m, base):
     good = [n for n in nums if n not in bad and n not in removed]
     if good:
         _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"],
-            text=f"✅ Video {', '.join(good)}: {plat} ditanda " + ("sudah siap (keluar daripada senarai)." if nd else "belum siap (masuk semula senarai)."))
+            text=f"✅ Video {', '.join(str(((rs.get('vids') or {}).get(g) or {}).get('lmid') or g) for g in good)}: {plat} ditanda " + ("sudah siap (keluar daripada senarai)." if nd else "belum siap (masuk semula senarai)."))
     if bad:
         _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text="⚠️ Nombor video tak jumpa: " + ", ".join(bad))
     return True

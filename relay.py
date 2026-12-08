@@ -977,15 +977,25 @@ def _process_rc7(st, rs, base, token, owner, notify):
     if not cur or cur.get("date") != now.date().isoformat():
         if now > slot + timedelta(hours=4):
             return  # terlalu lewat: langkau hari ini
+        today = now.date()
+        pend_new = any(it.get("vid") and datetime.fromisoformat(it["due"]).astimezone(MYT).date() == today for it in rs.get("pending", {}).values())
+        rec_new = any(v.get("type", "Video") == "Video" and not v.get("rc_only") and not v.get("rc_arch") and v.get("due")
+                      and datetime.fromisoformat(v["due"]).astimezone(MYT).date() == today for v in rs.get("vids", {}).values())
+        yt_new = today.isoformat() in rs.get("zn_used_yt", []) or any(
+            not x.get("rc") and datetime.fromisoformat(x["at"]).astimezone(MYT).date() == today for x in rs.get("zn_sched_yt", {}).values())
+        plats = [p for p, _ in RC7_PLATS if not ((yt_new) if p == "yt" else (pend_new or rec_new))]  # sama konsep TikTok: hanya hari tiada video baru
+        if not plats:
+            rs["rc7"] = {"date": today.isoformat(), "mid": None, "done": [], "plats": [], "tries": 0}
+            return
         rec = _rc7_pick(rs)
         if not rec:
             return
-        cur = rs["rc7"] = {"date": now.date().isoformat(), "mid": rec["mid"], "done": [], "tries": 0,
+        cur = rs["rc7"] = {"date": today.isoformat(), "mid": rec["mid"], "done": [], "plats": plats, "tries": 0,
                            "text": _recycle_caption(rs, strip_tag(rec.get("capf") or ""))}
         rs.setdefault("rc7_used", []).append(rec["mid"])
         CHECKPOINT()
-    todo = [(p, n) for p, n in RC7_PLATS if p not in cur["done"]]
-    if not todo or cur.get("giveup") or (cur.get("next") and now < datetime.fromisoformat(cur["next"])):
+    todo = [(p, n) for p, n in RC7_PLATS if p in cur.get("plats", [p for p, _ in RC7_PLATS]) and p not in cur["done"]]
+    if not cur.get("mid") or not todo or cur.get("giveup") or (cur.get("next") and now < datetime.fromisoformat(cur["next"])):
         return
     rec = rs.get("vids", {}).get(str(cur["mid"])) or {}
     if not rec.get("fid"):
@@ -1027,7 +1037,7 @@ def _process_rc7(st, rs, base, token, owner, notify):
         elif cur["tries"] == 1:
             notify(f"⚠️ Ulangan harian video {cur['mid']}: ada yang gagal, bot cuba lagi dalam 10 minit. " + " | ".join(errs))
     else:
-        notify(f"♻️ Ulangan harian 13:00: video {cur['mid']}{(' · ' + rec['title']) if rec.get('title') else ''} sudah disiar ke Facebook, Threads, Instagram dan YouTube.")
+        notify(f"♻️ Ulangan 13:00: video {cur['mid']}{(' · ' + rec['title']) if rec.get('title') else ''} sudah disiar ke {', '.join(n for p, n in RC7_PLATS if p in cur.get('plats', []))}.")
 
 
 def _zn_report(rs, notify):
@@ -2141,12 +2151,14 @@ def _rc_pin_text(rs):
     c7 = rs.get("rc7") or {}
     L += ["", SEP, "<b>📣 ULANGAN HARIAN 13:00</b>", SEP,
           "Facebook · Threads · Instagram · YouTube (TikTok ikut jadual di bawah)" + (" — <b>DIHENTIKAN</b>" if rs.get("rc7_off") else ""),
-          f"Mula: {rs.get('rc7_start', '2026-12-09')} · satu video sehari · selesai kitaran sendiri dahulu sebelum ulang semula"]
+          f"Mula: {rs.get('rc7_start', '2026-12-09')} · hanya pada hari tiada video baru (sama macam TikTok) · jam 13:00"]
+    if c7.get("date") and not c7.get("mid"):
+        L.append(f"Hari ini ({c7['date']}): ada video baru, jadi tiada ulangan.")
     if c7.get("mid"):
         r7 = rs.get("vids", {}).get(str(c7["mid"])) or {}
         u7 = _msg_link(r7.get("chat"), c7["mid"])
         L.append(f"Terakhir ({c7.get('date')}): <b>{html.escape(_clean_title(r7.get('title')) or 'Video')}</b>" + (f' · <a href="{u7}">{c7["mid"]}</a>' if u7 else "")
-                 + (" ✅" if len(c7.get("done", [])) >= 4 else " ⏳"))
+                 + (" ✅" if len(c7.get("done", [])) >= len(c7.get("plats", [])) else " ⏳"))
     L += ["", SEP, "<b>🗓 DIJADUAL SETERUSNYA</b>", SEP, ""]
     if not sch:
         L += ["Tiada ulangan dijadual."]

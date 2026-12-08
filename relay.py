@@ -2455,6 +2455,7 @@ def _sync_schedule(rs, base, owner, st=None):
     for key, text in (("dash", _ringkas_text(rs)), ("dash2", _giliran_text(rs)), ("dash3", BANTUAN)):
         d = rs.setdefault(key, {})
         kbj = BANTUAN_KB if key == "dash3" else ""
+        text = re.sub(r'<a href="([^"]+/(\d+))">\d+</a>', r'<a href="\1">\2</a>', text)
         mk = {"reply_markup": kbj} if kbj else {}
         sig = text + kbj
         if d.get("text") == sig and d.get("chat") == chat:
@@ -2752,6 +2753,14 @@ PIN_PLAT = r"(?:tiktok|tt|youtube|yt|fb|facebook|semua)"
 PIN_CMD = re.compile(rf"^(?:({PIN_WORDS})\s+(?:({PIN_PLAT})\s+)?([\d\s,]+?)|({PIN_WORDS})\s+([\d\s,]+?)\s*({PIN_PLAT}))\s*$", re.I)
 
 
+def _alias_nums(rs, m):
+    """Nombor salinan (yang tertera di pin) diterima sebagai nombor video asal dalam arahan."""
+    lm = {str(v["lmid"]): k for k, v in (rs.get("vids") or {}).items() if v.get("lmid")}
+    t = (m.get("text") or "").split(" ")
+    if lm:
+        m["text"] = " ".join(lm.get(x, x) if i < 4 and x.isdigit() else x for i, x in enumerate(t))
+
+
 def _pin_cmd(rs, m, base):
     """Arahan taip dalam MEDIA APPROVAL untuk edit senarai pin: 'buang 150 tiktok' (tanda sudah post), 'belum 150 youtube' (kembali belum). Nombor = hujung link video dalam pin. Mesej arahan dipadam."""
     toks = re.split(r"[\s,]+", (m.get("text") or "").strip().lower())
@@ -2893,7 +2902,7 @@ def run(st, notify=print, poll=0):
                     _rc_intake(rs, m, base, notify)
                 except Exception as e:
                     notify(f"⚠️ Gagal masukkan video ke ulangan: {str(e)[:200]}")
-            elif str(m.get("from", {}).get("id")) == owner and (_pin_cmd(rs, m, base) or _zn_cmd(rs, m, base) or _rc_cmd(rs, m, base, owner)):
+            elif str(m.get("from", {}).get("id")) == owner and (_alias_nums(rs, m) or True) and (_pin_cmd(rs, m, base) or _zn_cmd(rs, m, base) or _rc_cmd(rs, m, base, owner)):
                 pass  # arahan kemas kini pin (cth "buang 150 tiktok")
             elif str(m.get("from", {}).get("id")) == owner:
                 try:

@@ -2000,6 +2000,13 @@ def _dash_text(rs, ntesti=0):
             fcnt.append("Belum")
             fl.append((v["mid"], pitem("⭐️", v, "#FB_Belum")))
     fl.sort()
+    cand = [v for v in vids.values() if not (v.get("delivered") or v["status"] == "Approve")]
+    _PIN.clear()
+    _PIN.update(sched=sorted([v for v in cand if v["status"] == "Schedule" and v.get("due")], key=lambda v: v["due"]),
+                pend=sorted([v for v in cand if not (v["status"] == "Schedule" and v.get("due"))], key=lambda v: v["mid"]),
+                fb=sorted([v for v in vids.values() if need(v, "fb", "fb_skip")], key=lambda v: v["mid"]),
+                tt=sorted([v for v in vids.values() if need(v, "tt", "tt_skip")], key=lambda v: v["mid"]),
+                yt=sorted([v for v in vids.values() if need(v, "yt", "yt_skip")], key=lambda v: v["mid"]), testi=ntesti)
     sched.sort(key=lambda x: x[:2])
     pend.sort()
     tk.sort(key=lambda x: x[:2])
@@ -2224,6 +2231,99 @@ def _stok_text(rs):
     return "\n".join(L)
 
 
+_PIN = {}
+P5 = "Telegram · WhatsApp · FB · Threads · IG"
+
+
+def _pin_nums(rs):
+    today = _now().astimezone(MYT).date()
+    due = sorted((datetime.fromisoformat(i["due"]).astimezone(MYT), i) for i in rs.get("pending", {}).values() if i.get("vid"))
+    yt = sorted((datetime.fromisoformat(x["at"]).astimezone(MYT), x) for x in rs.get("zn_sched_yt", {}).values() if not x.get("rc"))
+    tt = sorted((datetime.fromisoformat(x["at"]).astimezone(MYT), x) for x in rs.get("zn_sched", {}).values() if not x.get("rc"))
+    return today, due, yt, tt
+
+
+def _ttl(rs, mid, n=34):
+    return html.escape((_clean_title((rs.get("vids", {}).get(str(mid)) or {}).get("title")) or "Video")[:n])
+
+
+def _vline(v):
+    t = datetime.fromisoformat(v["due"]).astimezone(MYT)
+    typ = v.get("type", "Video")
+    return t, typ, (_ttl(None, v["mid"], 34) if False else html.escape(_clean_title(v.get("title")) or ("Video" if typ == "Video" else ("Gambar" if typ == "Image" else "Ayat")))[:34])
+
+
+def _ringkas_text(rs):
+    """Pin 1: RINGKASAN, muat satu skrin."""
+    today, due, yt, tt = _pin_nums(rs)
+    fm = lambda d: f"{d:%d/%m}"
+    DAYS_MY = ("Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad")
+    L = [f"<b>📌 RINGKASAN · {DAYS_MY[today.weekday()]} {today.day}/{today.month}</b>", "", "<b>Hari ini:</b>"]
+    hari = []
+    for v in _PIN.get("sched", []):
+        t, typ, ti = _vline(v)
+        if t.date() == today:
+            hari.append((t, f"{t:%H:%M} → {P5}\n      {ti} · {v['mid']}"))
+    hari += [(t, f"{t:%H:%M} → YouTube\n      {_ttl(rs, x.get('mid'))} · {x.get('mid')}") for t, x in yt if t.date() == today]
+    hari += [(t, f"{t:%H:%M} → TikTok\n      {_ttl(rs, x.get('mid'))} · {x.get('mid')}") for t, x in tt if t.date() == today]
+    c7 = rs.get("rc7") or {}
+    if c7.get("mid") and c7.get("date") == today.isoformat():
+        hari.append((datetime(today.year, today.month, today.day, ZN_HOUR, 0, tzinfo=MYT), f"{ZN_HOUR}:00 → Ulangan (FB · Threads · IG · YouTube)\n      {_ttl(rs, c7['mid'])} · {c7['mid']}"))
+    L += [x[1] for x in sorted(hari, key=lambda z: z[0])] or ["Tiada video dijadual hari ini."]
+    dd = [x for x in due if x[0].date() >= today]
+    last5 = dd[-1][0].date() if dd else today - timedelta(days=1)
+    ytl = [t.date() for t, _ in yt if t.date() >= today]
+    ttl_ = [t.date() for t, _ in tt if t.date() >= today]
+    lastyt = ytl[-1] if ytl else today - timedelta(days=1)
+    lasttt = ttl_[-1] if ttl_ else max(ZN_START, today) - timedelta(days=1)
+    pool = [v for v in rs.get("vids", {}).values() if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid") and not v.get("norecycle")]
+    p7 = [v for v in pool if v.get("rc_only") or v.get("rc_arch") or v.get("delivered")]
+    used7 = {str(x) for x in rs.get("rc7_used", [])}
+    n7 = len([v for v in p7 if str(v["mid"]) not in used7]) or len(p7)
+    ntt = len([v for v in pool if str(v["mid"]) not in {str(x) for x in rs.get("rc_used", [])}]) or len(pool)
+    f = lambda d: f"{d:%d/%m} ({max((d - today).days + 1, 0)} hari)"
+    L += ["", "<b>CUKUP SAMPAI</b>",
+          f"Facebook · Threads · IG: {f(last5 + timedelta(days=n7))}",
+          f"YouTube: {f(lastyt + timedelta(days=n7))}",
+          f"TikTok: {f(lasttt + timedelta(days=ntt))}",
+          f"Telegram · WhatsApp: {f(last5)}"]
+    if (last5 - today).days + 1 <= 7:
+        L.append(f"⚠️ Tambah video baru sebelum {fm(last5)}")
+    L += ["", "<b>Perlu kau buat:</b>"]
+    todo = [f"⭐️ FB Personal belum post: {len(_PIN.get('fb', []))}", f"⏳ Menunggu kelulusan: {len(_PIN.get('pend', []))}"]
+    L += todo
+    L += ["", f"Video baru dalam giliran: {len(dd)} · Video ulangan sedia: {n7}", "Arahan? taip: bantuan"]
+    return "\n".join(L)
+
+
+def _giliran_text(rs):
+    """Pin 2: GILIRAN VIDEO BARU, satu baris setiap video + senarai kerja manual."""
+    today, due, yt, tt = _pin_nums(rs)
+    lk = lambda v: (lambda u: f'<a href="{u}">{v["mid"]}</a>' if u else str(v["mid"]))(_msg_link(v.get("chat"), v.get("mid")))
+    sc = _PIN.get("sched", [])
+    L = [f"<b>📋 GILIRAN POSTING 5 PLATFORM ({len(sc)})</b>", f"<i>{P5}</i>", ""]
+    for v in sc:
+        t, typ, ti = _vline(v)
+        L.append(f"{t:%d/%m %H:%M} · {ti} · {lk(v)}")
+    if not sc:
+        L.append("Tiada posting dijadualkan.")
+    pend = _PIN.get("pend", [])
+    if pend:
+        L += ["", f"<b>⏳ MENUNGGU KELULUSAN ({len(pend)})</b>"] + [f"#BelumPost {html.escape(_clean_title(v.get('title')) or v.get('type', 'Video'))[:30]} · {lk(v)}" for v in pend[:8]]
+        if len(pend) > 8:
+            L.append(f"... +{len(pend) - 8} lagi")
+    ytf = [t for t, _ in yt if t.date() >= today]
+    ttf = [t for t, _ in tt if t.date() >= today]
+    L += ["", "<b>▶️ YOUTUBE (auto)</b>", (f"{ytf[0]:%d/%m} hingga {ytf[-1]:%d/%m} ({len(ytf)} video)" if ytf else "tiada")]
+    L += ["<b>🎵 TIKTOK (auto)</b>", (" · ".join(f"{t:%d/%m}" for t in ttf[:6]) + (f" ... ({len(ttf)} video)" if len(ttf) > 6 else "") if ttf else f"tiada (auto bermula {ZN_START:%d/%m/%Y})")]
+    for key, nm, tag in (("tt", "TikTok", "#TikTok_Belum"), ("yt", "YouTube", "#YouTube_Belum"), ("fb", "⭐️ FB Personal (post sendiri)", "#FB_Belum")):
+        items = _PIN.get(key, [])
+        if items:
+            L += ["", f"<b>{nm} belum dalam jadual ({len(items)})</b> {tag}", " · ".join(lk(v) for v in items[:40]) + (f" ... +{len(items) - 40}" if len(items) > 40 else "")]
+    L += ["", f"🙋🏻‍♂️ Testimoni auto push: {_PIN.get('testi', 0)}"]
+    return "\n".join(L)
+
+
 def _sync_schedule(rs, base, owner, st=None):
     """Satu mesej laporan pusat di kumpulan MEDIA APPROVAL; disunting di tempat bila status berubah (boleh di-pin)."""
     chat = rs.get("video_chat")
@@ -2247,7 +2347,7 @@ def _sync_schedule(rs, base, owner, st=None):
             rs[key] = {}
     if not rs.get("pin_dedupe"):  # satu kali: cari dan buang salinan pin kembar yang tertinggal (kenal pasti melalui tajuk)
         rs["pin_dedupe"] = True
-        known = {rs.get(k, {}).get("mid") for k in ("dash", "dash2", "dash3", "dash4", "dash5")} - {None}
+        known = {rs.get(k, {}).get("mid") for k in ("dash", "dash2", "dash3")} - {None}
         if known:
             marks = ("ARAHAN CHAT", "VIDEO ULANGAN", "STATUS MEDIA POSTING", "STATUS POST MANUAL", "POSTING BERTAHAN")
             for c in range(min(known) - 2, max(known) + 8):
@@ -2264,9 +2364,17 @@ def _sync_schedule(rs, base, owner, st=None):
                 if any(x in (fm.get("text") or "") for x in marks):
                     _tg(base, "unpinChatMessage", chat_id=chat, message_id=c)
                     _tg(base, "deleteMessage", chat_id=chat, message_id=c)
-    texts = _dash_text(rs, len(((st or {}).get("testi") or {}).get("extra") or {}))
+    if not rs.get("pin_3"):  # satu kali: gabungkan kepada 3 pin (buang pin ulangan dan pin cukup-sampai yang berasingan)
+        rs["pin_3"] = True
+        for key in ("dash4", "dash5"):
+            d = rs.get(key) or {}
+            if d.get("mid") and d.get("chat") == chat:
+                _tg(base, "unpinChatMessage", chat_id=chat, message_id=d["mid"])
+                _tg(base, "deleteMessage", chat_id=chat, message_id=d["mid"])
+            rs[key] = {}
+    _dash_text(rs, len(((st or {}).get("testi") or {}).get("extra") or {}))  # kemas kini rekod (arkib, bersih jadual) dan senarai untuk pin
     kw = dict(parse_mode="HTML", disable_web_page_preview="true")
-    for key, text in (("dash", texts[0]), ("dash2", texts[1]), ("dash3", BANTUAN), ("dash4", _rc_pin_text(rs)), ("dash5", _stok_text(rs))):
+    for key, text in (("dash", _ringkas_text(rs)), ("dash2", _giliran_text(rs)), ("dash3", BANTUAN)):
         d = rs.setdefault(key, {})
         mk = {"reply_markup": BANTUAN_KB} if key == "dash3" else {}
         sig = text + (BANTUAN_KB if mk else "")

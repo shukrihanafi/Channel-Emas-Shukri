@@ -1,6 +1,6 @@
 """Muzik latar ASLI (dijana sendiri, bebas hak cipta) untuk video ulangan TikTok.
 Rentak (dram), bass, kord, melodi dan gema, 4 mood. Dicampur di bawah suara dengan sidechain, kelantangan diukur dan dilaras.
-Peraturan kelantangan ikut skill muzik-latar-shukri: suara -16 LUFS, muzik kira-kira -27 LUFS selepas sidechain."""
+Peraturan kelantangan ikut skill muzik-latar-shukri: suara -16 LUFS, muzik -35 LUFS (9 Dis 2026: diturunkan dari -31, Shukri kata terlalu kuat) selepas sidechain."""
 import os, re, subprocess, wave, zlib
 import numpy as np
 
@@ -10,7 +10,7 @@ SR = 44100
 MOODS = {
     "ceria": dict(bpm=112, progs=[[(48, 0), (55, 0), (57, 1), (53, 0)], [(50, 0), (57, 0), (59, 1), (55, 0)], [(55, 0), (50, 0), (52, 1), (48, 0)]],
                   kick="four", clap=1.0, hat=.8, shaker=1, pad=.55, piano=.9, lead=.8, bass=.9, arp="up"),
-    "tenang": dict(bpm=90, progs=[[(48, 0), (57, 1), (53, 0), (55, 0)], [(50, 0), (59, 1), (55, 0), (57, 0)], [(53, 0), (48, 0), (50, 1), (55, 0)]],
+    "tenang": dict(bpm=70, progs=[[(48, 0), (57, 1), (53, 0), (55, 0)], [(50, 0), (59, 1), (55, 0), (57, 0)], [(53, 0), (48, 0), (50, 1), (55, 0)]],
                    kick="half", clap=.55, hat=.45, shaker=0, pad=.7, piano=1.0, lead=.6, bass=.7, arp="slow"),
     "tegas": dict(bpm=104, progs=[[(57, 1), (53, 0), (48, 0), (55, 0)], [(52, 1), (48, 0), (55, 0), (50, 0)], [(50, 1), (46, 0), (53, 0), (48, 0)]],
                   kick="drive", clap=1.1, hat=.7, shaker=0, pad=.5, piano=.7, lead=.75, bass=1.0, arp="up"),
@@ -280,7 +280,7 @@ def has_audio(path):
     return "Audio:" in r
 
 
-def add_music(video, mood, seed, out, music_lufs=-31.0, force=False, uncertain_add=False):
+def add_music(video, mood, seed, out, music_lufs=-35.0, force=False, uncertain_add=False):
     """Campur muzik di bawah suara video; strim video disalin (tiada kehilangan kualiti). Pulangkan (laluan, mesej).
     Semak dulu: sudah ada muzik = tidak ditambah. Tak pasti = tidak ditambah (kecuali uncertain_add). force = tambah tanpa semak."""
     ff = _ff()

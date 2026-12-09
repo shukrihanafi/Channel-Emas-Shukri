@@ -5,7 +5,7 @@ Mod:   gap | jewel | alert | ilmu | item | pgitem | berita | berita-test | wa-ch
 Env:   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID   (DRY_RUN=1 -> simpan dalam out/ sahaja)
        ALERT_THRESHOLD (RM, lalai 3) - alert + kad GAP apabila harga berubah sekurang-kurangnya nilai ini
 """
-import json, os, random, sys
+import json, os, random, sys, time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import requests

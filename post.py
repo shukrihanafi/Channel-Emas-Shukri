@@ -245,7 +245,14 @@ def send(text, image=None, label="post", closing=True):
     tg_channel = os.getenv("TELEGRAM_CHANNEL", "").strip()
     if tg_channel and os.getenv("TG_CHANNEL_ENABLED", "1") == "1" and not test_only:
         try:
-            push(tg_channel)
+            for _try in range(3):  # sambungan putus sekejap (Connection reset): cuba semula, jeda 4 saat
+                try:
+                    push(tg_channel)
+                    break
+                except requests.exceptions.ConnectionError:
+                    if _try == 2:
+                        raise
+                    time.sleep(4)
             wa_note = (wa_note + "\n" if wa_note else "") + f"✅ Sudah dihantar ke Telegram Channel {tg_channel} (auto)."
         except Exception as e:
             wa_note = (wa_note + "\n" if wa_note else "") + f"⚠️ Gagal hantar ke Telegram Channel {tg_channel}: {e}"

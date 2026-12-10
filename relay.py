@@ -2256,13 +2256,31 @@ def _pin_nums(rs):
 
 
 def _ttl(rs, mid, n=34):
-    return html.escape((_clean_title((rs.get("vids", {}).get(str(mid)) or {}).get("title")) or "Video")[:n])
+    return _sh(((rs.get("vids", {}).get(str(mid)) or {}).get("title")) or "Video", n)
 
 
 def _vline(v):
     t = datetime.fromisoformat(v["due"]).astimezone(MYT)
     typ = v.get("type", "Video")
-    return t, typ, (_ttl(None, v["mid"], 34) if False else html.escape(_clean_title(v.get("title")) or ("Video" if typ == "Video" else ("Gambar" if typ == "Image" else "Ayat")))[:34])
+    return t, typ, _sh(_clean_title(v.get("title")) or ("Video" if typ == "Video" else ("Gambar" if typ == "Image" else "Ayat")), 34)
+
+
+BULAN_MY = ("Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember")
+
+
+def _sh(title, n=26):
+    """Tajuk untuk pin: huruf biasa (bukan semua besar), dipendekkan."""
+    t = _clean_title(title) or ""
+    AC = {"GAP", "PG", "FB", "IG", "KWSP", "ATM", "RM", "EPF", "PGG", "AR-RAHNU"}
+    t = " ".join(w if (re.search(r"[0-9]", w) or w.strip("?!.,").upper() in AC) else "-".join(x[:1].upper() + x[1:].lower() for x in w.split("-")) for w in t.split())
+    t = t if len(t) <= n else t[:n].rstrip() + "…"
+    return html.escape(t)
+
+
+def _slot(t):
+    """11:15 = ☀️, 23:15 = 🌙; jam lain ditulis sebagai jam."""
+    hm = f"{t:%H:%M}"
+    return "☀️" if hm == "11:15" else ("🌙" if hm == "23:15" else hm)
 
 
 def _ringkas_text(rs):
@@ -2291,8 +2309,8 @@ def _ringkas_text(rs):
     if c7.get("mid") and c7.get("date") == today.isoformat():
         add(datetime(today.year, today.month, today.day, ZN_HOUR, 0, tzinfo=MYT), c7["mid"], "Ulangan: FB · Threads · IG · YouTube", _ttl(rs, c7["mid"]))
     for (t, mid), (ti, pl) in sorted(hari.items(), key=lambda z: z[0][0]):
-        pn = "Semua 7 platform" if (P5 in pl and "YouTube" in pl and "TikTok" in pl) else " + ".join(pl)
-        L += [f"<b>{t:%H:%M}</b> → {pn}", f"      {ti} · {N(mid)}"]
+        pn = "Semua 7 platform" if (P5 in pl and "YouTube" in pl and "TikTok" in pl) else (" + ".join(pl) if P5 not in pl else " + ".join(["5 platform" if x == P5 else x for x in pl]))
+        L += [f"<b>{t:%H:%M}</b> · {pn}", f"  {N(mid)} · {ti}"]
     if not hari:
         L.append("Tiada video dijadual hari ini.")
     dd = [x for x in due if x[0].date() >= today]
@@ -2340,31 +2358,40 @@ def _giliran_text(rs):
     vc = rs.get("video_chat")
     sc = _PIN.get("sched", [])
     SEP = "━━━━━━━━━━━━━━"
-    def sh(title, n=26):  # tajuk huruf biasa (bukan semua besar), dipendekkan
-        t = _clean_title(title) or ""
-        AC = {"GAP", "PG", "FB", "IG", "KWSP", "ATM", "RM", "EPF", "PGG", "AR-RAHNU"}
-        t = " ".join(w if (re.search(r"[0-9]", w) or w.strip("?!.,").upper() in AC) else "-".join(x[:1].upper() + x[1:].lower() for x in w.split("-")) for w in t.split())
-        t = t if len(t) <= n else t[:n].rstrip() + "…"
-        return html.escape(t)
-    tl = lambda mid: sh(((rs.get("vids") or {}).get(str(mid)) or {}).get("title"))
+    sh = _sh
     L = ["<b>📋 GILIRAN POSTING</b>", SEP, f"<b>📲 5 PLATFORM · {len(sc)} video</b>", f"<i>{P5}</i>", SEP]
+    cur = None
     for v in sc:
         t = _vline(v)[0]
-        L.append(f"{t:%d/%m %H:%M} · {lk(v)} · {sh(v.get('title'))}")
+        if (t.year, t.month) != cur:
+            cur = (t.year, t.month)
+            L.append(f"<b>📅 {BULAN_MY[t.month - 1].upper()}</b>")
+        L.append(f"{t.day} {_slot(t)} {lk(v)} · {sh(v.get('title'))}")
     if not sc:
         L.append("Tiada posting dijadualkan.")
     ytf = [(t, x) for t, x in yt if t.date() >= today]
     ttf = [(t, x) for t, x in tt if t.date() >= today]
-    for ic, nm, lst, extra in (("▶️", "YOUTUBE", ytf, ""), ("🎵", "TIKTOK", ttf, "")):
-        L += ["", SEP, f"<b>{ic} {nm} · {len(lst)} video</b>"]
-        if lst:
-            L += [f"<i>Setiap hari {ZN_HOUR}:00 · {lst[0][0]:%d/%m} hingga {lst[-1][0]:%d/%m}</i>", SEP]
-            for t, x in lst:
-                u = _msg_link(vc, x.get("mid"))
-                num = f'<a href="{u}">{x.get("mid")}</a>' if u else str(x.get("mid"))
-                L.append(f"{t:%d/%m}{'' if t.hour == ZN_HOUR else t.strftime(' %H:%M')} · {num} · {tl(x.get('mid'))}")
-        else:
+    for ic, nm, lst in (("▶️", "YOUTUBE", ytf), ("🎵", "TIKTOK", ttf)):
+        L += ["", SEP, f"<b>{ic} {nm} · {len(lst)} video · {ZN_HOUR}:00</b>", SEP]
+        if not lst:
             L.append("tiada" if nm == "YOUTUBE" else f"tiada (auto bermula {ZN_START:%d/%m/%Y})")
+            continue
+        cur, row = None, []
+        def flush():
+            if row:
+                L.append("    ".join(row))
+                row.clear()
+        for t, x in lst:
+            if (t.year, t.month) != cur:
+                flush()
+                cur = (t.year, t.month)
+                L.append(f"<b>{BULAN_MY[t.month - 1].upper()}</b>")
+            u = _msg_link(vc, x.get("mid"))
+            num = f'<a href="{u}">{x.get("mid")}</a>' if u else str(x.get("mid"))
+            row.append(f"{t.day}{'' if t.hour == ZN_HOUR else t.strftime(' %H:%M')} · {num}")
+            if len(row) == 3:
+                flush()
+        flush()
     pend = _PIN.get("pend", [])
     if pend:
         L += ["━━━━━━━━━━━━━━", f"<b>⏳ MENUNGGU KELULUSAN ({len(pend)})</b>"] + [f"#BelumPost {html.escape(_clean_title(v.get('title')) or v.get('type', 'Video'))[:30]} · {lk(v)}" for v in pend[:8]]

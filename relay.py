@@ -2331,7 +2331,7 @@ def _ringkas_text(rs):
     warn = []
     for ic, nm, lst in (("▶️", "YouTube", yt), ("🎵", "TikTok", tt)):
         ok = [x for t, x in lst if x.get("sent")]
-        L.append(f"<b>{ic} {nm.upper()} · {len(ok)} sudah dihantar, {len(lst) - len(ok)} menunggu</b>")
+        L.append(f"<b>{ic} {nm.upper()} · {len(ok)} hantar, {len(lst) - len(ok)} tunggu</b>")
         cur = None
         for t, x in lst[:3]:
             if (t.year, t.month) != cur:

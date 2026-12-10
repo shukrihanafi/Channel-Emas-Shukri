@@ -2392,6 +2392,14 @@ def _sync_schedule(rs, base, owner, st=None):
                 if any(x in (fm.get("text") or "") for x in marks):
                     _tg(base, "unpinChatMessage", chat_id=chat, message_id=c)
                     _tg(base, "deleteMessage", chat_id=chat, message_id=c)
+    if not rs.get("fix_all453"):  # satu kali: buang ayat tersilap ("all 453 ...") yang jadi item post, lalu jalankan arahan itu dengan betul
+        rs["fix_all453"] = True
+        v = (rs.get("vids") or {}).get("463")
+        if v and v.get("type") == "Ayat" and str(v.get("chat")) == str(chat):
+            _tg(base, "deleteMessage", chat_id=chat, message_id=463)
+            rs["vids"].pop("463", None)
+            rs.get("pending", {}).pop("a463", None)
+            _multi_cmd(rs, {"text": "all 453 11/12 08:00", "chat": {"id": chat}, "message_id": 460, "from": {"id": 0}}, base)
     if not rs.get("diag_link3"):  # satu kali: sahkan mesej wujud dengan teruskan (forward) ke bot chat lalu padam serta-merta
         rs["diag_link3"] = {}
         for k in ("140", "189", "271", "366"):

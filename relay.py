@@ -2337,22 +2337,39 @@ def _giliran_text(rs):
     """Pin 2: GILIRAN VIDEO BARU, satu baris setiap video + senarai kerja manual."""
     today, due, yt, tt = _pin_nums(rs)
     lk = lambda v: (lambda u: f'<a href="{u}">{v["mid"]}</a>' if u else str(v["mid"]))(_msg_link(v.get("chat"), v.get("mid")))
+    vc = rs.get("video_chat")
     sc = _PIN.get("sched", [])
-    L = [f"<b>📋 GILIRAN POSTING 5 PLATFORM ({len(sc)})</b>", f"<i>{P5}</i>", ""]
+    SEP = "━━━━━━━━━━━━━━"
+    def sh(title, n=26):  # tajuk huruf biasa (bukan semua besar), dipendekkan
+        t = _clean_title(title) or ""
+        AC = {"GAP", "PG", "FB", "IG", "KWSP", "ATM", "RM", "EPF", "PGG", "AR-RAHNU"}
+        t = " ".join(w if (re.search(r"[0-9]", w) or w.strip("?!.,").upper() in AC) else "-".join(x[:1].upper() + x[1:].lower() for x in w.split("-")) for w in t.split())
+        t = t if len(t) <= n else t[:n].rstrip() + "…"
+        return html.escape(t)
+    tl = lambda mid: sh(((rs.get("vids") or {}).get(str(mid)) or {}).get("title"))
+    L = ["<b>📋 GILIRAN POSTING</b>", SEP, f"<b>📲 5 PLATFORM · {len(sc)} video</b>", f"<i>{P5}</i>", SEP]
     for v in sc:
-        t, typ, ti = _vline(v)
-        L.append(f"{t:%d/%m %H:%M} · {ti} · {lk(v)}")
+        t = _vline(v)[0]
+        L.append(f"{t:%d/%m %H:%M} · {lk(v)} · {sh(v.get('title'))}")
     if not sc:
         L.append("Tiada posting dijadualkan.")
+    ytf = [(t, x) for t, x in yt if t.date() >= today]
+    ttf = [(t, x) for t, x in tt if t.date() >= today]
+    for ic, nm, lst, extra in (("▶️", "YOUTUBE", ytf, ""), ("🎵", "TIKTOK", ttf, "")):
+        L += ["", SEP, f"<b>{ic} {nm} · {len(lst)} video</b>"]
+        if lst:
+            L += [f"<i>Setiap hari {ZN_HOUR}:00 · {lst[0][0]:%d/%m} hingga {lst[-1][0]:%d/%m}</i>", SEP]
+            for t, x in lst:
+                u = _msg_link(vc, x.get("mid"))
+                num = f'<a href="{u}">{x.get("mid")}</a>' if u else str(x.get("mid"))
+                L.append(f"{t:%d/%m}{'' if t.hour == ZN_HOUR else t.strftime(' %H:%M')} · {num} · {tl(x.get('mid'))}")
+        else:
+            L.append("tiada" if nm == "YOUTUBE" else f"tiada (auto bermula {ZN_START:%d/%m/%Y})")
     pend = _PIN.get("pend", [])
     if pend:
         L += ["━━━━━━━━━━━━━━", f"<b>⏳ MENUNGGU KELULUSAN ({len(pend)})</b>"] + [f"#BelumPost {html.escape(_clean_title(v.get('title')) or v.get('type', 'Video'))[:30]} · {lk(v)}" for v in pend[:8]]
         if len(pend) > 8:
             L.append(f"... +{len(pend) - 8} lagi")
-    ytf = [t for t, _ in yt if t.date() >= today]
-    ttf = [t for t, _ in tt if t.date() >= today]
-    L += ["━━━━━━━━━━━━━━", "<b>▶️ YOUTUBE (auto)</b>", (f"{ytf[0]:%d/%m} hingga {ytf[-1]:%d/%m} ({len(ytf)} video)" if ytf else "tiada")]
-    L += ["<b>🎵 TIKTOK (auto)</b>", (" · ".join(f"{t:%d/%m}" for t in ttf[:6]) + (f" ... ({len(ttf)} video)" if len(ttf) > 6 else "") if ttf else f"tiada (auto bermula {ZN_START:%d/%m/%Y})")]
     for key, nm, tag in (("tt", "TikTok", "#TikTok_Belum"), ("yt", "YouTube", "#YouTube_Belum"), ("fb", "⭐️ FB Personal (post sendiri)", "#FB_Belum")):
         items = _PIN.get(key, [])
         if items:

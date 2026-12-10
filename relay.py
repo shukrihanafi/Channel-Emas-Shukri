@@ -2753,6 +2753,22 @@ PIN_PLAT = r"(?:tiktok|tt|youtube|yt|fb|facebook|semua)"
 PIN_CMD = re.compile(rf"^(?:({PIN_WORDS})\s+(?:({PIN_PLAT})\s+)?([\d\s,]+?)|({PIN_WORDS})\s+([\d\s,]+?)\s*({PIN_PLAT}))\s*$", re.I)
 
 
+_MULTI = re.compile(r"^(?:jadual\s+)?(?:tiktok|tt|youtube|yt|5|lima|semua)\s+\d+\s+\d{1,2}/\d", re.I)
+
+
+def _multi_cmd(rs, m, base):
+    """Beberapa arahan jadual dalam satu mesej (satu baris satu arahan): jalankan satu-satu. Hanya jika SEMUA baris ialah arahan jadual."""
+    lines = [x.strip() for x in (m.get("text") or "").split("\n") if x.strip()]
+    if len(lines) < 2 or not all(_MULTI.match(x) for x in lines):
+        return False
+    for x in lines:
+        mm = dict(m)
+        mm["text"] = x
+        _alias_nums(rs, mm)
+        _zn_cmd(rs, mm, base)
+    return True
+
+
 def _alias_nums(rs, m):
     """Nombor salinan (yang tertera di pin) diterima sebagai nombor video asal dalam arahan."""
     lm = {str(v["lmid"]): k for k, v in (rs.get("vids") or {}).items() if v.get("lmid")}
@@ -2902,6 +2918,8 @@ def run(st, notify=print, poll=0):
                     _rc_intake(rs, m, base, notify)
                 except Exception as e:
                     notify(f"⚠️ Gagal masukkan video ke ulangan: {str(e)[:200]}")
+            elif str(m.get("from", {}).get("id")) == owner and _multi_cmd(rs, m, base):
+                pass
             elif str(m.get("from", {}).get("id")) == owner and (_alias_nums(rs, m) or True) and (_pin_cmd(rs, m, base) or _zn_cmd(rs, m, base) or _rc_cmd(rs, m, base, owner)):
                 pass  # arahan kemas kini pin (cth "buang 150 tiktok")
             elif str(m.get("from", {}).get("id")) == owner:

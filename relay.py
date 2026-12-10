@@ -2262,18 +2262,20 @@ def _ttl(rs, mid, n=34):
 def _vline(v):
     t = datetime.fromisoformat(v["due"]).astimezone(MYT)
     typ = v.get("type", "Video")
-    return t, typ, _sh(_clean_title(v.get("title")) or ("Video" if typ == "Video" else ("Gambar" if typ == "Image" else "Ayat")), 34)
+    return t, typ, _sh(_clean_title(v.get("title")) or ("Video" if typ == "Video" else ("Gambar" if typ == "Image" else "Ayat")), 40)
 
 
 BULAN_MY = ("Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember")
 
 
-def _sh(title, n=26):
+def _sh(title, n=22):
     """Tajuk untuk pin: huruf biasa (bukan semua besar), dipendekkan."""
     t = _clean_title(title) or ""
     AC = {"GAP", "PG", "FB", "IG", "KWSP", "ATM", "RM", "EPF", "PGG", "AR-RAHNU"}
     t = " ".join(w if (re.search(r"[0-9]", w) or w.strip("?!.,").upper() in AC) else "-".join(x[:1].upper() + x[1:].lower() for x in w.split("-")) for w in t.split())
-    t = t if len(t) <= n else t[:n].rstrip() + "…"
+    if len(t) > n:  # potong pada hujung perkataan
+        w = t[:n + 1].rsplit(" ", 1)[0]
+        t = (w if len(w) >= 8 else t[:n]).rstrip(" ,.?!-") + "…"
     return html.escape(t)
 
 
@@ -2325,17 +2327,21 @@ def _ringkas_text(rs):
     n7 = len([v for v in p7 if str(v["mid"]) not in used7]) or len(p7)
     ntt = len([v for v in pool if str(v["mid"]) not in {str(x) for x in rs.get("rc_used", [])}]) or len(pool)
     f = lambda d: f"{d:%d/%m} ({max((d - today).days + 1, 0)} hari)"
-    L += [SEP, "<b>☁️ ZERNIO</b> <i>(bot hantar 3 hari sebelum tarikh)</i>"]
+    L += [SEP, "<b>☁️ ZERNIO</b> <i>(bot hantar 3 hari sebelum)</i>"]
     warn = []
-    for nm, lst in (("YouTube", yt), ("TikTok", tt)):
+    for ic, nm, lst in (("▶️", "YouTube", yt), ("🎵", "TikTok", tt)):
         ok = [x for t, x in lst if x.get("sent")]
-        L.append(f"<b>{nm}</b>: {len(ok)} dari {len(lst)} sudah masuk")
+        L.append(f"<b>{ic} {nm.upper()} · {len(ok)} dari {len(lst)} masuk</b>")
+        cur = None
         for t, x in lst[:3]:
-            L.append(f"  {'✅' if x.get('sent') else '⏳'} {t:%d/%m} · {_ttl(rs, x.get('mid'), 20).rstrip()} · {N(x.get('mid'))}")
+            if (t.year, t.month) != cur:
+                cur = (t.year, t.month)
+                L.append(BULAN_MY[t.month - 1].upper())
+            L.append(f"{'✅' if x.get('sent') else '⏳'} {t.day} · {N(x.get('mid'))} · {_ttl(rs, x.get('mid'), 18)}")
         for t, x in lst:
             if not x.get("sent") and (t.date() - today).days <= 2:
                 er = ((rs.get("zn") or {}).get(f"a{x.get('mid')}") or {}).get("err")
-                warn.append(f"{nm} {t:%d/%m} ({N(x.get('mid'))}) patut sudah masuk, belum!" + (" Sebab: " + html.escape(str(er))[:120] if er else ""))
+                warn.append(f"{nm} {t.day}/{t.month} ({N(x.get('mid'))}) patut sudah masuk, belum!" + (" Sebab: " + html.escape(str(er))[:120] if er else ""))
     L += ["⚠️ " + w for w in warn[:3]]
     L += [SEP, "<b>⏳ CUKUP SAMPAI</b>",
           f"FB · Threads · IG: {f(last5 + timedelta(days=n7))}",
@@ -2366,7 +2372,8 @@ def _giliran_text(rs):
         if (t.year, t.month) != cur:
             cur = (t.year, t.month)
             L.append(f"<b>📅 {BULAN_MY[t.month - 1].upper()}</b>")
-        L.append(f"{t.day} {_slot(t)} {lk(v)} · {sh(v.get('title'))}")
+        sl = _slot(t)
+        L.append(f"{t.day} {sl} {lk(v)} · {sh(v.get('title'), 22 if sl in ('☀️', '🌙') else 16)}")
     if not sc:
         L.append("Tiada posting dijadualkan.")
     ytf = [(t, x) for t, x in yt if t.date() >= today]

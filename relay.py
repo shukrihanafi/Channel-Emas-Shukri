@@ -2346,10 +2346,6 @@ def _ringkas_text(rs):
     L += ["⚠️ " + w for w in warn[:3]]
     if (last5 - today).days + 1 <= 7:
         L += [SEP, f"⚠️ Tambah video baru sebelum {fm(last5)}"]
-    L += [SEP, "<b>🙋 PERLU KAU BUAT</b>",
-          f"⭐️ FB Personal belum post: {len(_PIN.get('fb', []))}",
-          f"⏳ Menunggu kelulusan: {len(_PIN.get('pend', []))}",
-          SEP, f"Giliran: {len(dd)} video · Ulangan sedia: {n7} · Arahan: taip bantuan"]
     return "\n".join(L)
 
 
@@ -2368,7 +2364,7 @@ def _cukup(rs):
     n7 = len([v for v in p7 if str(v["mid"]) not in used7]) or len(p7)
     ntt = len([v for v in pool if str(v["mid"]) not in {str(x) for x in rs.get("rc_used", [])}]) or len(pool)
     f = lambda d: f"{d:%d/%m} ({max((d - today).days + 1, 0)} hari)"
-    return {"5": f(last5), "fb": f(last5 + timedelta(days=n7)), "yt": f(lastyt + timedelta(days=n7)), "tt": f(lasttt + timedelta(days=ntt))}
+    return {"5": f(last5), "fb": f(last5 + timedelta(days=n7)), "yt": f(lastyt + timedelta(days=n7)), "tt": f(lasttt + timedelta(days=ntt)), "n7": n7, "due": len(dd)}
 
 
 def _giliran_text(rs):
@@ -2426,6 +2422,10 @@ def _giliran_text(rs):
         if items:
             L += ["━━━━━━━━━━━━━━", f"<b>{nm} belum dalam jadual ({len(items)})</b> {tag}", " · ".join(lk(v) for v in items[:40]) + (f" ... +{len(items) - 40}" if len(items) > 40 else "")]
     L += ["━━━━━━━━━━━━━━", f"🙋🏻‍♂️ Testimoni auto push: {_PIN.get('testi', 0)}"]
+    L += ["━━━━━━━━━━━━━━", "<b>🙋 PERLU KAU BUAT</b>",
+          f"⭐️ FB Personal belum post: {len(_PIN.get('fb', []))}",
+          f"⏳ Menunggu kelulusan: {len(pend)}",
+          "━━━━━━━━━━━━━━", f"Giliran: {ck['due']} video · Ulangan sedia: {ck['n7']} · Arahan: taip bantuan"]
     return "\n".join(L)
 
 

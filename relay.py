@@ -757,9 +757,9 @@ def _process_zn(rs, base, token, notify):
                 del zn[key]
         except Exception as e:
             it["tries"] = it.get("tries", 0) + 1
-            it["due"] = (_now() + timedelta(minutes=10)).isoformat()
+            it["due"] = (_now() + timedelta(minutes=5)).isoformat()
             it["err"] = str(e)[:300]
-            rs["zn_pause"] = (_now() + timedelta(minutes=30)).isoformat()
+            rs["zn_pause"] = (_now() + timedelta(minutes=5)).isoformat()
             if it["tries"] >= 3 and it.get("rc"):  # ulangan gagal: buang sahaja, rekod video asal tidak diusik
                 for k in list(it["plats"]):
                     rs.get(ZN_KEYS[k][0], {}).pop(key, None)
@@ -776,7 +776,7 @@ def _process_zn(rs, base, token, notify):
                 notify(f"⚠️ Zernio video {it['mid']} gagal selepas 3 percubaan, sila post manual (butang kembali 'Belum'): {str(e)[:250]}")
                 _refresh_after(rs, base, rec)
             elif it["tries"] == 1:
-                notify(f"⚠️ Zernio gagal (akan dicuba lagi dalam 30 minit): {str(e)[:250]}")
+                notify(f"⚠️ Zernio gagal (akan dicuba lagi dalam 5 minit): {str(e)[:250]}")
             break
 
 
@@ -1487,7 +1487,7 @@ def _process_redo(st, rs, base, token, notify):
                 notify(f"✅ {label} berjaya selepas dicuba semula.")
             except Exception as e:
                 it["tries"] += 1
-                it["due"] = (_now() + timedelta(minutes=10)).isoformat()
+                it["due"] = (_now() + timedelta(minutes=5)).isoformat()
                 if it["tries"] >= 3 * len(it["plats"]):
                     it["plats"].remove(name)
                     notify(f"❌ {label} gagal selepas beberapa percubaan: {str(e)[:300]}. Sila post manual ke {label}.")

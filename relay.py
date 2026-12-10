@@ -1191,7 +1191,7 @@ BANTUAN_BTN = [("🕐 Semua 7", "all 150 30/12 11:15"), ("🕐 5 platform", "5 1
                ("♻️ Buang", "ulang buang 281"), ("♻️ Masuk semula", "ulang 281"), ("♻️ Ikut masa", "ulang 281 8/12 13:00"),
                ("♻️ Keluarkan", "jangan 281"), ("♻️ Betul tajuk", "ulang tajuk 366 TAJUK BARU"), ("♻️ Henti harian", "ulang sosial henti"), ("♻️ Mula harian", "ulang sosial mula"),
                ("🎵 Contoh", "ulang contoh 281"), ("🎵 Tukar", "ulang muzik 281"), ("🎵 Tanpa", "ulang tanpa muzik 281"), ("🎵 Paksa", "ulang paksa muzik 281"), ("🎵 Siar semula", "ulang siar 281")]
-_BR = [2, 3, 2, 2, 2, 2, 2, 2, 3, 3]  # bilangan butang setiap baris
+_BR = [2, 2, 3, 1, 2, 2, 2, 2, 2, 3, 2]  # bilangan butang setiap baris
 def _bantuan_rows():
     out, i = [], 0
     for n in _BR:

@@ -2333,7 +2333,8 @@ def _ringkas_text(rs):
         ok = [x for t, x in lst if x.get("sent")]
         L.append(f"<b>{ic} {nm.upper()} · {len(ok)} hantar, {len(lst) - len(ok)} tunggu</b>")
         cur = None
-        for t, x in lst[:3]:
+        nx = next(((t, x) for t, x in lst if not x.get("sent")), None)
+        for t, x in [(t, x) for t, x in lst if x.get("sent")] + ([nx] if nx else []):
             if (t.year, t.month) != cur:
                 cur = (t.year, t.month)
                 L.append(BULAN_MY[t.month - 1].upper())

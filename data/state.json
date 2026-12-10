@@ -2034,6 +2034,11 @@
         "title": "TUNGGU HARGA TURUN?",
         "fb_skip": true,
         "fb_done_at": "2026-12-09T12:07:10.852312+00:00"
+      },
+      "444": {
+        "chat": "-1004451110392",
+        "mid": 444,
+        "status": "BelumPost"
       }
     },
     "dash": {

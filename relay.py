@@ -2331,7 +2331,7 @@ def _ringkas_text(rs):
     warn = []
     for ic, nm, lst in (("▶️", "YouTube", yt), ("🎵", "TikTok", tt)):
         ok = [x for t, x in lst if x.get("sent")]
-        L.append(f"<b>{ic} {nm.upper()} · {len(ok)} dari {len(lst)} masuk</b>")
+        L.append(f"<b>{ic} {nm.upper()} · {len(ok)} sudah dihantar, {len(lst) - len(ok)} menunggu</b>")
         cur = None
         for t, x in lst[:3]:
             if (t.year, t.month) != cur:
@@ -2460,6 +2460,21 @@ def _sync_schedule(rs, base, owner, st=None):
             rs["vids"].pop("463", None)
             rs.get("pending", {}).pop("a463", None)
             _multi_cmd(rs, {"text": "all 453 11/12 08:00", "chat": {"id": chat}, "message_id": 460, "from": {"id": 0}}, base)
+    if not rs.get("yt251_late") and zernio.enabled():  # satu kali: YouTube video 251 dibatalkan di Zernio, dihantar semula ikut giliran (3 hari sebelum)
+        sc = (rs.get("zn_sched_yt") or {}).get("a251")
+        if sc and sc.get("sent") and sc.get("zid"):
+            try:
+                zernio.delete_post(sc["zid"])
+                sc["sent"], sc["zid"] = False, ""
+                it = (rs.get("zn") or {}).get("a251")
+                if it:
+                    it.setdefault("plats", {})["yt"] = {"at": sc["at"]}
+                    it["due"], it["tries"] = _now().isoformat(), 0
+                rs["yt251_late"] = True
+            except Exception as e:
+                print("Batal 251 di Zernio gagal:", e)
+        else:
+            rs["yt251_late"] = True
     if not rs.get("diag_link3"):  # satu kali: sahkan mesej wujud dengan teruskan (forward) ke bot chat lalu padam serta-merta
         rs["diag_link3"] = {}
         for k in ("140", "189", "271", "366"):

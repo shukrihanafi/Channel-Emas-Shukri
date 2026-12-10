@@ -2272,18 +2272,29 @@ def _ringkas_text(rs):
     DAYS_MY = ("Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad")
     vc = rs.get("video_chat")
     N = lambda m: (lambda u: f'<a href="{u}">{m}</a>' if u else str(m))(_msg_link(vc, m))
-    L = [f"<b>📌 RINGKASAN · {DAYS_MY[today.weekday()]} {today.day}/{today.month}</b>", "", "<b>Hari ini:</b>"]
-    hari = []
+    SEP = "━━━━━━━━━━━━━━"
+    L = [f"<b>📌 RINGKASAN · {DAYS_MY[today.weekday()]} {today.day}/{today.month}</b>", SEP, "<b>📅 HARI INI</b>"]
+    hari = {}  # (masa, video) -> platform; platform pada masa dan video sama digabung
+    def add(t, mid, plat, ti):
+        hari.setdefault((t, mid), [ti, []])[1].append(plat)
     for v in _PIN.get("sched", []):
         t, typ, ti = _vline(v)
         if t.date() == today:
-            hari.append((t, f"{t:%H:%M} → {P5}\n      {ti} · {N(v['mid'])}"))
-    hari += [(t, f"{t:%H:%M} → YouTube\n      {_ttl(rs, x.get('mid'))} · {N(x.get('mid'))}") for t, x in yt if t.date() == today]
-    hari += [(t, f"{t:%H:%M} → TikTok\n      {_ttl(rs, x.get('mid'))} · {N(x.get('mid'))}") for t, x in tt if t.date() == today]
+            add(t, v["mid"], P5, ti)
+    for t, x in yt:
+        if t.date() == today:
+            add(t, x.get("mid"), "YouTube", _ttl(rs, x.get("mid")))
+    for t, x in tt:
+        if t.date() == today:
+            add(t, x.get("mid"), "TikTok", _ttl(rs, x.get("mid")))
     c7 = rs.get("rc7") or {}
     if c7.get("mid") and c7.get("date") == today.isoformat():
-        hari.append((datetime(today.year, today.month, today.day, ZN_HOUR, 0, tzinfo=MYT), f"{ZN_HOUR}:00 → Ulangan (FB · Threads · IG · YouTube)\n      {_ttl(rs, c7['mid'])} · {N(c7['mid'])}"))
-    L += [x[1] for x in sorted(hari, key=lambda z: z[0])] or ["Tiada video dijadual hari ini."]
+        add(datetime(today.year, today.month, today.day, ZN_HOUR, 0, tzinfo=MYT), c7["mid"], "Ulangan: FB · Threads · IG · YouTube", _ttl(rs, c7["mid"]))
+    for (t, mid), (ti, pl) in sorted(hari.items(), key=lambda z: z[0][0]):
+        pn = "Semua 7 platform" if (P5 in pl and "YouTube" in pl and "TikTok" in pl) else " + ".join(pl)
+        L += [f"<b>{t:%H:%M}</b> → {pn}", f"      {ti} · {N(mid)}"]
+    if not hari:
+        L.append("Tiada video dijadual hari ini.")
     dd = [x for x in due if x[0].date() >= today]
     last5 = dd[-1][0].date() if dd else today - timedelta(days=1)
     ytl = [t.date() for t, _ in yt if t.date() >= today]
@@ -2296,31 +2307,29 @@ def _ringkas_text(rs):
     n7 = len([v for v in p7 if str(v["mid"]) not in used7]) or len(p7)
     ntt = len([v for v in pool if str(v["mid"]) not in {str(x) for x in rs.get("rc_used", [])}]) or len(pool)
     f = lambda d: f"{d:%d/%m} ({max((d - today).days + 1, 0)} hari)"
-    CS = ["", "<b>CUKUP SAMPAI</b>",
-          f"Facebook · Threads · IG: {f(last5 + timedelta(days=n7))}",
+    L += [SEP, "<b>☁️ ZERNIO</b> <i>(bot hantar 3 hari sebelum tarikh)</i>"]
+    warn = []
+    for nm, lst in (("YouTube", yt), ("TikTok", tt)):
+        ok = [x for t, x in lst if x.get("sent")]
+        L.append(f"<b>{nm}</b>: {len(ok)} dari {len(lst)} sudah masuk")
+        for t, x in lst[:3]:
+            L.append(f"  {'✅' if x.get('sent') else '⏳'} {t:%d/%m} · {_ttl(rs, x.get('mid'), 20).rstrip()} · {N(x.get('mid'))}")
+        for t, x in lst:
+            if not x.get("sent") and (t.date() - today).days <= 2:
+                er = ((rs.get("zn") or {}).get(f"a{x.get('mid')}") or {}).get("err")
+                warn.append(f"{nm} {t:%d/%m} ({N(x.get('mid'))}) patut sudah masuk, belum!" + (" Sebab: " + html.escape(str(er))[:120] if er else ""))
+    L += ["⚠️ " + w for w in warn[:3]]
+    L += [SEP, "<b>⏳ CUKUP SAMPAI</b>",
+          f"FB · Threads · IG: {f(last5 + timedelta(days=n7))}",
           f"YouTube: {f(lastyt + timedelta(days=n7))}",
           f"TikTok: {f(lasttt + timedelta(days=ntt))}",
           f"Telegram · WhatsApp: {f(last5)}"]
     if (last5 - today).days + 1 <= 7:
-        CS.append(f"⚠️ Tambah video baru sebelum {fm(last5)}")
-    L += ["", "<b>ZERNIO (TikTok · YouTube)</b>"]
-    warn = []
-    for nm, lst in (("YouTube", yt), ("TikTok", tt)):
-        ok = [x for t, x in lst if x.get("sent")]
-        L.append(f"{nm}: {len(ok)} dari {len(lst)} sudah masuk Zernio")
-        for t, x in lst[:3]:
-            L.append(f"  {'✅' if x.get('sent') else '⏳'} {t:%d/%m} · {_ttl(rs, x.get('mid'), 22).rstrip()} · {N(x.get('mid'))}")
-        for t, x in lst:
-            if not x.get("sent") and (t.date() - today).days <= 2:
-                warn.append(f"{nm} {t:%d/%m} ({N(x.get('mid'))}) patut sudah masuk Zernio, belum!" + (" Sebab: " + html.escape(str((rs.get("zn") or {}).get(f"a{x.get('mid')}", {}).get("err") or ""))[:120] if (rs.get("zn") or {}).get(f"a{x.get('mid')}", {}).get("err") else ""))
-    L.append("⏳ = bot hantar ke Zernio 3 hari sebelum tarikh")
-    if warn:
-        L += ["⚠️ " + w for w in warn[:3]]
-    L += CS
-    L += ["", "<b>Perlu kau buat:</b>"]
-    todo = [f"⭐️ FB Personal belum post: {len(_PIN.get('fb', []))}", f"⏳ Menunggu kelulusan: {len(_PIN.get('pend', []))}"]
-    L += todo
-    L += ["", f"Video baru dalam giliran: {len(dd)} · Video ulangan sedia: {n7}", "Arahan? taip: bantuan"]
+        L.append(f"⚠️ Tambah video baru sebelum {fm(last5)}")
+    L += [SEP, "<b>🙋 PERLU KAU BUAT</b>",
+          f"⭐️ FB Personal belum post: {len(_PIN.get('fb', []))}",
+          f"⏳ Menunggu kelulusan: {len(_PIN.get('pend', []))}",
+          SEP, f"Giliran: {len(dd)} video · Ulangan sedia: {n7} · Arahan: taip bantuan"]
     return "\n".join(L)
 
 
@@ -2337,18 +2346,18 @@ def _giliran_text(rs):
         L.append("Tiada posting dijadualkan.")
     pend = _PIN.get("pend", [])
     if pend:
-        L += ["", f"<b>⏳ MENUNGGU KELULUSAN ({len(pend)})</b>"] + [f"#BelumPost {html.escape(_clean_title(v.get('title')) or v.get('type', 'Video'))[:30]} · {lk(v)}" for v in pend[:8]]
+        L += ["━━━━━━━━━━━━━━", f"<b>⏳ MENUNGGU KELULUSAN ({len(pend)})</b>"] + [f"#BelumPost {html.escape(_clean_title(v.get('title')) or v.get('type', 'Video'))[:30]} · {lk(v)}" for v in pend[:8]]
         if len(pend) > 8:
             L.append(f"... +{len(pend) - 8} lagi")
     ytf = [t for t, _ in yt if t.date() >= today]
     ttf = [t for t, _ in tt if t.date() >= today]
-    L += ["", "<b>▶️ YOUTUBE (auto)</b>", (f"{ytf[0]:%d/%m} hingga {ytf[-1]:%d/%m} ({len(ytf)} video)" if ytf else "tiada")]
+    L += ["━━━━━━━━━━━━━━", "<b>▶️ YOUTUBE (auto)</b>", (f"{ytf[0]:%d/%m} hingga {ytf[-1]:%d/%m} ({len(ytf)} video)" if ytf else "tiada")]
     L += ["<b>🎵 TIKTOK (auto)</b>", (" · ".join(f"{t:%d/%m}" for t in ttf[:6]) + (f" ... ({len(ttf)} video)" if len(ttf) > 6 else "") if ttf else f"tiada (auto bermula {ZN_START:%d/%m/%Y})")]
     for key, nm, tag in (("tt", "TikTok", "#TikTok_Belum"), ("yt", "YouTube", "#YouTube_Belum"), ("fb", "⭐️ FB Personal (post sendiri)", "#FB_Belum")):
         items = _PIN.get(key, [])
         if items:
-            L += ["", f"<b>{nm} belum dalam jadual ({len(items)})</b> {tag}", " · ".join(lk(v) for v in items[:40]) + (f" ... +{len(items) - 40}" if len(items) > 40 else "")]
-    L += ["", f"🙋🏻‍♂️ Testimoni auto push: {_PIN.get('testi', 0)}"]
+            L += ["━━━━━━━━━━━━━━", f"<b>{nm} belum dalam jadual ({len(items)})</b> {tag}", " · ".join(lk(v) for v in items[:40]) + (f" ... +{len(items) - 40}" if len(items) > 40 else "")]
+    L += ["━━━━━━━━━━━━━━", f"🙋🏻‍♂️ Testimoni auto push: {_PIN.get('testi', 0)}"]
     return "\n".join(L)
 
 

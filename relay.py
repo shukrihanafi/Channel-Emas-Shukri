@@ -758,6 +758,7 @@ def _process_zn(rs, base, token, notify):
         except Exception as e:
             it["tries"] = it.get("tries", 0) + 1
             it["due"] = (_now() + timedelta(minutes=10)).isoformat()
+            it["err"] = str(e)[:300]
             rs["zn_pause"] = (_now() + timedelta(minutes=30)).isoformat()
             if it["tries"] >= 3 and it.get("rc"):  # ulangan gagal: buang sahaja, rekod video asal tidak diusik
                 for k in list(it["plats"]):
@@ -2311,7 +2312,7 @@ def _ringkas_text(rs):
             L.append(f"  {'✅' if x.get('sent') else '⏳'} {t:%d/%m} · {_ttl(rs, x.get('mid'), 22).rstrip()} · {N(x.get('mid'))}")
         for t, x in lst:
             if not x.get("sent") and (t.date() - today).days <= 2:
-                warn.append(f"{nm} {t:%d/%m} ({N(x.get('mid'))}) patut sudah masuk Zernio, belum!")
+                warn.append(f"{nm} {t:%d/%m} ({N(x.get('mid'))}) patut sudah masuk Zernio, belum!" + (" Sebab: " + html.escape(str((rs.get("zn") or {}).get(f"a{x.get('mid')}", {}).get("err") or ""))[:120] if (rs.get("zn") or {}).get(f"a{x.get('mid')}", {}).get("err") else ""))
     L.append("⏳ = bot hantar ke Zernio 3 hari sebelum tarikh")
     if warn:
         L += ["⚠️ " + w for w in warn[:3]]

@@ -2344,18 +2344,31 @@ def _ringkas_text(rs):
                 er = ((rs.get("zn") or {}).get(f"a{x.get('mid')}") or {}).get("err")
                 warn.append(f"{nm} {t.day}/{t.month} ({N(x.get('mid'))}) patut sudah masuk, belum!" + (" Sebab: " + html.escape(str(er))[:120] if er else ""))
     L += ["⚠️ " + w for w in warn[:3]]
-    L += [SEP, "<b>⏳ CUKUP SAMPAI</b>",
-          f"FB · Threads · IG: {f(last5 + timedelta(days=n7))}",
-          f"YouTube: {f(lastyt + timedelta(days=n7))}",
-          f"TikTok: {f(lasttt + timedelta(days=ntt))}",
-          f"Telegram · WhatsApp: {f(last5)}"]
     if (last5 - today).days + 1 <= 7:
-        L.append(f"⚠️ Tambah video baru sebelum {fm(last5)}")
+        L += [SEP, f"⚠️ Tambah video baru sebelum {fm(last5)}"]
     L += [SEP, "<b>🙋 PERLU KAU BUAT</b>",
           f"⭐️ FB Personal belum post: {len(_PIN.get('fb', []))}",
           f"⏳ Menunggu kelulusan: {len(_PIN.get('pend', []))}",
           SEP, f"Giliran: {len(dd)} video · Ulangan sedia: {n7} · Arahan: taip bantuan"]
     return "\n".join(L)
+
+
+def _cukup(rs):
+    """Sampai bila stok video cukup untuk setiap platform (video baru + ulangan)."""
+    today, due, yt, tt = _pin_nums(rs)
+    dd = [x for x in due if x[0].date() >= today]
+    last5 = dd[-1][0].date() if dd else today - timedelta(days=1)
+    ytl = [t.date() for t, _ in yt if t.date() >= today]
+    ttl_ = [t.date() for t, _ in tt if t.date() >= today]
+    lastyt = ytl[-1] if ytl else today - timedelta(days=1)
+    lasttt = ttl_[-1] if ttl_ else max(ZN_START, today) - timedelta(days=1)
+    pool = [v for v in rs.get("vids", {}).values() if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid") and not v.get("norecycle")]
+    p7 = [v for v in pool if v.get("rc_only") or v.get("rc_arch") or v.get("delivered")]
+    used7 = {str(x) for x in rs.get("rc7_used", [])}
+    n7 = len([v for v in p7 if str(v["mid"]) not in used7]) or len(p7)
+    ntt = len([v for v in pool if str(v["mid"]) not in {str(x) for x in rs.get("rc_used", [])}]) or len(pool)
+    f = lambda d: f"{d:%d/%m} ({max((d - today).days + 1, 0)} hari)"
+    return {"5": f(last5), "fb": f(last5 + timedelta(days=n7)), "yt": f(lastyt + timedelta(days=n7)), "tt": f(lasttt + timedelta(days=ntt))}
 
 
 def _giliran_text(rs):
@@ -2377,6 +2390,8 @@ def _giliran_text(rs):
         L.append(f"{t.day} {sl} {lk(v)} · {sh(v.get('title'), 22 if sl in ('☀️', '🌙') else 16)}")
     if not sc:
         L.append("Tiada posting dijadualkan.")
+    ck = _cukup(rs)
+    L += ["", f"⏳ Telegram · WhatsApp cukup sampai {ck['5']}", f"⏳ FB · Threads · IG cukup sampai {ck['fb']}"]
     ytf = [(t, x) for t, x in yt if t.date() >= today]
     ttf = [(t, x) for t, x in tt if t.date() >= today]
     for ic, nm, lst in (("▶️", "YOUTUBE", ytf), ("🎵", "TIKTOK", ttf)):
@@ -2400,6 +2415,7 @@ def _giliran_text(rs):
             if len(row) == 3:
                 flush()
         flush()
+        L.append(f"⏳ Cukup sampai {ck['yt' if nm == 'YOUTUBE' else 'tt']} · lepas video baru guna ulangan")
     pend = _PIN.get("pend", [])
     if pend:
         L += ["━━━━━━━━━━━━━━", f"<b>⏳ MENUNGGU KELULUSAN ({len(pend)})</b>"] + [f"#BelumPost {html.escape(_clean_title(v.get('title')) or v.get('type', 'Video'))[:30]} · {lk(v)}" for v in pend[:8]]

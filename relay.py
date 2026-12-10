@@ -2767,6 +2767,7 @@ _MULTI = re.compile(r"^(?:jadual\s+)?(?:all|tiktok|tt|youtube|yt|5|lima|semua)\s
 def _multi_cmd(rs, m, base):
     """Beberapa arahan jadual dalam satu mesej (satu baris satu arahan): jalankan satu-satu. Hanya jika SEMUA baris ialah arahan jadual."""
     lines = [x.strip() for x in (m.get("text") or "").split("\n") if x.strip()]
+    raw = list(lines)
     if not lines or not all(_MULTI.match(x) for x in lines):
         return False
     ex = []  # 'all 453 11/12 08:00' = 5 platform + TikTok + YouTube
@@ -2776,11 +2777,30 @@ def _multi_cmd(rs, m, base):
     lines = ex
     if len(lines) < 2 and not any(re.match(r"(?i)^all\b", (m.get("text") or "").strip()) for _ in [0]):
         return False
-    for x in lines:
-        mm = dict(m)
-        mm["text"] = x
-        _alias_nums(rs, mm)
-        _zn_cmd(rs, mm, base)
+    one = len(raw) == 1 and re.match(r"(?i)^(?:jadual\s+)?all\s", raw[0]) is not None
+    got, real = [], globals()["_tg"]
+    if one:  # 'all': kumpul balasan dan hantar SATU mesej ringkas
+        def _cap(b_, meth, **kw):
+            if meth == "sendMessage":
+                got.append(kw.get("text") or "")
+                return type("R", (), {"status_code": 200, "text": "{}", "json": lambda self: {"result": {"message_id": 0}}})()
+            return real(b_, meth, **kw)
+        globals()["_tg"] = _cap
+    try:
+        for x in lines:
+            mm = dict(m)
+            mm["text"] = x
+            _alias_nums(rs, mm)
+            _zn_cmd(rs, mm, base)
+    finally:
+        globals()["_tg"] = real
+    if one:
+        mt = re.match(r"(?i)^(?:jadual\s+)?all\s+(\d+)\s+(.*)$", raw[0])
+        if got and all(g.startswith("✅") for g in got) and len(got) == 3:
+            txt = f"✅ Video {mt.group(1)}: semua 7 platform ditukar ke {mt.group(2).strip()}."
+        else:
+            txt = "\n".join(got) or "⚠️ Tiada perubahan."
+        real(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=txt)
     return True
 
 

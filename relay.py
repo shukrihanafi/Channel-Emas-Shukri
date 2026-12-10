@@ -1144,6 +1144,7 @@ BANTUAN = "\n".join([
     "<b>🕐 TUKAR TARIKH / MASA</b>",
     "━━━━━━━━━━━━━━",
     "Nombor = nombor video (pautan dalam senarai). Waktu Malaysia.",
+    "• Semua 7 platform sekali: " + C("all 150 30/12 11:15"),
     "• 5 platform: " + C("5 150 30/12 11:15"),
     "• TikTok: " + C("tt 150 8/12 13:00"),
     "• YouTube: " + C("yt 150 8/12 13:00"),
@@ -1184,13 +1185,13 @@ BANTUAN = "\n".join([
 ])
 
 
-BANTUAN_BTN = [("🕐 5 platform", "5 150 30/12 11:15"), ("🕐 TikTok", "tt 150 8/12 13:00"), ("🕐 YouTube", "yt 150 8/12 13:00"),
+BANTUAN_BTN = [("🕐 Semua 7", "all 150 30/12 11:15"), ("🕐 5 platform", "5 150 30/12 11:15"), ("🕐 TikTok", "tt 150 8/12 13:00"), ("🕐 YouTube", "yt 150 8/12 13:00"),
                ("✅ Done FB", "done fb 150"), ("✅ Done TikTok", "done tt 150"), ("✅ Done YouTube", "done yt 150"), ("↩️ Belum post", "belum fb 150"),
                ("♻️ Senarai", "ulang senarai"), ("♻️ Mula", "ulang mula"), ("♻️ Siap", "ulang siap"),
                ("♻️ Buang", "ulang buang 281"), ("♻️ Masuk semula", "ulang 281"), ("♻️ Ikut masa", "ulang 281 8/12 13:00"),
                ("♻️ Keluarkan", "jangan 281"), ("♻️ Betul tajuk", "ulang tajuk 366 TAJUK BARU"), ("♻️ Henti harian", "ulang sosial henti"), ("♻️ Mula harian", "ulang sosial mula"),
                ("🎵 Contoh", "ulang contoh 281"), ("🎵 Tukar", "ulang muzik 281"), ("🎵 Tanpa", "ulang tanpa muzik 281"), ("🎵 Paksa", "ulang paksa muzik 281"), ("🎵 Siar semula", "ulang siar 281")]
-_BR = [3, 2, 2, 2, 2, 2, 2, 2, 3, 2]  # bilangan butang setiap baris
+_BR = [2, 3, 2, 2, 2, 2, 2, 2, 3, 3]  # bilangan butang setiap baris
 def _bantuan_rows():
     out, i = [], 0
     for n in _BR:
@@ -1395,7 +1396,7 @@ def _zn_cmd(rs, m, base):
     if not mt:
         if loose:  # nampak seperti arahan tetapi format salah: jangan jadikan ia post teks
             chat0 = m["chat"]["id"]
-            _tg(base, "sendMessage", chat_id=chat0, reply_to_message_id=m["message_id"], text="⚠️ Format tak betul. Contoh: tt 134 7/12 15:00 atau yt 134 8/12 13:00 atau 5 134 30/12 11:15")
+            _tg(base, "sendMessage", chat_id=chat0, reply_to_message_id=m["message_id"], text="⚠️ Format tak betul. Contoh: tt 134 7/12 15:00 atau yt 134 8/12 13:00 atau 5 134 30/12 11:15 atau all 134 30/12 11:15")
             return True
         return False
     chat = m["chat"]["id"]
@@ -2753,13 +2754,20 @@ PIN_PLAT = r"(?:tiktok|tt|youtube|yt|fb|facebook|semua)"
 PIN_CMD = re.compile(rf"^(?:({PIN_WORDS})\s+(?:({PIN_PLAT})\s+)?([\d\s,]+?)|({PIN_WORDS})\s+([\d\s,]+?)\s*({PIN_PLAT}))\s*$", re.I)
 
 
-_MULTI = re.compile(r"^(?:jadual\s+)?(?:tiktok|tt|youtube|yt|5|lima|semua)\s+\d+\s+\d{1,2}/\d", re.I)
+_MULTI = re.compile(r"^(?:jadual\s+)?(?:all|tiktok|tt|youtube|yt|5|lima|semua)\s+\d+\s+\d{1,2}/\d", re.I)
 
 
 def _multi_cmd(rs, m, base):
     """Beberapa arahan jadual dalam satu mesej (satu baris satu arahan): jalankan satu-satu. Hanya jika SEMUA baris ialah arahan jadual."""
     lines = [x.strip() for x in (m.get("text") or "").split("\n") if x.strip()]
-    if len(lines) < 2 or not all(_MULTI.match(x) for x in lines):
+    if not lines or not all(_MULTI.match(x) for x in lines):
+        return False
+    ex = []  # 'all 453 11/12 08:00' = 5 platform + TikTok + YouTube
+    for x in lines:
+        ma = re.match(r"(?i)^(?:jadual\s+)?all\s+(.*)$", x)
+        ex += [f"{p_} {ma.group(1)}" for p_ in ("5", "tt", "yt")] if ma else [x]
+    lines = ex
+    if len(lines) < 2 and not any(re.match(r"(?i)^all\b", (m.get("text") or "").strip()) for _ in [0]):
         return False
     for x in lines:
         mm = dict(m)

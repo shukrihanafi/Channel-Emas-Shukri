@@ -1159,6 +1159,14 @@ BANTUAN = "\n".join([
     "• Kembali belum post: " + C("belum 150 tt"),
     "",
     "━━━━━━━━━━━━━━",
+    "<b>🗑 BUANG VIDEO</b>",
+    "━━━━━━━━━━━━━━",
+    "• Buang dari semua platform (video dipadam): " + C("buang all 482"),
+    "• Buang dari 5 platform sahaja: " + C("buang 5 482"),
+    "• Buang dari TikTok sahaja: " + C("buang tt 482"),
+    "• Buang dari YouTube sahaja: " + C("buang yt 482"),
+    "",
+    "━━━━━━━━━━━━━━",
     "<b>♻️ VIDEO ULANGAN</b>",
     "━━━━━━━━━━━━━━",
     "• Tengok semua video ulangan: " + C("ulang senarai"),
@@ -1190,8 +1198,9 @@ BANTUAN_BTN = [("🕐 Tukar masa posting", "all 150 30/12 11:15"),
                ("✅ Dah post FB", "done fb 150"), ("✅ Dah post TikTok", "done tt 150"),
                ("♻️ Senarai ulangan", "ulang senarai"), ("♻️ Masuk ulangan", "ulang 281"),
                ("♻️ Buang ulangan", "ulang buang 281"), ("♻️ Betulkan tajuk", "ulang tajuk 366 TAJUK BARU"),
-               ("🎵 Dengar muzik", "ulang contoh 281"), ("🎵 Tukar muzik", "ulang muzik 281")]
-_BR = [1, 2, 2, 2, 2]  # bilangan butang setiap baris
+               ("🎵 Dengar muzik", "ulang contoh 281"), ("🎵 Tukar muzik", "ulang muzik 281"),
+               ("🗑 Buang video", "buang all 482")]
+_BR = [1, 2, 2, 2, 2, 1]  # bilangan butang setiap baris
 def _bantuan_rows():
     out, i = [], 0
     for n in _BR:
@@ -2905,6 +2914,118 @@ def _alias_nums(rs, m):
         m["text"] = " ".join(lm.get(x, x) if i < 4 and x.isdigit() else x for i, x in enumerate(t))
 
 
+_BG_PL = {"all": "all", "semua": "all", "tt": "tt", "tiktok": "tt", "yt": "yt", "youtube": "yt", "5": "5", "lima": "5"}
+
+
+def _zn_drop(rs, rec, k):
+    """Buang jadual TikTok (tt) / YouTube (yt) satu video, termasuk yang sudah dihantar ke Zernio (dipadam di sana juga).
+    Pulangkan None jika berjaya, atau teks ralat jika Zernio enggan."""
+    key = f"a{rec['mid']}"
+    sk, ukey, flag = ZN_KEYS[k][0], ZN_KEYS[k][1], ZN_KEYS[k][2]
+    sc = rs.get(sk, {}).get(key)
+    if sc and sc.get("sent") and sc.get("zid") and not sc.get("rep"):
+        try:
+            zernio.delete_post(sc["zid"])
+        except Exception as e:
+            return f"{ZN_KEYS[k][4]}: Zernio tak benarkan padam ({str(e)[:80]})"
+    if sc:
+        u = set(rs.get(ukey, []))
+        try:
+            u.discard(datetime.fromisoformat(sc["at"]).astimezone(MYT).date().isoformat())
+        except Exception:
+            pass
+        rs[ukey] = sorted(u)
+        rs[sk].pop(key, None)
+        it = rs.get("zn", {}).get(key)
+        if it:
+            it.get("plats", {}).pop(k, None)
+            if not it.get("plats"):
+                rs["zn"].pop(key, None)
+    rec["zn_" + k] = False
+    rec[flag] = True
+    if rec.get(k) in ("Belum", "Done") or rec.get("delivered"):
+        rec[k] = "Done"
+    return None
+
+
+def _buang_cmd(rs, m, base, owner):
+    """Taip dalam MEDIA APPROVAL: 'buang all 482' (semua platform, video dipadam), 'buang 5 482' (5 platform sahaja),
+    'buang tt 482' (TikTok), 'buang yt 482' (YouTube). Susunan kata bebas ('all buang 482' pun boleh)."""
+    toks = re.split(r"[\s,]+", (m.get("text") or "").strip().lower())
+    if len(toks) < 3 or "buang" not in toks[:2]:
+        return False
+    toks = [t for t in toks if t != "buang"]
+    digs = [t for t in toks if t.isdigit()]
+    words = [t for t in toks if not t.isdigit()]
+    if any(w not in _BG_PL for w in words) or len(words) > 1:
+        return False
+    if words:
+        pl = _BG_PL[words[0]]
+        mids = digs
+    elif len(digs) >= 2 and digs[0] == "5":
+        pl, mids = "5", digs[1:]
+    else:
+        return False
+    if not mids:
+        return False
+    chat, vids = m["chat"]["id"], rs.setdefault("vids", {})
+    if any((vids.get(n) or {}).get("rc_only") for n in mids):
+        return False  # video lama tambahan: guna arahan sedia ada (ulang buang)
+    pend, done = rs.setdefault("pending", {}), rs.setdefault("cbdone", [])
+    out = []
+    for n in mids:
+        v = vids.get(n)
+        if not v or not v.get("mid") or str(v.get("chat")) != str(chat):
+            out.append(f"⚠️ Video {n} tak jumpa.")
+            continue
+        mid, key = v["mid"], f"a{v['mid']}"
+        shown = v.get("lmid") or n
+        errs = []
+        if pl in ("all", "tt") and v.get("type", "Video") == "Video":
+            errs.append(_zn_drop(rs, v, "tt"))
+        if pl in ("all", "yt") and v.get("type", "Video") == "Video":
+            _drop_yt_copy(base, v)
+            errs.append(_zn_drop(rs, v, "yt"))
+        errs = [e for e in errs if e]
+        if errs:
+            out.append(f"⚠️ Video {shown} tak dibuang: " + "; ".join(errs))
+            continue
+        if pl in ("all", "5"):
+            if mid in done:
+                done.remove(mid)
+            had = pend.pop(key, None)
+            for rid in v.pop("rem_ids", []):
+                _tg(base, "deleteMessage", chat_id=chat, message_id=rid)
+            _unreport(base, owner, v)
+        if pl == "all":
+            _zn_purge(rs, mid)
+            if v.get("sid"):
+                _tg(base, "deleteMessage", chat_id=chat, message_id=v["sid"])
+            _tg(base, "deleteMessage", chat_id=chat, message_id=mid)
+            vids.pop(n, None)
+            out.append(f"✅ Video {shown} dibuang: semua jadual (5 platform, TikTok, YouTube) dibatalkan dan video dipadam.")
+            continue
+        if pl == "5":
+            v["status"] = "BelumPost"
+            v.pop("due", None)
+            v["noauto"] = True
+            for f_ in ("rem_sent",):
+                v.pop(f_, None)
+            if v.get("sid"):
+                _tg(base, "editMessageText", chat_id=chat, message_id=v["sid"], text="#BelumPost")
+            taken = {datetime.fromisoformat(p["due"]).astimezone(MYT).strftime("%Y-%m-%d %H:%M") for k_, p in pend.items() if k_ != key}
+            kind = "video" if v.get("type", "Video") == "Video" else "other"
+            _tg(base, "editMessageReplyMarkup", chat_id=chat, message_id=mid, reply_markup=json.dumps(approval_keyboard("main", kind, taken, rs, key)))
+            out.append(f"✅ Video {shown}: jadual 5 platform dibatalkan (video kekal, tak akan dijadual semula)." if had else f"ℹ️ Video {shown}: tiada jadual 5 platform untuk dibatalkan.")
+            continue
+        kb = _after_keyboard(rs, v, key) if any(v.get(k_) in ("Belum", "Done") for k_ in ("tt", "yt", "fb")) \
+            else approval_keyboard("main", "video", (), rs, key)
+        _tg(base, "editMessageReplyMarkup", chat_id=chat, message_id=mid, reply_markup=json.dumps(kb))
+        out.append(f"✅ Video {shown}: dibuang daripada {'TikTok' if pl == 'tt' else 'YouTube'} (jadual dibatalkan, termasuk di Zernio).")
+    _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text="\n".join(out))
+    return True
+
+
 def _pin_cmd(rs, m, base):
     """Arahan taip dalam MEDIA APPROVAL untuk edit senarai pin: 'buang 150 tiktok' (tanda sudah post), 'belum 150 youtube' (kembali belum). Nombor = hujung link video dalam pin. Mesej arahan dipadam."""
     toks = re.split(r"[\s,]+", (m.get("text") or "").strip().lower())
@@ -3048,7 +3169,7 @@ def run(st, notify=print, poll=0):
                     notify(f"⚠️ Gagal masukkan video ke ulangan: {str(e)[:200]}")
             elif str(m.get("from", {}).get("id")) == owner and _multi_cmd(rs, m, base):
                 pass
-            elif str(m.get("from", {}).get("id")) == owner and (_alias_nums(rs, m) or True) and (_pin_cmd(rs, m, base) or _zn_cmd(rs, m, base) or _rc_cmd(rs, m, base, owner)):
+            elif str(m.get("from", {}).get("id")) == owner and (_alias_nums(rs, m) or True) and (_buang_cmd(rs, m, base, owner) or _pin_cmd(rs, m, base) or _zn_cmd(rs, m, base) or _rc_cmd(rs, m, base, owner)):
                 pass  # arahan kemas kini pin (cth "buang 150 tiktok")
             elif str(m.get("from", {}).get("id")) == owner:
                 try:

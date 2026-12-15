@@ -157,7 +157,8 @@
     "2026-12-15|07:09": "07:10",
     "2026-12-15|08:09": "08:10",
     "2026-12-15|08:39": "08:39",
-    "2026-12-15|10:09": "10:09"
+    "2026-12-15|10:09": "10:09",
+    "2026-12-15|13:09": "13:10"
   },
   "news": {
     "posted": [
@@ -207,9 +208,10 @@
       "https://www.kitco.com/news/article/2026-12-11/wall-street-still-split-golds-near-term-trajectory-after-hawkish-fed-main",
       "https://www.astroawani.com/video/kes-emas-sri-semantan-31-laporan-polis-kerugian-rm755369-pengarah-jsjk",
       "https://goldseek.com/article/rate-hikes-bring-buy-signals-gold",
-      "https://goldseek.com/article/golds-ugly-week-bullied-buck-and-fedspeak"
+      "https://goldseek.com/article/golds-ugly-week-bullied-buck-and-fedspeak",
+      "https://theedgemalaysia.com/node/829729"
     ],
-    "rot": 5,
+    "rot": 1,
     "imgs": [
       "bar-bd-img-06.jpg",
       "bar-bd-vid-01.jpg",
@@ -3115,7 +3117,7 @@
   },
   "wa_usage": {
     "month": "2026-12",
-    "n": 210,
+    "n": 211,
     "day": "2026-12-15",
     "alerts": 2
   },

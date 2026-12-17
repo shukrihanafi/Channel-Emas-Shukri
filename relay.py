@@ -1165,6 +1165,7 @@ BANTUAN = "\n".join([
     "• Buang dari 5 platform sahaja: " + C("buang 5 482"),
     "• Buang dari TikTok sahaja: " + C("buang tt 482"),
     "• Buang dari YouTube sahaja: " + C("buang yt 482"),
+    "• Banyak arahan sekali: satu baris satu arahan, contoh dua baris: " + C("buang all 495\nall 497 17/12 20:00"),
     "",
     "━━━━━━━━━━━━━━",
     "<b>♻️ VIDEO ULANGAN</b>",
@@ -2501,6 +2502,17 @@ def _sync_schedule(rs, base, owner, st=None):
                 print("Batal 251 di Zernio gagal:", e)
         else:
             rs["yt251_late"] = True
+    if not rs.get("fix_buang495"):  # satu kali: mesej tersilap "Buang all 495 / All 496 ..." (jadi item post) dipadam, arahan dijalankan dengan betul (496 = status, video baharu ialah 497)
+        for pk, pit in list((rs.get("pending") or {}).items()):
+            if (pit.get("text") or "").lower().startswith("buang all 495") and str(pit.get("chat")) == str(chat):
+                rs["fix_buang495"] = True
+                _tg(base, "deleteMessage", chat_id=chat, message_id=pit["mid"])
+                if pit.get("sid"):
+                    _tg(base, "deleteMessage", chat_id=chat, message_id=pit["sid"])
+                rs["pending"].pop(pk, None)
+                rs.get("vids", {}).pop(str(pit["mid"]), None)
+                _multi_cmd(rs, {"text": "buang all 495\nall 497 17/12 20:00", "chat": {"id": chat}, "message_id": None, "from": {"id": 0}}, base, owner)
+                break
     if not rs.get("diag_link3"):  # satu kali: sahkan mesej wujud dengan teruskan (forward) ke bot chat lalu padam serta-merta
         rs["diag_link3"] = {}
         for k in ("140", "189", "271", "366"):
@@ -2866,43 +2878,49 @@ PIN_CMD = re.compile(rf"^(?:({PIN_WORDS})\s+(?:({PIN_PLAT})\s+)?([\d\s,]+?)|({PI
 _MULTI = re.compile(r"^(?:jadual\s+)?(?:all|tiktok|tt|youtube|yt|5|lima|semua)\s+\d+\s+\d{1,2}/\d", re.I)
 
 
-def _multi_cmd(rs, m, base):
-    """Beberapa arahan jadual dalam satu mesej (satu baris satu arahan): jalankan satu-satu. Hanya jika SEMUA baris ialah arahan jadual."""
+_BUANG = re.compile(r"^(?:buang\s+(?:all|semua|tt|tiktok|yt|youtube|5|lima)\s+\d+|(?:all|semua|tt|tiktok|yt|youtube|5|lima)\s+buang\s+\d+)(?:\s+\d+)*\s*$", re.I)
+
+
+def _multi_cmd(rs, m, base, owner=None):
+    """Beberapa arahan dalam satu mesej (satu baris satu arahan): jadual (tt/yt/5/all) dan buang (buang all 495). Jalankan satu-satu,
+    balas SATU mesej ringkas. Hanya jika SEMUA baris ialah arahan yang dikenali."""
     lines = [x.strip() for x in (m.get("text") or "").split("\n") if x.strip()]
     raw = list(lines)
-    if not lines or not all(_MULTI.match(x) for x in lines):
+    if not lines or not all(_MULTI.match(x) or _BUANG.match(x) for x in lines):
         return False
-    ex = []  # 'all 453 11/12 08:00' = 5 platform + TikTok + YouTube
-    for x in lines:
-        ma = re.match(r"(?i)^(?:jadual\s+)?all\s+(.*)$", x)
-        ex += [f"{p_} {ma.group(1)}" for p_ in ("5", "tt", "yt")] if ma else [x]
-    lines = ex
-    if len(lines) < 2 and not any(re.match(r"(?i)^all\b", (m.get("text") or "").strip()) for _ in [0]):
+    if len(raw) < 2 and (_BUANG.match(raw[0]) or not re.match(r"(?i)^(?:jadual\s+)?all\b", raw[0])):
         return False
-    one = len(raw) == 1 and re.match(r"(?i)^(?:jadual\s+)?all\s", raw[0]) is not None
-    got, real = [], globals()["_tg"]
-    if one:  # 'all': kumpul balasan dan hantar SATU mesej ringkas
+    real = globals()["_tg"]
+    outs = []
+
+    def _cap_to(buf):
         def _cap(b_, meth, **kw):
             if meth == "sendMessage":
-                got.append(kw.get("text") or "")
+                buf.append(kw.get("text") or "")
                 return type("R", (), {"status_code": 200, "text": "{}", "json": lambda self: {"result": {"message_id": 0}}})()
             return real(b_, meth, **kw)
-        globals()["_tg"] = _cap
-    try:
-        for x in lines:
-            mm = dict(m)
-            mm["text"] = x
-            _alias_nums(rs, mm)
-            _zn_cmd(rs, mm, base)
-    finally:
-        globals()["_tg"] = real
-    if one:
-        mt = re.match(r"(?i)^(?:jadual\s+)?all\s+(\d+)\s+(.*)$", raw[0])
-        if got and all(g.startswith("✅") for g in got) and len(got) == 3:
-            txt = f"✅ Video {mt.group(1)}: semua 7 platform ditukar ke {mt.group(2).strip()}."
+        return _cap
+    for x0 in raw:  # satu baris asal = satu keputusan; 'all' dipecah kepada 5 / tt / yt lalu dirumus semula kepada satu baris
+        ma = None if _BUANG.match(x0) else re.match(r"(?i)^(?:jadual\s+)?all\s+(\d+)\s+(.*)$", x0)
+        subs = [f"{p_} {ma.group(1)} {ma.group(2)}" for p_ in ("5", "tt", "yt")] if ma else [x0]
+        got = []
+        globals()["_tg"] = _cap_to(got)
+        try:
+            for x in subs:
+                mm = dict(m)
+                mm["text"] = x
+                _alias_nums(rs, mm)
+                if _BUANG.match(x):
+                    _buang_cmd(rs, mm, base, owner)
+                else:
+                    _zn_cmd(rs, mm, base)
+        finally:
+            globals()["_tg"] = real
+        if ma and got and len(got) == 3 and all(g.startswith("✅") for g in got):
+            outs.append(f"✅ Video {ma.group(1)}: semua 7 platform ditukar ke {ma.group(2).strip()}.")
         else:
-            txt = "\n".join(got) or "⚠️ Tiada perubahan."
-        real(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=txt)
+            outs.append("\n".join(got) or "⚠️ Tiada perubahan.")
+    real(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m.get("message_id"), text="\n".join(outs))
     return True
 
 
@@ -3167,7 +3185,7 @@ def run(st, notify=print, poll=0):
                     _rc_intake(rs, m, base, notify)
                 except Exception as e:
                     notify(f"⚠️ Gagal masukkan video ke ulangan: {str(e)[:200]}")
-            elif str(m.get("from", {}).get("id")) == owner and _multi_cmd(rs, m, base):
+            elif str(m.get("from", {}).get("id")) == owner and _multi_cmd(rs, m, base, owner):
                 pass
             elif str(m.get("from", {}).get("id")) == owner and (_alias_nums(rs, m) or True) and (_buang_cmd(rs, m, base, owner) or _pin_cmd(rs, m, base) or _zn_cmd(rs, m, base) or _rc_cmd(rs, m, base, owner)):
                 pass  # arahan kemas kini pin (cth "buang 150 tiktok")

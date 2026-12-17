@@ -1,0 +1,20 @@
+name: Ujian video domain
+on:
+  push:
+    branches: [domain-test]
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: domain-test
+      - name: Salin rekod terkini dari main (baca sahaja)
+        run: git fetch -q origin main && git checkout -q origin/main -- data/state.json
+      - run: pip install boto3 requests
+      - name: Isi halaman video
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python domain_backfill.py 30

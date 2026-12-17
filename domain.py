@@ -1,0 +1,56 @@
+"""Hantar salinan video ke halaman shukriee.com/videobio (ruang simpanan Cloudflare R2).
+Maksimum MAX video; video terlama dibuang bila lebih. Tidak boleh sekat platform lain: panggil dalam try/except."""
+import json, os, subprocess, tempfile, datetime
+
+ACCOUNT = "61707fb4c4c59c16f8acee45ec621a54"
+BUCKET = "video-shukriee"
+MAX = 100
+
+
+def enabled():
+    return bool(os.environ.get("R2_ACCESS_KEY_ID") and os.environ.get("R2_SECRET_ACCESS_KEY"))
+
+
+def _s3():
+    import boto3
+    return boto3.client("s3", endpoint_url=f"https://{ACCOUNT}.r2.cloudflarestorage.com",
+                        aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
+                        aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"], region_name="auto")
+
+
+def _load_feed(s3):
+    try:
+        o = s3.get_object(Bucket=BUCKET, Key="feed.json")
+        return json.loads(o["Body"].read().decode("utf-8")).get("items", [])
+    except Exception as e:
+        if "NoSuchKey" in str(e) or "404" in str(e):
+            return []
+        raise
+
+
+def _compress(src, out_mp4, out_jpg):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-vf", "scale=540:-2", "-c:v", "libx264", "-preset", "veryfast",
+                    "-crf", "28", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", out_mp4], check=True, timeout=240)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "0.05", "-i", src, "-frames:v", "1", "-vf", "scale=540:-2",
+                    "-q:v", "4", out_jpg], check=True, timeout=60)
+
+
+def publish(video_path, title, caption, vid_id, ts=None):
+    """Muat naik satu video + senarai terkini. Pulangkan bilangan video dalam senarai."""
+    s3 = _s3()
+    with tempfile.TemporaryDirectory() as d:
+        mp4, jpg = os.path.join(d, "v.mp4"), os.path.join(d, "v.jpg")
+        _compress(video_path, mp4, jpg)
+        s3.upload_file(mp4, BUCKET, f"videos/{vid_id}.mp4", ExtraArgs={"ContentType": "video/mp4", "CacheControl": "public, max-age=31536000"})
+        s3.upload_file(jpg, BUCKET, f"videos/{vid_id}.jpg", ExtraArgs={"ContentType": "image/jpeg", "CacheControl": "public, max-age=31536000"})
+    items = [i for i in _load_feed(s3) if i.get("id") != vid_id]
+    items.insert(0, {"id": vid_id, "title": title, "caption": caption, "video": f"videos/{vid_id}.mp4",
+                     "poster": f"videos/{vid_id}.jpg", "ts": ts or datetime.datetime.utcnow().isoformat() + "Z"})
+    old, items = items[MAX:], items[:MAX]
+    s3.put_object(Bucket=BUCKET, Key="feed.json", Body=json.dumps({"max": MAX, "items": items}, ensure_ascii=False).encode("utf-8"),
+                  ContentType="application/json; charset=utf-8", CacheControl="public, max-age=60")
+    for o in old:  # buang yang paling lama selepas senarai dikemas kini
+        for k in (o.get("video"), o.get("poster")):
+            if k:
+                s3.delete_object(Bucket=BUCKET, Key=k)
+    return len(items)

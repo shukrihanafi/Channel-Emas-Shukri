@@ -241,10 +241,10 @@
     "offset": 991464372,
     "wa_done": "a193",
     "tries": 0,
-    "tg_done": "a193",
-    "fb_done": "a193",
-    "th_done": "a193",
-    "ig_done": "a193",
+    "tg_done": "a497",
+    "fb_done": "a497",
+    "th_done": "a497",
+    "ig_done": "a497",
     "pending": {
       "a195": {
         "vid": {
@@ -567,20 +567,6 @@
         "tt": true,
         "chat": "-1004451110392",
         "sid": 492
-      },
-      "a497": {
-        "vid": {
-          "file_id": "BAACAgUAAyEGAAMBCU6N-AACAfFrI7VEhE2n-HZYEdRisjuqwejuMAAC4CIAAvW7GVXfaZwuB2Wb5j0E",
-          "file_size": 19599198
-        },
-        "photo": null,
-        "text": "Amboi... dividen ASB 6% dah masuk, siapa dah mula berangan nak shopping?\n\nTapi tunggu dulu. Urus niaga ASB ditangguhkan 24 hingga 31 Disember, kaunter buka semula 4 Januari. Tarikh akhir cek pula 17 Disember.\n\nJangan ulang silap tahun lepas. Belanja secukupnya, asingkan sikit untuk simpan emas. Mula RM100 pun boleh.\n\nDividen dan tarikh tak tunggu kita.\n\nshukriee.com",
-        "due": "2026-12-17T12:00:00+00:00",
-        "tries": 0,
-        "mid": 497,
-        "tt": true,
-        "chat": "-1004451110392",
-        "sid": 496
       }
     },
     "cbdone": [
@@ -1080,7 +1066,8 @@
         "fb": "Belum",
         "rem_sent": true,
         "lblfix": true,
-        "lmid": 423
+        "lmid": 423,
+        "kb2": true
       },
       "197": {
         "chat": "-1004451110392",
@@ -1102,7 +1089,8 @@
         "fb": "Belum",
         "rem_sent": true,
         "lblfix": true,
-        "lmid": 424
+        "lmid": 424,
+        "kb2": true
       },
       "205": {
         "chat": "-1004451110392",
@@ -1128,7 +1116,8 @@
           "yt"
         ],
         "lblfix": true,
-        "lmid": 425
+        "lmid": 425,
+        "kb2": true
       },
       "210": {
         "chat": "-1004451110392",
@@ -1150,7 +1139,8 @@
         "fb": "Belum",
         "rem_sent": true,
         "lblfix": true,
-        "lmid": 426
+        "lmid": 426,
+        "kb2": true
       },
       "213": {
         "chat": -1004451110392,
@@ -1177,7 +1167,8 @@
         ],
         "lblfix": true,
         "norecycle": true,
-        "lmid": 427
+        "lmid": 427,
+        "kb2": true
       },
       "215": {
         "chat": "-1004451110392",
@@ -1199,7 +1190,8 @@
         "fb": "Belum",
         "rem_sent": true,
         "lblfix": true,
-        "lmid": 428
+        "lmid": 428,
+        "kb2": true
       },
       "217": {
         "chat": "-1004451110392",
@@ -1225,7 +1217,8 @@
           "yt"
         ],
         "lblfix": true,
-        "lmid": 429
+        "lmid": 429,
+        "kb2": true
       },
       "218": {
         "chat": "-1004451110392",
@@ -1271,7 +1264,8 @@
           "yt"
         ],
         "lblfix": true,
-        "lmid": 430
+        "lmid": 430,
+        "kb2": true
       },
       "226": {
         "chat": "-1004451110392",
@@ -1293,7 +1287,8 @@
         "fb": "Belum",
         "rem_sent": true,
         "lblfix": true,
-        "lmid": 431
+        "lmid": 431,
+        "kb2": true
       },
       "232": {
         "chat": "-1004451110392",
@@ -1317,7 +1312,8 @@
         "zn_yt": "rc",
         "fixed": true,
         "lblfix": true,
-        "due": "2026-12-27T03:15:00+00:00"
+        "due": "2026-12-27T03:15:00+00:00",
+        "kb2": true
       },
       "251": {
         "chat": "-1004451110392",
@@ -1345,7 +1341,8 @@
         "title_v": 4,
         "cap": "Amboi... gaji dah ada, tapi simpanan tetap kosong? Masalahnya bukan pada gaji.\n\nRupanya ada cara simpan yang lebih mudah dan boleh mula kecil-kecilan. Tengok sebelum terlepas.\n\nshukriee.com",
         "title": "KERJA 2 TAHUN TAK ADA SAVING?",
-        "lmid": 433
+        "lmid": 433,
+        "kb2": true
       },
       "271": {
         "chat": "-1004451110392",
@@ -1373,7 +1370,8 @@
         "title_v": 4,
         "cap": "Amboi... emas turun, ramai terus panik. Tapi tahu tak siapa yang diam-diam masih kumpul?\n\nBila harga turun, duit yang sama dapat lebih gram. Nak mula pun tak perlu modal besar. Jangan jadi orang yang tunggu semua orang bercakap baru nak start.\n\nshukriee.com",
         "title": "EMAS TURUN RAMAI TAKUT?",
-        "lmid": 434
+        "lmid": 434,
+        "kb2": true
       },
       "317": {
         "chat": -1004451110392,
@@ -2118,7 +2116,8 @@
         "lblfix": true,
         "title_v": 4,
         "cap": "Amboi... Encik Firdaus dah lama daftar haji, tapi satu berita buat dia dan isteri tak senang duduk.\n\nBila semak, rupanya simpanan Tabung Haji mereka belum cukup RM15,000. Kalau tak cukup, giliran tunai haji boleh terlepas bermula 2029.\n\nJadi apa nak buat? Dua perkara: konsisten tambah simpanan dalam Tabung Haji, dan simpan emas sedikit demi sedikit sebagai tabung tambahan.\n\nJangan tunggu sampai dapat panggilan haji baru nak mula menyimpan.\n\nshukriee.com",
-        "title": "JANGAN TUNGGU PANGGILAN HAJI"
+        "title": "JANGAN TUNGGU PANGGILAN HAJI",
+        "kb2": true
       },
       "446": {
         "chat": "-1004451110392",
@@ -2145,7 +2144,8 @@
         "lblfix": true,
         "title_v": 4,
         "cap": "Amboi... nak jual emas bila-bila masa, duit masuk terus tanpa tunggu lama? Ramai fikir mustahil, padahal ada yang dah buktikan.\n\nRupanya senang beli, senang jual pun satu kelebihan yang ramai tak ambil tahu. Tengok video ni sebelum anda menyesal tak tahu awal.\n\nshukriee.com",
-        "title": "SENANG JUAL EMAS TANPA DELAY"
+        "title": "SENANG JUAL EMAS TANPA DELAY",
+        "kb2": true
       },
       "448": {
         "chat": "-1004451110392",
@@ -2172,7 +2172,8 @@
         "lblfix": true,
         "title_v": 4,
         "cap": "Amboi... bila kecemasan datang, apa yang anda ada untuk selamatkan keadaan? Ada orang pilih beli kereta, ada pilih simpan emas.\n\nTengok kenapa emas jadi penyelamat bila duit perlu cepat. Jangan tunggu kecemasan baru nak fikir.\n\nshukriee.com",
-        "title": "EMAS PENYELAMAT BILA KECEMASAN"
+        "title": "EMAS PENYELAMAT BILA KECEMASAN",
+        "kb2": true
       },
       "449": {
         "chat": "-1004451110392",
@@ -2243,7 +2244,8 @@
         "lblfix": true,
         "title_v": 4,
         "cap": "Amboi... 100 gram emas boleh hilang macam tu sahaja?\n\nSeorang ayah tergoda dengan janji duit masuk setiap bulan. Anak dah nasihat berkali-kali, tapi dia tetap yakin. Hujungnya, pulangan sesen pun tak nampak, emas pun tak kembali.\n\nSebelum serahkan emas pada sesiapa, semak dulu syarikatnya. Simpan emas biar dapat emas fizikal. Senang je kan?\n\nshukriee.com",
-        "title": "JANJI BULANAN EMAS HILANG?"
+        "title": "JANJI BULANAN EMAS HILANG?",
+        "kb2": true
       },
       "473": {
         "chat": "-1004451110392",
@@ -2270,7 +2272,8 @@
         "lblfix": true,
         "title_v": 4,
         "cap": "Amboi... ramai nak simpan emas, tapi tak tahu saiz mana yang paling jimat. Rupanya makin besar gram emas, makin murah harga setiap gram.\n\nBajet dah besar, jangan pula beli kecil-kecil. Tengok video ni dulu sebelum menyesal.\n\nshukriee.com",
-        "title": "LAGI BESAR GRAM LAGI MURAH!"
+        "title": "LAGI BESAR GRAM LAGI MURAH!",
+        "kb2": true
       },
       "475": {
         "chat": "-1004451110392",
@@ -2297,7 +2300,8 @@
         "lblfix": true,
         "title_v": 4,
         "cap": "Amboi... katanya emas tak ada dividen, dan yang untung cuma tokey emas? Kalau logik macam tu, esok pun jangan beli beras dan ayam lagi.\n\nTapi kenapa orang yang betul-betul konsisten menyimpan tak pernah berhenti? Ada satu perkara yang ramai terlepas pandang bila bercakap pasal untung.\n\nTengok video ni sebelum anda pun ikut berhujah tanpa tahu cerita penuhnya.\n\nshukriee.com",
-        "title": "SPREAD EMAS 9% TOKEY UNTUNG?"
+        "title": "SPREAD EMAS 9% TOKEY UNTUNG?",
+        "kb2": true
       },
       "477": {
         "chat": "-1004451110392",
@@ -2324,7 +2328,8 @@
         "lblfix": true,
         "title_v": 4,
         "cap": "Amboi... harga emas turun, ramai terus kecut perut. Tapi ada cara kira yang buat kos purata simpanan anda jadi lebih rendah daripada harga pertama.\n\nNak tahu macam mana saya buat? Tengok sampai habis sebelum anda panik atau berhenti menyimpan.\n\nshukriee.com",
-        "title": "EMAS TURUN HARGA? AVERAGE D"
+        "title": "EMAS TURUN HARGA? AVERAGE D",
+        "kb2": true
       },
       "478": {
         "chat": "-1004451110392",
@@ -2351,7 +2356,8 @@
         "lblfix": true,
         "title_v": 4,
         "cap": "Amboi... ada ke satu jongkong emas dijual kepada sepuluh orang?\n\nItulah topeng skim emas. Penipu buka kedai, jual emas betul-betul, kemudian pujuk pelanggan simpan emas di kedai dengan janji dividen bulanan. Rupa-rupanya duit orang baru dipusing untuk bayar orang lama.\n\nBila orang baru berhenti datang, emas pun lesap. Ingat, simpan emas mesti dapat emas fizikal.\n\nshukriee.com",
-        "title": "KENALI SKIM TOPENG EMAS"
+        "title": "KENALI SKIM TOPENG EMAS",
+        "kb2": true
       },
       "480": {
         "chat": "-1004451110392",
@@ -2378,7 +2384,8 @@
         "lblfix": true,
         "title_v": 4,
         "cap": "Amboi... main ski pun boleh jadi pengajaran simpan emas, tahu?\n\nMula-mula semangat meluncur, tiba-tiba tergelincir jatuh. Ramai berhenti terus bila jatuh, sebab hilang fokus.\n\nYang berjaya? Bangun semula, teruskan, dan konsisten sampai capai matlamat 1000 gram. Hasilnya, senyum lebar di hujung jalan.\n\nshukriee.com",
-        "title": "SIMPAN EMAS MACAM MAIN SKI"
+        "title": "SIMPAN EMAS MACAM MAIN SKI",
+        "kb2": true
       },
       "491": {
         "chat": "-1004451110392",
@@ -2405,7 +2412,8 @@
         "lblfix": true,
         "title_v": 4,
         "cap": "Amboi... takut emas dah mahal, sampai tak berani mula?\n\nTunggu harga murah pun belum tentu dapat. Ada yang tunggu lama, akhirnya langsung tak simpan apa-apa.\n\nRupanya boleh mula dari RM100 sahaja dengan akaun emas fizikal. Beli sikit-sikit, kosnya jadi purata. Tengok video ni sampai habis.\n\nshukriee.com",
-        "title": "TAKUT EMAS MAHAL?"
+        "title": "TAKUT EMAS MAHAL?",
+        "kb2": true
       },
       "493": {
         "chat": "-1004451110392",
@@ -2432,12 +2440,13 @@
         "lblfix": true,
         "title_v": 4,
         "cap": "Amboi... nak beli emas, tapi tengah ligat pilih gold bar atau barang kemas?\n\nNampak cantik memang cantik, tapi bila tiba masa nak jual, ramai baru perasan ada benda yang selama ini tak dikira. Tengok video ni sebelum anda bayar lebih untuk benda yang sama.\n\nshukriee.com",
-        "title": "GOLD BAR VS BARANG KEMAS?"
+        "title": "GOLD BAR VS BARANG KEMAS?",
+        "kb2": true
       },
       "497": {
         "chat": "-1004451110392",
         "mid": 497,
-        "status": "Schedule",
+        "status": "Approve",
         "fid": "BAACAgUAAyEGAAMBCU6N-AACAfFrI7VEhE2n-HZYEdRisjuqwejuMAAC4CIAAvW7GVXfaZwuB2Wb5j0E",
         "capf": "Amboi... dividen ASB 6% dah masuk, siapa dah mula berangan nak shopping?\n\nTapi tunggu dulu. Urus niaga ASB ditangguhkan 24 hingga 31 Disember, kaunter buka semula 4 Januari. Tarikh akhir cek pula 17 Disember.\n\nJangan ulang silap tahun lepas. Belanja secukupnya, asingkan sikit untuk simpan emas. Mula RM100 pun boleh.\n\nDividen dan tarikh tak tunggu kita.\n\nshukriee.com",
         "fsize": 19599198,
@@ -2459,22 +2468,27 @@
         "lblfix": true,
         "title_v": 4,
         "cap": "Amboi... dividen ASB 6% dah masuk, siapa dah mula berangan nak shopping?\n\nTapi tunggu dulu. Urus niaga ASB ditangguhkan 24 hingga 31 Disember, kaunter buka semula 4 Januari. Tarikh akhir cek pula 17 Disember.\n\nJangan ulang silap tahun lepas. Belanja secukupnya, asingkan sikit untuk simpan emas. Mula RM100 pun boleh.\n\nDividen dan tarikh tak tunggu kita.\n\nshukriee.com",
-        "title": "JANGAN HABISKAN DIVIDEN ASB"
+        "title": "JANGAN HABISKAN DIVIDEN ASB",
+        "kb2": true,
+        "delivered": true,
+        "done_at": "2026-12-17T12:04:20.888936+00:00",
+        "fixed": true,
+        "kbrows": true
       }
     },
     "dash": {
       "chat": -1004451110392,
       "mid": 488,
-      "text": "<b>📌 RINGKASAN · Khamis 17/12</b>\n━━━━━━━━━━━━━━\n<b>📅 HARI INI</b>\n<b>20:00</b> · Semua 7 platform\n  <a href=\"https://t.me/c/4451110392/497\">497</a> · Jangan Habiskan Dividen Asb\n━━━━━━━━━━━━━━\n<b>☁️ ZERNIO</b> <i>(bot hantar 3 hari sebelum)</i>\n<b>▶️ YOUTUBE · 4 hantar, 13 tunggu</b>\nDISEMBER\n✅ 17 · <a href=\"https://t.me/c/4451110392/497\">497</a> · Jangan Habiskan…\n✅ 18 · <a href=\"https://t.me/c/4451110392/425\">425</a> · Dinar Terbaru…\n✅ 19 · <a href=\"https://t.me/c/4451110392/429\">429</a> · Orang Lain Dah…\n✅ 20 · <a href=\"https://t.me/c/4451110392/430\">430</a> · Awak Simpan Duit…\n⏳ 21 · <a href=\"https://t.me/c/4451110392/433\">433</a> · Kerja 2 Tahun Tak…\n<b>🎵 TIKTOK · 1 hantar, 13 tunggu</b>\nDISEMBER\n✅ 17 · <a href=\"https://t.me/c/4451110392/497\">497</a> · Jangan Habiskan…\nJANUARI\n⏳ 5 · <a href=\"https://t.me/c/4451110392/433\">433</a> · Kerja 2 Tahun Tak…"
+      "text": "<b>📌 RINGKASAN · Khamis 17/12</b>\n━━━━━━━━━━━━━━\n<b>📅 HARI INI</b>\n<b>20:00</b> · YouTube + TikTok\n  <a href=\"https://t.me/c/4451110392/497\">497</a> · Jangan Habiskan Dividen Asb\n━━━━━━━━━━━━━━\n<b>☁️ ZERNIO</b> <i>(bot hantar 3 hari sebelum)</i>\n<b>▶️ YOUTUBE · 4 hantar, 13 tunggu</b>\nDISEMBER\n✅ 17 · <a href=\"https://t.me/c/4451110392/497\">497</a> · Jangan Habiskan…\n✅ 18 · <a href=\"https://t.me/c/4451110392/425\">425</a> · Dinar Terbaru…\n✅ 19 · <a href=\"https://t.me/c/4451110392/429\">429</a> · Orang Lain Dah…\n✅ 20 · <a href=\"https://t.me/c/4451110392/430\">430</a> · Awak Simpan Duit…\n⏳ 21 · <a href=\"https://t.me/c/4451110392/433\">433</a> · Kerja 2 Tahun Tak…\n<b>🎵 TIKTOK · 1 hantar, 13 tunggu</b>\nDISEMBER\n✅ 17 · <a href=\"https://t.me/c/4451110392/497\">497</a> · Jangan Habiskan…\nJANUARI\n⏳ 5 · <a href=\"https://t.me/c/4451110392/433\">433</a> · Kerja 2 Tahun Tak…"
     },
     "title_try": true,
-    "sweep_at": "2026-12-17T11:54:50.503817+00:00",
+    "sweep_at": "2026-12-17T12:04:22.121038+00:00",
     "dash2": {
       "chat": -1004451110392,
       "mid": 393,
-      "text": "<b>📋 GILIRAN POSTING</b>\n━━━━━━━━━━━━━━\n<b>📲 5 PLATFORM · 23 video</b>\n<i>Telegram · WhatsApp · FB · Threads · IG</i>\n━━━━━━━━━━━━━━\n<b>📅 DISEMBER</b>\n17 20:00 <a href=\"https://t.me/c/4451110392/497\">497</a> · Jangan Habiskan…\n18 🌙 <a href=\"https://t.me/c/4451110392/423\">423</a> · Tabiat Kecil Impak…\n19 ☀️ <a href=\"https://t.me/c/4451110392/424\">424</a> · GAP Auto Debit Mudah…\n20 🌙 <a href=\"https://t.me/c/4451110392/425\">425</a> · Dinar Terbaru Public…\n21 ☀️ <a href=\"https://t.me/c/4451110392/426\">426</a> · Simpan Emas Latih…\n22 🌙 <a href=\"https://t.me/c/4451110392/427\">427</a> · Keluarkan Emas Melalui…\n23 ☀️ <a href=\"https://t.me/c/4451110392/428\">428</a> · Nak Rumah? 4.17G…\n24 🌙 <a href=\"https://t.me/c/4451110392/429\">429</a> · Orang Lain Dah Mula\n25 ☀️ <a href=\"https://t.me/c/4451110392/430\">430</a> · Awak Simpan Duit Saya…\n26 🌙 <a href=\"https://t.me/c/4451110392/431\">431</a> · Simpan Sedikit Jadi 12…\n28 🌙 <a href=\"https://t.me/c/4451110392/433\">433</a> · Kerja 2 Tahun Tak Ada…\n29 ☀️ <a href=\"https://t.me/c/4451110392/434\">434</a> · Emas Turun Ramai…\n30 🌙 <a href=\"https://t.me/c/4451110392/444\">444</a> · Jangan Tunggu…\n31 ☀️ <a href=\"https://t.me/c/4451110392/446\">446</a> · Senang Jual Emas Tanpa…\n<b>📅 JANUARI</b>\n1 🌙 <a href=\"https://t.me/c/4451110392/448\">448</a> · Emas Penyelamat Bila…\n2 ☀️ <a href=\"https://t.me/c/4451110392/471\">471</a> · Janji Bulanan Emas…\n3 🌙 <a href=\"https://t.me/c/4451110392/473\">473</a> · Lagi Besar Gram Lagi…\n4 ☀️ <a href=\"https://t.me/c/4451110392/475\">475</a> · Spread Emas 9% Tokey…\n5 🌙 <a href=\"https://t.me/c/4451110392/477\">477</a> · Emas Turun Harga…\n6 ☀️ <a href=\"https://t.me/c/4451110392/478\">478</a> · Kenali Skim Topeng…\n7 🌙 <a href=\"https://t.me/c/4451110392/480\">480</a> · Simpan Emas Macam Main…\n8 ☀️ <a href=\"https://t.me/c/4451110392/491\">491</a> · Takut Emas Mahal?\n9 🌙 <a href=\"https://t.me/c/4451110392/493\">493</a> · Gold Bar Vs Barang…\n\n⏳ Telegram · WhatsApp cukup sampai 09/01 (24 hari)\n⏳ FB · Threads · IG cukup sampai 21/02 (67 hari)\n\n━━━━━━━━━━━━━━\n<b>▶️ YOUTUBE · 17 video · 13:00</b>\n━━━━━━━━━━━━━━\n<b>DISEMBER</b>\n17 20:00 · <a href=\"https://t.me/c/4451110392/497\">497</a>    18 · <a href=\"https://t.me/c/4451110392/425\">425</a>    19 · <a href=\"https://t.me/c/4451110392/429\">429</a>\n20 · <a href=\"https://t.me/c/4451110392/430\">430</a>    21 · <a href=\"https://t.me/c/4451110392/433\">433</a>    22 · <a href=\"https://t.me/c/4451110392/434\">434</a>\n23 · <a href=\"https://t.me/c/4451110392/444\">444</a>    24 · <a href=\"https://t.me/c/4451110392/446\">446</a>    25 · <a href=\"https://t.me/c/4451110392/448\">448</a>\n26 · <a href=\"https://t.me/c/4451110392/471\">471</a>    27 · <a href=\"https://t.me/c/4451110392/473\">473</a>    28 · <a href=\"https://t.me/c/4451110392/475\">475</a>\n29 · <a href=\"https://t.me/c/4451110392/477\">477</a>    30 · <a href=\"https://t.me/c/4451110392/478\">478</a>    31 · <a href=\"https://t.me/c/4451110392/480\">480</a>\n<b>JANUARI</b>\n1 · <a href=\"https://t.me/c/4451110392/491\">491</a>    2 · <a href=\"https://t.me/c/4451110392/493\">493</a>\n⏳ Cukup sampai 14/02 (60 hari) · lepas video baru guna ulangan\n\n━━━━━━━━━━━━━━\n<b>🎵 TIKTOK · 14 video · 13:00</b>\n━━━━━━━━━━━━━━\n<b>DISEMBER</b>\n17 20:00 · <a href=\"https://t.me/c/4451110392/497\">497</a>\n<b>JANUARI</b>\n5 · <a href=\"https://t.me/c/4451110392/433\">433</a>    6 · <a href=\"https://t.me/c/4451110392/434\">434</a>    7 · <a href=\"https://t.me/c/4451110392/444\">444</a>\n8 · <a href=\"https://t.me/c/4451110392/446\">446</a>    9 · <a href=\"https://t.me/c/4451110392/448\">448</a>    10 · <a href=\"https://t.me/c/4451110392/471\">471</a>\n11 · <a href=\"https://t.me/c/4451110392/473\">473</a>    12 · <a href=\"https://t.me/c/4451110392/475\">475</a>    13 · <a href=\"https://t.me/c/4451110392/477\">477</a>\n14 · <a href=\"https://t.me/c/4451110392/478\">478</a>    15 · <a href=\"https://t.me/c/4451110392/480\">480</a>    16 · <a href=\"https://t.me/c/4451110392/491\">491</a>\n17 · <a href=\"https://t.me/c/4451110392/493\">493</a>\n⏳ Cukup sampai 23/03 (97 hari) · lepas video baru guna ulangan\n━━━━━━━━━━━━━━\n<b>⭐️ FB Personal (post sendiri) belum dalam jadual (37)</b> #FB_Belum\n<a href=\"https://t.me/c/4451110392/409\">409</a> · <a href=\"https://t.me/c/4451110392/410\">410</a> · <a href=\"https://t.me/c/4451110392/411\">411</a> · <a href=\"https://t.me/c/4451110392/412\">412</a> · <a href=\"https://t.me/c/4451110392/413\">413</a> · <a href=\"https://t.me/c/4451110392/414\">414</a> · <a href=\"https://t.me/c/4451110392/415\">415</a> · <a href=\"https://t.me/c/4451110392/416\">416</a> · <a href=\"https://t.me/c/4451110392/417\">417</a> · <a href=\"https://t.me/c/4451110392/418\">418</a> · <a href=\"https://t.me/c/4451110392/419\">419</a> · <a href=\"https://t.me/c/4451110392/420\">420</a> · <a href=\"https://t.me/c/4451110392/421\">421</a> · <a href=\"https://t.me/c/4451110392/422\">422</a> · <a href=\"https://t.me/c/4451110392/423\">423</a> · <a href=\"https://t.me/c/4451110392/424\">424</a> · <a href=\"https://t.me/c/4451110392/425\">425</a> · <a href=\"https://t.me/c/4451110392/426\">426</a> · <a href=\"https://t.me/c/4451110392/427\">427</a> · <a href=\"https://t.me/c/4451110392/428\">428</a> · <a href=\"https://t.me/c/4451110392/429\">429</a> · <a href=\"https://t.me/c/4451110392/430\">430</a> · <a href=\"https://t.me/c/4451110392/431\">431</a> · <a href=\"https://t.me/c/4451110392/433\">433</a> · <a href=\"https://t.me/c/4451110392/434\">434</a> · <a href=\"https://t.me/c/4451110392/444\">444</a> · <a href=\"https://t.me/c/4451110392/446\">446</a> · <a href=\"https://t.me/c/4451110392/448\">448</a> · <a href=\"https://t.me/c/4451110392/471\">471</a> · <a href=\"https://t.me/c/4451110392/473\">473</a> · <a href=\"https://t.me/c/4451110392/475\">475</a> · <a href=\"https://t.me/c/4451110392/477\">477</a> · <a href=\"https://t.me/c/4451110392/478\">478</a> · <a href=\"https://t.me/c/4451110392/480\">480</a> · <a href=\"https://t.me/c/4451110392/491\">491</a> · <a href=\"https://t.me/c/4451110392/493\">493</a> · <a href=\"https://t.me/c/4451110392/497\">497</a>\n━━━━━━━━━━━━━━\n🙋🏻‍♂️ Testimoni auto push: 3\n━━━━━━━━━━━━━━\n<b>🙋 PERLU KAU BUAT</b>\n⭐️ FB Personal belum post: 37\n⏳ Menunggu kelulusan: 0\n━━━━━━━━━━━━━━\nGiliran: 24 video · Ulangan sedia: 43 · Arahan: taip bantuan"
+      "text": "<b>📋 GILIRAN POSTING</b>\n━━━━━━━━━━━━━━\n<b>📲 5 PLATFORM · 22 video</b>\n<i>Telegram · WhatsApp · FB · Threads · IG</i>\n━━━━━━━━━━━━━━\n<b>📅 DISEMBER</b>\n18 🌙 <a href=\"https://t.me/c/4451110392/423\">423</a> · Tabiat Kecil Impak…\n19 ☀️ <a href=\"https://t.me/c/4451110392/424\">424</a> · GAP Auto Debit Mudah…\n20 🌙 <a href=\"https://t.me/c/4451110392/425\">425</a> · Dinar Terbaru Public…\n21 ☀️ <a href=\"https://t.me/c/4451110392/426\">426</a> · Simpan Emas Latih…\n22 🌙 <a href=\"https://t.me/c/4451110392/427\">427</a> · Keluarkan Emas Melalui…\n23 ☀️ <a href=\"https://t.me/c/4451110392/428\">428</a> · Nak Rumah? 4.17G…\n24 🌙 <a href=\"https://t.me/c/4451110392/429\">429</a> · Orang Lain Dah Mula\n25 ☀️ <a href=\"https://t.me/c/4451110392/430\">430</a> · Awak Simpan Duit Saya…\n26 🌙 <a href=\"https://t.me/c/4451110392/431\">431</a> · Simpan Sedikit Jadi 12…\n28 🌙 <a href=\"https://t.me/c/4451110392/433\">433</a> · Kerja 2 Tahun Tak Ada…\n29 ☀️ <a href=\"https://t.me/c/4451110392/434\">434</a> · Emas Turun Ramai…\n30 🌙 <a href=\"https://t.me/c/4451110392/444\">444</a> · Jangan Tunggu…\n31 ☀️ <a href=\"https://t.me/c/4451110392/446\">446</a> · Senang Jual Emas Tanpa…\n<b>📅 JANUARI</b>\n1 🌙 <a href=\"https://t.me/c/4451110392/448\">448</a> · Emas Penyelamat Bila…\n2 ☀️ <a href=\"https://t.me/c/4451110392/471\">471</a> · Janji Bulanan Emas…\n3 🌙 <a href=\"https://t.me/c/4451110392/473\">473</a> · Lagi Besar Gram Lagi…\n4 ☀️ <a href=\"https://t.me/c/4451110392/475\">475</a> · Spread Emas 9% Tokey…\n5 🌙 <a href=\"https://t.me/c/4451110392/477\">477</a> · Emas Turun Harga…\n6 ☀️ <a href=\"https://t.me/c/4451110392/478\">478</a> · Kenali Skim Topeng…\n7 🌙 <a href=\"https://t.me/c/4451110392/480\">480</a> · Simpan Emas Macam Main…\n8 ☀️ <a href=\"https://t.me/c/4451110392/491\">491</a> · Takut Emas Mahal?\n9 🌙 <a href=\"https://t.me/c/4451110392/493\">493</a> · Gold Bar Vs Barang…\n\n⏳ Telegram · WhatsApp cukup sampai 09/01 (24 hari)\n⏳ FB · Threads · IG cukup sampai 22/02 (68 hari)\n\n━━━━━━━━━━━━━━\n<b>▶️ YOUTUBE · 17 video · 13:00</b>\n━━━━━━━━━━━━━━\n<b>DISEMBER</b>\n17 20:00 · <a href=\"https://t.me/c/4451110392/497\">497</a>    18 · <a href=\"https://t.me/c/4451110392/425\">425</a>    19 · <a href=\"https://t.me/c/4451110392/429\">429</a>\n20 · <a href=\"https://t.me/c/4451110392/430\">430</a>    21 · <a href=\"https://t.me/c/4451110392/433\">433</a>    22 · <a href=\"https://t.me/c/4451110392/434\">434</a>\n23 · <a href=\"https://t.me/c/4451110392/444\">444</a>    24 · <a href=\"https://t.me/c/4451110392/446\">446</a>    25 · <a href=\"https://t.me/c/4451110392/448\">448</a>\n26 · <a href=\"https://t.me/c/4451110392/471\">471</a>    27 · <a href=\"https://t.me/c/4451110392/473\">473</a>    28 · <a href=\"https://t.me/c/4451110392/475\">475</a>\n29 · <a href=\"https://t.me/c/4451110392/477\">477</a>    30 · <a href=\"https://t.me/c/4451110392/478\">478</a>    31 · <a href=\"https://t.me/c/4451110392/480\">480</a>\n<b>JANUARI</b>\n1 · <a href=\"https://t.me/c/4451110392/491\">491</a>    2 · <a href=\"https://t.me/c/4451110392/493\">493</a>\n⏳ Cukup sampai 15/02 (61 hari) · lepas video baru guna ulangan\n\n━━━━━━━━━━━━━━\n<b>🎵 TIKTOK · 14 video · 13:00</b>\n━━━━━━━━━━━━━━\n<b>DISEMBER</b>\n17 20:00 · <a href=\"https://t.me/c/4451110392/497\">497</a>\n<b>JANUARI</b>\n5 · <a href=\"https://t.me/c/4451110392/433\">433</a>    6 · <a href=\"https://t.me/c/4451110392/434\">434</a>    7 · <a href=\"https://t.me/c/4451110392/444\">444</a>\n8 · <a href=\"https://t.me/c/4451110392/446\">446</a>    9 · <a href=\"https://t.me/c/4451110392/448\">448</a>    10 · <a href=\"https://t.me/c/4451110392/471\">471</a>\n11 · <a href=\"https://t.me/c/4451110392/473\">473</a>    12 · <a href=\"https://t.me/c/4451110392/475\">475</a>    13 · <a href=\"https://t.me/c/4451110392/477\">477</a>\n14 · <a href=\"https://t.me/c/4451110392/478\">478</a>    15 · <a href=\"https://t.me/c/4451110392/480\">480</a>    16 · <a href=\"https://t.me/c/4451110392/491\">491</a>\n17 · <a href=\"https://t.me/c/4451110392/493\">493</a>\n⏳ Cukup sampai 23/03 (97 hari) · lepas video baru guna ulangan\n━━━━━━━━━━━━━━\n<b>⭐️ FB Personal (post sendiri) belum dalam jadual (37)</b> #FB_Belum\n<a href=\"https://t.me/c/4451110392/409\">409</a> · <a href=\"https://t.me/c/4451110392/410\">410</a> · <a href=\"https://t.me/c/4451110392/411\">411</a> · <a href=\"https://t.me/c/4451110392/412\">412</a> · <a href=\"https://t.me/c/4451110392/413\">413</a> · <a href=\"https://t.me/c/4451110392/414\">414</a> · <a href=\"https://t.me/c/4451110392/415\">415</a> · <a href=\"https://t.me/c/4451110392/416\">416</a> · <a href=\"https://t.me/c/4451110392/417\">417</a> · <a href=\"https://t.me/c/4451110392/418\">418</a> · <a href=\"https://t.me/c/4451110392/419\">419</a> · <a href=\"https://t.me/c/4451110392/420\">420</a> · <a href=\"https://t.me/c/4451110392/421\">421</a> · <a href=\"https://t.me/c/4451110392/422\">422</a> · <a href=\"https://t.me/c/4451110392/423\">423</a> · <a href=\"https://t.me/c/4451110392/424\">424</a> · <a href=\"https://t.me/c/4451110392/425\">425</a> · <a href=\"https://t.me/c/4451110392/426\">426</a> · <a href=\"https://t.me/c/4451110392/427\">427</a> · <a href=\"https://t.me/c/4451110392/428\">428</a> · <a href=\"https://t.me/c/4451110392/429\">429</a> · <a href=\"https://t.me/c/4451110392/430\">430</a> · <a href=\"https://t.me/c/4451110392/431\">431</a> · <a href=\"https://t.me/c/4451110392/433\">433</a> · <a href=\"https://t.me/c/4451110392/434\">434</a> · <a href=\"https://t.me/c/4451110392/444\">444</a> · <a href=\"https://t.me/c/4451110392/446\">446</a> · <a href=\"https://t.me/c/4451110392/448\">448</a> · <a href=\"https://t.me/c/4451110392/471\">471</a> · <a href=\"https://t.me/c/4451110392/473\">473</a> · <a href=\"https://t.me/c/4451110392/475\">475</a> · <a href=\"https://t.me/c/4451110392/477\">477</a> · <a href=\"https://t.me/c/4451110392/478\">478</a> · <a href=\"https://t.me/c/4451110392/480\">480</a> · <a href=\"https://t.me/c/4451110392/491\">491</a> · <a href=\"https://t.me/c/4451110392/493\">493</a> · <a href=\"https://t.me/c/4451110392/497\">497</a>\n━━━━━━━━━━━━━━\n🙋🏻‍♂️ Testimoni auto push: 3\n━━━━━━━━━━━━━━\n<b>🙋 PERLU KAU BUAT</b>\n⭐️ FB Personal belum post: 37\n⏳ Menunggu kelulusan: 0\n━━━━━━━━━━━━━━\nGiliran: 23 video · Ulangan sedia: 44 · Arahan: taip bantuan"
     },
-    "maint_at": "2026-12-17T11:55:24.553638+00:00",
+    "maint_at": "2026-12-17T12:05:09.962351+00:00",
     "zn_sched": {
       "a251": {
         "mid": 251,
@@ -2574,7 +2588,9 @@
         "at": "2026-12-17T20:00:00+08:00",
         "sent": true,
         "fixed": true,
-        "zid": "6b23c4bf1b147e37fe3f13d8"
+        "zid": "6b23c4bf1b147e37fe3f13d8",
+        "rep": true,
+        "rep_at": "2026-12-17T12:05:09.962716+00:00"
       }
     },
     "zn": {
@@ -2953,7 +2969,9 @@
         "at": "2026-12-17T20:00:00+08:00",
         "sent": true,
         "fixed": true,
-        "zid": "6b23c4c5d9fbc74336e1559a"
+        "zid": "6b23c4c5d9fbc74336e1559a",
+        "rep": true,
+        "rep_at": "2026-12-17T12:05:09.962716+00:00"
       }
     },
     "zn_upd": [],

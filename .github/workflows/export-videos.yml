@@ -25,12 +25,12 @@ jobs:
           print("token ada:",bool(os.environ.get("TELEGRAM_BOT_TOKEN")))
           t=os.environ["TELEGRAM_BOT_TOKEN"]
           st=json.load(open("data/state.json"))["relay"]["vids"]
-          vs=[(int(k),v) for k,v in st.items() if v.get("fid") and v.get("delivered") and v.get("title")]
+          vs=[(int(k),v) for k,v in st.items() if v.get("fid") and v.get("delivered") and v.get("title") and not v.get("rc_only") and not v.get("rc_arch") and len(v.get("capf") or "")>150]
           vs.sort(reverse=True)
           os.makedirs("out",exist_ok=True); meta=[]
           for k,v in vs:
-              if len(meta)>=3: break
-              if (v.get("fsize") or 0)>19_500_000: continue
+              if len(meta)>=6: break
+              if (v.get("fsize") or 0)>20_000_000: continue
               r=G(f"https://api.telegram.org/bot{t}/getFile",params={"file_id":v["fid"]}).json(); print(k,r.get("ok"),r.get("description"))
               if not r.get("ok"): continue
               d=G(f"https://api.telegram.org/file/bot{t}/{r['result']['file_path']}")

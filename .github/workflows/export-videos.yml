@@ -3,7 +3,7 @@ on:
   push:
     branches: [export-videos]
 permissions:
-  contents: read
+  contents: write
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -39,8 +39,7 @@ jobs:
           json.dump(meta,open("out/meta.json","w"),ensure_ascii=False)
           print(len(meta),"video")
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: contoh-video
-          path: out
-          retention-days: 3
+      - name: Simpan dalam cawangan export-out
+        run: |
+          cd out && git init -q -b export-out && git add -A && git -c user.name=bot -c user.email=bot@x commit -qm contoh
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" export-out

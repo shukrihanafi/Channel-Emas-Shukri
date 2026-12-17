@@ -16,8 +16,10 @@ def G(u, **k):
 
 
 vids = json.load(open("data/state.json"))["relay"]["vids"]
-c = [(int(k), v) for k, v in vids.items() if v.get("fid") and v.get("delivered") and v.get("title") and not v.get("rc_only")
-     and not v.get("rc_arch") and len(v.get("capf") or "") > 150 and (v.get("fsize") or 0) <= 20_000_000]
+RC = {336, 340, 341, 345, 348, 354, 365}  # kapsyen ringkas (video guna semula), tambah untuk cukup 20
+c = [(int(k), v) for k, v in vids.items() if v.get("fid") and v.get("delivered") and v.get("title")
+     and (fs := (v.get("fsize") or 0)) <= 20_000_000
+     and ((not v.get("rc_only") and len(v.get("capf") or "") > 200) or int(k) in RC)]
 c.sort(reverse=True)
 c = c[:N]
 print(len(c), "video dipilih")

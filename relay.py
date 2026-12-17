@@ -223,8 +223,8 @@ def _after_keyboard(rs, rec, key):
             rows = [[{"text": f"✅ Post {7 if rec.get('type', 'Video') == 'Video' else 5} (Now): sedang dihantar", "callback_data": "noop"}]]
     else:
         rows = [[{"text": "✅ Sudah disiar ke 5 platform", "callback_data": "noop"}]]
-    if rec.get("type", "Video") == "Video" and any(rec.get(k) for k, *_ in PLATS):
-        rows += _plat_rows(rec, True)
+    if rec.get("type", "Video") == "Video" and any(rec.get(k) for k, *_ in PLATS) and not (it and rec.get("status") == "Schedule"):
+        rows += _plat_rows(rec, True)  # selagi masih jadual: butang ringkas sahaja (Dijadual / Batal / Post sekarang)
     return {"inline_keyboard": rows}
 
 
@@ -1890,7 +1890,7 @@ def _handle_callback(rs, cb, owner, base, notify):
         _send_reminders(base, chat, text, mid, rec)
     CHECKPOINT()
     rows = [[{"text": label, "callback_data": "noop"}]] + ([[{"text": "❌ Batal jadual", "callback_data": "cx"}, {"text": "‼️ Post sekarang", "callback_data": "pn"}]] if sched else [])
-    if tt:
+    if tt and not sched:
         rows += _plat_rows(rec, True)
     retag("#Schedule" if sched else "#DonePost", {"inline_keyboard": rows})
     ans(label)
@@ -2502,6 +2502,17 @@ def _sync_schedule(rs, base, owner, st=None):
                 print("Batal 251 di Zernio gagal:", e)
         else:
             rs["yt251_late"] = True
+    n_kb = 0
+    for v_ in list((rs.get("vids") or {}).values()):  # satu kali setiap video: butang video yang sudah dijadual diringkaskan (Dijadual / Batal / Post sekarang)
+        if n_kb >= 8:
+            break
+        if v_.get("kb2") or v_.get("status") != "Schedule" or v_.get("type", "Video") != "Video" or not v_.get("mid") or str(v_.get("chat")) != str(chat):
+            continue
+        if f"a{v_['mid']}" not in (rs.get("pending") or {}):
+            continue
+        v_["kb2"] = True
+        n_kb += 1
+        _tg(base, "editMessageReplyMarkup", chat_id=chat, message_id=v_["mid"], reply_markup=json.dumps(_after_keyboard(rs, v_, f"a{v_['mid']}")))
     if not rs.get("fix_buang495"):  # satu kali: mesej tersilap "Buang all 495 / All 496 ..." (jadi item post) dipadam, arahan dijalankan dengan betul (496 = status, video baharu ialah 497)
         for pk, pit in list((rs.get("pending") or {}).items()):
             if (pit.get("text") or "").lower().startswith("buang all 495") and str(pit.get("chat")) == str(chat):

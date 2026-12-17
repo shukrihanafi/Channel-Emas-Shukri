@@ -5,3 +5,4 @@ numpy
 pytesseract
 cryptography
 imageio-ffmpeg
+boto3

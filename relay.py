@@ -337,7 +337,7 @@ def _unreport(base, owner, rec):
         _tg(base, "deleteMessage", chat_id=owner, message_id=mid)
 
 
-def _deliver(st, rs, key, text, vid, photo, from_channel, notify, base, token, tg_channel):
+def _deliver(st, rs, key, text, vid, photo, from_channel, notify, base, token, tg_channel, dom=None):
     """Hantar satu posting ke semua platform. vid/photo = objek Telegram (ada file_id) atau None. Pulangkan senarai destinasi.
     key = id unik (update_id atau id kelulusan) untuk bendera elak-hantar-dua-kali apabila diulang."""
     if vid:
@@ -389,6 +389,20 @@ def _deliver(st, rs, key, text, vid, photo, from_channel, notify, base, token, t
                                                                 "due": (_now() + timedelta(minutes=10)).isoformat()})
                 if name not in rd["plats"]:
                     rd["plats"].append(name)
+    if vid and dom and rs.get("dom_done") != key:  # salinan ke halaman shukriee.com/videobio; gagal TIDAK menyekat apa-apa
+        try:
+            import domain
+            if domain.enabled():
+                n = domain.publish(path, dom["title"], text, dom["id"])
+                rs["dom_done"] = key
+                CHECKPOINT()
+                parts.append(f"Halaman Video ({n}/{domain.MAX})")
+        except Exception as e:
+            rs["dom_done"] = key
+            try:
+                notify(f"⚠️ Video tidak masuk halaman shukriee.com/videobio: {str(e)[:200]}\nPlatform lain tidak terjejas.")
+            except Exception:
+                pass
     return " + ".join(parts) or "(tiada platform berjaya)"
 
 
@@ -1912,7 +1926,9 @@ def _process_pending(st, rs, base, token, tg_channel, notify):
         if datetime.fromisoformat(it["due"]) > _now():
             continue
         try:
-            dest = _deliver(st, rs, key, it["text"], it.get("vid"), it.get("photo"), False, notify, base, token, tg_channel)
+            _r0 = _vrec(rs, it.get("chat"), it.get("mid")) if it.get("vid") else {}
+            _dom = ({"id": f"v{it.get('mid')}", "title": (_r0.get("title") or (it["text"].split("\n")[0][:60]))} if it.get("vid") and it.get("mid") else None)
+            dest = _deliver(st, rs, key, it["text"], it.get("vid"), it.get("photo"), False, notify, base, token, tg_channel, dom=_dom)
             del pend[key]
             notify(f"✅ {'Video' if it.get('vid') else 'Posting'} lulus disiar ke {dest}.")
             n += 1

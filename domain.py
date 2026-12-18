@@ -13,6 +13,7 @@ def _ff():
 ACCOUNT = "61707fb4c4c59c16f8acee45ec621a54"
 BUCKET = "video-shukriee"
 MAX = 100
+PINNED = ["v179", "v365", "v345"]  # 3 video teratas tetap (1: Dealer Bukan Sekadar Penjual, 2: Kepercayaan 100%, 3: RM100); video baru masuk nombor 4
 
 
 def enabled():
@@ -54,7 +55,11 @@ def publish(video_path, title, caption, vid_id, ts=None):
     items = [i for i in _load_feed(s3) if i.get("id") != vid_id]
     items.insert(0, {"id": vid_id, "title": title, "caption": caption, "video": f"videos/{vid_id}.mp4",
                      "poster": f"videos/{vid_id}.jpg", "ts": ts or datetime.datetime.utcnow().isoformat() + "Z"})
-    old, items = items[MAX:], items[:MAX]
+    pin = [i for p in PINNED for i in items if i.get("id") == p]
+    rest = [i for i in items if i.get("id") not in PINNED]
+    keep = rest[:max(MAX - len(pin), 0)]
+    old = rest[len(keep):]  # video yang dikunci tidak pernah dibuang
+    items = pin + keep
     s3.put_object(Bucket=BUCKET, Key="feed.json", Body=json.dumps({"max": MAX, "items": items}, ensure_ascii=False).encode("utf-8"),
                   ContentType="application/json; charset=utf-8", CacheControl="public, max-age=60")
     for o in old:  # buang yang paling lama selepas senarai dikemas kini

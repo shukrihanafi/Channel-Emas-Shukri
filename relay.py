@@ -2301,14 +2301,48 @@ def _vline(v):
 BULAN_MY = ("Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember")
 
 
+def _wd(s):
+    """Anggaran lebar teks (unit em) supaya tajuk muat satu baris."""
+    t = 0.0
+    for c in s:
+        if c == " " or c in "ilj.,!'|:;":
+            t += .25
+        elif c in "tfrI()-":
+            t += .33
+        elif c in "mw":
+            t += .83
+        elif c in "MW":
+            t += .88
+        elif c.isupper():
+            t += .64
+        elif c.isdigit():
+            t += .56
+        elif c == "…":
+            t += 1.0
+        elif c == "?":
+            t += .5
+        elif c == "%":
+            t += .8
+        else:
+            t += .53
+    return t
+
+
 def _sh(title, n=22):
     """Tajuk untuk pin: huruf biasa (bukan semua besar), dipendekkan."""
     t = _clean_title(title) or ""
     AC = {"GAP", "PG", "FB", "IG", "KWSP", "ATM", "RM", "EPF", "PGG", "AR-RAHNU"}
     t = " ".join(w if (re.search(r"[0-9]", w) or w.strip("?!.,").upper() in AC) else "-".join(x[:1].upper() + x[1:].lower() for x in w.split("-")) for w in t.split())
-    if len(t) > n:  # potong pada hujung perkataan
-        w = t[:n + 1].rsplit(" ", 1)[0]
-        t = (w if len(w) >= 8 else t[:n]).rstrip(" ,.?!-") + "…"
+    bud = n * 0.56  # lebar sebenar (huruf lebar seperti M, m, w lebih makan tempat), supaya satu baris di telefon
+    if _wd(t) > bud:  # potong pada hujung perkataan
+        w = t
+        while " " in w and _wd(w + "…") > bud:
+            w = w.rsplit(" ", 1)[0]
+        if len(w) < 8 or _wd(w + "…") > bud:
+            w = t
+            while len(w) > 1 and _wd(w + "…") > bud:
+                w = w[:-1]
+        t = w.rstrip(" ,.?!-") + "…"
     return html.escape(t)
 
 

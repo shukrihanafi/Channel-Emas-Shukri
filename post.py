@@ -9,6 +9,7 @@ import json, os, random, sys, time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import requests
+import netretry  # noqa: F401  cuba semula bila sambungan putus sebelum data dihantar
 import pgfetch, pgitems, card, items, whapi, relay, fb, threads, instagram
 
 TZ = ZoneInfo("Asia/Kuala_Lumpur")
@@ -240,7 +241,10 @@ def send(text, image=None, label="post", closing=True):
         r = requests.post(f"{base}/sendMessage", data={"chat_id": target, "text": text}, timeout=60)
         r.raise_for_status()
 
-    push(chat)  # salinan semakan untuk Shukri (chat peribadi dengan bot)
+    try:
+        push(chat)  # salinan semakan untuk Shukri (chat peribadi dengan bot)
+    except Exception as e:  # gagal di sini tidak patut hentikan hantaran ke channel dan platform lain
+        wa_note = (wa_note + "\n" if wa_note else "") + f"⚠️ Salinan semakan ke chat peribadi gagal: {str(e)[:120]}"
     # Telegram Channel awam (auto) - bot mesti admin channel
     tg_channel = os.getenv("TELEGRAM_CHANNEL", "").strip()
     if tg_channel and os.getenv("TG_CHANNEL_ENABLED", "1") == "1" and not test_only:

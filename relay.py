@@ -212,10 +212,10 @@ def _plat_rows(rec, approved):
 
 
 def _vlabel(rec, label):
-    """Letak nombor video pada butang jadual: '⏰ Dijadual 10/01 11:15' -> '⏰ V97 Dijadual 10/01 11:15' (nombor sama seperti dalam pin)."""
+    """Letak nombor video pada butang jadual: '⏰ Dijadual 10/01 11:15' -> '⏰ 97 Dijadual 10/01 11:15' (nombor sama seperti dalam pin)."""
     if rec.get("type", "Video") != "Video" or not rec.get("mid"):
         return label
-    return label.replace("⏰ ", f"⏰ V{rec.get('lmid') or rec['mid']} ", 1)
+    return label.replace("⏰ ", f"⏰ {rec.get('lmid') or rec['mid']} ", 1)
 
 
 def _after_keyboard(rs, rec, key):
@@ -2529,11 +2529,11 @@ def _sync_schedule(rs, base, owner, st=None):
     for v_ in list((rs.get("vids") or {}).values()):  # satu kali setiap video: butang video yang sudah dijadual diringkaskan (Dijadual / Batal / Post sekarang)
         if n_kb >= 8:
             break
-        if v_.get("kb3") or v_.get("status") != "Schedule" or v_.get("type", "Video") != "Video" or not v_.get("mid") or str(v_.get("chat")) != str(chat):
+        if v_.get("kb4") or v_.get("status") != "Schedule" or v_.get("type", "Video") != "Video" or not v_.get("mid") or str(v_.get("chat")) != str(chat):
             continue
         if f"a{v_['mid']}" not in (rs.get("pending") or {}):
             continue
-        v_["kb3"] = True
+        v_["kb4"] = True
         n_kb += 1
         _tg(base, "editMessageReplyMarkup", chat_id=chat, message_id=v_["mid"], reply_markup=json.dumps(_after_keyboard(rs, v_, f"a{v_['mid']}")))
     if not rs.get("fix_buang495"):  # satu kali: mesej tersilap "Buang all 495 / All 496 ..." (jadi item post) dipadam, arahan dijalankan dengan betul (496 = status, video baharu ialah 497)

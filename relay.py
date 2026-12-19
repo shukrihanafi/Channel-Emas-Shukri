@@ -1061,7 +1061,14 @@ def _process_rc7(st, rs, base, token, owner, notify):
         elif cur["tries"] == 1:
             notify(f"⚠️ Ulangan harian video {cur['mid']}: ada yang gagal, bot cuba lagi dalam 10 minit. " + " | ".join(errs))
     else:
-        notify(f"♻️ Ulangan 13:00: video {cur['mid']}{(' · ' + rec['title']) if rec.get('title') else ''} sudah disiar ke {', '.join(n for p, n in RC7_PLATS if p in cur.get('plats', []))}.")
+        _pl = [(p, n) for p, n in RC7_PLATS if p in cur.get("plats", [])]
+        _L = [f"♻️ <b>ULANGAN 13:00 · VIDEO {cur['mid']} SUDAH DISIAR</b>"] + ([html.escape(str(rec['title']).upper())] if rec.get("title") else []) + ["━━━━━━━━━━━━━━"]
+        _L += [f"{i}. ✅ {n}" for i, (p, n) in enumerate(_pl, 1)]
+        _L += ["━━━━━━━━━━━━━━", f"📊 {len(_pl)} / {len(_pl)} siap"]
+        try:
+            _tg_html(base, os.getenv("TELEGRAM_CHAT_ID", ""), "\n".join(_L))
+        except Exception:
+            notify(f"♻️ Ulangan 13:00: video {cur['mid']} sudah disiar ke {', '.join(n for p, n in _pl)}.")
 
 
 _REP_PL = [("tg", "Telegram Channel"), ("wa", "WhatsApp Channel"), ("fb", "Facebook Page"), ("th", "Threads"), ("ig", "Instagram")]
@@ -1111,6 +1118,24 @@ def _zn_state(rs, rec, k):
             when = ""
         return "wait", when + (" · sedang diproses" if sc.get("sent") else "")
     return "off", "manual"
+
+
+def _tpl_post(rs, head, dest, tg_channel, key):
+    """Laporan templat bernombor (sama seperti laporan video) untuk posting biasa / salinan manual."""
+    d = _rep5(rs, dest, tg_channel, key)
+    ic = {"ok": "✅", "fail": "❌", "redo": "⏳", "off": "➖"}
+    L = [f"✅ <b>{head}</b>", "━━━━━━━━━━━━━━"]
+    for i, (kk, nm) in enumerate(_REP_PL, 1):
+        st = d.get(kk, "off")
+        L.append(f"{i}. {ic[st]} {nm}" + {"fail": " · gagal", "redo": " · cuba lagi 10 minit", "off": " · tidak digunakan"}.get(st, ""))
+    on = [d.get(k) for k, _ in _REP_PL if d.get(k) != "off"]
+    bad = on.count("fail")
+    L += ["━━━━━━━━━━━━━━", f"📊 {on.count('ok')} / {len(on)} siap" + (f" · {bad} gagal" if bad else "")]
+    return "\n".join(L)
+
+
+def _tg_html(base, chat, text):
+    _tg(base, "sendMessage", chat_id=chat, text=text, parse_mode="HTML", disable_web_page_preview="true")
 
 
 def _rep_text(rs, rec):
@@ -2054,7 +2079,10 @@ def _process_pending(st, rs, base, token, tg_channel, notify):
                 if not ok_rep:
                     notify(f"✅ Video lulus disiar ke {dest}.")
             else:
-                notify(f"✅ Posting lulus disiar ke {dest}.")
+                try:
+                    _tg_html(base, os.getenv("TELEGRAM_CHAT_ID", ""), _tpl_post(rs, "POSTING SUDAH DISIAR", dest, tg_channel, key))
+                except Exception:
+                    notify(f"✅ Posting lulus disiar ke {dest}.")
             rec["delivered"] = True
             if it.get("auto"):
                 rec["auto"] = True
@@ -3420,7 +3448,10 @@ def run(st, notify=print, poll=0):
         try:
             dest = _deliver(st, rs, uid, text, vid, m.get("photo"), from_channel, notify, base, token, tg_channel)
             rs["offset"], rs["tries"] = uid + 1, 0
-            notify(f"✅ Posting manual disalin ke {dest}.")
+            try:
+                _tg_html(base, os.getenv("TELEGRAM_CHAT_ID", ""), _tpl_post(rs, "POSTING MANUAL SUDAH DISIAR", dest, tg_channel, uid))
+            except Exception:
+                notify(f"✅ Posting manual disalin ke {dest}.")
             done += 1
         except Exception as e:
             # JANGAN majukan offset: cuba lagi pada larian seterusnya (maksimum 5 kali, lalu dilangkau)

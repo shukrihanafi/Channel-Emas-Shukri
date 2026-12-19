@@ -1064,7 +1064,102 @@ def _process_rc7(st, rs, base, token, owner, notify):
         notify(f"♻️ Ulangan 13:00: video {cur['mid']}{(' · ' + rec['title']) if rec.get('title') else ''} sudah disiar ke {', '.join(n for p, n in RC7_PLATS if p in cur.get('plats', []))}.")
 
 
-def _zn_report(rs, notify):
+_REP_PL = [("tg", "Telegram Channel"), ("wa", "WhatsApp Channel"), ("fb", "Facebook Page"), ("th", "Threads"), ("ig", "Instagram")]
+
+
+def _rep5(rs, dest, tg_channel, key):
+    """Keputusan hantaran 5 platform + Halaman Video daripada teks destinasi _deliver, disimpan supaya laporan boleh dibina semula."""
+    import threads, instagram
+    try:
+        import domain
+        dom_on = domain.enabled()
+    except Exception:
+        dom_on = False
+    redo = (rs.get("redo", {}).get(key) or {}).get("plats", [])
+
+    def st(present, on, short=None):
+        if present:
+            return "ok"
+        if short and short in redo:
+            return "redo"
+        return "fail" if on else "off"
+    mdom = re.search(r"Halaman Video \((\d+)/(\d+)\)", dest or "")
+    return {"tg": st("Telegram Channel" in dest, bool(tg_channel)), "wa": st("WhatsApp Channel" in dest, True),
+            "fb": st("Facebook Page" in dest, fb.enabled()), "th": st("Threads" in dest, threads.enabled(), "th"),
+            "ig": st("Instagram" in dest, instagram.enabled(), "ig"), "dom": st(bool(mdom), dom_on),
+            "dom_n": f"{mdom.group(1)}/{mdom.group(2)}" if mdom else ""}
+
+
+def _zn_state(rs, rec, k):
+    """Keadaan TikTok (tt) / YouTube (yt) satu video: (ikon, teks)."""
+    mid = rec.get("mid")
+    nm = "TikTok" if k == "tt" else "YouTube"
+    zr = (rs.get("zrep") or {}).get(str(mid), {}).get(k)
+    if zr:
+        if zr.get("st") == "ok":
+            return "ok", (f'<a href="{html.escape(zr["url"])}">buka video</a>' if zr.get("url") else "sudah disiar")
+        return "fail", "gagal, post manual"
+    sk = ZN_KEYS[k][0]
+    sc = (rs.get(sk) or {}).get(f"a{mid}")
+    if sc:
+        try:
+            t = datetime.fromisoformat(sc["at"]).astimezone(MYT)
+            when = f"{t:%d/%m %H:%M}"
+        except Exception:
+            when = ""
+        return "wait", when + (" · sedang diproses" if sc.get("sent") else "")
+    return "off", "manual"
+
+
+def _rep_text(rs, rec):
+    n = rec.get("lmid") or rec.get("mid")
+    d = rec.get("rep5") or {}
+    ttl = html.escape((rec.get("title") or "").upper())
+    rows = []
+    for i, (kk, nm) in enumerate(_REP_PL, 1):
+        rows.append((i, nm, d.get(kk, "off"), ""))
+    for i, k in ((6, "tt"), (7, "yt")):
+        ic, tx = _zn_state(rs, rec, k)
+        rows.append((i, "TikTok" if k == "tt" else "YouTube", ic, tx))
+    rows.append((8, "Halaman Video", d.get("dom", "off"), d.get("dom_n") or ""))
+    icon = {"ok": "✅", "fail": "❌", "redo": "⏳", "wait": "⏳", "off": "➖"}
+    L = [f"✅ <b>VIDEO {n} SUDAH DISIAR</b>"] + ([ttl] if ttl else []) + ["━━━━━━━━━━━━━━"]
+    for i, nm, st, tx in rows:
+        extra = {"redo": "cuba lagi 10 minit", "fail": (tx or "gagal"), "off": (tx or "tidak aktif")}.get(st, tx)
+        if i == 8 and st == "ok":
+            L.append(f"{i}. {icon[st]} {nm} ({tx})")
+            continue
+        L.append(f"{i}. {icon[st]} {nm}" + (f" · {extra}" if extra else ""))
+    ok = [r for r in rows if r[2] == "ok"]
+    bad = [r for r in rows if r[2] == "fail"]
+    L += ["━━━━━━━━━━━━━━", f"📊 {len(ok)} / 8 siap" + (f" · {len(bad)} gagal" if bad else "")]
+    fbp = rec.get("fb")
+    if fbp == "Belum":
+        L.append(f"🙋 FB Personal: belum (taip done fb {n})")
+    elif fbp == "Done":
+        L.append("✅ FB Personal: siap")
+    return "\n".join(L)
+
+
+def _rep_push(rs, base, chat, rec):
+    """Satu laporan untuk satu video: hantar kali pertama, kemudian ubah mesej yang sama bila TikTok / YouTube siap."""
+    reg = rs.setdefault("rep", {})
+    k = str(rec.get("mid"))
+    text = _rep_text(rs, rec)
+    cur = reg.get(k)
+    if cur:
+        r = _tg(base, "editMessageText", chat_id=cur["chat"], message_id=cur["mid"], text=text, parse_mode="HTML", disable_web_page_preview="true")
+        if r is not None and (r.status_code == 200 or "not modified" in (r.text or "")):
+            return True
+    r = _tg(base, "sendMessage", chat_id=chat, text=text, parse_mode="HTML", disable_web_page_preview="true")
+    try:
+        reg[k] = {"chat": chat, "mid": r.json()["result"]["message_id"]}
+        return True
+    except Exception:
+        return False
+
+
+def _zn_report(rs, notify, base=None):
     """Selepas Zernio benar-benar menyiar TikTok / YouTube: laporan di Telegram (pautan video); gagal / lambat pun dilaporkan."""
     if not zernio.enabled():
         return
@@ -1085,14 +1180,21 @@ def _zn_report(rs, notify):
                 continue
             pl = (p.get("platforms") or [{}])[0]
             st = (pl.get("status") or p.get("status") or "").lower()
+            _rec = (rs.get("vids") or {}).get(str(sc["mid"]))
+            _own = os.getenv("TELEGRAM_CHAT_ID", "")
             if st == "published":
                 url = pl.get("platformPostUrl") or ""
                 sc["rep"] = True
                 sc["rep_at"] = now.isoformat()
-                notify(f"✅ {nm} video {sc['mid']} ({sc.get('title') or ''}) sudah disiar{(chr(10) + url) if url else ''}")
+                rs.setdefault("zrep", {}).setdefault(str(sc["mid"]), {})[k] = {"st": "ok", "url": url}
+                if not (base and _rec and _rec.get("rep5") and _rep_push(rs, base, _own, _rec)):  # tiada laporan pusat: mesej biasa
+                    notify(f"✅ {nm} video {sc['mid']} ({sc.get('title') or ''}) sudah disiar{(chr(10) + url) if url else ''}")
             elif st in ("failed", "error", "cancelled"):
                 sc["rep"] = True
                 err = pl.get("errorMessage") or pl.get("error") or p.get("errorMessage") or ""
+                rs.setdefault("zrep", {}).setdefault(str(sc["mid"]), {})[k] = {"st": "fail"}
+                if base and _rec and _rec.get("rep5"):
+                    _rep_push(rs, base, _own, _rec)
                 notify(f"⚠️ {nm} video {sc['mid']} GAGAL disiar oleh Zernio ({st}). {str(err)[:200]} Sila post manual.")
             elif now > at + timedelta(minutes=30):
                 sc["rep"] = True
@@ -1937,9 +2039,20 @@ def _process_pending(st, rs, base, token, tg_channel, notify):
             _dom = ({"id": f"v{it.get('mid')}", "title": (_r0.get("title") or (it["text"].split("\n")[0][:60]))} if it.get("vid") and it.get("mid") else None)
             dest = _deliver(st, rs, key, it["text"], it.get("vid"), it.get("photo"), False, notify, base, token, tg_channel, dom=_dom)
             del pend[key]
-            notify(f"✅ {'Video' if it.get('vid') else 'Posting'} lulus disiar ke {dest}.")
             n += 1
             rec = _vrec(rs, it.get("chat"), it.get("mid"))
+            if it.get("vid") and it.get("mid"):  # video: satu laporan kemas (nombor 1-8), ditambah bila TikTok / YouTube siap
+                try:
+                    rec["rep5"] = _rep5(rs, dest, tg_channel, key)
+                    rec["delivered"] = True
+                    ok_rep = _rep_push(rs, base, os.getenv("TELEGRAM_CHAT_ID", ""), rec)
+                except Exception as e:
+                    print("Laporan video gagal:", e)
+                    ok_rep = False
+                if not ok_rep:
+                    notify(f"✅ Video lulus disiar ke {dest}.")
+            else:
+                notify(f"✅ Posting lulus disiar ke {dest}.")
             rec["delivered"] = True
             if it.get("auto"):
                 rec["auto"] = True
@@ -2544,6 +2657,19 @@ def _sync_schedule(rs, base, owner, st=None):
             rs["vids"].pop("463", None)
             rs.get("pending", {}).pop("a463", None)
             _multi_cmd(rs, {"text": "all 453 11/12 08:00", "chat": {"id": chat}, "message_id": 460, "from": {"id": 0}}, base)
+    if not rs.get("fix_rep522"):  # satu kali: laporan video 522 yang terbaru dibetulkan ikut templat satu-mesej
+        rs["fix_rep522"] = True
+        try:
+            r522 = (rs.get("vids") or {}).get("522")
+            if r522 and r522.get("delivered") and not r522.get("rep5"):
+                r522["rep5"] = {"tg": "ok", "wa": "ok", "fb": "ok", "th": "ok", "ig": "ok", "dom": "ok", "dom_n": ""}
+                for k in ("tt", "yt"):
+                    sc = (rs.get(ZN_KEYS[k][0]) or {}).get("a522")
+                    if sc and sc.get("rep"):
+                        rs.setdefault("zrep", {}).setdefault("522", {})[k] = {"st": "ok", "url": ""}
+                _rep_push(rs, base, owner, r522)
+        except Exception as e:
+            print("Betulkan laporan 522 gagal:", e)
     if not rs.get("yt251_late") and zernio.enabled():  # satu kali: YouTube video 251 dibatalkan di Zernio, dihantar semula ikut giliran (3 hari sebelum)
         sc = (rs.get("zn_sched_yt") or {}).get("a251")
         if sc and sc.get("sent") and sc.get("zid"):
@@ -3334,7 +3460,7 @@ def run(st, notify=print, poll=0):
         return done  # kerja kemas-kini berat cukup setiap 20 saat (pin sudah disegerakkan selepas klik)
     rs["maint_at"] = _now().isoformat()
     try:  # kerja kemas-kini diletak selepas butang dijawab supaya klik tidak menunggu
-        for fn in (_auto_schedule, lambda a, b, c, d: _zn_compact(a, d), _zn_sync, _zn_recycle, lambda a, b, c, d: _zn_report(a, d), lambda a, b, c, d: _zn_fixthumb(a, b, d)):  # video baharu terus dijadual; masuk giliran Zernio
+        for fn in (_auto_schedule, lambda a, b, c, d: _zn_compact(a, d), _zn_sync, _zn_recycle, lambda a, b, c, d: _zn_report(a, d, b), lambda a, b, c, d: _zn_fixthumb(a, b, d)):  # video baharu terus dijadual; masuk giliran Zernio
             try:
                 fn(rs, base, owner, notify)
             except Exception as e:

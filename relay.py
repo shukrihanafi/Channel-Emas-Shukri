@@ -2687,6 +2687,29 @@ def _sync_schedule(rs, base, owner, st=None):
             rs["vids"].pop("463", None)
             rs.get("pending", {}).pop("a463", None)
             _multi_cmd(rs, {"text": "all 453 11/12 08:00", "chat": {"id": chat}, "message_id": 460, "from": {"id": 0}}, base)
+    if not rs.get("fix_old1040") and rs.get("fix_rep522b"):  # satu kali: laporan lama 10:40 PM ("Sudah dihantar ke...") ditukar ke templat; id tidak disimpan, jadi cari dengan forward-baca-padam
+        rs["fix_old1040"] = True
+        try:
+            import post as _post
+            hit = 0
+            for mid_ in range(2050, 2095):
+                f = _tg(base, "forwardMessage", chat_id=owner, from_chat_id=owner, message_id=mid_, disable_notification="true")
+                try:
+                    j = f.json()
+                    if not j.get("ok"):
+                        continue
+                    fw = j["result"]
+                    _tg(base, "deleteMessage", chat_id=owner, message_id=fw["message_id"])
+                    tx = fw.get("text") or ""
+                except Exception:
+                    continue
+                if tx.startswith("✅ Sudah dihantar ke") and "Instagram" in tx and "Facebook" in tx:
+                    new = _post._report_tpl("pgitem", tx)
+                    _tg(base, "editMessageText", chat_id=owner, message_id=mid_, text=new)
+                    hit += 1
+            print("Laporan lama ditukar:", hit)
+        except Exception as e:
+            print("Betulkan laporan lama gagal:", e)
     if not rs.get("fix_rep522b"):  # satu kali: laporan video 522 yang terbaru dibetulkan ikut templat satu-mesej
         rs["fix_rep522b"] = True
         try:

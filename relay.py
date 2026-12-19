@@ -1101,6 +1101,8 @@ def _zn_state(rs, rec, k):
         return "fail", "gagal, post manual"
     sk = ZN_KEYS[k][0]
     sc = (rs.get(sk) or {}).get(f"a{mid}")
+    if not sc and (rec.get(k) == "Done" or rec.get(f"zn_{k}")):  # rekod jadual sudah dibuang selepas siar
+        return "ok", "sudah disiar"
     if sc:
         try:
             t = datetime.fromisoformat(sc["at"]).astimezone(MYT)
@@ -1126,7 +1128,7 @@ def _rep_text(rs, rec):
     L = [f"✅ <b>VIDEO {n} SUDAH DISIAR</b>"] + ([ttl] if ttl else []) + ["━━━━━━━━━━━━━━"]
     for i, nm, st, tx in rows:
         extra = {"redo": "cuba lagi 10 minit", "fail": (tx or "gagal"), "off": (tx or "tidak aktif")}.get(st, tx)
-        if i == 8 and st == "ok":
+        if i == 8 and st == "ok" and tx:
             L.append(f"{i}. {icon[st]} {nm} ({tx})")
             continue
         L.append(f"{i}. {icon[st]} {nm}" + (f" · {extra}" if extra else ""))
@@ -2657,11 +2659,11 @@ def _sync_schedule(rs, base, owner, st=None):
             rs["vids"].pop("463", None)
             rs.get("pending", {}).pop("a463", None)
             _multi_cmd(rs, {"text": "all 453 11/12 08:00", "chat": {"id": chat}, "message_id": 460, "from": {"id": 0}}, base)
-    if not rs.get("fix_rep522"):  # satu kali: laporan video 522 yang terbaru dibetulkan ikut templat satu-mesej
-        rs["fix_rep522"] = True
+    if not rs.get("fix_rep522b"):  # satu kali: laporan video 522 yang terbaru dibetulkan ikut templat satu-mesej
+        rs["fix_rep522b"] = True
         try:
             r522 = (rs.get("vids") or {}).get("522")
-            if r522 and r522.get("delivered") and not r522.get("rep5"):
+            if r522 and r522.get("delivered"):
                 r522["rep5"] = {"tg": "ok", "wa": "ok", "fb": "ok", "th": "ok", "ig": "ok", "dom": "ok", "dom_n": ""}
                 for k in ("tt", "yt"):
                     sc = (rs.get(ZN_KEYS[k][0]) or {}).get("a522")

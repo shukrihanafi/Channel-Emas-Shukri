@@ -300,7 +300,37 @@ def send(text, image=None, label="post", closing=True):
             except Exception:
                 pass
     if wa_note:
-        tg_plain(wa_note)
+        tg_plain(_report_tpl(label, wa_note))
+
+
+def _report_tpl(label, note):
+    """Laporan posting automatik dalam templat bernombor yang sama seperti laporan video (satu mesej)."""
+    names = [("WhatsApp", "WhatsApp Channel"), ("Telegram", "Telegram Channel"), ("Facebook", "Facebook Page"),
+             ("Threads", "Threads"), ("Instagram", "Instagram")]
+    res = {}
+    for ln in note.split("\n"):
+        for key, nm in names:
+            if key in ln:
+                if ln.startswith("✅"):
+                    res[nm] = ("✅", "")
+                elif ln.startswith("⚠️"):
+                    why = ln.split(":", 1)[1].strip()[:70] if ":" in ln else "gagal"
+                    res[nm] = ("❌", why or "gagal")
+                else:
+                    res[nm] = ("➖", "dilangkau")
+                break
+    order = ["Telegram Channel", "WhatsApp Channel", "Facebook Page", "Threads", "Instagram"]
+    L = [f"✅ POSTING {str(label).replace('-', ' ').upper()} SUDAH DISIAR", "━━━━━━━━━━━━━━"]
+    for i, nm in enumerate(order, 1):
+        ic, why = res.get(nm, ("➖", "tidak digunakan"))
+        L.append(f"{i}. {ic} {nm}" + (f" · {why}" if why else ""))
+    on = [v for v in res.values() if v[0] != "➖"]
+    ok = [v for v in on if v[0] == "✅"]
+    bad = [v for v in on if v[0] == "❌"]
+    L += ["━━━━━━━━━━━━━━", f"📊 {len(ok)} / {len(on)} siap" + (f" · {len(bad)} gagal" if bad else "")]
+    if not on:
+        return note
+    return "\n".join(L)
 
 
 # ---------- Mod ----------

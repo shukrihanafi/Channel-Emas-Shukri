@@ -1,6 +1,6 @@
 """Pilih video Shukri dari album Google Photos (kongsi, auto-add), tapis muka keluarga, render overlay.
 Mod: python overlay_auto.py sample  -> bina rujukan keluarga + satu video contoh ke out/"""
-import re, json, os, sys, subprocess, random, datetime
+import time, re, json, os, sys, subprocess, random, datetime
 import numpy as np, cv2, requests
 import overlay_render as R
 
@@ -62,16 +62,23 @@ def models():
 
 
 def download(v, p):
+    """Muat turun video; semak status, saiz penuh dan boleh dibuka. Cuba semula dengan jeda."""
     last = None
-    for _ in range(3):
+    for i in range(5):
         try:
             with requests.get(v["url"] + "=m37", headers=H, stream=True, timeout=180) as s:
-                if int(s.headers.get("content-length", 0)) > 120 << 20: raise RuntimeError("terlalu besar")
+                if s.status_code != 200: raise IOError(f"status {s.status_code}")
+                cl = int(s.headers.get("content-length", 0))
+                if cl > 120 << 20: raise RuntimeError("terlalu besar")
+                n = 0
                 with open(p, "wb") as f:
-                    for c in s.iter_content(1 << 20): f.write(c)
+                    for c in s.iter_content(1 << 20): f.write(c); n += len(c)
+            if cl and n != cl: raise IOError(f"tak lengkap {n}/{cl}")
+            cap = cv2.VideoCapture(p); okv = cap.isOpened() and cap.get(7) > 0; cap.release()
+            if not okv: raise IOError("fail video rosak")
             return
         except RuntimeError: raise
-        except Exception as e: last = e
+        except Exception as e: last = e; time.sleep(3 * (i + 1))
     raise last
 
 
@@ -227,6 +234,7 @@ def _work(it):
                 if not okf: break
                 d = _raw(fr, det, rec, fam, shu); d["t"] = k * step; tl.append(d)
             cap.release(); os.remove(p)
+            if not tl: return it["id"], None
             return it["id"], dict(kind="v", url=it["url"], ts=it["ts"], dur=dur, portrait=bool(H_ > W_), tl=tl)
         r = requests.get(it["url"] + "=w1080", headers=H, timeout=60); fr = cv2.imdecode(np.frombuffer(r.content, np.uint8), cv2.IMREAD_COLOR)
         if fr is None: return it["id"], None
@@ -241,8 +249,8 @@ def pool_raw(famidx, shuidx=(0, 3, 4, 5, 10, 13, 14, 15)):
     raw = json.load(open("out/poolraw.json")) if os.path.exists("out/poolraw.json") else {}
     _u = {i["id"]: i["url"] for i in items}
     for k in list(raw):
-        if k in _u: raw[k]["url"] = _u[k]
-        else: del raw[k]
+        if k in _u and not (raw[k].get("kind") == "v" and not raw[k].get("tl")): raw[k]["url"] = _u[k]
+        else: del raw[k]  # tiada dalam album, atau video kosong (gagal dahulu): analisis semula
     todo = [it for it in items if it["id"] not in raw]; todo.sort(key=lambda i: (i["video"], -i["ts"])); print("item album:", len(items), "baharu:", len(todo), flush=True)
     import time; t0 = time.time(); budget = float(os.environ.get("BUDGET_MIN", "320")) * 60
     import multiprocessing as mp

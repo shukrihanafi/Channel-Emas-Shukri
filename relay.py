@@ -992,6 +992,7 @@ def _zn_recycle(rs, base, owner, notify):
 
 
 RC7_PLATS = (("fb", "Facebook"), ("th", "Threads"), ("ig", "Instagram"), ("yt", "YouTube"))
+RC8_PLATS = RC7_PLATS + (("tt", "TikTok"),)  # ulangan pagi 08:00: 5 platform
 
 
 def _rc7_pick(rs):
@@ -1006,17 +1007,19 @@ def _rc7_pick(rs):
     return random.choice(fresh) if fresh else None
 
 
-def _process_rc7(st, rs, base, token, owner, notify):
-    """Ulangan harian jam 13:00 ke Facebook Page, Threads, Instagram dan YouTube (Telegram / WhatsApp / TikTok tidak termasuk).
+def _process_rc7(st, rs, base, token, owner, notify, tag="rc7", hour=ZN_HOUR, gate=True, plats_all=None, start_default="2026-12-09"):
+    """(tag rc8: ulangan pagi jam 08:00 setiap hari, 5 platform termasuk TikTok, tanpa syarat hari tiada video baru.)
+    Ulangan harian jam 13:00 ke Facebook Page, Threads, Instagram dan YouTube (Telegram / WhatsApp / TikTok tidak termasuk).
     Satu video sehari; setiap platform ditanda siap sendiri supaya tidak disiar dua kali jika ada yang gagal dan dicuba semula."""
-    if rs.get("rc7_off"):
+    P = plats_all or RC7_PLATS
+    if rs.get(tag + "_off"):
         return
     now = _now().astimezone(MYT)
-    start = datetime.fromisoformat(rs.setdefault("rc7_start", "2026-12-09")).date()
-    slot = datetime(now.year, now.month, now.day, ZN_HOUR, 0, tzinfo=MYT)
+    start = datetime.fromisoformat(rs.setdefault(tag + "_start", start_default)).date()
+    slot = datetime(now.year, now.month, now.day, hour, 0, tzinfo=MYT)
     if now.date() < start or now < slot:
         return
-    cur = rs.get("rc7")
+    cur = rs.get(tag)
     if not cur or cur.get("date") != now.date().isoformat():
         if now > slot + timedelta(hours=4):
             return  # terlalu lewat: langkau hari ini
@@ -1026,18 +1029,18 @@ def _process_rc7(st, rs, base, token, owner, notify):
                       and datetime.fromisoformat(v["due"]).astimezone(MYT).date() == today for v in rs.get("vids", {}).values())
         yt_new = today.isoformat() in rs.get("zn_used_yt", []) or any(
             not x.get("rc") and datetime.fromisoformat(x["at"]).astimezone(MYT).date() == today for x in rs.get("zn_sched_yt", {}).values())
-        plats = [p for p, _ in RC7_PLATS if not ((yt_new) if p == "yt" else (pend_new or rec_new))]  # sama konsep TikTok: hanya hari tiada video baru
+        plats = [p for p, _ in P if not ((yt_new) if p == "yt" else (pend_new or rec_new))] if gate else [p for p, _ in P]  # slot 13:00: hanya hari tiada video baru; slot pagi: setiap hari
         if not plats:
-            rs["rc7"] = {"date": today.isoformat(), "mid": None, "done": [], "plats": [], "tries": 0}
+            rs[tag] = {"date": today.isoformat(), "mid": None, "done": [], "plats": [], "tries": 0}
             return
         rec = _rc7_pick(rs)
         if not rec:
             return
-        cur = rs["rc7"] = {"date": today.isoformat(), "mid": rec["mid"], "done": [], "plats": plats, "tries": 0,
+        cur = rs[tag] = {"date": today.isoformat(), "mid": rec["mid"], "done": [], "plats": plats, "tries": 0,
                            "text": _recycle_caption(rs, strip_tag(rec.get("capf") or ""))}
         rs.setdefault("rc7_used", []).append(rec["mid"])
         CHECKPOINT()
-    todo = [(p, n) for p, n in RC7_PLATS if p in cur.get("plats", [p for p, _ in RC7_PLATS]) and p not in cur["done"]]
+    todo = [(p, n) for p, n in P if p in cur.get("plats", [p for p, _ in P]) and p not in cur["done"]]
     if not cur.get("mid") or not todo or cur.get("giveup") or (cur.get("next") and now < datetime.fromisoformat(cur["next"])):
         return
     rec = rs.get("vids", {}).get(str(cur["mid"])) or {}
@@ -1060,7 +1063,7 @@ def _process_rc7(st, rs, base, token, owner, notify):
             elif p in ("th", "ig"):
                 if (threads if p == "th" else instagram).enabled():
                     _post_social(st, p, text, path, True)
-            elif zernio.enabled():
+            elif p == "yt" and zernio.enabled():
                 if not _ZN_ACC:
                     _ZN_ACC.update(zernio.accounts())
                 if "youtube" not in _ZN_ACC:
@@ -1069,6 +1072,19 @@ def _process_rc7(st, rs, base, token, owner, notify):
                 url = zernio.upload(path)
                 zernio.youtube_schedule(_ZN_ACC["youtube"], url, _yt_caption(rec.get("title") or "", text), text,
                                         (_now() + timedelta(minutes=3)).isoformat(), cover_url=cover)
+            elif p == "tt" and zernio.enabled():
+                if not _ZN_ACC:
+                    _ZN_ACC.update(zernio.accounts())
+                if "tiktok" not in _ZN_ACC:
+                    raise RuntimeError("akaun tiktok tidak ditemui di Zernio")
+                cover = zernio.cover_retry(path)
+                if not cover:  # kulit TikTok tidak boleh ditukar selepas siar: jangan hantar tanpa gambar
+                    raise RuntimeError("gambar thumbnail tak dapat diambil daripada video")
+                url = zernio.upload(path)
+                zernio.tiktok_schedule(_ZN_ACC["tiktok"], url, text, (_now() + timedelta(minutes=3)).isoformat(), cover_url=cover)
+                ru = rs.setdefault("rc_used", [])
+                if cur["mid"] not in ru:
+                    ru.append(cur["mid"])  # kitaran ulangan TikTok sama: tidak diulang lagi pada slot 13:00
             cur["done"].append(p)
             CHECKPOINT()
         except Exception as e:
@@ -1078,18 +1094,18 @@ def _process_rc7(st, rs, base, token, owner, notify):
         cur["next"] = (_now() + timedelta(minutes=10)).isoformat()
         if cur["tries"] >= 3:
             cur["giveup"] = True
-            notify(f"⚠️ Ulangan harian video {cur['mid']} gagal selepas 3 percubaan (siap: {', '.join(n for p, n in RC7_PLATS if p in cur['done']) or 'tiada'}). " + " | ".join(errs))
+            notify(f"⚠️ Ulangan harian video {cur['mid']} gagal selepas 3 percubaan (siap: {', '.join(n for p, n in P if p in cur['done']) or 'tiada'}). " + " | ".join(errs))
         elif cur["tries"] == 1:
             notify(f"⚠️ Ulangan harian video {cur['mid']}: ada yang gagal, bot cuba lagi dalam 10 minit. " + " | ".join(errs))
     else:
-        _pl = [(p, n) for p, n in RC7_PLATS if p in cur.get("plats", [])]
-        _L = [f"♻️ <b>ULANGAN 13:00 · VIDEO {cur['mid']} SUDAH DISIAR</b>"] + ([html.escape(str(rec['title']).upper())] if rec.get("title") else []) + ["━━━━━━━━━━━━━━"]
+        _pl = [(p, n) for p, n in P if p in cur.get("plats", [])]
+        _L = [f"♻️ <b>ULANGAN {hour:02d}:00 · VIDEO {cur['mid']} SUDAH DISIAR</b>"] + ([html.escape(str(rec['title']).upper())] if rec.get("title") else []) + ["━━━━━━━━━━━━━━"]
         _L += [f"{i}. ✅ {n}" for i, (p, n) in enumerate(_pl, 1)]
         _L += ["━━━━━━━━━━━━━━", f"📊 {len(_pl)} / {len(_pl)} siap"]
         try:
             _tg_html(base, os.getenv("TELEGRAM_CHAT_ID", ""), "\n".join(_L))
         except Exception:
-            notify(f"♻️ Ulangan 13:00: video {cur['mid']} sudah disiar ke {', '.join(n for p, n in _pl)}.")
+            notify(f"♻️ Ulangan {hour:02d}:00: video {cur['mid']} sudah disiar ke {', '.join(n for p, n in _pl)}.")
 
 
 _REP_PL = [("tg", "Telegram Channel"), ("wa", "WhatsApp Channel"), ("fb", "Facebook Page"), ("th", "Threads"), ("ig", "Instagram")]
@@ -2539,6 +2555,9 @@ def _ringkas_text(rs):
     for t, x in tt:
         if t.date() == today:
             add(t, x.get("mid"), "TikTok", _ttl(rs, x.get("mid")))
+    c8 = rs.get("rc8") or {}
+    if c8.get("mid") and c8.get("date") == today.isoformat():
+        add(datetime(today.year, today.month, today.day, 8, 0, tzinfo=MYT), c8["mid"], "Ulangan pagi: FB · Threads · IG · YouTube · TikTok", _ttl(rs, c8["mid"]))
     c7 = rs.get("rc7") or {}
     if c7.get("mid") and c7.get("date") == today.isoformat():
         add(datetime(today.year, today.month, today.day, ZN_HOUR, 0, tzinfo=MYT), c7["mid"], "Ulangan: FB · Threads · IG · YouTube", _ttl(rs, c7["mid"]))
@@ -2596,7 +2615,13 @@ def _cukup(rs):
     n7 = len([v for v in p7 if str(v["mid"]) not in used7]) or len(p7)
     ntt = len([v for v in pool if str(v["mid"]) not in {str(x) for x in rs.get("rc_used", [])}]) or len(pool)
     f = lambda d: f"{d:%d/%m} ({max((d - today).days + 1, 0)} hari)"
-    return {"5": f(last5), "fb": f(last5 + timedelta(days=n7)), "yt": f(lastyt + timedelta(days=n7)), "tt": f(lasttt + timedelta(days=ntt)), "n7": n7, "due": len(dd)}
+    if rs.get("rc8_off"):
+        ext = lambda last, n: last + timedelta(days=n)
+    else:  # ulangan pagi guna 1 video sehari sepanjang giliran, selepas giliran habis 2 sehari (pagi + 13:00)
+        def ext(last, n):
+            q = max((last - today).days + 1, 0)
+            return last + timedelta(days=max(n - q, 0) // 2)
+    return {"5": f(last5), "fb": f(ext(last5, n7)), "yt": f(ext(lastyt, n7)), "tt": f(ext(lasttt, ntt)), "n7": n7, "due": len(dd)}
 
 
 def _giliran_text(rs):
@@ -3524,6 +3549,10 @@ def run(st, notify=print, poll=0):
         _process_rc7(st, rs, base, token, owner, notify)
     except Exception as e:
         notify(f"⚠️ Ulangan harian gagal: {str(e)[:200]}")
+    try:
+        _process_rc7(st, rs, base, token, owner, notify, tag="rc8", hour=8, gate=False, plats_all=RC8_PLATS, start_default="2026-12-23")
+    except Exception as e:
+        notify(f"⚠️ Ulangan pagi gagal: {str(e)[:200]}")
     try:
         _sweep_deleted(rs, base, owner, notify, st)
     except Exception as e:

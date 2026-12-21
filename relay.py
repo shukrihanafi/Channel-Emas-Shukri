@@ -2414,7 +2414,7 @@ def _stok_text(rs):
     due = [x for x in due if x.date() >= today]
     yt = sorted(d for d in (datetime.fromisoformat(x["at"]).astimezone(MYT).date() for x in rs.get("zn_sched_yt", {}).values() if not x.get("rc")) if d >= today)
     tt = sorted(d for d in (datetime.fromisoformat(x["at"]).astimezone(MYT).date() for x in rs.get("zn_sched", {}).values() if not x.get("rc")) if d >= today)
-    pool = [v for v in rs.get("vids", {}).values() if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid") and not v.get("norecycle")]
+    pool = [v for v in rs.get("vids", {}).values() if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid") and not v.get("norecycle") and _rc_evergreen(v)]
     p7 = [v for v in pool if v.get("rc_only") or v.get("rc_arch") or v.get("delivered")]
     n7 = len([v for v in p7 if str(v["mid"]) not in {str(x) for x in rs.get("rc7_used", [])}]) or len(p7)
     ntt = len([v for v in pool if str(v["mid"]) not in {str(x) for x in rs.get("rc_used", [])}]) or len(pool)
@@ -2553,7 +2553,7 @@ def _ringkas_text(rs):
     ttl_ = [t.date() for t, _ in tt if t.date() >= today]
     lastyt = ytl[-1] if ytl else today - timedelta(days=1)
     lasttt = ttl_[-1] if ttl_ else max(ZN_START, today) - timedelta(days=1)
-    pool = [v for v in rs.get("vids", {}).values() if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid") and not v.get("norecycle")]
+    pool = [v for v in rs.get("vids", {}).values() if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid") and not v.get("norecycle") and _rc_evergreen(v)]
     p7 = [v for v in pool if v.get("rc_only") or v.get("rc_arch") or v.get("delivered")]
     used7 = {str(x) for x in rs.get("rc7_used", [])}
     n7 = len([v for v in p7 if str(v["mid"]) not in used7]) or len(p7)
@@ -2590,7 +2590,7 @@ def _cukup(rs):
     ttl_ = [t.date() for t, _ in tt if t.date() >= today]
     lastyt = ytl[-1] if ytl else today - timedelta(days=1)
     lasttt = ttl_[-1] if ttl_ else max(ZN_START, today) - timedelta(days=1)
-    pool = [v for v in rs.get("vids", {}).values() if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid") and not v.get("norecycle")]
+    pool = [v for v in rs.get("vids", {}).values() if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid") and not v.get("norecycle") and _rc_evergreen(v)]
     p7 = [v for v in pool if v.get("rc_only") or v.get("rc_arch") or v.get("delivered")]
     used7 = {str(x) for x in rs.get("rc7_used", [])}
     n7 = len([v for v in p7 if str(v["mid"]) not in used7]) or len(p7)

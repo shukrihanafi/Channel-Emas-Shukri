@@ -846,6 +846,24 @@ def _auto_schedule(rs, base, owner, notify):
         notify("📅 Jadual auto (11:15 / 23:15):\n" + "\n".join(got) + "\nBatal jadual / Post sekarang: guna butang pada video.")
 
 
+# Penapis ulangan: hanya video "evergreen" (ilmu, cara simpan emas) diulang. Video harga, berita, promosi, musim atau yang
+# sebut tarikh/hari tertentu tidak diulang kerana mungkin sudah tidak sesuai. Shukri boleh menimpa dengan perintah "ulang <no>".
+_RC_STALE = re.compile(
+    r"(?i)\bharga\b|\brm\s?\d[\d,.]*\s*(?:/|per|setiap|se)?\s*g(?:ram)?\b|\b\d{1,2}\s*[/.-]\s*\d{1,2}(?:\s*[/.-]\s*\d{2,4})?\b"
+    r"|\b(?:jan|feb|mac|mar|apr|mei|jun|jul|ogos|sep|okt|nov|dis|januari|februari|april|julai|september|oktober|november|disember)\b\s*\d{0,4}"
+    r"|\b20[2-3]\d\b|\bhari ini\b|\besok\b|\bsemalam\b|\bminggu ini\b|\bbulan ini\b|\bmalam ini\b|\btahun ini\b|\bpagi ini\b"
+    r"|\bpromo(?:si)?\b|\bdiskaun\b|\bkempen\b|\bflash\s*sale\b|\braya\b|\bramadan\b|\btahun baru\b|\bcny\b|\bberita\b|\bterkini\b|\bbreaking\b|\bbaru sahaja\b|\bbaru[- ]baru ini\b")
+
+
+def _rc_evergreen(v):
+    """True jika video sesuai diulang. Perintah 'ulang <no>' (rc_force) menimpa penapis."""
+    if v.get("rc_force"):
+        return True
+    txt = " ".join(str(v.get(k) or "") for k in ("title", "capf"))
+    txt = re.sub(r"(?i)shukriee\.com", " ", txt)
+    return not _RC_STALE.search(txt)
+
+
 RC_OPENERS = ["Tengok balik video ni...", "Ramai terlepas video ni...", "Video ni patut ditonton sekali lagi...",
               "Kalau belum tengok, ni dia...", "Masih relevan hari ni...", "Sekali lagi, sebab ia penting..."]
 
@@ -963,7 +981,7 @@ def _zn_recycle(rs, base, owner, notify):
         return
     queued = {str(x.get("mid")) for x in rs.get("zn_sched", {}).values()}
     done = set(rs.get("rc_used", []))
-    pool = [v for v in vids if not v.get("norecycle") and str(v["mid"]) not in queued]
+    pool = [v for v in vids if not v.get("norecycle") and _rc_evergreen(v) and str(v["mid"]) not in queued]
     fresh = [v for v in pool if v["mid"] not in done]
     if not fresh:
         rs["rc_used"], fresh = [], pool
@@ -981,7 +999,7 @@ def _rc7_pick(rs):
     import random
     used = {str(x) for x in rs.get("rc7_used", [])}
     pool = [v for v in rs.get("vids", {}).values() if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid")
-            and not v.get("norecycle") and (v.get("rc_only") or v.get("rc_arch") or v.get("delivered"))]
+            and not v.get("norecycle") and _rc_evergreen(v) and (v.get("rc_only") or v.get("rc_arch") or v.get("delivered"))]
     fresh = [v for v in pool if str(v["mid"]) not in used]
     if not fresh:
         rs["rc7_used"], fresh = [], pool
@@ -1524,6 +1542,7 @@ def _rc_cmd(rs, m, base, owner):
         return True
     if not dd:
         rec.pop("norecycle", None)
+        rec["rc_force"] = True  # Shukri pilih sendiri: penapis evergreen tidak menolaknya
         reply(f"✅ Video {mid} dimasukkan semula dalam ulangan TikTok.")
         return True
     now = _now().astimezone(MYT)

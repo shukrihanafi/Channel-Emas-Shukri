@@ -208,9 +208,36 @@ def _save_raw(raw):
     json.dump({k: {a: b for a, b in v.items() if a != "url"} for k, v in raw.items()}, open("out/poolraw.json", "w"))
 
 
+_W = {}
+
+
+def _winit(famidx, shuidx):
+    det, rec = models(); det.setScoreThreshold(0.6); _W.update(det=det, rec=rec, fam=_fmat(famidx), shu=_fmat(shuidx)); cv2.setNumThreads(1)
+    os.makedirs("w", exist_ok=True)
+
+
+def _work(it):
+    """Analisis satu item. Pulang (id, rekod) atau (id, None) bila gagal."""
+    det, rec, fam, shu = _W["det"], _W["rec"], _W["fam"], _W["shu"]
+    try:
+        if it["video"]:
+            p = f"w/a{os.getpid()}.mp4"; download(it, p); cap = cv2.VideoCapture(p); fps = cap.get(5) or 30; N = int(cap.get(7)); dur = N / fps; W_, H_ = cap.get(3), cap.get(4); tl = []; step = 0.5
+            for k in range(min(120, int(dur / step))):
+                cap.set(1, int(k * step * fps)); okf, fr = cap.read()
+                if not okf: break
+                d = _raw(fr, det, rec, fam, shu); d["t"] = k * step; tl.append(d)
+            cap.release(); os.remove(p)
+            return it["id"], dict(kind="v", url=it["url"], ts=it["ts"], dur=dur, portrait=bool(H_ > W_), tl=tl)
+        r = requests.get(it["url"] + "=w1080", headers=H, timeout=60); fr = cv2.imdecode(np.frombuffer(r.content, np.uint8), cv2.IMREAD_COLOR)
+        if fr is None: return it["id"], None
+        return it["id"], dict(kind="p", url=it["url"], ts=it["ts"], portrait=bool(fr.shape[0] > fr.shape[1]), tl=[dict(_raw(fr, det, rec, fam, shu), t=0)])
+    except Exception as e:
+        print("gagal", it["id"][:10], str(e)[:80], flush=True); return it["id"], None
+
+
 def pool_raw(famidx, shuidx=(0, 3, 4, 5, 10, 13, 14, 15)):
     """Analisis item album yang belum pernah dianalisis (tambahan baru sahaja). Simpan data mentah ke out/poolraw.json; tiada gambar muka disimpan."""
-    det, rec = models(); det.setScoreThreshold(0.6); fam = _fmat(famidx); shu = _fmat(shuidx); items = album_items(); os.makedirs("w", exist_ok=True)
+    items = album_items(); os.makedirs("w", exist_ok=True)
     raw = json.load(open("out/poolraw.json")) if os.path.exists("out/poolraw.json") else {}
     _u = {i["id"]: i["url"] for i in items}
     for k in list(raw):
@@ -218,22 +245,22 @@ def pool_raw(famidx, shuidx=(0, 3, 4, 5, 10, 13, 14, 15)):
         else: del raw[k]
     todo = [it for it in items if it["id"] not in raw]; todo.sort(key=lambda i: (i["video"], -i["ts"])); print("item album:", len(items), "baharu:", len(todo), flush=True)
     import time; t0 = time.time(); budget = float(os.environ.get("BUDGET_MIN", "320")) * 60
-    for n, it in enumerate(todo):
-        if time.time() - t0 > budget: print("had masa, sambung larian seterusnya", flush=True); break
-        try:
-            if it["video"]:
-                p = "w/a.mp4"; download(it, p); cap = cv2.VideoCapture(p); fps = cap.get(5) or 30; N = int(cap.get(7)); dur = N / fps; W_, H_ = cap.get(3), cap.get(4); tl = []; step = 0.5
-                for k in range(min(120, int(dur / step))):
-                    cap.set(1, int(k * step * fps)); okf, fr = cap.read()
-                    if not okf: break
-                    d = _raw(fr, det, rec, fam, shu); d["t"] = k * step; tl.append(d)
-                cap.release(); os.remove(p); raw[it["id"]] = dict(kind="v", url=it["url"], ts=it["ts"], dur=dur, portrait=bool(H_ > W_), tl=tl)
-            else:
-                r = requests.get(it["url"] + "=w1080", headers=H, timeout=60); fr = cv2.imdecode(np.frombuffer(r.content, np.uint8), cv2.IMREAD_COLOR)
-                if fr is None: continue
-                raw[it["id"]] = dict(kind="p", url=it["url"], ts=it["ts"], portrait=bool(fr.shape[0] > fr.shape[1]), tl=[dict(_raw(fr, det, rec, fam, shu), t=0)])
-        except Exception as e: print("gagal", it["id"][:10], str(e)[:80], flush=True)
-        if n % 200 == 199: _save_raw(raw); print("disimpan", n + 1, "masa", int(time.time() - t0), flush=True)
+    import multiprocessing as mp
+    nw = int(os.environ.get("WORKERS", "4")); done = 0
+    if nw <= 1:
+        _winit(famidx, shuidx)
+        for n, it in enumerate(todo):
+            if time.time() - t0 > budget: break
+            k, rec_ = _work(it)
+            if rec_: raw[k] = rec_
+    else:
+        ctx = mp.get_context("fork")
+        with ctx.Pool(nw, initializer=_winit, initargs=(famidx, shuidx)) as pool:
+            for k, rec_ in pool.imap_unordered(_work, todo, chunksize=1):
+                done += 1
+                if rec_: raw[k] = rec_
+                if done % 100 == 0: _save_raw(raw); print("disimpan", done, "masa", int(time.time() - t0), flush=True)
+                if time.time() - t0 > budget: print("had masa, sambung larian seterusnya", flush=True); pool.terminate(); break
     _save_raw(raw); build_pool(raw)
 
 

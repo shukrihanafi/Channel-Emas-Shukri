@@ -1007,7 +1007,7 @@ def _rc7_pick(rs):
     return random.choice(fresh) if fresh else None
 
 
-def _process_rc7(st, rs, base, token, owner, notify, tag="rc7", hour=ZN_HOUR, gate=True, plats_all=None, start_default="2026-12-09"):
+def _process_rc7(st, rs, base, token, owner, notify, tag="rc7", hour=ZN_HOUR, gate=True, plats_all=None, start_default="2026-12-09", start_fixed=None):
     """(tag rc8: ulangan pagi jam 08:00 setiap hari, 5 platform termasuk TikTok, tanpa syarat hari tiada video baru.)
     Ulangan harian jam 13:00 ke Facebook Page, Threads, Instagram dan YouTube (Telegram / WhatsApp / TikTok tidak termasuk).
     Satu video sehari; setiap platform ditanda siap sendiri supaya tidak disiar dua kali jika ada yang gagal dan dicuba semula."""
@@ -1015,7 +1015,7 @@ def _process_rc7(st, rs, base, token, owner, notify, tag="rc7", hour=ZN_HOUR, ga
     if rs.get(tag + "_off"):
         return
     now = _now().astimezone(MYT)
-    start = datetime.fromisoformat(rs.setdefault(tag + "_start", start_default)).date()
+    start = datetime.fromisoformat(start_fixed or rs.setdefault(tag + "_start", start_default)).date()
     slot = datetime(now.year, now.month, now.day, hour, 0, tzinfo=MYT)
     if now.date() < start or now < slot:
         return
@@ -3550,7 +3550,7 @@ def run(st, notify=print, poll=0):
     except Exception as e:
         notify(f"⚠️ Ulangan harian gagal: {str(e)[:200]}")
     try:
-        _process_rc7(st, rs, base, token, owner, notify, tag="rc8", hour=8, gate=False, plats_all=RC8_PLATS, start_default="2026-12-23")
+        _process_rc7(st, rs, base, token, owner, notify, tag="rc8", hour=8, gate=False, plats_all=RC8_PLATS, start_default="2026-12-22", start_fixed="2026-12-22")
     except Exception as e:
         notify(f"⚠️ Ulangan pagi gagal: {str(e)[:200]}")
     try:

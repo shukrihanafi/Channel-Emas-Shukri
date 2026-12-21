@@ -1,0 +1,182 @@
+[
+ {
+  "id": "mula100",
+  "t1": "SIMPAN EMAS",
+  "t2": "MULA RM100",
+  "pose": "12",
+  "hook": "Amboi... ingat simpan *emas* kena modal besar? Silap tu 😏",
+  "pts": [
+   "Mula dari *RM100* je dah boleh",
+   "Tak payah tunggu gaji naik dulu",
+   "Yang penting *konsisten*, bukan banyak"
+  ],
+  "close": "Nak mula? Klik bio",
+  "cap": [
+   "Amboi... ingat nak simpan emas kena ada modal besar?",
+   "Hakikatnya boleh mula dari RM100 sahaja. Yang penting konsisten, bukan banyak.",
+   "Dah 2026 pun masih tunggu 'nanti'? 😏"
+  ]
+ },
+ {
+  "id": "gajihabis",
+  "t1": "GAJI HABIS?",
+  "t2": "SIMPAN DULU",
+  "pose": "04",
+  "hook": "Amboi... gaji baru masuk, hujung bulan *dah licin*? 🙈",
+  "pts": [
+   "Asingkan *dulu* untuk simpan emas",
+   "Baru belanja baki yang ada",
+   "Bukan sebaliknya, tau!"
+  ],
+  "close": "Jom mula, klik bio",
+  "cap": [
+   "Amboi... gaji baru masuk, minggu depan dah sibuk tanya 'duit pergi mana?' 🙈",
+   "Tip mudah: asingkan dulu untuk simpan emas, baru belanja baki.",
+   "Cuba satu bulan je, rasa bezanya."
+  ]
+ },
+ {
+  "id": "auto",
+  "t1": "SIMPAN EMAS",
+  "t2": "TAK PAYAH INGAT",
+  "pose": "03",
+  "hook": "Amboi... niat nak simpan ada, tapi *asyik lupa*? 😆",
+  "pts": [
+   "Set *auto* setiap bulan",
+   "Anggap macam bil wajib",
+   "Lama-lama, emas dah *terkumpul*"
+  ],
+  "close": "Mula hari ni, klik bio",
+  "cap": [
+   "Amboi... niat nak simpan ada, tapi selalu 'nanti-nanti' kan? 😆",
+   "Jadikan simpanan emas macam bil bulanan. Auto, tak payah fikir.",
+   "Sikit-sikit, lama-lama terkumpul."
+  ]
+ },
+ {
+  "id": "jgnpanik",
+  "t1": "EMAS TURUN?",
+  "t2": "JANGAN PANIK",
+  "pose": "04",
+  "hook": "Amboi... harga emas turun sikit, terus *panik*? ✋",
+  "pts": [
+   "Harga memang naik turun, itu normal",
+   "Simpan *sikit-sikit* lagi tenang",
+   "Fikir jangka panjang, bukan harian"
+  ],
+  "close": "Simpan dengan tenang, klik bio",
+  "cap": [
+   "Amboi... tengok harga turun sikit, hati dah berdebar? 😬",
+   "Naik turun tu biasa. Yang bijak simpan sikit-sikit dan fikir jangka panjang.",
+   "Tenang, bukan kena pantau hari-hari."
+  ]
+ },
+ {
+  "id": "kaya",
+  "t1": "NAK KAYA?",
+  "t2": "KONSISTEN DULU",
+  "pose": "04",
+  "hook": "Amboi... semua nak kaya cepat, tapi *tahu tak* rahsia dia? 🤨",
+  "pts": [
+   "Kaya itu proses, bukan sekelip mata",
+   "Sikit-sikit tapi *tak putus*",
+   "Mula hari ini, jangan tunggu esok"
+  ],
+  "close": "Mula sekarang, klik bio",
+  "cap": [
+   "Amboi... semua nak kaya cepat, tapi yang tak putus simpan tu selalunya yang sampai dulu 😏",
+   "Tak perlu banyak. Cukup konsisten setiap bulan.",
+   "Esok pun boleh mula, tapi hari ni lagi awal 😉"
+  ]
+ },
+ {
+  "id": "anak",
+  "t1": "MASA DEPAN ANAK",
+  "t2": "MULA SEKARANG",
+  "pose": "03",
+  "hook": "Amboi... sibuk fikir sekolah anak, *simpanan mereka* dah fikir? 👨‍👧‍👦",
+  "pts": [
+   "Emas simpanan yang *tahan lama*",
+   "Makin awal mula, makin panjang masa terkumpul",
+   "Hadiah yang tak pernah lapuk"
+  ],
+  "close": "Mula untuk mereka, klik bio",
+  "cap": [
+   "Amboi... sibuk fikir sekolah anak, tapi dah fikir simpanan mereka belum? 🤔",
+   "Mula awal, ada banyak masa untuk terkumpul.",
+   "Satu hadiah yang tak lapuk dek zaman."
+  ]
+ },
+ {
+  "id": "duittidur",
+  "t1": "DUIT TIDUR?",
+  "t2": "BIAR BERGERAK",
+  "pose": "11",
+  "hook": "Amboi... duit tidur lena dalam akaun, *tuan dia* pula tak lena? 😴",
+  "pts": [
+   "Pecahkan sikit untuk simpan emas",
+   "Jangan letak semua telur satu bakul",
+   "Pelbagaikan simpanan anda"
+  ],
+  "close": "Pecahkan simpanan, klik bio",
+  "cap": [
+   "Amboi... duit tidur lena dalam akaun, tuan dia pula tak tidur malam? 😅",
+   "Pecahkan sikit untuk simpan emas. Jangan letak semua dalam satu tempat.",
+   "Senang je mula."
+  ]
+ },
+ {
+  "id": "tunggubonus",
+  "t1": "TUNGGU BONUS?",
+  "t2": "JANGAN LAH",
+  "pose": "04",
+  "hook": "Amboi... tunggu bonus baru nak mula simpan? *Jangan* 🛑",
+  "pts": [
+   "Bonus datang, belanja pun datang",
+   "Mula *kecil* dari sekarang",
+   "Bonus tu jadi tambahan, bukan permulaan"
+  ],
+  "close": "Mula sekarang, klik bio",
+  "cap": [
+   "Amboi... tunggu bonus baru nak mula simpan? Bonus sampai, ada je benda nak dibeli 😂",
+   "Mula kecil dari sekarang. Bonus jadi tambahan.",
+   "Siapa setuju? 🙋"
+  ]
+ },
+ {
+  "id": "rm100je",
+  "t1": "RM100 JE",
+  "t2": "DAH BOLEH MULA",
+  "pose": "12",
+  "hook": "Amboi... cuma *RM100* pun boleh mula simpan emas, masih nak tunggu? 😲",
+  "pts": [
+   "Akaun emas fizikal boleh mula dari *RM100*",
+   "Tak perlu tunggu ada ribu-ribu",
+   "Dah mula, baru boleh bina tabiat"
+  ],
+  "close": "Nak tahu cara? Klik bio",
+  "cap": [
+   "Amboi... RM100 je pun boleh mula simpan emas, masih nak tunggu? 😏",
+   "Dah mula tu, baru boleh bina tabiat simpan.",
+   "Cara mula ada dalam bio."
+  ]
+ },
+ {
+  "id": "rahsia",
+  "t1": "RAMAI TAK TAHU",
+  "t2": "SIMPAN SIKIT",
+  "pose": "11",
+  "hook": "Amboi... ramai tak tahu, simpan *sikit* pun berbaloi 🤫",
+  "pts": [
+   "Bukan jumlah yang penting",
+   "Tapi *tabiat* yang kita bina",
+   "Sikit hari ni, tenang esok"
+  ],
+  "close": "Mula tabiat tu, klik bio",
+  "cap": [
+   "Amboi... ramai ingat simpan emas kena banyak dulu 🤫",
+   "Hakikatnya tabiat yang penting, bukan jumlah.",
+   "Mula sikit-sikit, tenang kemudian."
+  ]
+ }
+]

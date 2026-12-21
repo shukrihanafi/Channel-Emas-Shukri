@@ -868,12 +868,12 @@ RC_OPENERS = ["Tengok balik video ni...", "Ramai terlepas video ni...", "Video n
               "Kalau belum tengok, ni dia...", "Masih relevan hari ni...", "Sekali lagi, sebab ia penting..."]
 
 
-def _recycle_caption(rs, text):
+def _recycle_caption(rs, text, title=""):
     """Caption ulangan: ayat pembuka ditukar (bukan 100% sama), mesej dan 'shukriee.com' kekal."""
     n = rs.get("rc_n", 0)
     rs["rc_n"] = n + 1
     op = RC_OPENERS[n % len(RC_OPENERS)]
-    t = (text or "").strip()
+    t = _safe_caption((text or "").strip(), title).strip()
     if re.match(r"(?i)amboi\.{0,3}", t):
         return re.sub(r"(?i)^amboi\.{0,3}", op, t, count=1)
     return op + "\n\n" + t
@@ -886,7 +886,7 @@ def _zn_make_recycle(rs, base, owner, rec, at, notify):
     fid, text, size = media
     mid = rec["mid"]
     key = f"r{mid}_{at[:10]}"
-    caption = _recycle_caption(rs, text)
+    caption = _recycle_caption(rs, text, rec.get("title") or "")
     rs.setdefault("zn", {})[key] = {"chat": rec["chat"], "mid": mid, "text": caption, "file_id": fid, "title": rec.get("title") or "",
                                     "plats": {"tt": {"at": at}}, "tries": 0, "due": _now().isoformat(), "rc": True}
     rs.setdefault("zn_sched", {})[key] = {"mid": mid, "chat": rec["chat"], "title": rec.get("title") or "", "at": at, "sent": False, "rc": True}
@@ -1007,6 +1007,24 @@ def _rc7_pick(rs):
     return random.choice(fresh) if fresh else None
 
 
+def _sanitize_vids(rs, notify):
+    """Baiki rekod video yang tajuk / caption mengandungi monolog AI tersasul (tajuk dibersihkan, caption dibina semula)."""
+    fixed = []
+    for v in rs.get("vids", {}).values():
+        bad_t, bad_c = _leaky(v.get("title")), _leaky(v.get("capf")) or _leaky(v.get("cap"))
+        if not (bad_t or bad_c):
+            continue
+        if bad_t:
+            v["title"] = _clean_title(v.get("title"))[:80]
+        if bad_c:
+            v["capf"] = _caption_fallback(v.get("title") or "")
+            if _leaky(v.get("cap")):
+                v["cap"] = ""
+        fixed.append(str(v.get("mid")))
+    if fixed:
+        notify("🧹 Caption / tajuk video " + ", ".join(fixed) + " ada ayat AI tersasul, sudah dibersihkan. Video ulang akan guna caption yang bersih.")
+
+
 def _process_rc7(st, rs, base, token, owner, notify, tag="rc7", hour=ZN_HOUR, gate=True, plats_all=None, start_default="2026-12-09", start_fixed=None, minute=0):
     """(tag rc8: ulangan pagi jam 08:00 setiap hari, 5 platform termasuk TikTok, tanpa syarat hari tiada video baru.)
     Ulangan harian jam 13:00 ke Facebook Page, Threads, Instagram dan YouTube (Telegram / WhatsApp / TikTok tidak termasuk).
@@ -1037,7 +1055,7 @@ def _process_rc7(st, rs, base, token, owner, notify, tag="rc7", hour=ZN_HOUR, ga
         if not rec:
             return
         cur = rs[tag] = {"date": today.isoformat(), "mid": rec["mid"], "done": [], "plats": plats, "tries": 0,
-                           "text": _recycle_caption(rs, strip_tag(rec.get("capf") or ""))}
+                           "text": _recycle_caption(rs, strip_tag(rec.get("capf") or ""), rec.get("title") or "")}
         rs.setdefault("rc7_used", []).append(rec["mid"])
         CHECKPOINT()
     todo = [(p, n) for p, n in P if p in cur.get("plats", [p for p, _ in P]) and p not in cur["done"]]
@@ -1743,8 +1761,8 @@ def _video_to_approval(rs, m, base, notify):
 
 def _simple_caption(title):
     """Caption ringkas untuk video lama (tiada caption) berdasarkan tajuk thumbnail: mula 'Amboi...', perenggan pendek, akhir 'shukriee.com'."""
-    t = (title or "").strip()
-    fallback = (f"Amboi... {t.capitalize()}\n\n" if t else "Amboi... ada satu perkara ramai terlepas pandang.\n\n") + "Tengok video ini sampai habis, mungkin ada yang kena dengan kau.\n\nshukriee.com"
+    t = _clean_title(title)
+    fallback = _caption_fallback(t)
     key = os.getenv("ANTHROPIC_API_KEY")
     if not key or not t:
         return fallback
@@ -1761,7 +1779,7 @@ def _simple_caption(title):
         aiwatch.check(r, "caption ulangan")
         r.raise_for_status()
         c = "".join(b.get("text", "") for b in r.json().get("content", []) if b.get("type") == "text").strip()
-        if not c.startswith("Amboi"):
+        if not c.startswith("Amboi") or _leaky(c):
             return fallback
         if not c.rstrip().endswith("shukriee.com"):
             c = c.rstrip() + "\n\nshukriee.com"
@@ -2965,9 +2983,28 @@ def _fix_sched_labels(rs, base):
         rec["lblfix"] = True
 
 
+_LEAK = re.compile(r"(?i)\b(?:wait|let me|let's|restate|carefully|hmm|actually|the title|title lines?|i think|i'll|i will|okay|looking at|note:|sure,|here is|here's|as an ai)\b")
+
+
+def _leaky(t):
+    """True jika teks mengandungi monolog / ayat Inggeris model yang tersasul (bukan caption atau tajuk sebenar)."""
+    return bool(_LEAK.search(t or ""))
+
+
 def _clean_title(t):
     """Buang ayat tambahan model yang tersasul (cth 'SIMPAN ANDA BERKABUS? Wait, let me ...')."""
-    return re.split(r"\s*(?:Wait\b|Let me\b|Hmm\b|Note\b)", t or "")[0].strip(" ,.-")
+    return re.split(r"(?i)\s*(?:\bwait\b|\blet me\b|\blet's\b|\bhmm\b|\bnote\b|\bactually\b|\bthe title\b|\bi think\b|\brestate\b)", t or "")[0].strip(" ,.-\"'")
+
+
+def _caption_fallback(title):
+    """Caption selamat tanpa AI: 'Amboi...' + tajuk bersih, perenggan pendek, akhir 'shukriee.com'."""
+    t = _clean_title(title).strip()
+    return (f"Amboi... {t.capitalize()}\n\n" if t else "Amboi... ada satu perkara ramai terlepas pandang.\n\n") + "Tengok video ini sampai habis, mungkin ada yang kena dengan kau.\n\nshukriee.com"
+
+
+def _safe_caption(text, title=""):
+    """Caption yang akan disiar: jika ada monolog AI tersasul, ganti dengan caption selamat daripada tajuk bersih."""
+    return _caption_fallback(title) if (_leaky(text) or not (text or "").strip()) else text
 
 
 def _read_title(path):
@@ -2992,7 +3029,7 @@ def _read_title(path):
     t = "".join(b.get("text", "") for b in r.json().get("content", []) if b.get("type") == "text").strip().splitlines()
     t = (t[0] if t else "").strip().strip('"')
     t = _clean_title(t)
-    return "" if not t or t.upper().startswith("TIADA") else t[:80]
+    return "" if not t or _leaky(t) or t.upper().startswith("TIADA") else t[:80]
 
 
 def _title_from_caption(cap):
@@ -3545,6 +3582,10 @@ def run(st, notify=print, poll=0):
         _process_zn(rs, base, token, notify)
     except Exception as e:
         notify(f"⚠️ Zernio: ralat tidak dijangka: {str(e)[:200]}")
+    try:
+        _sanitize_vids(rs, notify)
+    except Exception as e:
+        print("Bersih caption gagal:", e)
     try:
         _process_rc7(st, rs, base, token, owner, notify)
     except Exception as e:

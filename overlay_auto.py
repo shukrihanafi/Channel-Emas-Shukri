@@ -262,6 +262,7 @@ def pool_raw(famidx, shuidx=(0, 3, 4, 5, 10, 13, 14, 15)):
             k, rec_ = _work(it)
             if rec_: raw[k] = rec_
     else:
+        _winit(famidx, shuidx)  # muat turun/semak model SEKALI dahulu (elak pekerja berebut menulis fail model)
         ctx = mp.get_context("fork")
         with ctx.Pool(nw, initializer=_winit, initargs=(famidx, shuidx)) as pool:
             for k, rec_ in pool.imap_unordered(_work, todo, chunksize=1):

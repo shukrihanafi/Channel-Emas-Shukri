@@ -11,6 +11,9 @@ FAM = os.path.join("data", "family_faces.npy")
 MODELS = "w"
 
 
+MIN_TS = int(os.environ.get("MIN_YEAR", "2025")) and (__import__("datetime").datetime(int(os.environ.get("MIN_YEAR", "2025")), 1, 1, tzinfo=__import__("datetime").timezone.utc).timestamp() * 1000)
+
+
 def album_items():
     """Semua item album (halaman pertama + halaman seterusnya, 300 setiap halaman)."""
     r = requests.get(ALBUM, headers=H, timeout=60); t = r.text; items = []
@@ -42,7 +45,7 @@ def album_items():
     except Exception as e: print("halaman seterusnya gagal:", str(e)[:100], flush=True)
     seen = set(); out = []
     for i in items:
-        if i["id"] not in seen: seen.add(i["id"]); out.append(i)
+        if i["id"] not in seen and i["ts"] >= MIN_TS: seen.add(i["id"]); out.append(i)  # hanya 2025 dan ke atas
     return out
 
 
@@ -234,6 +237,15 @@ def pool_raw(famidx, shuidx=(0, 3, 4, 5, 10, 13, 14, 15)):
     _save_raw(raw); build_pool(raw)
 
 
+def prep_pool():
+    """Untuk larian harian: muat poolraw (tanpa pautan), sambung pautan daripada album semasa, bina out/pool.json."""
+    raw = json.load(open("out/poolraw.json")); u = {i["id"]: i["url"] for i in album_items()}
+    for k in list(raw):
+        if k in u: raw[k]["url"] = u[k]
+        else: del raw[k]
+    build_pool(raw); return len(raw)
+
+
 def build_pool(raw=None):
     raw = raw or json.load(open("out/poolraw.json")); out = []; vi = pk = 0
     for iid, r in raw.items():
@@ -314,10 +326,10 @@ def _norm_clip(src, a, dur, out, cx=0.5, photo=False):
     R.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.2f}", "-i", src, "-t", f"{dur:.2f}", "-an", "-vf", "fps=30," + vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", out])
 
 
-def compose(date_seed, theme_i, style, excl=(), outdir="out/c2"):
+def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=()):
     """Satu mata teks = satu visual (klip video atau gambar). Bila mata berubah, visual pun berubah. Visual pertama mesti ada muka Shukri."""
     import time; T0 = time.time()
-    exa = set(json.load(open("data/exclude.json"))) if os.path.exists("data/exclude.json") else set(); P = [x for x in json.load(open("out/pool.json")) if x["id"] not in excl and x["aid"] not in exa]
+    exa = set(json.load(open("data/exclude.json"))) if os.path.exists("data/exclude.json") else set(); P = [x for x in json.load(open("out/pool.json")) if x["id"] not in excl and x["aid"] not in exa and x["aid"] not in excl_aid]
     rnd = random.Random(date_seed); lines = json.load(open("overlay_lines.json")); th = lines[theme_i]; texts = [th["hook"]] + th["pts"]; os.makedirs("w", exist_ok=True)
     segs = [(x, s) for x in P if x["kind"] == "v" for s in x["segs"] if s["b"] - s["a"] >= 3.5]
     apr = set(json.load(open("data/approved.json"))) if os.path.exists("data/approved.json") else set()
@@ -354,6 +366,7 @@ def compose(date_seed, theme_i, style, excl=(), outdir="out/c2"):
     mids = [(a + b) / 2 for a, b in bounds] + [meta2["T"] - 1.0]
     for n, m in enumerate(mids): R.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{m + 0.1:.2f}", "-i", out, "-frames:v", "1", "-vf", "scale=270:-1", f"{outdir}/f{n}.jpg"])
     print("siap", out, meta2, os.path.getsize(out) / 1e6, "MB")
+    return [x["aid"] for k, x, s in plan]
 
 
 def combo(famidx, ids, theme_i, style):

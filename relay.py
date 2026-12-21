@@ -471,7 +471,10 @@ def _flush_albums(st, rs, notify, base, token, tg_channel, wait=4):
             continue
         try:
             dest = _deliver_album(st, rs, f"g{gid}", a["text"], a["photos"], a["from_channel"], notify, base, token, tg_channel)
-            notify(f"✅ Posting manual ({len(a['photos'])} gambar, satu caption) disalin ke {dest}.")
+            try:
+                _tg_html(base, os.getenv("TELEGRAM_CHAT_ID", ""), _tpl_post(rs, "POSTING MANUAL SUDAH DISIAR", (dest + ", Telegram Channel (kau post sendiri)") if a["from_channel"] else dest, tg_channel, f"g{gid}"))
+            except Exception:
+                notify(f"✅ Posting manual ({len(a['photos'])} gambar, satu caption) disalin ke {dest}.")
             n += 1
         except Exception as e:
             notify(f"⚠️ Album gagal disalin: {str(e)[:200]}")
@@ -3472,7 +3475,7 @@ def run(st, notify=print, poll=0):
             dest = _deliver(st, rs, uid, text, vid, m.get("photo"), from_channel, notify, base, token, tg_channel)
             rs["offset"], rs["tries"] = uid + 1, 0
             try:
-                _tg_html(base, os.getenv("TELEGRAM_CHAT_ID", ""), _tpl_post(rs, "POSTING MANUAL SUDAH DISIAR", dest, tg_channel, uid))
+                _tg_html(base, os.getenv("TELEGRAM_CHAT_ID", ""), _tpl_post(rs, "POSTING MANUAL SUDAH DISIAR", (dest + ", Telegram Channel (kau post sendiri)") if from_channel else dest, tg_channel, uid))
             except Exception:
                 notify(f"✅ Posting manual disalin ke {dest}.")
             done += 1

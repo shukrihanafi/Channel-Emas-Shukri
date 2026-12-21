@@ -851,8 +851,8 @@ def _auto_schedule(rs, base, owner, notify):
 _RC_STALE = re.compile(
     r"(?i)\bharga[^.\n]{0,40}\brm\s?\d|\brm\s?\d[\d,.]*\s*(?:/|per|setiap|se)?\s*g(?:ram)?\b|\b\d{1,2}\s*[/-]\s*\d{1,2}(?:\s*[/-]\s*\d{2,4})?\b"
     r"|\b(?:jan|feb|mac|mar|apr|mei|jun|jul|ogos|sep|okt|nov|dis|januari|februari|april|julai|september|oktober|november|disember)\b\s*\d{0,4}"
-    r"|\b20[2-3]\d\b|\bhari ini\b|\besok\b|\bsemalam\b|\bminggu ini\b|\bbulan ini\b|\bmalam ini\b|\btahun ini\b|\bpagi ini\b"
-    r"|\bpromo(?:si)?\b|\bdiskaun\b|\bkempen\b|\bflash\s*sale\b|\braya\b|\bramadan\b|\btahun baru\b|\bcny\b|\bberita\b|\bterkini\b|\bbreaking\b|\bbaru sahaja\b|\bbaru[- ]baru ini\b")
+    r"|\b20[2-3]\d\b|\bminggu ini\b|\bbulan ini\b|\btahun ini\b"
+    r"|\bpromo(?:si)?\b|\bdiskaun\b|\bkempen\b|\bflash\s*sale\b|\braya\b|\bramadan\b|\btahun baru\b|\bcny\b|\bberita (?:terkini|hari ini)\b|\bterkini\b|\bbreaking\b|\bbaru sahaja\b|\bbaru[- ]baru ini\b")
 
 
 def _rc_evergreen(v):

@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 # Kumpulan sendiri: tidak menyekat atau dibatalkan oleh slot auto push dalam channel.yml
 concurrency:
@@ -25,6 +26,12 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: cp data/state.json "$RUNNER_TEMP/base.json"
+      - name: Sandaran video overlay harian (selamat, tidak menjejaskan relay)
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python overlay_backup.py || true
       - name: Jalankan relay
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

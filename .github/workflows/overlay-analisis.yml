@@ -26,6 +26,11 @@ jobs:
         run: pip install requests numpy opencv-python-headless pillow scipy imageio-ffmpeg -q
       - if: steps.g.outputs.skip != '1'
         run: sudo apt-get install -y ffmpeg -qq >/dev/null
+      - uses: actions/cache/restore@v4
+        with:
+          path: out/poolraw.json
+          key: poolraw-none
+          restore-keys: poolraw-
       - if: steps.g.outputs.skip != '1'
         name: buka data
         env:
@@ -55,3 +60,8 @@ jobs:
           git config user.name channel-bot && git config user.email bot@users.noreply.github.com
           git add poolraw.enc && git commit -qm "data analisis (disulitkan)"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" overlay-data
+      - if: always() && steps.g.outputs.skip != '1'
+        uses: actions/cache/save@v4
+        with:
+          path: out/poolraw.json
+          key: poolraw-${{ github.run_id }}

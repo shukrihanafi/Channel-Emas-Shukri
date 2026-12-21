@@ -11,6 +11,9 @@ FAM = os.path.join("data", "family_faces.npy")
 MODELS = "w"
 
 
+MIN_TS = int(os.environ.get("MIN_YEAR", "2025")) and (__import__("datetime").datetime(int(os.environ.get("MIN_YEAR", "2025")), 1, 1, tzinfo=__import__("datetime").timezone.utc).timestamp() * 1000)
+
+
 def album_items():
     """Semua item album (halaman pertama + halaman seterusnya, 300 setiap halaman)."""
     r = requests.get(ALBUM, headers=H, timeout=60); t = r.text; items = []
@@ -42,7 +45,7 @@ def album_items():
     except Exception as e: print("halaman seterusnya gagal:", str(e)[:100], flush=True)
     seen = set(); out = []
     for i in items:
-        if i["id"] not in seen: seen.add(i["id"]); out.append(i)
+        if i["id"] not in seen and i["ts"] >= MIN_TS: seen.add(i["id"]); out.append(i)  # hanya 2025 dan ke atas
     return out
 
 

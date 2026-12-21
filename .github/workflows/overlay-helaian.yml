@@ -1,0 +1,67 @@
+name: Overlay helaian semakan
+
+# Dicetus bila cabang helaian/* ditolak. data/helaian_job.json: {"aksi":"hantar"} atau {"aksi":"guna","buang":"3,7,12-15"}
+on:
+  push:
+    branches: ["helaian/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: overlay-helaian
+  cancel-in-progress: false
+
+jobs:
+  helaian:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy opencv-python-headless pillow scipy imageio-ffmpeg -q
+      - run: sudo apt-get install -y ffmpeg -qq >/dev/null
+      - name: baca arahan
+        id: j
+        run: echo "aksi=$(python -c "import json;print(json.load(open('data/helaian_job.json'))['aksi'])")" >> "$GITHUB_OUTPUT"
+      - name: hantar helaian
+        if: steps.j.outputs.aksi == 'hantar'
+        env:
+          EMB_KEY: ${{ secrets.EMB_KEY }}
+          ALBUM_URL: ${{ secrets.ALBUM_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          EVENT_MIN: "10"
+        run: |
+          mkdir -p out w
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in data/emb.enc -out data/cache_clusters.npz -pass env:EMB_KEY
+          git fetch -q origin overlay-data
+          git show origin/overlay-data:poolraw.enc > /tmp/p.enc
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in /tmp/p.enc -pass env:EMB_KEY | gunzip > out/poolraw.json
+          python overlay_helaian.py hantar
+          # simpan pemetaan nombor -> id album, disulitkan, pada cabang overlay-cand
+          gzip -c out/cand.json | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:EMB_KEY -out /tmp/cand.enc
+          rm -rf /tmp/cd && mkdir /tmp/cd && cp /tmp/cand.enc /tmp/cd/cand.enc && cd /tmp/cd
+          git init -q && git checkout -q -b overlay-cand && git add cand.enc
+          git -c user.name=channel-bot -c user.email=bot@users.noreply.github.com commit -qm "pemetaan helaian (disulitkan)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" overlay-cand
+      - name: guna hasil semakan
+        if: steps.j.outputs.aksi == 'guna'
+        env:
+          EMB_KEY: ${{ secrets.EMB_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          mkdir -p out
+          git fetch -q origin overlay-cand
+          git show origin/overlay-cand:cand.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:EMB_KEY | gunzip > out/cand.json
+          git checkout -q -B work origin/main
+          git checkout -q ${{ github.sha }} -- data/helaian_job.json
+          python overlay_helaian.py guna
+      - name: padam cabang kerja
+        if: always()
+        run: git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" --delete "${GITHUB_REF_NAME}" || true

@@ -341,6 +341,44 @@ def sheet():
     cv2.imwrite("out/cand.jpg", np.vstack([np.hstack(tiles[r * cols:(r + 1) * cols]) for r in range(len(tiles) // cols)]), [cv2.IMWRITE_JPEG_QUALITY, 80]); json.dump(meta, open("out/cand.json", "w")); print("calon:", len(meta))
 
 
+def sheet2(N=160, cols=4, rows=5):
+    """Helaian semakan pakaian: calon muka Shukri jelas (belum diluluskan), dipilih sekata merentas masa. Keluar halaman out/cand_N.jpg dan out/cand.json (nombor -> id album)."""
+    P = json.load(open("out/pool.json")); exa = set(json.load(open("data/exclude.json"))) if os.path.exists("data/exclude.json") else set(); apr = set(json.load(open("data/approved.json"))) if os.path.exists("data/approved.json") else set(); c = []
+    for x in P:
+        if x["aid"] in exa or x["aid"] in apr: continue
+        if x["kind"] == "p" and x["ok"] and x["shu"]: c.append((x["ts"], x, None))
+        elif x["kind"] == "v":
+            ss = [s for s in x["segs"] if s["b"] - s["a"] >= 3.5 and s["shu"] >= 0.6]
+            if ss: c.append((x["ts"], x, max(ss, key=lambda s: s["b"] - s["a"])))
+    c.sort(key=lambda t: t[0]); d = []
+    for t in c:
+        if d and t[0] - d[-1][0] < 90000: continue
+        d.append(t)
+    def ev(L, k): return L if len(L) <= k else [L[int(i * len(L) / k)] for i in range(k)]
+    vids = [t for t in d if t[1]["kind"] == "v"]; phs = [t for t in d if t[1]["kind"] == "p"]; nv = min(len(vids), N * 3 // 10)
+    sel = ev(vids, nv) + ev(phs, N - nv); sel.sort(key=lambda t: t[0]); print("calon layak (selepas buang yang berdekatan):", len(d), "gambar", len(phs), "klip", len(vids), "| dipilih:", len(sel), flush=True)
+    W, Hh = 240, 427; tiles = []; meta = {}
+    def tile(img, label):
+        s = min(W / img.shape[1], Hh / img.shape[0]); t = cv2.resize(img, None, fx=s, fy=s); can = np.zeros((Hh, W, 3), np.uint8); can[:t.shape[0], :t.shape[1]] = t
+        cv2.rectangle(can, (0, 0), (62, 26), (0, 0, 0), -1); cv2.putText(can, label, (4, 20), 0, 0.7, (0, 255, 255), 2); return can
+    for ts, x, s in sel:
+        try:
+            if x["kind"] == "p":
+                r = requests.get(x["url"] + "=w500", headers=H, timeout=60); im = cv2.imdecode(np.frombuffer(r.content, np.uint8), cv2.IMREAD_COLOR)
+            else:
+                p = "w/s.mp4"; download(x, p); cap = cv2.VideoCapture(p); fps = cap.get(5) or 30; cap.set(1, int((s["a"] + s["b"]) / 2 * fps)); okf, im = cap.read(); cap.release(); os.remove(p)
+                if not okf: continue
+            if im is None: continue
+            n = len(tiles) + 1; tiles.append(tile(im, str(n))); meta[str(n)] = x["aid"]
+        except Exception as e: print("sheet2 gagal", x["id"], str(e)[:60], flush=True)
+    per = cols * rows; pages = []
+    for pg in range(0, len(tiles), per):
+        part = tiles[pg:pg + per]
+        while len(part) < per: part.append(np.zeros((Hh, W, 3), np.uint8))
+        im = np.vstack([np.hstack(part[r * cols:(r + 1) * cols]) for r in range(rows)]); f = f"out/cand_{pg // per + 1}.jpg"; cv2.imwrite(f, im, [cv2.IMWRITE_JPEG_QUALITY, 85]); pages.append(f)
+    json.dump(meta, open("out/cand.json", "w")); json.dump(dict(pages=pages, total=len(d), photos=len(phs), clips=len(vids), shown=len(tiles)), open("out/cand_info.json", "w")); print("halaman:", len(pages), "tile:", len(tiles), flush=True)
+
+
 def _norm_clip(src, a, dur, out, cx=0.5, photo=False):
     vf = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,format=yuv420p"
     if photo:
@@ -369,7 +407,8 @@ def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=()):
     rnd = random.Random(date_seed); lines = json.load(open("overlay_lines.json")); th = lines[theme_i]; texts = [th["hook"]] + th["pts"]; os.makedirs("w", exist_ok=True)
     segs = [(x, s) for x in P if x["kind"] == "v" for s in x["segs"] if s["b"] - s["a"] >= 3.5]
     apr = set(json.load(open("data/approved.json"))) if os.path.exists("data/approved.json") else set()
-    V1 = [(x, s) for x, s in segs if s["shu"] >= 0.6]; V2 = [(x, s) for x, s in segs if x["aid"] in apr or x["nfaces"] == 0 or s["shu"] >= 0.6]; P1 = [x for x in P if x["kind"] == "p" and x["ok"] and x["shu"]]; P2 = [x for x in P if x["kind"] == "p" and x["ok"] and x["nf"] == 0]
+    STRICT = len(apr) >= 40  # bila cukup visual yang Shukri dah lulus, visual ada muka dia HANYA daripada senarai lulus (pakaian dijamin); pemandangan tanpa orang bebas
+    V1 = [(x, s) for x, s in segs if s["shu"] >= 0.6 and (x["aid"] in apr or not STRICT)]; V2 = [(x, s) for x, s in segs if x["aid"] in apr or x["nfaces"] == 0 or (s["shu"] >= 0.6 and not STRICT)]; P1 = [x for x in P if x["kind"] == "p" and x["ok"] and x["shu"] and (x["aid"] in apr or not STRICT)]; P2 = [x for x in P if x["kind"] == "p" and x["ok"] and x["nf"] == 0]
     F1 = [(x, s) for x, s in V1 if s["first"]]
     for L in (V1, V2, P1, P2, F1): rnd.shuffle(L)
     V1.sort(key=lambda t: t[0]["aid"] not in apr); V2.sort(key=lambda t: t[0]["aid"] not in apr); F1.sort(key=lambda t: t[0]["aid"] not in apr); P1.sort(key=lambda t: t["aid"] not in apr)
@@ -447,6 +486,7 @@ if __name__ == "__main__":
     elif mode == "poolraw": pool_raw([int(x) for x in sys.argv[2].split(",")])
     elif mode == "build": build_pool()
     elif mode == "sheet": sheet()
+    elif mode == "sheet2": sheet2()
     elif mode == "pool": pool([int(x) for x in sys.argv[2].split(",")])
     elif mode == "compose": compose(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), set(), sys.argv[5] if len(sys.argv) > 5 else "out/c2")
     elif mode == "combo": combo([int(x) for x in sys.argv[2].split(",")], [int(x) for x in sys.argv[3].split(",")], int(sys.argv[4]), int(sys.argv[5]))

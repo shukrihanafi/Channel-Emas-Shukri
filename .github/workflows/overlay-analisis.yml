@@ -1,0 +1,33 @@
+name: overlay analisis album
+on:
+  push:
+    branches: [overlay-auto]
+permissions:
+  contents: read
+jobs:
+  analisis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: out/poolraw.json
+          key: poolraw-none
+          restore-keys: poolraw-
+      - name: buka fail pengecam muka (disulitkan, kunci dalam rahsia)
+        env:
+          EMB_KEY: ${{ secrets.EMB_KEY }}
+        run: printf '%s' "$EMB_KEY" > /tmp/k && openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in data/emb.enc -out data/cache_clusters.npz -pass file:/tmp/k && rm /tmp/k
+      - run: pip install requests numpy opencv-python-headless pillow scipy imageio-ffmpeg -q
+      - run: sudo apt-get install -y ffmpeg -qq >/dev/null
+      - run: mkdir -p out w && python overlay_auto.py poolraw 1,2,6,7,8,12
+        env:
+          ALBUM_URL: ${{ secrets.ALBUM_URL }}
+          EVENT_MIN: "10"
+          BUDGET_MIN: "315"
+      - if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: out/poolraw.json
+          key: poolraw-${{ github.run_id }}

@@ -1007,7 +1007,7 @@ def _rc7_pick(rs):
     return random.choice(fresh) if fresh else None
 
 
-def _process_rc7(st, rs, base, token, owner, notify, tag="rc7", hour=ZN_HOUR, gate=True, plats_all=None, start_default="2026-12-09", start_fixed=None):
+def _process_rc7(st, rs, base, token, owner, notify, tag="rc7", hour=ZN_HOUR, gate=True, plats_all=None, start_default="2026-12-09", start_fixed=None, minute=0):
     """(tag rc8: ulangan pagi jam 08:00 setiap hari, 5 platform termasuk TikTok, tanpa syarat hari tiada video baru.)
     Ulangan harian jam 13:00 ke Facebook Page, Threads, Instagram dan YouTube (Telegram / WhatsApp / TikTok tidak termasuk).
     Satu video sehari; setiap platform ditanda siap sendiri supaya tidak disiar dua kali jika ada yang gagal dan dicuba semula."""
@@ -1016,7 +1016,7 @@ def _process_rc7(st, rs, base, token, owner, notify, tag="rc7", hour=ZN_HOUR, ga
         return
     now = _now().astimezone(MYT)
     start = datetime.fromisoformat(start_fixed or rs.setdefault(tag + "_start", start_default)).date()
-    slot = datetime(now.year, now.month, now.day, hour, 0, tzinfo=MYT)
+    slot = datetime(now.year, now.month, now.day, hour, minute, tzinfo=MYT)
     if now.date() < start or now < slot:
         return
     cur = rs.get(tag)
@@ -1099,13 +1099,13 @@ def _process_rc7(st, rs, base, token, owner, notify, tag="rc7", hour=ZN_HOUR, ga
             notify(f"⚠️ Ulangan harian video {cur['mid']}: ada yang gagal, bot cuba lagi dalam 10 minit. " + " | ".join(errs))
     else:
         _pl = [(p, n) for p, n in P if p in cur.get("plats", [])]
-        _L = [f"♻️ <b>ULANGAN {hour:02d}:00 · VIDEO {cur['mid']} SUDAH DISIAR</b>"] + ([html.escape(str(rec['title']).upper())] if rec.get("title") else []) + ["━━━━━━━━━━━━━━"]
+        _L = [f"♻️ <b>ULANGAN {hour:02d}:{minute:02d} · VIDEO {cur['mid']} SUDAH DISIAR</b>"] + ([html.escape(str(rec['title']).upper())] if rec.get("title") else []) + ["━━━━━━━━━━━━━━"]
         _L += [f"{i}. ✅ {n}" for i, (p, n) in enumerate(_pl, 1)]
         _L += ["━━━━━━━━━━━━━━", f"📊 {len(_pl)} / {len(_pl)} siap"]
         try:
             _tg_html(base, os.getenv("TELEGRAM_CHAT_ID", ""), "\n".join(_L))
         except Exception:
-            notify(f"♻️ Ulangan {hour:02d}:00: video {cur['mid']} sudah disiar ke {', '.join(n for p, n in _pl)}.")
+            notify(f"♻️ Ulangan {hour:02d}:{minute:02d}: video {cur['mid']} sudah disiar ke {', '.join(n for p, n in _pl)}.")
 
 
 _REP_PL = [("tg", "Telegram Channel"), ("wa", "WhatsApp Channel"), ("fb", "Facebook Page"), ("th", "Threads"), ("ig", "Instagram")]
@@ -2557,7 +2557,7 @@ def _ringkas_text(rs):
             add(t, x.get("mid"), "TikTok", _ttl(rs, x.get("mid")))
     c8 = rs.get("rc8") or {}
     if c8.get("mid") and c8.get("date") == today.isoformat():
-        add(datetime(today.year, today.month, today.day, 8, 0, tzinfo=MYT), c8["mid"], "Ulangan pagi: FB · Threads · IG · YouTube · TikTok", _ttl(rs, c8["mid"]))
+        add(datetime(today.year, today.month, today.day, 7, 9, tzinfo=MYT), c8["mid"], "Ulangan pagi: FB · Threads · IG · YouTube · TikTok", _ttl(rs, c8["mid"]))
     c7 = rs.get("rc7") or {}
     if c7.get("mid") and c7.get("date") == today.isoformat():
         add(datetime(today.year, today.month, today.day, ZN_HOUR, 0, tzinfo=MYT), c7["mid"], "Ulangan: FB · Threads · IG · YouTube", _ttl(rs, c7["mid"]))
@@ -3550,7 +3550,7 @@ def run(st, notify=print, poll=0):
     except Exception as e:
         notify(f"⚠️ Ulangan harian gagal: {str(e)[:200]}")
     try:
-        _process_rc7(st, rs, base, token, owner, notify, tag="rc8", hour=8, gate=False, plats_all=RC8_PLATS, start_default="2026-12-22", start_fixed="2026-12-22")
+        _process_rc7(st, rs, base, token, owner, notify, tag="rc8", hour=7, minute=9, gate=False, plats_all=RC8_PLATS, start_default="2026-12-22", start_fixed="2026-12-22")
     except Exception as e:
         notify(f"⚠️ Ulangan pagi gagal: {str(e)[:200]}")
     try:

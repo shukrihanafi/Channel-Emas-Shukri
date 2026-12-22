@@ -33,7 +33,7 @@ def pdt(s):
 
 def title_of(t):
     t = re.sub(r"(?i)^\s*(amboi\.*\s*|ramai terlepas video ni\.*\s*)", "", (t or "").strip().split("\n")[0])
-    return t.strip() or "(tanpa tajuk)"
+    return t.strip(" ,.-:;") or "(tanpa tajuk)"
 
 
 def find_num(o, keys):
@@ -81,7 +81,7 @@ def facebook():
     tok = fb.page_token(pid, os.environ["FB_PAGE_TOKEN"])
     s, j = get(f"{FB}/{pid}", params={"fields": "followers_count,fan_count", "access_token": tok})
     fol = j.get("followers_count") or j.get("fan_count")
-    s, j = get(f"{FB}/{pid}/posts", params={"fields": "id,message,created_time,permalink_url,reactions.summary(true).limit(0),comments.summary(true).limit(0)",
+    s, j = get(f"{FB}/{pid}/posts", params={"fields": "id,message,created_time,permalink_url,attachments{media_type},reactions.summary(true).limit(0),comments.summary(true).limit(0)",
                                             "since": int(SINCE.timestamp()), "limit": 50, "access_token": tok})
     posts, miss = [], 0
     for p in j.get("data", []):
@@ -93,7 +93,8 @@ def facebook():
                 break
         if v is None:
             miss += 1
-        posts.append(dict(plat="Facebook", title=title_of(p.get("message")), url=p.get("permalink_url"), views=v,
+        vid = any("video" in str(a.get("media_type", "")).lower() for a in (p.get("attachments") or {}).get("data", []))
+        posts.append(dict(plat="Facebook", vid=vid, title=title_of(p.get("message")), url=p.get("permalink_url"), views=v,
                           likes=(p.get("reactions") or {}).get("summary", {}).get("total_count"), when=pdt(p.get("created_time"))))
     if miss:
         NOTES.append(f"Facebook: views {miss} siaran tak tersedia")
@@ -109,7 +110,7 @@ def instagram():
     uid = os.getenv("IG_USER_ID", "").strip() or "17841404089345637"
     s, j = get(f"{FB}/{uid}", params={"fields": "followers_count", "access_token": tok})
     fol = j.get("followers_count")
-    s, j = get(f"{FB}/{uid}/media", params={"fields": "id,caption,permalink,timestamp,like_count,comments_count", "limit": 50, "access_token": tok})
+    s, j = get(f"{FB}/{uid}/media", params={"fields": "id,caption,permalink,timestamp,media_type,like_count,comments_count", "limit": 50, "access_token": tok})
     posts, miss = [], 0
     for p in j.get("data", []):
         w = pdt(p.get("timestamp"))
@@ -123,7 +124,7 @@ def instagram():
                 break
         if v is None:
             miss += 1
-        posts.append(dict(plat="Instagram", title=title_of(p.get("caption")), url=p.get("permalink"), views=v, likes=p.get("like_count"), when=w))
+        posts.append(dict(plat="Instagram", vid=(p.get("media_type") == "VIDEO"), title=title_of(p.get("caption")), url=p.get("permalink"), views=v, likes=p.get("like_count"), when=w))
     if miss:
         NOTES.append(f"Instagram: views {miss} siaran tak tersedia")
     return fol, posts
@@ -138,14 +139,14 @@ def threads():
     fol = metric(j, ("followers_count",))
     if fol is None:
         fol = find_num(j, ("total_value", "value", "followers_count"))
-    s, j = get(f"{TH}/me/threads", params={"fields": "id,text,permalink,timestamp", "limit": 50, "since": int(SINCE.timestamp())}, headers=h)
+    s, j = get(f"{TH}/me/threads", params={"fields": "id,text,permalink,timestamp,media_type", "limit": 50, "since": int(SINCE.timestamp())}, headers=h)
     posts = []
     for p in j.get("data", []):
         w = pdt(p.get("timestamp"))
         if not w or w < SINCE:
             continue
         s2, j2 = get(f"{TH}/{p['id']}/insights", params={"metric": "views,likes"}, headers=h)
-        posts.append(dict(plat="Threads", title=title_of(p.get("text")), url=p.get("permalink"), views=metric(j2, ("views",)), likes=metric(j2, ("likes",)), when=w))
+        posts.append(dict(plat="Threads", vid=(p.get("media_type") == "VIDEO"), title=title_of(p.get("text")), url=p.get("permalink"), views=metric(j2, ("views",)), likes=metric(j2, ("likes",)), when=w))
     return fol, posts
 
 
@@ -166,7 +167,7 @@ def zernio_all():
         if not w or w < SINCE:
             continue
         a = p.get("analytics") or {}
-        posts[name].append(dict(plat=name, title=title_of(p.get("content") or p.get("title")),
+        posts[name].append(dict(plat=name, vid=True, title=title_of(p.get("content") or p.get("title")),
                                 url=p.get("platformPostUrl") or p.get("postUrl") or p.get("url") or p.get("permalink"),
                                 views=a.get("views", a.get("impressions")), likes=a.get("likes"), when=w))
     fol = {}
@@ -335,9 +336,9 @@ def analyse(posts):
     for p in PLAT[:5]:
         vs = [x["views"] for x in posts if x["plat"] == p and x["views"] is not None]
         totals[p] = sum(vs) if vs else None
-    ranked = sorted([p for p in posts if p["views"] is not None], key=lambda p: -p["views"])
+    ranked = sorted([p for p in posts if p["views"] is not None and p.get("vid")], key=lambda p: -p["views"])
     hrs = {}
-    for p in ranked:
+    for p in [x for x in posts if x["views"] is not None and x.get("vid")]:
         hrs.setdefault(p["when"].astimezone(MYT).hour, []).append(p["views"])
     hours = {h: sum(v) / len(v) for h, v in hrs.items()}
     if hours:

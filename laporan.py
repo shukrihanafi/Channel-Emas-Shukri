@@ -223,6 +223,47 @@ def font(sz, bold=True):
     return ImageFont.load_default()
 
 
+def logo(im, d, name, x, y, sz=44):
+    """Logo ringkas (dilukis dengan kod) setiap platform dalam warna jenamanya."""
+    from PIL import Image, ImageDraw
+    r = sz // 5
+    if name == "Facebook":
+        d.ellipse([x, y, x + sz, y + sz], fill=(24, 119, 242))
+        f = font(int(sz * 0.95))
+        d.text((x + sz * 0.56 - d.textlength("f", font=f) / 2, y - sz * 0.02), "f", font=f, fill=WHITE)
+    elif name == "Instagram":
+        g = Image.new("RGB", (sz, sz))
+        gd = ImageDraw.Draw(g)
+        for i in range(sz):
+            t = i / sz
+            gd.line([(0, i), (sz, i)], fill=(int(131 + 120 * t), int(58 + 60 * t), int(180 - 140 * t)))
+        m = Image.new("L", (sz, sz), 0)
+        ImageDraw.Draw(m).rounded_rectangle([0, 0, sz - 1, sz - 1], r * 2, fill=255)
+        im.paste(g, (x, y), m)
+        c, w = sz / 2, max(3, sz // 14)
+        d.rounded_rectangle([x + sz * .2, y + sz * .2, x + sz * .8, y + sz * .8], sz * .2, outline=WHITE, width=w)
+        d.ellipse([x + c - sz * .13, y + c - sz * .13, x + c + sz * .13, y + c + sz * .13], outline=WHITE, width=w)
+        d.ellipse([x + sz * .64, y + sz * .24, x + sz * .72, y + sz * .32], fill=WHITE)
+    elif name == "Threads":
+        d.ellipse([x, y, x + sz, y + sz], fill=(0, 0, 0), outline=(200, 200, 200), width=2)
+        f = font(int(sz * 0.7))
+        d.text((x + sz / 2 - d.textlength("@", font=f) / 2, y + sz * 0.1), "@", font=f, fill=WHITE)
+    elif name == "TikTok":
+        d.rounded_rectangle([x, y, x + sz, y + sz], r * 2, fill=(0, 0, 0), outline=(90, 90, 90), width=1)
+        f = font(int(sz * 0.8))
+        tx = x + sz / 2 - d.textlength("♪", font=f) / 2
+        d.text((tx - 2, y + sz * .06 - 2), "♪", font=f, fill=(37, 244, 238))
+        d.text((tx + 2, y + sz * .06 + 2), "♪", font=f, fill=(254, 44, 85))
+        d.text((tx, y + sz * .06), "♪", font=f, fill=WHITE)
+    elif name == "YouTube":
+        d.rounded_rectangle([x, y + sz * .14, x + sz, y + sz * .86], sz * .22, fill=(255, 0, 0))
+        d.polygon([(x + sz * .4, y + sz * .32), (x + sz * .4, y + sz * .68), (x + sz * .7, y + sz * .5)], fill=WHITE)
+    elif name == "Telegram":
+        d.ellipse([x, y, x + sz, y + sz], fill=(39, 167, 231))
+        d.polygon([(x + sz * .2, y + sz * .49), (x + sz * .8, y + sz * .24), (x + sz * .68, y + sz * .78), (x + sz * .48, y + sz * .6), (x + sz * .38, y + sz * .72), (x + sz * .38, y + sz * .56)], fill=WHITE)
+        d.line([(x + sz * .38, y + sz * .56), (x + sz * .8, y + sz * .24)], fill=(39, 167, 231), width=1)
+
+
 def fit(d, text, f, w):
     if d.textlength(text, font=f) <= w:
         return text
@@ -263,6 +304,7 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt):
         x, y = 54 + (i % 3) * (cw + gx), y0 + (i // 3) * (ch + 22)
         d.rounded_rectangle([x, y, x + cw, y + ch], 22, fill=(70, 16, 18), outline=(120, 40, 40), width=2)
         d.text((x + 22, y + 16), p, font=font(26, False), fill=GREY)
+        logo(im, d, p, x + cw - 22 - 44, y + 16)
         d.text((x + 22, y + 52), fmt(fol.get(p)), font=font(48), fill=WHITE)
         dl = delta(fol.get(p), (prev.get("followers") or {}).get(p))
         if dl:
@@ -277,10 +319,11 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt):
     y += 62
     mx = max([v for v in totals.values() if v] or [1])
     for p, v in sorted(totals.items(), key=lambda kv: -(kv[1] or 0)):
-        d.text((54, y + 4), p, font=font(28, False), fill=WHITE)
-        bw = int(470 * (v or 0) / mx)
-        d.rounded_rectangle([250, y, 250 + max(bw, 8), y + 44], 10, fill=GOLD if v == mx else RED)
-        d.text((250 + max(bw, 8) + 14, y + 4), fmt(v), font=font(28), fill=WHITE)
+        logo(im, d, p, 54, y, 44)
+        d.text((112, y + 6), p, font=font(26, False), fill=WHITE)
+        bw = int(420 * (v or 0) / mx)
+        d.rounded_rectangle([300, y, 300 + max(bw, 8), y + 44], 10, fill=GOLD if v == mx else RED)
+        d.text((300 + max(bw, 8) + 14, y + 4), fmt(v), font=font(28), fill=WHITE)
         dl = delta(v, (prev.get("views") or {}).get(p))
         if dl:
             d.text((W - 54 - 110, y + 6), ("▲ " if dl[1] >= 0 else "▼ ") + f"{abs(dl[1]):.0f}%", font=font(24), fill=(90, 220, 120) if dl[1] >= 0 else (255, 110, 110))
@@ -297,7 +340,8 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt):
         nf = font(32)
         d.text((54 + 28 - d.textlength(str(i), font=nf) / 2, y + 8), str(i), font=nf, fill=BG)
         d.text((132, y - 2), fit(d, p["title"], font(28), 640), font=font(28), fill=WHITE)
-        d.text((132, y + 32), f'{p["plat"]}  ·  {fmt(p["views"])} views', font=font(22, False), fill=GREY)
+        logo(im, d, p["plat"], 132, y + 31, 28)
+        d.text((168, y + 32), f'{p["plat"]}  ·  {fmt(p["views"])} views', font=font(22, False), fill=GREY)
         y += 78
     if ranked:
         w = ranked[-1]

@@ -1,0 +1,50 @@
+name: Laporan mingguan
+on:
+  schedule:
+    - cron: "17 12 * * 0,3"   # Ahad & Rabu 8:17 malam MYT
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: "sample = hantar contoh (tidak dipin); kosong = laporan sebenar (dipin)"
+        required: false
+        default: "sample"
+permissions:
+  contents: write
+concurrency:
+  group: laporan-mingguan
+  cancel-in-progress: false
+jobs:
+  laporan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests cryptography pillow
+      - name: Jana laporan
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_INSIGHTS_TOKEN: ${{ secrets.IG_INSIGHTS_TOKEN }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+          LAPORAN_DEBUG: "1"
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.mod }}" != "sebenar" ]; then
+            python laporan.py sample
+          else
+            python laporan.py
+          fi
+      - name: Simpan keadaan
+        run: |
+          if [ -f laporan_state.json ] && [ -n "$(git status --porcelain laporan_state.json)" ]; then
+            git config user.name "github-actions"; git config user.email "actions@github.com"
+            git add laporan_state.json && git commit -qm "keadaan laporan mingguan"
+            git pull -q --rebase origin main && git push -q origin HEAD:main
+          fi

@@ -1,0 +1,424 @@
+"""Laporan analitik mingguan (Rabu & Ahad 8:17 malam MYT): satu gambar infografik + caption berpaut, dipin dan dikemas kini di tempat yang sama.
+Baca sahaja daripada API (tiada AI, tiada kos kredit). `python laporan.py sample` = hantar contoh (tidak dipin, tidak simpan keadaan)."""
+import io, json, os, re, sys, html
+from datetime import datetime, timedelta, timezone
+import requests
+
+MYT = timezone(timedelta(hours=8))
+NOW = datetime.now(timezone.utc)
+SINCE = NOW - timedelta(days=7)
+FB = "https://graph.facebook.com/v21.0"
+TH = "https://graph.threads.net/v1.0"
+STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "laporan_state.json")
+DEBUG = os.getenv("LAPORAN_DEBUG") == "1"
+NOTES = []
+PLAT = ["Facebook", "Instagram", "Threads", "TikTok", "YouTube", "Telegram"]
+
+
+def dbg(*a):
+    if DEBUG:
+        print("[debug]", *a)
+
+
+def tg(method, **kw):
+    return requests.post(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/{method}", timeout=60, **kw)
+
+
+def pdt(s):
+    try:
+        return datetime.fromisoformat(str(s).replace("Z", "+00:00").replace("+0000", "+00:00"))
+    except Exception:
+        return None
+
+
+def title_of(t):
+    t = re.sub(r"(?i)^\s*(amboi\.*\s*|ramai terlepas video ni\.*\s*)", "", (t or "").strip().split("\n")[0])
+    return t.strip() or "(tanpa tajuk)"
+
+
+def find_num(o, keys):
+    if isinstance(o, dict):
+        for k in keys:
+            if isinstance(o.get(k), (int, float)):
+                return o[k]
+        for v in o.values():
+            r = find_num(v, keys)
+            if r is not None:
+                return r
+    elif isinstance(o, list):
+        for v in o:
+            r = find_num(v, keys)
+            if r is not None:
+                return r
+    return None
+
+
+def metric(j, names):
+    """Nilai metrik daripada jawapan insight Meta {data:[{name,values:[{value}]}]}."""
+    for d in (j or {}).get("data", []):
+        if d.get("name") in names:
+            v = d.get("values") or []
+            if v and isinstance(v[0].get("value"), (int, float)):
+                return v[0]["value"]
+            if d.get("total_value", {}).get("value") is not None:
+                return d["total_value"]["value"]
+    return None
+
+
+def get(url, **kw):
+    r = requests.get(url, timeout=40, **kw)
+    try:
+        j = r.json()
+    except Exception:
+        j = {}
+    return r.status_code, j
+
+
+# ---------- pengumpul data: (pengikut, [siaran]) ; siaran = dict(plat, title, url, views, likes, when) ----------
+def facebook():
+    import fb
+    pid = os.environ["FB_PAGE_ID"]
+    tok = fb.page_token(pid, os.environ["FB_PAGE_TOKEN"])
+    s, j = get(f"{FB}/{pid}", params={"fields": "followers_count,fan_count", "access_token": tok})
+    fol = j.get("followers_count") or j.get("fan_count")
+    s, j = get(f"{FB}/{pid}/posts", params={"fields": "id,message,created_time,permalink_url,reactions.summary(true).limit(0),comments.summary(true).limit(0)",
+                                            "since": int(SINCE.timestamp()), "limit": 50, "access_token": tok})
+    posts, miss = [], 0
+    for p in j.get("data", []):
+        v = None
+        for m in ("post_media_view", "post_impressions"):
+            s2, j2 = get(f"{FB}/{p['id']}/insights", params={"metric": m, "access_token": tok})
+            v = metric(j2, (m,))
+            if v is not None:
+                break
+        if v is None:
+            miss += 1
+        posts.append(dict(plat="Facebook", title=title_of(p.get("message")), url=p.get("permalink_url"), views=v,
+                          likes=(p.get("reactions") or {}).get("summary", {}).get("total_count"), when=pdt(p.get("created_time"))))
+    if miss:
+        NOTES.append(f"Facebook: views {miss} siaran tak tersedia")
+    return fol, posts
+
+
+def instagram():
+    import ig_token
+    tok = ig_token.get() if os.getenv("IG_INSIGHTS_TOKEN") else None
+    if not tok:
+        import instagram as ig
+        tok = ig._tok()
+    uid = os.getenv("IG_USER_ID", "").strip() or "17841404089345637"
+    s, j = get(f"{FB}/{uid}", params={"fields": "followers_count", "access_token": tok})
+    fol = j.get("followers_count")
+    s, j = get(f"{FB}/{uid}/media", params={"fields": "id,caption,permalink,timestamp,like_count,comments_count", "limit": 50, "access_token": tok})
+    posts, miss = [], 0
+    for p in j.get("data", []):
+        w = pdt(p.get("timestamp"))
+        if not w or w < SINCE:
+            continue
+        v = None
+        for m in ("views", "reach"):
+            s2, j2 = get(f"{FB}/{p['id']}/insights", params={"metric": m, "access_token": tok})
+            v = metric(j2, (m,))
+            if v is not None:
+                break
+        if v is None:
+            miss += 1
+        posts.append(dict(plat="Instagram", title=title_of(p.get("caption")), url=p.get("permalink"), views=v, likes=p.get("like_count"), when=w))
+    if miss:
+        NOTES.append(f"Instagram: views {miss} siaran tak tersedia")
+    return fol, posts
+
+
+def threads():
+    import threads as th
+    full = json.load(open("data/state.json")) if os.path.exists("data/state.json") else {}
+    tok = th.token(full)
+    h = {"Authorization": f"Bearer {tok}"}
+    s, j = get(f"{TH}/me/threads_insights", params={"metric": "followers_count"}, headers=h)
+    fol = metric(j, ("followers_count",))
+    if fol is None:
+        fol = find_num(j, ("total_value", "value", "followers_count"))
+    s, j = get(f"{TH}/me/threads", params={"fields": "id,text,permalink,timestamp", "limit": 50, "since": int(SINCE.timestamp())}, headers=h)
+    posts = []
+    for p in j.get("data", []):
+        w = pdt(p.get("timestamp"))
+        if not w or w < SINCE:
+            continue
+        s2, j2 = get(f"{TH}/{p['id']}/insights", params={"metric": "views,likes"}, headers=h)
+        posts.append(dict(plat="Threads", title=title_of(p.get("text")), url=p.get("permalink"), views=metric(j2, ("views",)), likes=metric(j2, ("likes",)), when=w))
+    return fol, posts
+
+
+def zernio_all():
+    import zernio
+    acc = zernio.accounts()
+    s, j = get(f"{zernio.BASE}/analytics", params={"limit": 100, "sortBy": "date", "order": "desc"}, headers=zernio._h())
+    items = j.get("posts") or j.get("data") or []
+    if DEBUG and items:
+        dbg("kunci siaran Zernio:", sorted(items[0].keys()))
+        dbg("contoh:", json.dumps(items[0], default=str)[:900])
+    posts = {"TikTok": [], "YouTube": []}
+    for p in items:
+        name = {"tiktok": "TikTok", "youtube": "YouTube"}.get((p.get("platform") or "").lower())
+        if not name:
+            continue
+        w = pdt(p.get("publishedAt") or p.get("publishDate") or p.get("publishedDate") or p.get("createdAt") or p.get("scheduledFor"))
+        if not w or w < SINCE:
+            continue
+        a = p.get("analytics") or {}
+        posts[name].append(dict(plat=name, title=title_of(p.get("content") or p.get("title")),
+                                url=p.get("platformPostUrl") or p.get("postUrl") or p.get("url") or p.get("permalink"),
+                                views=a.get("views", a.get("impressions")), likes=a.get("likes"), when=w))
+    fol = {}
+    for name, key in (("TikTok", "tiktok"), ("YouTube", "youtube")):
+        if key in acc:
+            s, j = get(f"{zernio.BASE}/accounts/follower-stats", params={"accountIds": acc[key]}, headers=zernio._h())
+            if DEBUG:
+                dbg("pengikut", name, json.dumps(j, default=str)[:500])
+            fol[name] = find_num(j, ("currentFollowers", "followerCount", "followersCount", "followers", "current"))
+    return fol, posts
+
+
+def telegram_members():
+    ch = os.getenv("TELEGRAM_CHANNEL", "").strip() or "@kenaliemas"
+    j = tg("getChatMemberCount", data={"chat_id": ch}).json()
+    return j.get("result")
+
+
+def collect():
+    fol, posts = {}, []
+
+    def run(name, fn):
+        try:
+            return fn()
+        except Exception as e:
+            NOTES.append(f"{name}: gagal ({str(e)[:60]})")
+            return None
+    for name, fn in (("Facebook", facebook), ("Instagram", instagram), ("Threads", threads)):
+        r = run(name, fn)
+        if r:
+            fol[name] = r[0]
+            posts += r[1]
+    r = run("Zernio", zernio_all)
+    if r:
+        fol.update(r[0])
+        for k in r[1]:
+            posts += r[1][k]
+    t = run("Telegram", telegram_members)
+    if t:
+        fol["Telegram"] = t
+    return fol, posts
+
+
+# ---------- imej ----------
+BG, GOLD, RED, WHITE, GREY = (34, 8, 10), (245, 197, 66), (200, 40, 40), (255, 255, 255), (190, 170, 160)
+
+
+def font(sz, bold=True):
+    from PIL import ImageFont
+    for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",):
+        if os.path.exists(p):
+            return ImageFont.truetype(p, sz)
+    return ImageFont.load_default()
+
+
+def fit(d, text, f, w):
+    if d.textlength(text, font=f) <= w:
+        return text
+    while text and d.textlength(text + "…", font=f) > w:
+        text = text[:-1]
+    return text + "…"
+
+
+def fmt(n):
+    return "—" if n is None else f"{int(n):,}"
+
+
+def delta(cur, prev):
+    if cur is None or prev in (None, 0):
+        return None
+    return (cur - prev), (cur - prev) / prev * 100
+
+
+def render(fol, totals, ranked, hours, prev, best_hour_txt):
+    from PIL import Image, ImageDraw
+    W, H = 1080, 1960
+    im = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, W, 8], fill=GOLD)
+    d.text((54, 50), "LAPORAN MINGGUAN", font=font(58), fill=GOLD)
+    a, b = (NOW - timedelta(days=7)).astimezone(MYT), NOW.astimezone(MYT)
+    d.text((54, 122), f"{a:%d/%m} – {b:%d/%m/%Y}  ·  7 hari lepas", font=font(30, False), fill=GREY)
+    pill = "shukriee.com"
+    pf = font(28)
+    pw = d.textlength(pill, font=pf) + 40
+    d.rounded_rectangle([W - 54 - pw, 56, W - 54, 106], 25, fill=(0, 0, 0), outline=GOLD, width=3)
+    d.text((W - 54 - pw + 20, 66), pill, font=pf, fill=GOLD)
+
+    # pengikut: 3x2
+    d.text((54, 190), "PENGIKUT", font=font(34), fill=WHITE)
+    cw, ch, gx, y0 = 305, 150, 28, 245
+    for i, p in enumerate(PLAT):
+        x, y = 54 + (i % 3) * (cw + gx), y0 + (i // 3) * (ch + 22)
+        d.rounded_rectangle([x, y, x + cw, y + ch], 22, fill=(70, 16, 18), outline=(120, 40, 40), width=2)
+        d.text((x + 22, y + 16), p, font=font(26, False), fill=GREY)
+        d.text((x + 22, y + 52), fmt(fol.get(p)), font=font(48), fill=WHITE)
+        dl = delta(fol.get(p), (prev.get("followers") or {}).get(p))
+        if dl:
+            up = dl[0] >= 0
+            d.text((x + 22, y + 112), ("▲ +" if up else "▼ ") + f"{dl[0]:,}", font=font(24), fill=(90, 220, 120) if up else (255, 110, 110))
+        else:
+            d.text((x + 22, y + 112), "minggu pertama", font=font(22, False), fill=(150, 130, 120))
+
+    # views
+    y = 640
+    d.text((54, y), "VIEWS SIARAN BARU (7 HARI)", font=font(34), fill=WHITE)
+    y += 62
+    mx = max([v for v in totals.values() if v] or [1])
+    for p, v in sorted(totals.items(), key=lambda kv: -(kv[1] or 0)):
+        d.text((54, y + 4), p, font=font(28, False), fill=WHITE)
+        bw = int(470 * (v or 0) / mx)
+        d.rounded_rectangle([250, y, 250 + max(bw, 8), y + 44], 10, fill=GOLD if v == mx else RED)
+        d.text((250 + max(bw, 8) + 14, y + 4), fmt(v), font=font(28), fill=WHITE)
+        dl = delta(v, (prev.get("views") or {}).get(p))
+        if dl:
+            d.text((W - 54 - 110, y + 6), ("▲ " if dl[1] >= 0 else "▼ ") + f"{abs(dl[1]):.0f}%", font=font(24), fill=(90, 220, 120) if dl[1] >= 0 else (255, 110, 110))
+        y += 62
+
+    # video teratas
+    y += 22
+    d.text((54, y), "VIDEO TERATAS", font=font(34), fill=WHITE)
+    y += 28
+    d.text((54, y + 22), "klik nombor yang sama di bawah gambar untuk buka video", font=font(22, False), fill=GREY)
+    y += 72
+    for i, p in enumerate(ranked[:5], 1):
+        d.ellipse([54, y, 54 + 56, y + 56], fill=GOLD)
+        nf = font(32)
+        d.text((54 + 28 - d.textlength(str(i), font=nf) / 2, y + 8), str(i), font=nf, fill=BG)
+        d.text((132, y - 2), fit(d, p["title"], font(28), 640), font=font(28), fill=WHITE)
+        d.text((132, y + 32), f'{p["plat"]}  ·  {fmt(p["views"])} views', font=font(22, False), fill=GREY)
+        y += 78
+    if ranked:
+        w = ranked[-1]
+        y += 6
+        d.text((54, y), "PALING LEMAH:", font=font(24), fill=(255, 140, 120))
+        d.text((300, y), fit(d, f'{w["title"]}  ({w["plat"]}, {fmt(w["views"])})', font(24, False), 720), font=font(24, False), fill=GREY)
+        y += 50
+
+    # jam
+    y += 14
+    d.text((54, y), "JAM SIAR (MYT)", font=font(34), fill=WHITE)
+    y += 60
+    hm = max(hours.values()) if hours else 1
+    bw = 37
+    for h in range(24):
+        x = 54 + h * (bw + 4)
+        v = hours.get(h)
+        hh = int(110 * v / hm) if v else 4
+        col = GOLD if (v and v == hm) else ((150, 50, 50) if v else (70, 30, 30))
+        d.rectangle([x, y + 120 - hh, x + bw, y + 120], fill=col)
+        if h % 3 == 0:
+            d.text((x, y + 128), f"{h:02d}", font=font(20, False), fill=GREY)
+    y += 168
+    d.text((54, y), fit(d, best_hour_txt.replace("  · data masih sedikit", ""), font(26), 972), font=font(26), fill=GOLD)
+    if "data masih sedikit" in best_hour_txt:
+        d.text((54, y + 40), "data masih sedikit, makin tepat bila siaran bertambah", font=font(22, False), fill=GREY)
+    d.text((54, H - 50), "Data: Meta, Zernio, Telegram · dikemas kini " + b.strftime("%d/%m %H:%M"), font=font(20, False), fill=(130, 110, 100))
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return buf.getvalue()
+
+
+def analyse(posts):
+    posts = [p for p in posts if p.get("when") and p["when"] >= SINCE]
+    totals = {}
+    for p in PLAT[:5]:
+        vs = [x["views"] for x in posts if x["plat"] == p and x["views"] is not None]
+        totals[p] = sum(vs) if vs else None
+    ranked = sorted([p for p in posts if p["views"] is not None], key=lambda p: -p["views"])
+    hrs = {}
+    for p in ranked:
+        hrs.setdefault(p["when"].astimezone(MYT).hour, []).append(p["views"])
+    hours = {h: sum(v) / len(v) for h, v in hrs.items()}
+    if hours:
+        bh = max(hours, key=hours.get)
+        n = len(hrs[bh])
+        def lbl(h):
+            return f"{(h % 12) or 12} {'pagi' if h < 12 else ('petang' if h < 19 else 'malam')}" if h else "12 tengah malam"
+        best = f"Jam paling berkesan: {lbl(bh)} (purata {hours[bh]:.0f} views, {n} siaran)" + ("  · data masih sedikit" if len(ranked) < 15 else "")
+    else:
+        best = "Belum cukup data untuk jam terbaik"
+    return posts, totals, ranked, hours, best
+
+
+def caption(ranked, totals, best, fol, prev):
+    e = html.escape
+    lines = ["<b>📊 Laporan mingguan</b>"]
+    if ranked:
+        lines.append("\n<b>🏆 Video teratas</b> (tekan nombor)")
+        for i, p in enumerate(ranked[:5], 1):
+            n = f'<a href="{e(p["url"])}">{i}</a>' if p.get("url") else str(i)
+            lines.append(f'{n}. {e(p["plat"])} · {fmt(p["views"])} views · {e(p["title"][:34])}')
+        w = ranked[-1]
+        wn = f'<a href="{e(w["url"])}">▶</a>' if w.get("url") else "•"
+        lines.append(f'\n⚠️ Terlemah {wn} {e(w["plat"])} · {fmt(w["views"])} views · {e(w["title"][:30])}')
+    sug = []
+    t = {k: v for k, v in totals.items() if v}
+    if t:
+        top = max(t, key=t.get)
+        sug.append(f"Paling laju minggu ini: {top}, utamakan video di situ")
+        low = min(t, key=t.get)
+        if low != top:
+            sug.append(f"{low} paling perlahan, semak jam dan jenis video")
+    if ranked:
+        sug.append(f"Buat lagi jenis seperti video no.1: {e(ranked[0]['title'][:34])}")
+    if sug:
+        lines.append("\n<b>💡 Cadangan</b>")
+        lines += ["• " + s for s in sug[:3]]
+    lines.append("\n⏰ " + best)
+    if NOTES:
+        lines.append("<i>" + e("; ".join(NOTES))[:150] + "</i>")
+    c = "\n".join(lines)
+    return c if len(c) <= 1020 else c[:1015] + "…"
+
+
+def main():
+    sample = len(sys.argv) > 1 and sys.argv[1] == "sample"
+    chat = os.environ["TELEGRAM_CHAT_ID"]
+    st = json.load(open(STATE)) if os.path.exists(STATE) else {}
+    prev = st.get("prev", {})
+    fol, posts = collect()
+    posts, totals, ranked, hours, best = analyse(posts)
+    cap = caption(ranked, totals, best, fol, prev)
+    png = render(fol, totals, ranked, hours, prev, best)
+    print(cap)
+    if sample:
+        r = tg("sendPhoto", data={"chat_id": chat, "caption": "(CONTOH) " + cap[:1000], "parse_mode": "HTML", "disable_notification": "true"}, files={"photo": ("laporan.png", png)})
+        print("sample:", r.status_code, r.text[:200])
+        return
+    mid = st.get("msg_id")
+    ok = False
+    if mid:
+        media = json.dumps({"type": "photo", "media": "attach://p", "caption": cap, "parse_mode": "HTML"})
+        r = tg("editMessageMedia", data={"chat_id": chat, "message_id": mid, "media": media}, files={"p": ("laporan.png", png)})
+        ok = r.status_code == 200 or "not modified" in r.text
+        print("edit:", r.status_code, r.text[:150])
+    if not ok:
+        r = tg("sendPhoto", data={"chat_id": chat, "caption": cap, "parse_mode": "HTML"}, files={"photo": ("laporan.png", png)})
+        mid = r.json()["result"]["message_id"]
+        pr = tg("pinChatMessage", data={"chat_id": chat, "message_id": mid, "disable_notification": "true"})
+        print("pin:", pr.status_code, pr.text[:150])
+        st["msg_id"] = mid
+    st["prev"] = {"followers": {k: v for k, v in fol.items() if v is not None}, "views": {k: v for k, v in totals.items() if v is not None}, "date": NOW.isoformat()}
+    json.dump(st, open(STATE, "w"), indent=1)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:
+        try:
+            tg("sendMessage", data={"chat_id": os.environ["TELEGRAM_CHAT_ID"], "text": f"⚠️ Laporan mingguan gagal: {str(e)[:250]}"})
+        except Exception:
+            pass
+        raise

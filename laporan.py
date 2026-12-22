@@ -291,6 +291,25 @@ def delta(cur, prev):
     return (cur - prev), (cur - prev) / prev * 100
 
 
+GRN, REDC, GRYC = (90, 220, 120), (255, 110, 110), (160, 150, 150)
+
+
+def vdelta(cur, prev):
+    """Views: % jika views lepas >=100; jika kecil tunjuk jumlah views (elak 4550%). 0 = kelabu."""
+    if cur is None or prev is None:
+        return None
+    diff = cur - prev
+    if diff == 0:
+        return "▬ 0", GRYC
+    small = prev < 100
+    txt = f"{diff:+,}".replace("+", "+") if small else f"{abs(diff) / prev * 100:.0f}%"
+    if small:
+        return ("▲ " if diff > 0 else "▼ ") + (f"+{diff:,}" if diff > 0 else f"{diff:,}".replace("-", "")), GRN if diff > 0 else REDC
+    if round(abs(diff) / prev * 100) == 0:
+        return "▬ 0%", GRYC
+    return ("▲ " if diff > 0 else "▼ ") + txt, GRN if diff > 0 else REDC
+
+
 def render(fol, totals, ranked, hours, prev, best_hour_txt):
     from PIL import Image, ImageDraw
     W, H = 1080, 1080
@@ -318,8 +337,11 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt):
         d.text((x + 18, y + 56), fmt(fol.get(p)), font=font(44), fill=WHITE)
         dl = delta(fol.get(p), (prev.get("followers") or {}).get(p))
         if dl:
-            up = dl[0] >= 0
-            d.text((x + 190, y + 68), ("▲ +" if up else "▼ ") + f"{dl[0]:,}", font=font(22), fill=(90, 220, 120) if up else (255, 110, 110))
+            if dl[0] == 0:
+                d.text((x + 190, y + 68), "▬ 0", font=font(22), fill=GRYC)
+            else:
+                up = dl[0] > 0
+                d.text((x + 190, y + 68), ("▲ +" if up else "▼ ") + f"{abs(dl[0]):,}", font=font(22), fill=GRN if up else REDC)
 
     # views siaran baru (semua siaran 7 hari)
     y = 500
@@ -333,10 +355,10 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt):
         bw = int(430 * (v or 0) / mx)
         d.rounded_rectangle([290, y, 290 + max(bw, 8), y + 40], 9, fill=GOLD if v == mx else RED)
         d.text((290 + max(bw, 8) + 12, y + 4), fmt(v), font=font(26), fill=WHITE)
-        dl = delta(v, (prev.get("views") or {}).get(p))
-        if dl:
-            d.text((W - 48 - 110, y + 6), ("▲ " if dl[1] >= 0 else "▼ ") + f"{abs(dl[1]):.0f}%", font=font(22), fill=(90, 220, 120) if dl[1] >= 0 else (255, 110, 110))
-        y += 50
+        vd = vdelta(v, (prev.get("views") or {}).get(p))
+        if vd:
+            d.text((W - 48 - 110, y + 6), vd[0], font=font(22), fill=vd[1])
+        y += 47
 
     # jam siar paling berkesan, ikut platform
     y += 14
@@ -352,7 +374,10 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt):
             d.text((560, y + 4), f"purata {fmt(round(res[1]))} views · dari {n} video", font=font(22, False), fill=GREY)
         else:
             d.text((300, y + 4), f"belum cukup data ({n} video)", font=font(22, False), fill=(150, 130, 120))
-        y += 38
+        y += 36
+    fn = font(16, False)
+    d.text((48, y + 4), "▲▼ berbanding laporan sebelum ini. Pengikut: bilangan orang. ▬ kelabu = tiada perubahan.", font=fn, fill=GREY)
+    d.text((48, y + 26), "Views: % lawan views 7 hari pada laporan lepas. Jika angka lepas bawah 100, ditunjuk jumlah views (elak % melampau).", font=fn, fill=GREY)
     buf = io.BytesIO()
     im.save(buf, "PNG")
     return buf.getvalue()

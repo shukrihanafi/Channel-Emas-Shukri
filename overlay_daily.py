@@ -1,4 +1,4 @@
-"""Video overlay automatik 2 kali sehari (07:09 dan 22:09 MYT): bina -> tunggu -> siar ke semua platform melalui laluan auto-push sedia ada.
+"""Video overlay automatik 2 kali sehari (07:39 dan 22:09 MYT): bina -> tunggu -> siar ke semua platform melalui laluan auto-push sedia ada.
 Mod:  test = bina dan hantar ke DM Shukri sahaja (tiada siaran).   live = bina dan siar (hanya jika data/overlay_state.json "live": true).
 """
 import os, sys, json, time, random, subprocess, datetime, requests
@@ -40,8 +40,8 @@ def probe(p):
     return float(j["format"]["duration"]), [s["codec_type"] for s in j["streams"]], j["streams"][0]
 
 
-# slot: (masa siar, awal tetingkap, akhir tetingkap). Siar seminit awal supaya relay menyiarkan tepat pada xx:09.
-SLOTS = {"pagi": ((7, 8), (4, 0), (10, 0)), "malam": ((22, 8), (20, 0), (23, 50))}
+# slot: (masa siar, awal tetingkap, akhir tetingkap). Siar seminit awal supaya relay menyiarkan tepat pada xx:09/xx:39.
+SLOTS = {"pagi": ((7, 38), (4, 0), (10, 0)), "malam": ((22, 8), (20, 0), (23, 50))}
 
 
 def slot_now(t):
@@ -81,7 +81,7 @@ def main(mode):
         fr = sorted(f for f in os.listdir(od) if f.startswith("f") and f.endswith(".jpg"))
         import cv2, numpy as np
         im = np.hstack([cv2.imread(f"{od}/{f}") for f in fr]); cv2.imwrite(f"{od}/sheet.jpg", im)
-        tg("sendPhoto", files={"photo": open(f"{od}/sheet.jpg", "rb")}, caption=f"Bingkai video overlay {today} ({'UJIAN' if mode == 'test' else 'akan disiar ' + ('07:09' if slot == 'pagi' else '22:09')}), tema {lines[theme_i]['id']}, gaya {style}")
+        tg("sendPhoto", files={"photo": open(f"{od}/sheet.jpg", "rb")}, caption=f"Bingkai video overlay {today} ({'UJIAN' if mode == 'test' else 'akan disiar ' + ('07:39' if slot == 'pagi' else '22:09')}), tema {lines[theme_i]['id']}, gaya {style}")
     except Exception as e: print("bingkai gagal", e)
     if mode == "test":
         r = tg("sendVideo", files={"video": open(v, "rb")}, caption=cap, supports_streaming="true"); print("video ujian dihantar", r.status_code); return

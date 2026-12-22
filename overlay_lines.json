@@ -178,5 +178,725 @@
    "Hakikatnya tabiat yang penting, bukan jumlah.",
    "Mula sikit-sikit, tenang kemudian."
   ]
+ },
+ {
+  "id": "kopi",
+  "t1": "DUIT KOPI",
+  "t2": "JADI EMAS",
+  "pose": "12",
+  "hook": "Amboi... kopi hari-hari mampu, simpan emas *tak mampu*? ☕",
+  "pts": [
+   "Cuba kira belanja kopi sebulan",
+   "Ketepikan *sikit* daripadanya",
+   "Kopi habis, emas *tinggal*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... kopi hari-hari mampu, simpan emas tak mampu?",
+   "Bukan suruh berhenti minum kopi. Cuma asingkan sikit untuk diri sendiri.",
+   "Berani cuba sebulan?"
+  ]
+ },
+ {
+  "id": "esok",
+  "t1": "ESOK LAH",
+  "t2": "BILA ESOK TU?",
+  "pose": "04",
+  "hook": "Amboi... asyik kata *esok* nak mula, esok tu bila? 🤨",
+  "pts": [
+   "Esok jadi minggu depan",
+   "Minggu depan jadi *tahun depan*",
+   "Mula kecil, tapi mula *hari ini*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... asyik kata esok nak mula, esok tu bila?",
+   "Niat yang baik jangan disimpan lama sangat.",
+   "Hari ini pun boleh mula."
+  ]
+ },
+ {
+  "id": "sale",
+  "t1": "SALE DATANG",
+  "t2": "SIMPANAN HILANG",
+  "pose": "11",
+  "hook": "Amboi... tengok *sale* laju tangan, nak simpan lambat pula? 🛒",
+  "pts": [
+   "Barang murah pun tetap *keluar duit*",
+   "Tanya dulu, perlu ke tak?",
+   "Asingkan simpanan *sebelum* shopping"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... tengok sale laju tangan, nak simpan lambat pula?",
+   "Shopping tak salah. Yang penting simpanan didahulukan.",
+   "Troli boleh tunggu, masa depan jangan."
+  ]
+ },
+ {
+  "id": "kecemasan",
+  "t1": "DUIT KECEMASAN",
+  "t2": "DAH ADA BELUM?",
+  "pose": "04",
+  "hook": "Amboi... kereta rosak, baru sibuk *cari duit*? 🔧",
+  "pts": [
+   "Kecemasan datang tanpa *notis*",
+   "Sediakan simpanan sikit-sikit",
+   "Emas salah satu pilihan *simpanan*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... kereta rosak, baru sibuk cari duit?",
+   "Simpan masa senang, lega masa sempit.",
+   "Dah berapa bulan simpanan kecemasan kau?"
+  ]
+ },
+ {
+  "id": "bonus",
+  "t1": "BONUS MASUK",
+  "t2": "JANGAN LESAP",
+  "pose": "03",
+  "hook": "Amboi... bonus masuk pagi, petang dah *tinggal cerita*? 💸",
+  "pts": [
+   "Asingkan bahagian simpanan *dulu*",
+   "Baru raikan dengan baki",
+   "Setahun lagi kau akan *berterima kasih*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... bonus masuk pagi, petang dah tinggal cerita?",
+   "Bonus bukan selalu datang. Simpan sebahagian sebelum ia lesap.",
+   "Jangan biar tinggal resit sahaja."
+  ]
+ },
+ {
+  "id": "duitraya",
+  "t1": "DUIT RAYA",
+  "t2": "BOLEH SIMPAN",
+  "pose": "12",
+  "hook": "Amboi... duit raya budak-budak, *hilang ke mana* ye? 🧧",
+  "pts": [
+   "Simpan atas *nama anak* pun boleh",
+   "Public Gold ada akaun *junior*",
+   "Kecil-kecil dah kenal menyimpan"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... duit raya budak-budak, hilang ke mana ye?",
+   "Ajar anak menyimpan bermula daripada contoh mak ayah.",
+   "Duit raya pun boleh jadi permulaan."
+  ]
+ },
+ {
+  "id": "tabiat",
+  "t1": "BUKAN GAJI",
+  "t2": "TAPI TABIAT",
+  "pose": "04",
+  "hook": "Amboi... rasa gaji kecil? Cuba tengok *tabiat* dulu 👀",
+  "pts": [
+   "Gaji naik, belanja pun *naik*",
+   "Tabiat simpan kena *dilatih*",
+   "Mula dengan jumlah yang selesa"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... rasa gaji kecil? Cuba tengok tabiat dulu",
+   "Orang gaji biasa pun boleh menyimpan kalau konsisten.",
+   "Tabiat dulu, jumlah kemudian."
+  ]
+ },
+ {
+  "id": "akaunkosong",
+  "t1": "AKAUN KOSONG",
+  "t2": "HUJUNG BULAN",
+  "pose": "11",
+  "hook": "Amboi... tarikh 25 tunggu gaji macam tunggu *jodoh*? 😂",
+  "pts": [
+   "Catat ke mana duit *pergi*",
+   "Potong satu belanja tak penting",
+   "Alih terus ke *simpanan*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... tarikh 25 tunggu gaji macam tunggu jodoh?",
+   "Ramai tak sedar duit bocor sikit-sikit.",
+   "Cari bocor tu, tampal dengan simpanan."
+  ]
+ },
+ {
+  "id": "fizikal",
+  "t1": "EMAS FIZIKAL",
+  "t2": "BOLEH PEGANG",
+  "pose": "03",
+  "hook": "Amboi... simpan emas tapi tak pernah *nampak* emas dia? 🤔",
+  "pts": [
+   "GAP ialah akaun emas *fizikal*",
+   "Cukup syarat boleh keluarkan *emas*",
+   "Simpan hari ini, pegang kemudian"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... simpan emas tapi tak pernah nampak emas dia?",
+   "Kenali dulu apa yang kau simpan sebelum mula.",
+   "Nak faham cara GAP, tanya saya."
+  ]
+ },
+ {
+  "id": "kecil",
+  "t1": "TAK PAYAH BESAR",
+  "t2": "SIKIT PUN JADI",
+  "pose": "12",
+  "hook": "Amboi... nak simpan tunggu *lebih duit*, lebih tu tak sampai-sampai 😅",
+  "pts": [
+   "Duit lebih jarang *muncul sendiri*",
+   "Tetapkan jumlah kecil",
+   "Ulang setiap *gaji*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... nak simpan tunggu lebih duit, lebih tu tak sampai-sampai",
+   "Sikit tapi berulang lebih baik daripada banyak sekali je.",
+   "Berapa kau sanggup mula bulan ni?"
+  ]
+ },
+ {
+  "id": "kawan",
+  "t1": "KAWAN DAH MULA",
+  "t2": "KAU BILA?",
+  "pose": "04",
+  "hook": "Amboi... kawan dah mula simpan, kau masih *tanya-tanya*? 😏",
+  "pts": [
+   "Tak perlu lawan *sesiapa*",
+   "Lawan diri kau yang dulu",
+   "Satu langkah kecil *hari ni*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... kawan dah mula simpan, kau masih tanya-tanya?",
+   "Setiap orang ada masa sendiri, tapi jangan terlalu lama bertangguh.",
+   "Mula ikut kemampuan sendiri."
+  ]
+ },
+ {
+  "id": "telefon",
+  "t1": "FON BARU RIBUAN",
+  "t2": "EMAS PULA NANTI",
+  "pose": "11",
+  "hook": "Amboi... fon baru sanggup *ansur*, simpan RM100 rasa berat? 📱",
+  "pts": [
+   "Fon lama-lama *turun nilai*",
+   "Utamakan keperluan dulu",
+   "Selit sikit untuk *simpanan*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... fon baru sanggup ansur, simpan RM100 rasa berat?",
+   "Beli barang tak salah, cuma jangan lupa bahagian simpanan.",
+   "Upgrade simpanan juga."
+  ]
+ },
+ {
+  "id": "online",
+  "t1": "SHOPPING MALAM",
+  "t2": "DUIT MELAYANG",
+  "pose": "04",
+  "hook": "Amboi... pukul 12 malam masih *tekan beli*? 🌙",
+  "pts": [
+   "Tahan satu hari sebelum *checkout*",
+   "Kalau tak rindu, tak perlu beli",
+   "Duit tu alih ke *simpanan*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... pukul 12 malam masih tekan beli?",
+   "Cuba petua ni minggu ni dan kira berapa dapat diselamatkan.",
+   "Jari laju, poket yang menanggung."
+  ]
+ },
+ {
+  "id": "matlamat",
+  "t1": "SIMPAN APA?",
+  "t2": "LETAK SASARAN",
+  "pose": "03",
+  "hook": "Amboi... simpan tanpa *sasaran*, sebab tu cepat give up? 🎯",
+  "pts": [
+   "Tulis tujuan kau *menyimpan*",
+   "Pecahkan jadi sasaran kecil",
+   "Raikan bila capai *satu demi satu*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... simpan tanpa sasaran, sebab tu cepat give up?",
+   "Tujuan yang jelas buat kita lebih istiqamah.",
+   "Apa sasaran pertama kau?"
+  ]
+ },
+ {
+  "id": "haji",
+  "t1": "IMPIAN KE MEKAH",
+  "t2": "MULA KUMPUL",
+  "pose": "12",
+  "hook": "Amboi... hati dah teringin ke sana, simpanan *dah mula*? 🕋",
+  "pts": [
+   "Impian besar perlukan *persediaan*",
+   "Simpan sikit-sikit setiap bulan",
+   "Usaha dulu, *doa* sekali"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... hati dah teringin ke sana, simpanan dah mula?",
+   "Niat yang baik patut ada rancangan simpanan.",
+   "Semoga dipermudahkan."
+  ]
+ },
+ {
+  "id": "kahwin",
+  "t1": "NAK KAHWIN?",
+  "t2": "SIMPAN AWAL",
+  "pose": "03",
+  "hook": "Amboi... calon dah ada, *simpanan* calon pengantin ada? 💍",
+  "pts": [
+   "Kos kahwin bukan *sikit*",
+   "Mula kumpul awal-awal",
+   "Kurang stres bila tiba *masanya*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... calon dah ada, simpanan calon pengantin ada?",
+   "Rancang awal supaya majlis tak jadi beban.",
+   "Tag orang yang patut tengok ni."
+  ]
+ },
+ {
+  "id": "belajar",
+  "t1": "YURAN ANAK",
+  "t2": "SEDIA AWAL",
+  "pose": "04",
+  "hook": "Amboi... anak baru merangkak, *yuran universiti* dah laju berlari 🎓",
+  "pts": [
+   "Masa ialah kelebihan *paling besar*",
+   "Simpan konsisten dari sekarang",
+   "Sikit tiap bulan, *panjang* masanya"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... anak baru merangkak, yuran universiti dah laju berlari",
+   "Sediakan bekalan masa depan anak ikut kemampuan.",
+   "Mula sementara mereka masih kecil."
+  ]
+ },
+ {
+  "id": "pencen",
+  "t1": "HARI TUA",
+  "t2": "SIAPA TANGGUNG?",
+  "pose": "11",
+  "hook": "Amboi... sibuk kerja, *hari tua* sendiri siapa nak fikir? 👴",
+  "pts": [
+   "Jangan harap satu sumber *sahaja*",
+   "Bina simpanan tambahan",
+   "Mula masa masih *kuat bekerja*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... sibuk kerja, hari tua sendiri siapa nak fikir?",
+   "Hari tua yang tenang dirancang dari muda.",
+   "Kau dah mula sediakan?"
+  ]
+ },
+ {
+  "id": "isteri",
+  "t1": "DUIT DAPUR",
+  "t2": "LEBIH SIKIT?",
+  "pose": "12",
+  "hook": "Amboi... pandai urus dapur, *simpanan sendiri* bila lagi? 🍳",
+  "pts": [
+   "Baki belanja jangan *biar lesap*",
+   "Kumpul sampai cukup RM100",
+   "Jadikan *simpanan* atas nama sendiri"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... pandai urus dapur, simpanan sendiri bila lagi?",
+   "Suri rumah pun boleh ada simpanan sendiri.",
+   "Sikit-sikit, lama-lama nampak."
+  ]
+ },
+ {
+  "id": "peniaga",
+  "t1": "JUALAN MASUK",
+  "t2": "SIMPAN SIKIT",
+  "pose": "03",
+  "hook": "Amboi... jualan laju hari ni, *simpan* ke atau pusing habis? 🧾",
+  "pts": [
+   "Asingkan duit modal dan *untung*",
+   "Daripada untung, simpan sikit",
+   "Bulan lembap ada *sandaran*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... jualan laju hari ni, simpan ke atau pusing habis?",
+   "Peniaga kecil pun patut ada simpanan di luar modal.",
+   "Niaga untung, jangan lupa diri sendiri."
+  ]
+ },
+ {
+  "id": "freelance",
+  "t1": "GAJI TAK TETAP",
+  "t2": "BOLEH SIMPAN",
+  "pose": "04",
+  "hook": "Amboi... income tak tetap, jadi *tak payah* simpan? Eh 🤨",
+  "pts": [
+   "Simpan ikut *peratus*, bukan jumlah",
+   "Bulan lebih, simpan lebih",
+   "Bulan kurang, simpan *juga* sikit"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... income tak tetap, jadi tak payah simpan? Eh",
+   "Yang penting jangan putus.",
+   "Cara ni sesuai untuk kerja bebas."
+  ]
+ },
+ {
+  "id": "student",
+  "t1": "MASIH BELAJAR?",
+  "t2": "DAH BOLEH MULA",
+  "pose": "12",
+  "hook": "Amboi... muda lagi, ingat simpan ni *kerja orang tua*? 🎒",
+  "pts": [
+   "Mula dengan jumlah *kecil*",
+   "Belajar urus duit awal-awal",
+   "Masa muda tu *aset* kau"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... muda lagi, ingat simpan ni kerja orang tua?",
+   "Makin awal faham duit, makin kurang menyesal nanti.",
+   "Share dekat adik-adik."
+  ]
+ },
+ {
+  "id": "ilmu",
+  "t1": "JANGAN IKUT JE",
+  "t2": "FAHAM DULU",
+  "pose": "04",
+  "hook": "Amboi... beli sebab *orang lain beli*? Faham dulu ☝️",
+  "pts": [
+   "Tahu beza harga jual dan *beli balik*",
+   "Faham emas untuk *jangka panjang*",
+   "Tanya sebelum keluarkan duit"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... beli sebab orang lain beli? Faham dulu",
+   "Ilmu dulu, baru simpan. Barulah tenang.",
+   "Ada soalan? Tanya je."
+  ]
+ },
+ {
+  "id": "spread",
+  "t1": "SPREAD TU APA?",
+  "t2": "JOM FAHAM",
+  "pose": "03",
+  "hook": "Amboi... dah simpan emas tapi *spread* pun tak kenal? 🤔",
+  "pts": [
+   "Spread ialah beza *jual* dan *beli balik*",
+   "Sebab tu emas bukan untuk *cepat untung*",
+   "Simpan lama, fikir panjang"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... dah simpan emas tapi spread pun tak kenal?",
+   "Fahami spread sebelum mula supaya tak terkejut kemudian.",
+   "Nak saya terangkan lagi?"
+  ]
+ },
+ {
+  "id": "scam",
+  "t1": "UNTUNG LUMAYAN?",
+  "t2": "HATI-HATI",
+  "pose": "11",
+  "hook": "Amboi... janji untung *tetap* setiap bulan, kau percaya? 🚨",
+  "pts": [
+   "Untung pasti terlalu cantik, *curiga*",
+   "Semak dengan siapa kau *berurusan*",
+   "Pastikan emas tu *wujud*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... janji untung tetap setiap bulan, kau percaya?",
+   "Jangan sebab nak cepat kaya, duit hangus.",
+   "Sebar supaya orang lain berhati-hati."
+  ]
+ },
+ {
+  "id": "simpanbukan",
+  "t1": "SIMPAN EMAS",
+  "t2": "BUKAN SPEKULASI",
+  "pose": "04",
+  "hook": "Amboi... beli hari ni, minggu depan dah nak *kaya*? 😆",
+  "pts": [
+   "Emas bukan skim *cepat kaya*",
+   "Guna duit yang boleh disimpan *lama*",
+   "Sabar tu sebahagian rancangan"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... beli hari ni, minggu depan dah nak kaya?",
+   "Simpan emas sesuai untuk orang yang fikir jauh.",
+   "Jangan guna duit belanja harian."
+  ]
+ },
+ {
+  "id": "hutang",
+  "t1": "DUIT BELANJA",
+  "t2": "JANGAN GADAI",
+  "pose": "11",
+  "hook": "Amboi... nak simpan emas sampai *berhutang*? Jangan 🙅‍♂️",
+  "pts": [
+   "Settle keperluan asas *dulu*",
+   "Simpan ikut *kemampuan*",
+   "Tak perlu pinjam untuk menyimpan"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... nak simpan emas sampai berhutang? Jangan",
+   "Menyimpan sepatutnya buat hati tenang, bukan serabut.",
+   "Ikut kemampuan, bukan ikut orang."
+  ]
+ },
+ {
+  "id": "semak",
+  "t1": "BERAPA SIMPAN?",
+  "t2": "SEMAK BALIK",
+  "pose": "03",
+  "hook": "Amboi... setahun kerja keras, *simpanan* ada berapa? 📒",
+  "pts": [
+   "Semak simpanan setiap *bulan*",
+   "Naikkan sikit bila *mampu*",
+   "Nampak kemajuan, makin semangat"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... setahun kerja keras, simpanan ada berapa?",
+   "Sekali sebulan semak pun dah cukup.",
+   "Berani semak malam ni?"
+  ]
+ },
+ {
+  "id": "mula1",
+  "t1": "LANGKAH PERTAMA",
+  "t2": "PALING PENTING",
+  "pose": "12",
+  "hook": "Amboi... baca banyak, tanya banyak, *mula* tak juga? 😅",
+  "pts": [
+   "Langkah pertama memang rasa *berat*",
+   "Mula kecil supaya tak takut",
+   "Lepas tu jadi *biasa*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... baca banyak, tanya banyak, mula tak juga?",
+   "Ilmu yang diamalkan barulah ada hasil.",
+   "Jom buat langkah pertama."
+  ]
+ },
+ {
+  "id": "akaun5min",
+  "t1": "SIBUK SANGAT?",
+  "t2": "MULA DARI FON",
+  "pose": "12",
+  "hook": "Amboi... alasan *sibuk*, tapi scroll berjam-jam boleh pula? 📱",
+  "pts": [
+   "Daftar akaun boleh buat *online*",
+   "Semak simpanan dari *telefon*",
+   "Tak perlu tunggu cuti"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... alasan sibuk, tapi scroll berjam-jam boleh pula?",
+   "Lima minit scroll boleh ditukar jadi urusan simpanan.",
+   "Nak link daftar? Ada di bio."
+  ]
+ },
+ {
+  "id": "makan",
+  "t1": "MAKAN LUAR",
+  "t2": "SIMPAN DALAM",
+  "pose": "04",
+  "hook": "Amboi... minggu ni makan luar *berapa kali* dah? 🍔",
+  "pts": [
+   "Kurangkan *sekali* seminggu",
+   "Kira duit yang *terjimat*",
+   "Masukkan terus dalam simpanan"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... minggu ni makan luar berapa kali dah?",
+   "Tak perlu seksa diri, kurangkan sikit pun dah cukup.",
+   "Perut kenyang, simpanan pun jalan."
+  ]
+ },
+ {
+  "id": "rokok",
+  "t1": "DUIT JADI ASAP",
+  "t2": "ATAU SIMPANAN?",
+  "pose": "11",
+  "hook": "Amboi... duit habis jadi *asap*, simpanan tinggal angan? 🚭",
+  "pts": [
+   "Kira belanja sebulan",
+   "Kurangkan *perlahan-lahan*",
+   "Alihkan kepada *simpanan*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... duit habis jadi asap, simpanan tinggal angan?",
+   "Untung dua kali, poket dan kesihatan.",
+   "Sanggup cuba?"
+  ]
+ },
+ {
+  "id": "emassayang",
+  "t1": "SAYANG KELUARGA",
+  "t2": "SIAPKAN BEKAL",
+  "pose": "03",
+  "hook": "Amboi... cakap *sayang* keluarga, bekal kecemasan dah ada? ❤️",
+  "pts": [
+   "Sayang tu kena ada *persediaan*",
+   "Simpan untuk hari *susah*",
+   "Sikit-sikit demi mereka"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... cakap sayang keluarga, bekal kecemasan dah ada?",
+   "Simpanan hari ini boleh meringankan beban esok.",
+   "Buat untuk orang yang kau sayang."
+  ]
+ },
+ {
+  "id": "disiplin",
+  "t1": "SEMANGAT SEMINGGU",
+  "t2": "LEPAS TU SENYAP",
+  "pose": "04",
+  "hook": "Amboi... semangat simpan *minggu pertama* je ke? 🙈",
+  "pts": [
+   "Tetapkan hari yang *sama*",
+   "Jangan pilih jumlah terlalu *tinggi*",
+   "Bila terlepas, sambung semula"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... semangat simpan minggu pertama je ke?",
+   "Terlepas sekali bukan alasan untuk berhenti.",
+   "Sambung balik bulan ni."
+  ]
+ },
+ {
+  "id": "hadiah",
+  "t1": "HADIAH APA?",
+  "t2": "YANG KEKAL",
+  "pose": "12",
+  "hook": "Amboi... beli hadiah mahal, seminggu dah *lupa*? 🎁",
+  "pts": [
+   "Emas boleh jadi *hadiah*",
+   "Ada nilai untuk *disimpan*",
+   "Kenangan yang boleh dipegang"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... beli hadiah mahal, seminggu dah lupa?",
+   "Lain kali nak bagi hadiah, fikir yang tahan lama.",
+   "Siapa kau nak hadiahkan?"
+  ]
+ },
+ {
+  "id": "nilai",
+  "t1": "DUIT DULU RM10",
+  "t2": "SEKARANG CUKUP?",
+  "pose": "04",
+  "hook": "Amboi... dulu RM10 penuh plastik, sekarang *tinggal angin*? 🥲",
+  "pts": [
+   "Harga barang makin *naik*",
+   "Simpanan perlu *difikirkan*",
+   "Emas antara pilihan simpan *jangka panjang*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... dulu RM10 penuh plastik, sekarang tinggal angin?",
+   "Jangan biar simpanan tidur tanpa rancangan.",
+   "Kau perasan tak perubahan ni?"
+  ]
+ },
+ {
+  "id": "tanya",
+  "t1": "MALU NAK TANYA?",
+  "t2": "TANYA JE",
+  "pose": "03",
+  "hook": "Amboi... nak tahu pasal emas tapi *malu* nak tanya? 🙊",
+  "pts": [
+   "Tak ada soalan yang *bodoh*",
+   "Saya pun pernah *bermula*",
+   "Tanya dulu, putuskan kemudian"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... nak tahu pasal emas tapi malu nak tanya?",
+   "Lebih baik bertanya daripada salah langkah.",
+   "WhatsApp saya, kita sembang santai."
+  ]
+ },
+ {
+  "id": "rancang",
+  "t1": "CANTIK RANCANGAN",
+  "t2": "BILA NAK BUAT?",
+  "pose": "11",
+  "hook": "Amboi... rancangan kewangan *cantik*, atas kertas je? 📝",
+  "pts": [
+   "Pilih *satu* tindakan paling mudah",
+   "Buat hari ni juga",
+   "Baru tambah *perlahan-lahan*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... rancangan kewangan cantik, atas kertas je?",
+   "Rancangan tanpa tindakan tinggal angan-angan.",
+   "Apa satu benda kau buat hari ni?"
+  ]
+ },
+ {
+  "id": "setahun",
+  "t1": "SETAHUN LEPAS",
+  "t2": "KAU TAK MULA",
+  "pose": "04",
+  "hook": "Amboi... kalau mula *tahun lepas*, sekarang dah ada simpanan 😬",
+  "pts": [
+   "Masa tak boleh *diulang*",
+   "Tapi boleh mula *sekarang*",
+   "Setahun lagi jangan menyesal sama"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... kalau mula tahun lepas, sekarang dah ada simpanan",
+   "Tak payah kesal, terus ambil langkah.",
+   "Hari ini hari yang baik untuk mula."
+  ]
+ },
+ {
+  "id": "hujan",
+  "t1": "HUJAN TAK JADUAL",
+  "t2": "PAYUNG KENA ADA",
+  "pose": "03",
+  "hook": "Amboi... hujan lebat baru sibuk cari *payung*? ☔",
+  "pts": [
+   "Hari susah tak bagi *amaran*",
+   "Simpanan tu *payung* kita",
+   "Sediakan masa cuaca masih *elok*"
+  ],
+  "close": "Klik bio",
+  "cap": [
+   "Amboi... hujan lebat baru sibuk cari payung?",
+   "Siapkan simpanan sebelum diperlukan.",
+   "Payung kau dah ada ke belum?"
+  ]
  }
 ]

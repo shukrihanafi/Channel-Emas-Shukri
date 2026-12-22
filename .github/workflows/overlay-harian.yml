@@ -1,6 +1,6 @@
 name: Video overlay harian
 
-# Dua slot: 07:09 dan 22:09 MYT. Bina awal, tunggu, siar melalui laluan auto-push sedia ada.
+# Dua slot: 07:39 dan 22:09 MYT. Bina awal, tunggu, siar melalui laluan auto-push sedia ada.
 on:
   schedule:
     - cron: "37 21 * * *"

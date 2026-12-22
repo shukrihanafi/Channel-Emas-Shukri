@@ -6,7 +6,7 @@ MYT = datetime.timezone(datetime.timedelta(hours=8))
 
 
 # slot: (tetingkap sandaran, jam mula kira larian slot itu)
-SLOTS = {"pagi": (datetime.time(5, 45), datetime.time(8, 30), 4), "malam": (datetime.time(21, 0), datetime.time(23, 0), 20)}
+SLOTS = {"pagi": (datetime.time(5, 45), datetime.time(9, 0), 4), "malam": (datetime.time(21, 0), datetime.time(23, 0), 20)}
 
 
 def slot_now(now):

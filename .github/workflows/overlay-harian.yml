@@ -1,10 +1,12 @@
 name: Video overlay harian
 
-# Bina ~18:30 MYT, tunggu 19:38, siar ~19:39 melalui laluan auto-push sedia ada (5 platform + Zernio + Halaman Video).
+# Dua slot: 07:09 dan 22:09 MYT. Bina awal, tunggu, siar melalui laluan auto-push sedia ada.
 on:
   schedule:
-    - cron: "30 10 * * *"
-    - cron: "5 11 * * *"
+    - cron: "37 21 * * *"
+    - cron: "17 22 * * *"
+    - cron: "37 12 * * *"
+    - cron: "17 13 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -21,9 +23,12 @@ concurrency:
 jobs:
   harian:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

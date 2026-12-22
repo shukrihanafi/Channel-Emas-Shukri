@@ -992,7 +992,7 @@ def _zn_recycle(rs, base, owner, notify):
 
 
 RC7_PLATS = (("fb", "Facebook"), ("th", "Threads"), ("ig", "Instagram"), ("yt", "YouTube"))
-RC8_PLATS = RC7_PLATS + (("tt", "TikTok"),)  # ulangan pagi 08:00: 5 platform
+RC8_PLATS = RC7_PLATS + (("tt", "TikTok"),)  # ulangan malam 19:39: 5 platform
 
 
 def _rc7_pick(rs):
@@ -1026,7 +1026,7 @@ def _sanitize_vids(rs, notify):
 
 
 def _process_rc7(st, rs, base, token, owner, notify, tag="rc7", hour=ZN_HOUR, gate=True, plats_all=None, start_default="2026-12-09", start_fixed=None, minute=0):
-    """(tag rc8: ulangan pagi jam 08:00 setiap hari, 5 platform termasuk TikTok, tanpa syarat hari tiada video baru.)
+    """(tag rc8: ulangan malam jam 19:39 setiap hari, 5 platform termasuk TikTok, tanpa syarat hari tiada video baru.)
     Ulangan harian jam 13:00 ke Facebook Page, Threads, Instagram dan YouTube (Telegram / WhatsApp / TikTok tidak termasuk).
     Satu video sehari; setiap platform ditanda siap sendiri supaya tidak disiar dua kali jika ada yang gagal dan dicuba semula."""
     P = plats_all or RC7_PLATS
@@ -2575,7 +2575,7 @@ def _ringkas_text(rs):
             add(t, x.get("mid"), "TikTok", _ttl(rs, x.get("mid")))
     c8 = rs.get("rc8") or {}
     if c8.get("mid") and c8.get("date") == today.isoformat():
-        add(datetime(today.year, today.month, today.day, 7, 9, tzinfo=MYT), c8["mid"], "Ulangan pagi: FB · Threads · IG · YouTube · TikTok", _ttl(rs, c8["mid"]))
+        add(datetime(today.year, today.month, today.day, *((19, 39) if today.isoformat() >= "2026-12-23" else (7, 9)), tzinfo=MYT), c8["mid"], "Ulangan: FB · Threads · IG · YouTube · TikTok", _ttl(rs, c8["mid"]))
     c7 = rs.get("rc7") or {}
     if c7.get("mid") and c7.get("date") == today.isoformat():
         add(datetime(today.year, today.month, today.day, ZN_HOUR, 0, tzinfo=MYT), c7["mid"], "Ulangan: FB · Threads · IG · YouTube", _ttl(rs, c7["mid"]))
@@ -3591,9 +3591,9 @@ def run(st, notify=print, poll=0):
     except Exception as e:
         notify(f"⚠️ Ulangan harian gagal: {str(e)[:200]}")
     try:
-        _process_rc7(st, rs, base, token, owner, notify, tag="rc8", hour=7, minute=9, gate=False, plats_all=RC8_PLATS, start_default="2026-12-22", start_fixed="2026-12-22")
+        _process_rc7(st, rs, base, token, owner, notify, tag="rc8", hour=19, minute=39, gate=False, plats_all=RC8_PLATS, start_default="2026-12-22", start_fixed="2026-12-22")
     except Exception as e:
-        notify(f"⚠️ Ulangan pagi gagal: {str(e)[:200]}")
+        notify(f"⚠️ Ulangan 19:39 gagal: {str(e)[:200]}")
     try:
         _sweep_deleted(rs, base, owner, notify, st)
     except Exception as e:

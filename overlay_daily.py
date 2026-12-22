@@ -1,4 +1,4 @@
-"""Video overlay harian automatik: bina -> tunggu 19:38 MYT -> siar ke semua platform melalui laluan auto-push sedia ada.
+"""Video overlay automatik 2 kali sehari (07:09 dan 22:09 MYT): bina -> tunggu -> siar ke semua platform melalui laluan auto-push sedia ada.
 Mod:  test = bina dan hantar ke DM Shukri sahaja (tiada siaran).   live = bina dan siar (hanya jika data/overlay_state.json "live": true).
 """
 import os, sys, json, time, random, subprocess, datetime, requests
@@ -40,22 +40,39 @@ def probe(p):
     return float(j["format"]["duration"]), [s["codec_type"] for s in j["streams"]], j["streams"][0]
 
 
+# slot: (masa siar, awal tetingkap, akhir tetingkap). Siar seminit awal supaya relay menyiarkan tepat pada xx:09.
+SLOTS = {"pagi": ((7, 8), (4, 0), (10, 0)), "malam": ((22, 8), (20, 0), (23, 50))}
+
+
+def slot_now(t):
+    for name, (_, a, b) in SLOTS.items():
+        if datetime.time(*a) <= t.time() <= datetime.time(*b): return name
+    return None
+
+
 def main(mode):
-    st = load_state(); today = now().date().isoformat()
+    st = load_state(); today = now().date().isoformat(); slot = slot_now(now())
     if mode == "live":
         if not st.get("live"): print("belum dihidupkan (menunggu persetujuan bingkai/video ujian)"); return
-        if st.get("last_date") == today: print("hari ini sudah disiar"); return
+        if not slot: print("di luar waktu slot"); return
+        if st.get("done", {}).get(slot) == today: print("slot", slot, "hari ini sudah disiar"); return
     if not os.path.exists("out/poolraw.json"): alert("senarai analisis album belum ada, hari ini dilangkau."); return
     n = OA.prep_pool(); lines = json.load(open("overlay_lines.json")); print("item album bersama analisis:", n)
-    day = datetime.date.fromisoformat(today).toordinal(); rnd = random.Random(day)
+    day = datetime.date.fromisoformat(today).toordinal(); rnd = random.Random(day * 2 + (slot == "malam"))
     theme_i = int(st.get("theme_n", 0)) % len(lines)
     recent = st.get("styles", [])[-6:]; style = rnd.choice([s for s in range(len(OA.R.STYLES)) if s not in recent] or list(range(len(OA.R.STYLES))))
-    cut = (now() - datetime.timedelta(days=20)).date().isoformat(); used = {a: d for a, d in st.get("used", {}).items() if d >= cut}
     od = "out/d"; os.makedirs(od, exist_ok=True)
-    cta_i = int(st.get("theme_n", 0)); seed = today
+    cta_i = int(st.get("theme_n", 0)); seed = f"{today}-{slot}"
     if mode == "test":  # setiap ujian: tema, visual dan CTA lain
         k = int(os.environ.get("GITHUB_RUN_NUMBER", "1")); theme_i = (theme_i + k) % len(lines); cta_i = k; seed = f"{today}-{k}"
-    aids = OA.compose(seed, theme_i, style, set(), od, excl_aid=set(used), cta_i=cta_i)
+    aids = None
+    for days in (10, 6, 3, 1, -1):  # elak ulang visual 10 hari; longgarkan jika visual tak cukup
+        cut = (now() - datetime.timedelta(days=days)).date().isoformat()
+        used = {a: d for a, d in st.get("used", {}).items() if days >= 0 and d >= cut}
+        try: aids = OA.compose(seed, theme_i, style, set(), od, excl_aid=set(used), cta_i=cta_i); break
+        except SystemExit as e:
+            if "visual" not in str(e): raise
+    if aids is None: alert("visual lulus tak cukup, tidak disiar."); return
     v = f"{od}/video.mp4"; cap = open(f"{od}/caption.txt", encoding="utf-8").read(); size = os.path.getsize(v) / 1048576; dur, kinds, vs = probe(v)
     if not (20 <= dur <= 45) or "audio" not in kinds or size > 19.5 or (vs.get("width"), vs.get("height")) != (1080, 1920) or len(cap) > 1024 or not cap.startswith("Amboi"):
         alert(f"video gagal semakan (tempoh {dur:.0f}s, {size:.1f}MB, audio={'audio' in kinds}). Tidak disiar."); return
@@ -64,16 +81,18 @@ def main(mode):
         fr = sorted(f for f in os.listdir(od) if f.startswith("f") and f.endswith(".jpg"))
         import cv2, numpy as np
         im = np.hstack([cv2.imread(f"{od}/{f}") for f in fr]); cv2.imwrite(f"{od}/sheet.jpg", im)
-        tg("sendPhoto", files={"photo": open(f"{od}/sheet.jpg", "rb")}, caption=f"Bingkai video overlay {today} ({'UJIAN' if mode == 'test' else 'akan disiar 19:39'}), tema {lines[theme_i]['id']}, gaya {style}")
+        tg("sendPhoto", files={"photo": open(f"{od}/sheet.jpg", "rb")}, caption=f"Bingkai video overlay {today} ({'UJIAN' if mode == 'test' else 'akan disiar ' + ('07:09' if slot == 'pagi' else '22:09')}), tema {lines[theme_i]['id']}, gaya {style}")
     except Exception as e: print("bingkai gagal", e)
     if mode == "test":
         r = tg("sendVideo", files={"video": open(v, "rb")}, caption=cap, supports_streaming="true"); print("video ujian dihantar", r.status_code); return
     # tunggu masa siar
-    t = now(); target = t.replace(hour=19, minute=38, second=0, microsecond=0)
-    if t > t.replace(hour=21, minute=0): alert("terlalu lewat (selepas 9 malam), hari ini dilangkau."); return
+    h, m = SLOTS[slot][0]; t = now(); target = t.replace(hour=h, minute=m, second=0, microsecond=0)
     if t < target: time.sleep((target - t).total_seconds())
-    st["last_date"] = today; st["theme_n"] = int(st.get("theme_n", 0)) + 1; st["styles"] = (st.get("styles", []) + [style])[-12:]
-    for a in aids: used[a] = today
+    subprocess.run(["git", "pull", "--rebase", "-q", "origin", "main"]); st = load_state()
+    if not st.get("live") or st.get("done", {}).get(slot) == today: print("dimatikan atau sudah disiar"); return
+    st.setdefault("done", {})[slot] = today; st["theme_n"] = int(st.get("theme_n", 0)) + 1; st["styles"] = (st.get("styles", []) + [style])[-12:]
+    used = st.get("used", {})
+    for x in aids: used[x] = today
     st["used"] = used
     if not save_state(st): alert("tak dapat simpan keadaan, tidak disiar supaya tak berganda."); return
     rc = subprocess.run([sys.executable, "send_for_approval.py", v, cap, "--auto"]).returncode

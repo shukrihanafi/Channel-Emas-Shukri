@@ -5,7 +5,7 @@ from datetime import date, timedelta
 START = date(2026, 12, 23)
 DAYS = 28
 BASE = (19, 39)
-SLOTS = [(10, 9), (15, 9), (17, 39), (19, 39), (21, 9)]
+SLOTS = [(10, 39), (15, 39), (17, 39), (19, 39), (21, 39)]
 
 
 def active(d):

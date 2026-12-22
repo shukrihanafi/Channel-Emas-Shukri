@@ -585,6 +585,13 @@ def _cut(t, n):
     return t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + "…"
 
 
+def tarikh_penuh():
+    n = NOW.astimezone(MYT)
+    hari = ["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad"][n.weekday()]
+    bulan = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"][n.month - 1]
+    return f"{hari}, {n.day} {bulan} {n.year}"
+
+
 def caption(ranked, totals, best, fol, prev, agg=None):
     import re
     e = html.escape
@@ -620,7 +627,7 @@ def caption(ranked, totals, best, fol, prev, agg=None):
             blocks.append(ub)
         if sug:
             blocks.append("<b>💡 CADANGAN</b>\n\n" + "\n".join(f"{i}. {x}" for i, x in enumerate(sug[:n], 1)))
-        return "<b>📊 LAPORAN SOSIAL MEDIA</b>\n\n" + SEP.join(blocks)
+        return f"<b>📊 LAPORAN SOSIAL MEDIA</b>\n<i>{tarikh_penuh()}</i>\n\n" + SEP.join(blocks)
 
     # cuba bentuk paling lega dahulu; kecilkan secara teratur, jangan potong tengah ayat
     for gap, tlen in (("\n\n", 32), ("\n\n", 24), ("\n", 28), ("\n", 22), ("\n", 16)):

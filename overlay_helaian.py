@@ -8,7 +8,18 @@ TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", ""); CHAT = os.environ.get("TELEGRA
 
 
 def tg(method, files=None, **kw):
-    return requests.post(f"https://api.telegram.org/bot{TOKEN}/{method}", data={"chat_id": CHAT, **kw}, files=files, timeout=(10, 300))
+    """Cuba sehingga 5 kali: muat naik gambar besar kadang-kadang terputus."""
+    data = {k: (v.read() if hasattr(v, "read") else v) for k, v in (files or {}).items()}
+    for c in range(5):
+        try:
+            r = requests.post(f"https://api.telegram.org/bot{TOKEN}/{method}", data={"chat_id": CHAT, **kw},
+                              files={k: (k + ".jpg", v) for k, v in data.items()} or None, timeout=180)
+            if r.status_code == 200 or c == 4: return r
+            print("cuba semula", method, r.status_code, flush=True)
+        except requests.RequestException as e:
+            if c == 4: raise
+            print("cuba semula", method, type(e).__name__, flush=True)
+        time.sleep(5 * (c + 1))
 
 
 def nums(s):
@@ -28,7 +39,7 @@ def hantar():
     if not n: tg("sendMessage", text="Helaian semakan: tiada calon ditemui."); raise SystemExit("tiada calon")
     tg("sendMessage", text=f"Helaian semakan pakaian: {info['shown']} calon daripada {info['total']} yang layak ({info['photos']} gambar, {info['clips']} klip), dalam {n} halaman. Balas nombor yang TAK BOLEH dipakai (baju tanpa kolar, tak kemas, NAMPAK KELUARGA walaupun dari jauh atau belakang). Batch ni gambar yang dulu ditolak kerana diambil hampir masa dengan gambar keluarga, jadi semak teliti. Yang tak disebut dianggap lulus.")
     for i, f in enumerate(info["pages"], 1):
-        r = tg("sendPhoto", files={"photo": open(f, "rb")}, caption=f"Halaman {i}/{n}"); print("halaman", i, r.status_code, flush=True); time.sleep(1)
+        r = tg("sendPhoto", files={"photo": open(f, "rb")}, caption=f"Halaman {i}/{n}"); print("halaman", i, r.status_code, flush=True); assert r.status_code == 200, r.text[:200]; time.sleep(1)
 
 
 def push_main(files, msg):

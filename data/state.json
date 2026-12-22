@@ -178,7 +178,8 @@
   "slots": {
     "2026-12-22|07:09": "07:10",
     "2026-12-22|08:09": "08:10",
-    "2026-12-22|08:39": "08:39"
+    "2026-12-22|08:39": "08:39",
+    "2026-12-22|13:09": "13:11"
   },
   "news": {
     "posted": [
@@ -240,9 +241,10 @@
       "https://www.astroawani.com/video/polis-panggil-pengasas-pengurusan-tertinggi-kedai-emas-semantan",
       "https://goldseek.com/article/trump-wants-venezuela-gold-rush-armed-groups-control-mining-regions",
       "https://goldseek.com/article/gold-stocks-finding-bottom",
-      "https://theedgemalaysia.com/node/830465"
+      "https://theedgemalaysia.com/node/830465",
+      "https://www.kitco.com/news/article/2026-12-21/gold-will-reach-4500oz-silver-54oz-q4-2027-markets-price-fed-easing-ing"
     ],
-    "rot": 1,
+    "rot": 3,
     "imgs": [
       "bar-bd-img-06.jpg",
       "bar-bd-vid-01.jpg",
@@ -3916,7 +3918,7 @@
   },
   "wa_usage": {
     "month": "2026-12",
-    "n": 300,
+    "n": 301,
     "day": "2026-12-22",
     "alerts": 0
   },

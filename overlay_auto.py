@@ -435,7 +435,7 @@ def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=(), ct
     print("library emas:", len(lib), flush=True)
     parts = []; bounds = []; t = 0.0; okplan = []
     for i, (k, x, s) in enumerate(plan):
-        want = 5.0 if i == 0 else 4.5; q = f"w/n{i}.mp4"
+        want = 4.2 if i == 0 else 3.9; q = f"w/n{i}.mp4"  # Shukri: video 18-25 saat
         got = LB.ambil(lib, f"{date_seed}-{i}", set(excl_aid) | set(libdone), want, q, _norm_clip) if i in libslots else None
         if got:
             k, x, dd = "lib", dict(id=got[0], aid=got[0]), got[1]; plan[i] = (k, x, None); libdone.append(got[0])

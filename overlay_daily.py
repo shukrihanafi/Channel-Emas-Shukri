@@ -74,7 +74,7 @@ def main(mode):
             if "visual" not in str(e): raise
     if aids is None: alert("visual lulus tak cukup, tidak disiar."); return
     v = f"{od}/video.mp4"; cap = open(f"{od}/caption.txt", encoding="utf-8").read(); size = os.path.getsize(v) / 1048576; dur, kinds, vs = probe(v)
-    if not (20 <= dur <= 45) or "audio" not in kinds or size > 19.5 or (vs.get("width"), vs.get("height")) != (1080, 1920) or len(cap) > 1024 or not cap.startswith("Amboi"):
+    if not (18 <= dur <= 25) or "audio" not in kinds or size > 19.5 or (vs.get("width"), vs.get("height")) != (1080, 1920) or len(cap) > 1024 or not cap.startswith("Amboi"):
         alert(f"video gagal semakan (tempoh {dur:.0f}s, {size:.1f}MB, audio={'audio' in kinds}). Tidak disiar."); return
     # ringkasan bingkai ke DM peribadi (bukan ke channel)
     try:

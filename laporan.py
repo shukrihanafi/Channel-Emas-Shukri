@@ -390,13 +390,13 @@ def caption(ranked, totals, best, fol, prev):
         items = []
         for i, p in enumerate(ranked[:5], 1):
             link = f' <a href="{e(p["url"])}">(klik sini)</a>' if p.get("url") else ""
-            items.append(f'{i}. {e(_cut(p["title"], 28))}{link}\n    {nm(p["plat"])} · {fmt(p["views"])} views')
+            items.append(f'{i}. {e(_cut(p["title"], 32))}{link}\n    {nm(p["plat"])} · {fmt(p["views"])} views')
         blocks.append("<b>🏆 VIDEO TERBAIK</b>\n\n" + "\n\n".join(items))
     old = [x for x in ranked if (NOW - x["when"]) >= timedelta(days=2)]
     if len(ranked) > 5 and old:
         w = old[-1]
         link = f' <a href="{e(w["url"])}">(klik sini)</a>' if w.get("url") else ""
-        blocks.append(f'<b>⚠️ VIDEO TERLEMAH</b>\n\n{e(_cut(w["title"], 30))}{link}\n    {nm(w["plat"])} · {fmt(w["views"])} views')
+        blocks.append(f'<b>⚠️ VIDEO TERLEMAH</b>\n\n{e(_cut(w["title"], 32))}{link}\n    {nm(w["plat"])} · {fmt(w["views"])} views')
     sug = []
     t = {k: v for k, v in totals.items() if v}
     if t:
@@ -412,7 +412,9 @@ def caption(ranked, totals, best, fol, prev):
     c = SEP.join(blocks)
     if NOTES:
         c += "\n\n<i>" + e("; ".join(NOTES))[:100] + "</i>"
-    return c if len(c) <= 1020 else c[:1015] + "…"
+    import re
+    vis = lambda x: len(html.unescape(re.sub(r"<[^>]+>", "", x)))
+    return c if vis(c) <= 1020 else c[:1015] + "…"
 
 
 def main():

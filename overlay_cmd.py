@@ -95,11 +95,14 @@ def minta_pratonton(key):
         return None
 
 
-def nota_pratonton(key):
+def nota_pratonton(key, now=None):
     r = minta_pratonton(key)
-    if r == "bina": return "Pratonton sedang dibina, sampai dalam kira-kira 5 minit (kalau video sebelumnya belum disiar, selepas ia disiar)."
-    if r == "larian": return "Pratonton baharu sampai dalam kira-kira 5 minit."
-    return "Pratonton awal tak dapat dibina sekarang; pratonton tetap sampai sebelum disiar."
+    if r is None: return "Pratonton akan sampai sebelum video disiar."
+    now = now or datetime.datetime.now(MYT)
+    for h, m, label in ((7, 39, "7:45 pagi"), (22, 9, "10:15 malam")):  # video sebelum ini belum disiar
+        t = now.replace(hour=h, minute=m, second=0, microsecond=0)
+        if r == "bina" and t - datetime.timedelta(minutes=15) <= now < t: return f"Pratonton sampai sekitar {label}."
+    return "Pratonton sampai dalam kira-kira 5 minit."
 
 
 def butang(rs, cb, base, tg):

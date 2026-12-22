@@ -27,7 +27,8 @@ for metric, period in (("online_followers", "lifetime"),):
     vals = (j.get("data") or [{}])[0].get("values") if isinstance(j, dict) else None
     out.append(f"Instagram {metric}: {r.status_code} " + ("ADA data (%d hari)" % len(vals) if vals else "tiada · " + ring(j.get("error", j))))
     if vals:
-        v = vals[-1].get("value") or {}
+        out.append("   bentuk: " + ring([{k: (str(x)[:150]) for k, x in vv.items()} for vv in vals], 400))
+        v = next((vv.get("value") for vv in reversed(vals) if vv.get("value")), {})
         top = sorted(v.items(), key=lambda kv: -kv[1])[:3]
         out.append("   jam teratas (UTC) contoh: " + ", ".join(f"{k}j={x}" for k, x in top))
 for metric in ("page_fans_online", "page_fans_online_per_day"):

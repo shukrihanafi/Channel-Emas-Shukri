@@ -1,17 +1,24 @@
 {
   "live": true,
   "done": {
-    "malam": "2026-12-22"
+    "malam": "2026-12-22",
+    "pagi": "2026-12-23"
   },
-  "theme_n": 1,
+  "theme_n": 2,
   "styles": [
-    7
+    7,
+    1
   ],
   "used": {
     "AF1QipNGxRMgQsDynwGdtO3Nk4wmmL7dEHcqov12FXI": "2026-12-22",
     "AF1QipM16ZAB9vt4iLlYCG_uK0DS56X7eyHEopww5Yg": "2026-12-22",
     "lib:orang-shukri-pose-05.jpg": "2026-12-22",
     "AF1QipPtsBFHt9KxnpprdfpEQTHHyiV_FkWvArRtPik": "2026-12-22",
-    "lib:emas-goldbar-dinar-vid-23.mp4": "2026-12-22"
+    "lib:emas-goldbar-dinar-vid-23.mp4": "2026-12-22",
+    "AF1QipO-o4pqfjZ7SoNrnPZ_kqqMA09y4PJH1_cnm-I": "2026-12-23",
+    "AF1QipNQlRQfXnXXzjd7awb0IljbwwIhCPxS3GM-HwY": "2026-12-23",
+    "lib:pixabay-184536.mp4": "2026-12-23",
+    "AF1QipMf3GCMDLmkIYspFwTV1vfzdAB_XfVYwl5CfAY": "2026-12-23",
+    "lib:p-0e3910ae38": "2026-12-23"
   }
 }

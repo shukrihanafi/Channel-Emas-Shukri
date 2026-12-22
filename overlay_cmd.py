@@ -22,14 +22,14 @@ BANTUAN = ("Tulis overlay pagi atau overlay malam, kemudian satu baris satu ayat
            f"Nota: maksimum {MAKS} huruf (bukan patah perkataan) setiap baris.\nNak tahan video: overlay pagi batal")
 
 
-def seterusnya(now=None, pilih=None):
+def seterusnya(now=None, pilih=None, langkau=()):
     """(kod, label) video seterusnya yang masih sempat diubah."""
     now = now or datetime.datetime.now(MYT)
-    for d in range(3):
+    for d in range(30):
         day = now.date() + datetime.timedelta(days=d)
         for slot, h, m in (("pagi", 7, 39), ("malam", 22, 9)):
             t = datetime.datetime(day.year, day.month, day.day, h, m, tzinfo=MYT)
-            if (pilih in (None, slot)) and t >= SLOT_PERTAMA and t > now + datetime.timedelta(minutes=10):
+            if (pilih in (None, slot)) and t >= SLOT_PERTAMA and t > now + datetime.timedelta(minutes=10) and f"{day.isoformat()}-{slot}" not in langkau:
                 return f"{day.isoformat()}-{slot}", f"{h}:{m:02d} {'pagi' if slot == 'pagi' else 'malam'}, {day.day}/{day.month}"
 
 
@@ -50,6 +50,28 @@ def parse(text):
         if m[1] == "1" and not t.lower().startswith("amboi"): t = "Amboi... " + t
         out[m[1]] = t
     return out or None
+
+
+def baca():
+    """Semua arahan tersimpan; None jika GitHub tak dapat dibaca."""
+    repo, tok = os.getenv("GITHUB_REPOSITORY", ""), os.getenv("GITHUB_TOKEN", "")
+    H = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}
+    for i in range(3):
+        r = requests.get(f"https://api.github.com/repos/{repo}/contents/{FAIL}", headers=H, params={"ref": "main"}, timeout=20)
+        if r.status_code == 404: return {}
+        if r.status_code == 200: return json.loads(base64.b64decode(r.json()["content"]) or b"{}")
+        time.sleep(1 + i)
+    return None
+
+
+def slot_ayat(data, teks, pilih=None):
+    """Ayat baharu masuk slot KOSONG terdekat (tak ganti ayat yang sudah disimpan). Ayat sama ditampal semula kekal di slot asal."""
+    isi = {k for k, v in data.items() if v.get("teks") and not v.get("batal")}
+    for k in sorted(isi):
+        if data[k]["teks"] == teks and (pilih is None or k.endswith(pilih)) and not _lewat(k):
+            tarikh, slot = k.rsplit("-", 1); d = datetime.date.fromisoformat(tarikh)
+            return k, f"{'7:39 pagi' if slot == 'pagi' else '10:09 malam'}, {d.day}/{d.month}"
+    return seterusnya(pilih=pilih, langkau=isi)
 
 
 def simpan(key, ubah):
@@ -133,8 +155,8 @@ def butang(rs, cb, base, tg):
 def awal(rs, m, base, tg, isi, pilih=None):
     """Ayat yang ditulis terus ("overlay ...") untuk video seterusnya."""
     say = lambda t: tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=t)
-    key, label = seterusnya(pilih=pilih)
     if isi.strip().lower() == "batal":
+        key, label = seterusnya(pilih=pilih)
         say(f"❌ Video overlay {label} dibatalkan." if simpan(key, {"batal": True}) else "⚠️ Gagal simpan, hantar sekali lagi.")
         return
     lines = [x.strip() for x in isi.splitlines() if x.strip()]
@@ -144,10 +166,15 @@ def awal(rs, m, base, tg, isi, pilih=None):
     if not teks:
         say(("" if not lines else f"⚠️ Belum disimpan. Ada baris lebih {MAKS} huruf atau format tak betul.\n\n") + BANTUAN)
         return
+    data = baca()
+    if data is None:
+        say("⚠️ Gagal simpan, hantar sekali lagi."); return
+    key, label = slot_ayat(data, teks, pilih)
+    awal_lagi = key != seterusnya(pilih=pilih)[0]  # ada video lain disiar dulu
     if not simpan(key, {"teks": teks, "batal": False}):
         say("⚠️ Gagal simpan, hantar sekali lagi."); return
     rs.pop("ov_wait", None)
-    say(f"✅ Disimpan untuk video {label}:\n" + "\n".join(f"{k}. {v}" for k, v in sorted(teks.items())) + "\n\n" + nota_pratonton(key) + "\nTak tekan apa-apa = auto post.")
+    say(f"✅ Disimpan untuk video {label}:\n" + "\n".join(f"{k}. {v}" for k, v in sorted(teks.items())) + "\n\n" + nota_pratonton(key) + ("\nGambar pratonton awal mungkin bertukar sikit, ayat kekal." if awal_lagi else "") + "\nTak tekan apa-apa = auto post.")
 
 
 def ubah_caption(rs, m, base, tg, isi, key):

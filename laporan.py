@@ -403,10 +403,12 @@ def caption(ranked, totals, best, fol, prev):
         lines.append("\n<b>🏆 Video teratas</b> (tekan nombor)")
         for i, p in enumerate(ranked[:5], 1):
             n = f'<a href="{e(p["url"])}">{i}</a>' if p.get("url") else str(i)
-            lines.append(f'{n}. {e(p["plat"])} · {fmt(p["views"])} views · {e(p["title"][:34])}')
-        w = ranked[-1]
-        wn = f'<a href="{e(w["url"])}">▶</a>' if w.get("url") else "•"
-        lines.append(f'\n⚠️ Terlemah {wn} {e(w["plat"])} · {fmt(w["views"])} views · {e(w["title"][:30])}')
+            lines.append(f'{n}. {e(p["plat"])} · {fmt(p["views"])} views · {e(p["title"][:26])}')
+        old = [x for x in ranked if (NOW - x["when"]) >= timedelta(days=2)]
+        if len(ranked) > 5 and old:
+            w = old[-1]
+            wn = f'<a href="{e(w["url"])}">▶</a>' if w.get("url") else "•"
+            lines.append(f'\n⚠️ Terlemah {wn} {e(w["plat"])} · {fmt(w["views"])} views · {e(w["title"][:22])}')
     sug = []
     t = {k: v for k, v in totals.items() if v}
     if t:
@@ -416,7 +418,7 @@ def caption(ranked, totals, best, fol, prev):
         if low != top:
             sug.append(f"{low} paling perlahan, semak jam dan jenis video")
     if ranked:
-        sug.append(f"Buat lagi jenis seperti video no.1: {e(ranked[0]['title'][:34])}")
+        sug.append(f"Buat lagi jenis seperti video no.1: {e(ranked[0]['title'][:26])}")
     if sug:
         lines.append("\n<b>💡 Cadangan</b>")
         lines += ["• " + s for s in sug[:3]]
@@ -424,7 +426,12 @@ def caption(ranked, totals, best, fol, prev):
     if NOTES:
         lines.append("<i>" + e("; ".join(NOTES))[:150] + "</i>")
     c = "\n".join(lines)
-    return c if len(c) <= 1020 else c[:1015] + "…"
+    if len(c) > 1020:  # buang baris cadangan terakhir dahulu, jangan potong tengah baris
+        parts = c.split("\n")
+        while len("\n".join(parts)) > 1020 and len(parts) > 6:
+            parts.pop(-3 if NOTES else -2)
+        c = "\n".join(parts)
+    return c
 
 
 def main():

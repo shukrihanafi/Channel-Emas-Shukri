@@ -22,6 +22,26 @@ PIXABAY = {p.split("/")[-1].split("-")[0]: p for p in (
     "2023/05/24/164394-830743978", "2021/03/29/69279-533801217", "2023/06/17/167631-837244724", "2023/07/08/170582-843531156")}
 
 
+def peribadi():
+    """Fail tambahan yang sudah disemak, dibaca dari ruang rahsia BROLL_PERIBADI (satu fail satu baris: nama id [lebar]).
+    Nama dan ID fail TIDAK ditulis dalam kod. Fail ini boleh ada muka pemilik; gambar bertulisan besar tetap ditolak."""
+    out = {}
+    for line in os.environ.get("BROLL_PERIBADI", "").splitlines():
+        x = line.split()
+        if len(x) >= 2: out[x[0]] = (x[1], "lebar" in x[2:])
+    return out
+
+
+def _peribadi(fid, p):
+    import io, contextlib, gdown
+    try:  # log GitHub terbuka: jangan biar ID atau pautan fail tercetak
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            ok = gdown.download(id=fid, output=p, quiet=True)
+    except Exception:
+        ok = None
+    if not ok or not os.path.exists(p): raise RuntimeError("tak dapat dimuat turun")
+
+
 def _pixabay(nama, p):
     import requests
     i = nama.split("-")[1].split(".")[0]
@@ -42,6 +62,7 @@ def _mixkit(nama, p):
 
 def senarai():
     stok = [(f"mixkit-{i}.mp4", None) for i in MIXKIT] + [(f"pixabay-{i}.mp4", None) for i in PIXABAY]
+    stok += [(n, v[0]) for n, v in peribadi().items()]
     try:
         import gdown
         out = []
@@ -57,12 +78,14 @@ def ambil(items, seed, excl, want, out, norm):
     """Sediakan satu visual library (9:16) ke `out`. Pulang (aid, tempoh) atau None."""
     items = [x for x in items if "lib:" + x[0] not in excl]
     random.Random(seed).shuffle(items)
-    det = None
+    det = None; sulit = peribadi()
     for name, fid in items[:8]:
         p = os.path.join("w", "lib_" + name)
         try:
             if fid is None:
                 (_pixabay if name.startswith("pixabay-") else _mixkit)(name, p)
+            elif name in sulit:
+                _peribadi(fid, p)
             else:
                 import gdown
                 gdown.download(id=fid, output=p, quiet=True)
@@ -72,8 +95,11 @@ def ambil(items, seed, excl, want, out, norm):
             else:
                 c = cv2.VideoCapture(p); fps = c.get(5) or 30; dur = c.get(7) / fps; ok, fr = c.read(); c.release()
                 h, w = fr.shape[:2]; dd = min(want, dur)
-            if (fid is not None and w > h * 1.05) or dd < 2.5: continue  # klip stok melintang dipotong tengah  # melintang atau terlalu pendek
+            if (fid is not None and w > h * 1.05 and not sulit.get(name, ("", False))[1]) or dd < 2.5: continue  # klip stok melintang dipotong tengah  # melintang atau terlalu pendek
             norm(p, 0, dd, out, 0.5, photo)
+            if name in sulit:  # sudah disemak: muka pemilik dibenarkan
+                if photo and R.has_text(out, dd): print("library ditolak (ada tulisan):", name); continue
+                return "lib:" + name, dd
             det = det or R.face_detector()
             if R.face_spans(out, 0, dd - 0.1, det, 0.5):  # library mesti tanpa muka (tiada keluarga/orang lain)
                 print("library ditolak (ada muka):", name); continue

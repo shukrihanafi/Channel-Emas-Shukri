@@ -15,6 +15,22 @@ LULUS = {f"img-{n:02d}" for n in (1, 2, 5, 6, 9, 10, 11, 13, 14, 16, 17)} | {f"v
 MIXKIT = (2861, 2862, 5023, 18261, 18263, 18296, 18297, 18302, 18304, 241, 1781, 4915, 18248, 18264, 18299, 18307)
 
 
+# Klip Pixabay (Pixabay Content License: boleh guna untuk niaga, tak perlu kredit). Sudah disemak: tiada muka, sopan, tiada babi.
+PIXABAY = {p.split("/")[-1].split("-")[0]: p for p in (
+    "2023/07/23/172891-848187884", "2023/10/11/184536-873554738", "2023/07/31/174007-850361313", "2020/12/14/59137-491926084",
+    "2020/12/14/59138-491926088", "2023/07/23/172889-848187877", "2022/11/09/138315-769163810", "2025/05/06/277099",
+    "2023/05/24/164394-830743978", "2021/03/29/69279-533801217", "2023/06/17/167631-837244724", "2023/07/08/170582-843531156",
+    "2022/09/24/132378-753435491")}
+
+
+def _pixabay(nama, p):
+    import requests
+    i = nama.split("-")[1].split(".")[0]
+    r = requests.get(f"https://cdn.pixabay.com/video/{PIXABAY[i]}_large.mp4", headers={"User-Agent": "Mozilla/5.0", "Referer": "https://pixabay.com/"}, timeout=120)
+    r.raise_for_status()
+    open(p, "wb").write(r.content)
+
+
 def _mixkit(nama, p):
     import requests
     i = nama.split("-")[1].split(".")[0]
@@ -26,7 +42,7 @@ def _mixkit(nama, p):
 
 
 def senarai():
-    stok = [(f"mixkit-{i}.mp4", None) for i in MIXKIT]
+    stok = [(f"mixkit-{i}.mp4", None) for i in MIXKIT] + [(f"pixabay-{i}.mp4", None) for i in PIXABAY]
     try:
         import gdown
         out = []
@@ -47,7 +63,7 @@ def ambil(items, seed, excl, want, out, norm):
         p = os.path.join("w", "lib_" + name)
         try:
             if fid is None:
-                _mixkit(name, p)
+                (_pixabay if name.startswith("pixabay-") else _mixkit)(name, p)
             else:
                 import gdown
                 gdown.download(id=fid, output=p, quiet=True)

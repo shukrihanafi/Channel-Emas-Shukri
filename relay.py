@@ -1025,6 +1025,12 @@ def _sanitize_vids(rs, notify):
         notify("🧹 Caption / tajuk video " + ", ".join(fixed) + " ada ayat AI tersasul, sudah dibersihkan. Video ulang akan guna caption yang bersih.")
 
 
+def _rc8_hm():
+    """Jam ulangan malam hari ini: ikut ujian jam (jam_ujian.py), 19:39 jika ujian tidak aktif."""
+    import jam_ujian
+    return jam_ujian.slot_for(_now().astimezone(MYT).date())
+
+
 def _process_rc7(st, rs, base, token, owner, notify, tag="rc7", hour=ZN_HOUR, gate=True, plats_all=None, start_default="2026-12-09", start_fixed=None, minute=0):
     """(tag rc8: ulangan malam jam 19:39 setiap hari, 5 platform termasuk TikTok, tanpa syarat hari tiada video baru.)
     Ulangan harian jam 13:00 ke Facebook Page, Threads, Instagram dan YouTube (Telegram / WhatsApp / TikTok tidak termasuk).
@@ -1118,6 +1124,12 @@ def _process_rc7(st, rs, base, token, owner, notify, tag="rc7", hour=ZN_HOUR, ga
     else:
         _pl = [(p, n) for p, n in P if p in cur.get("plats", [])]
         _L = [f"♻️ <b>ULANGAN {hour:02d}:{minute:02d} · VIDEO {cur['mid']} SUDAH DISIAR</b>"] + ([html.escape(str(rec['title']).upper())] if rec.get("title") else []) + ["━━━━━━━━━━━━━━"]
+        if tag == "rc8":
+            import jam_ujian
+            _d = _now().astimezone(MYT).date()
+            if jam_ujian.active(_d):
+                _L.append(f"🧪 Ujian jam hari {(_d - jam_ujian.START).days + 1}/{jam_ujian.DAYS} · esok {jam_ujian.pretty(jam_ujian.slot_for(_d + timedelta(days=1)))}")
+                _L.append("━━━━━━━━━━━━━━")
         _L += [f"{i}. ✅ {n}" for i, (p, n) in enumerate(_pl, 1)]
         _L += ["━━━━━━━━━━━━━━", f"📊 {len(_pl)} / {len(_pl)} siap"]
         try:
@@ -3591,7 +3603,7 @@ def run(st, notify=print, poll=0):
     except Exception as e:
         notify(f"⚠️ Ulangan harian gagal: {str(e)[:200]}")
     try:
-        _process_rc7(st, rs, base, token, owner, notify, tag="rc8", hour=19, minute=39, gate=False, plats_all=RC8_PLATS, start_default="2026-12-22", start_fixed="2026-12-22")
+        _process_rc7(st, rs, base, token, owner, notify, tag="rc8", hour=_rc8_hm()[0], minute=_rc8_hm()[1], gate=False, plats_all=RC8_PLATS, start_default="2026-12-22", start_fixed="2026-12-22")
     except Exception as e:
         notify(f"⚠️ Ulangan 19:39 gagal: {str(e)[:200]}")
     try:

@@ -385,11 +385,57 @@ def analyse(posts):
 LBL = {"Facebook": "Facebook Page"}
 
 
+def ujian(posts, st):
+    """Ujian jam video ulangan malam: rekod jumlah views setiap hari ujian (selepas 48 jam), purata ikut jam."""
+    import jam_ujian
+    rec = st.setdefault("ujian", {})
+    byday = {}
+    for p in posts:
+        if not p.get("vid") or not p.get("when") or p.get("views") is None:
+            continue
+        w = p["when"].astimezone(MYT)
+        d = w.date()
+        if not jam_ujian.active(d):
+            continue
+        sl = jam_ujian.slot_for(d)
+        diff = w.hour * 60 + w.minute - (sl[0] * 60 + sl[1])
+        if -5 <= diff <= 25 and (NOW - p["when"]) >= timedelta(hours=48):
+            b = byday.setdefault(d.isoformat(), [sl, 0, 0])
+            b[1] += p["views"]
+            b[2] += 1
+    for d, (sl, v, n) in byday.items():
+        if n >= 3 and d not in rec:
+            rec[d] = {"slot": jam_ujian.hhmm(sl), "views": v, "n": n}
+    agg = {}
+    for d, r in rec.items():
+        a = agg.setdefault(r["slot"], [0, 0])
+        a[0] += r["views"]
+        a[1] += 1
+    return agg
+
+
+def ujian_block(agg):
+    import jam_ujian
+    today = NOW.astimezone(MYT).date()
+    if not jam_ujian.active(today) and not agg:
+        return None
+    lines = ["<b>🧪 UJIAN JAM VIDEO ULANGAN</b>", ""]
+    if jam_ujian.active(today):
+        lines.append(f"Hari {(today - jam_ujian.START).days + 1}/{jam_ujian.DAYS} · esok {jam_ujian.pretty(jam_ujian.slot_for(today + timedelta(days=1)))}")
+    for sl in sorted(agg):
+        v, n = agg[sl]
+        h, m = int(sl[:2]), int(sl[3:])
+        lines.append(f"{jam_ujian.pretty((h, m))}: purata {fmt(round(v / n))} views ({n} hari)")
+    if not agg:
+        lines.append("Belum ada keputusan, perlu 2 hari selepas siar.")
+    return "\n".join(lines)
+
+
 def _cut(t, n):
     return t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + "…"
 
 
-def caption(ranked, totals, best, fol, prev):
+def caption(ranked, totals, best, fol, prev, agg=None):
     import re
     e = html.escape
     nm = lambda k: LBL.get(k, k)
@@ -419,6 +465,9 @@ def caption(ranked, totals, best, fol, prev):
             w = old[-1]
             link = f' <a href="{e(w["url"])}">(klik sini)</a>' if w.get("url") else ""
             blocks.append(f'<b>⚠️ VIDEO TERLEMAH</b>\n\n{e(_cut(w["title"], tlen))}{link}\n    {nm(w["plat"])} · {fmt(w["views"])} views')
+        ub = ujian_block(agg or {})
+        if ub:
+            blocks.append(ub)
         if sug:
             blocks.append("<b>💡 CADANGAN</b>\n\n" + "\n".join(f"{i}. {x}" for i, x in enumerate(sug[:n], 1)))
         return "<b>📊 LAPORAN SOSIAL MEDIA</b>\n\n" + SEP.join(blocks)
@@ -440,7 +489,8 @@ def main():
     prev = st.get("prev", {})
     fol, posts = collect()
     posts, totals, ranked, hours, best = analyse(posts)
-    cap = caption(ranked, totals, best, fol, prev)
+    agg = ujian(posts, st)
+    cap = caption(ranked, totals, best, fol, prev, agg)
     png = render(fol, totals, ranked, hours, prev, best)
     print(cap)
     if sample:

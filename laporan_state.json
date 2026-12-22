@@ -1,21 +1,45 @@
 {
- "msg_id": 2250,
+ "msg_id": 2302,
  "prev": {
   "followers": {
    "Facebook": 273,
    "Instagram": 1122,
    "Threads": 219,
-   "TikTok": 27296,
+   "TikTok": 27293,
    "YouTube": 191,
-   "Telegram": 1514
+   "Telegram": 1513
   },
   "views": {
-   "Facebook": 2,
-   "Instagram": 729,
-   "Threads": 1375,
-   "TikTok": 1911,
-   "YouTube": 4041
+   "Facebook": 99,
+   "Instagram": 668,
+   "Threads": 1190,
+   "TikTok": 2141,
+   "YouTube": 4255
   },
-  "date": "2026-12-22T07:50:47.549200+00:00"
- }
+  "date": "2026-12-22T17:32:01.876161+00:00"
+ },
+ "hist": [
+  {
+   "date": "2026-12-22T07:50:47.549200+00:00",
+   "f": {
+    "Facebook": 273,
+    "Instagram": 1122,
+    "Threads": 219,
+    "TikTok": 27296,
+    "YouTube": 191,
+    "Telegram": 1514
+   }
+  },
+  {
+   "date": "2026-12-22T17:32:01.876161+00:00",
+   "f": {
+    "Facebook": 273,
+    "Instagram": 1122,
+    "Threads": 219,
+    "TikTok": 27293,
+    "YouTube": 191,
+    "Telegram": 1513
+   }
+  }
+ ]
 }

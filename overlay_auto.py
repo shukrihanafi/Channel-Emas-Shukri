@@ -412,7 +412,7 @@ def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=(), ct
     rnd = random.Random(date_seed); lines = json.load(open("overlay_lines.json")); th = dict(lines[theme_i]); ctas = json.load(open("data/cta.json")); th["pts"] = th["pts"] + [ctas[cta_i % len(ctas)]]; texts = [th["hook"]] + th["pts"]; os.makedirs("w", exist_ok=True)
     for k, v in (teks or {}).items():  # ayat yang Shukri ubah melalui Telegram
         if 0 < int(k) <= len(texts): texts[int(k) - 1] = v
-    if texts[0] != th["hook"]: th["cap"] = [texts[0].replace("*", "")] + th["cap"][1:]
+    if teks: th["cap"] = [t.replace("*", "") for t in texts]  # caption ikut ayat Shukri, bukan ayat tema
     th["hook"], th["pts"] = texts[0], texts[1:]; os.makedirs(outdir, exist_ok=True)
     json.dump(texts, open(f"{outdir}/teks.json", "w"), ensure_ascii=False)
     segs = [(x, s) for x in P if x["kind"] == "v" for s in x["segs"] if s["b"] - s["a"] >= 3.5]

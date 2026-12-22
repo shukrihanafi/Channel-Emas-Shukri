@@ -7,6 +7,15 @@ MYT = datetime.timezone(datetime.timedelta(hours=8))
 KOD = re.compile(r"Kod: (\S+)")
 BARIS = re.compile(r"^\s*(?:ubah\s+)?([1-5])\s*[.):\-]\s*(\S.*?)\s*$", re.I)
 MAKS = 60
+CAP = re.compile(r"^\s*/?caption[ \t:]*(\n|$)", re.I)  # mesej "caption" + baris baharu = caption video seterusnya
+
+
+def kemas_caption(t):
+    """Caption mesti bermula Amboi dan berakhir shukriee.com."""
+    t = t.strip()
+    if not t.lower().startswith("amboi"): t = "Amboi... " + t
+    if t.splitlines()[-1].strip().lower() != "shukriee.com": t += "\n\nshukriee.com"
+    return t
 MULA = re.compile(r"^\s*/?overlay\b[ \t:]*", re.I)  # mesej "overlay ..." = ayat untuk video seterusnya
 SLOT_PERTAMA = datetime.datetime(2026, 12, 23, 7, 39, tzinfo=MYT)
 BANTUAN = ("Tulis macam ni (satu baris satu ayat):\n\noverlay\n1. Amboi... ayat pembuka\n2. isi pertama\n3. isi kedua\n4. isi ketiga\n5. ajakan klik bio\n\n"
@@ -141,11 +150,26 @@ def awal(rs, m, base, tg, isi):
     say(f"✅ Disimpan untuk video {label}:\n" + "\n".join(f"{k}. {v}" for k, v in sorted(teks.items())) + "\n\n" + nota_pratonton(key) + "\nTak tekan apa-apa = auto post.")
 
 
+def ubah_caption(rs, m, base, tg, isi, key):
+    say = lambda t: tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=t)
+    if _lewat(key): say("⚠️ Video itu sudah lepas masa siar. Mesej ini tidak disiarkan ke mana-mana."); return
+    if not isi.strip():
+        say("Tulis: caption (baris pertama), kemudian ayat caption di bawahnya."); return
+    cap = kemas_caption(isi)
+    if len(cap) > 1024: say("⚠️ Caption terlalu panjang (maksimum 1024 huruf). Belum disimpan."); return
+    if not simpan(key, {"caption": cap}): say("⚠️ Gagal simpan, hantar sekali lagi."); return
+    rs.pop("ov_wait", None)
+    say("✅ Caption disimpan:\n\n" + cap[:3500])
+
+
 def mesej(rs, m, base, tg):
     """True jika mesej peribadi ini untuk video overlay (JANGAN disalin ke mana-mana channel)."""
     text = (m.get("text") or m.get("caption") or "").strip()
     rep = m.get("reply_to_message") or {}
     rtext = rep.get("text") or rep.get("caption") or ""
+    if not m.get("photo") and not m.get("video") and (CAP.match(text) or "CAPTION VIDEO OVERLAY" in rtext):
+        k = KOD.search(rtext)
+        ubah_caption(rs, m, base, tg, CAP.sub("", text, count=1), k[1] if k else seterusnya()[0]); return True
     if not m.get("photo") and not m.get("video") and MULA.match(text):
         awal(rs, m, base, tg, MULA.sub("", text, count=1)); return True
     wait = rs.get("ov_wait") or {}

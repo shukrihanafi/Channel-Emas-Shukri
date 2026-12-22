@@ -89,10 +89,11 @@ def main(mode):
     if mode == "test":  # setiap ujian: tema, visual dan CTA lain
         k = int(os.environ.get("GITHUB_RUN_NUMBER", "1")); theme_i = (theme_i + k) % len(lines); cta_i = k; seed = f"{today}-{k}"
     aids = None
+    dulu = (arahan(f"{today}-{slot}").get("teks") or {}) if mode == "live" else {}  # ayat yang ditulis awal di Telegram
     for days in (21, 14, 10, 6, 3, 1, -1):  # Shukri: boleh ulang selepas 3 minggu; longgarkan jika visual tak cukup
         cut = (now() - datetime.timedelta(days=days)).date().isoformat()
         used = {a: d for a, d in st.get("used", {}).items() if days >= 0 and d >= cut}
-        try: aids = OA.compose(seed, theme_i, style, set(), od, excl_aid=set(used), cta_i=cta_i); break
+        try: aids = OA.compose(seed, theme_i, style, set(), od, excl_aid=set(used), cta_i=cta_i, teks=dulu); break
         except SystemExit as e:
             if "visual" not in str(e): raise
     if aids is None: alert("visual lulus tak cukup, tidak disiar."); return
@@ -103,7 +104,7 @@ def main(mode):
         r = tg("sendVideo", files={"video": open(v, "rb")}, caption=cap, supports_streaming="true"); print("video ujian dihantar", r.status_code); return
     # tunggu masa siar sambil dengar arahan Telegram; lalai = siar
     h, m = SLOTS[slot][0]; t = now(); target = t.replace(hour=h, minute=m, second=0, microsecond=0)
-    key = f"{today}-{slot}"; jam = "07:39" if slot == "pagi" else "22:09"; dipakai = {}
+    key = f"{today}-{slot}"; jam = "07:39" if slot == "pagi" else "22:09"; dipakai = dict(dulu)
     pratonton(od, v, key, jam)
     while True:
         c = arahan(key); teks = c.get("teks") or {}

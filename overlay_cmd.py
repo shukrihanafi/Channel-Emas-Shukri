@@ -7,6 +7,21 @@ MYT = datetime.timezone(datetime.timedelta(hours=8))
 KOD = re.compile(r"Kod: (\S+)")
 BARIS = re.compile(r"^\s*(?:ubah\s+)?([1-5])\s*[.):\-]\s*(\S.*?)\s*$", re.I)
 MAKS = 60
+MULA = re.compile(r"^\s*/?overlay\b[ \t:]*", re.I)  # mesej "overlay ..." = ayat untuk video seterusnya
+SLOT_PERTAMA = datetime.datetime(2026, 12, 23, 7, 39, tzinfo=MYT)
+BANTUAN = ("Tulis macam ni (satu baris satu ayat):\n\noverlay\n1. Amboi... ayat pembuka\n2. isi pertama\n3. isi kedua\n4. isi ketiga\n5. ajakan klik bio\n\n"
+           f"Tak perlu semua baris. Maksimum {MAKS} huruf setiap baris. Nak tahan video: overlay batal")
+
+
+def seterusnya(now=None):
+    """(kod, label) video seterusnya yang masih sempat diubah."""
+    now = now or datetime.datetime.now(MYT)
+    for d in range(3):
+        day = now.date() + datetime.timedelta(days=d)
+        for slot, h, m in (("pagi", 7, 39), ("malam", 22, 9)):
+            t = datetime.datetime(day.year, day.month, day.day, h, m, tzinfo=MYT)
+            if t >= SLOT_PERTAMA and t > now + datetime.timedelta(minutes=10):
+                return f"{day.isoformat()}-{slot}", f"{h}:{m:02d} {'pagi' if slot == 'pagi' else 'malam'}, {day.day}/{day.month}"
 
 
 def keyboard(key, batal=False):
@@ -77,11 +92,33 @@ def butang(rs, cb, base, tg):
     ans("Dibatalkan, tak akan disiar" if act == "ovb" else "OK, akan disiar")
 
 
+def awal(rs, m, base, tg, isi):
+    """Ayat yang ditulis terus ("overlay ...") untuk video seterusnya."""
+    say = lambda t: tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=t)
+    key, label = seterusnya()
+    if isi.strip().lower() == "batal":
+        say(f"❌ Video overlay {label} dibatalkan." if simpan(key, {"batal": True}) else "⚠️ Gagal simpan, hantar sekali lagi.")
+        return
+    lines = [x.strip() for x in isi.splitlines() if x.strip()]
+    if lines and not any(BARIS.match(x) for x in lines) and len(lines) <= 5:  # tanpa nombor: ikut turutan
+        lines = [f"{i}. {x}" for i, x in enumerate(lines, 1)]
+    teks = parse("\n".join(lines))
+    if not teks:
+        say(("" if not lines else f"⚠️ Belum disimpan. Ada baris lebih {MAKS} huruf atau format tak betul.\n\n") + BANTUAN)
+        return
+    if not simpan(key, {"teks": teks, "batal": False}):
+        say("⚠️ Gagal simpan, hantar sekali lagi."); return
+    rs.pop("ov_wait", None)
+    say(f"✅ Disimpan untuk video {label}:\n" + "\n".join(f"{k}. {v}" for k, v in sorted(teks.items())) + "\n\nPratonton akan sampai sebelum disiar. Tak tekan apa-apa = auto post.")
+
+
 def mesej(rs, m, base, tg):
     """True jika mesej peribadi ini untuk video overlay (JANGAN disalin ke mana-mana channel)."""
     text = (m.get("text") or m.get("caption") or "").strip()
     rep = m.get("reply_to_message") or {}
     rtext = rep.get("text") or rep.get("caption") or ""
+    if not m.get("photo") and not m.get("video") and MULA.match(text):
+        awal(rs, m, base, tg, MULA.sub("", text, count=1)); return True
     wait = rs.get("ov_wait") or {}
     tunggu = bool(wait) and datetime.datetime.now(MYT) < datetime.datetime.fromisoformat(wait["till"])
     key = None

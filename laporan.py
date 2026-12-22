@@ -343,7 +343,7 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt):
     d.text((48, y), "JAM SIAR PALING BERKESAN", font=font(30), fill=WHITE)
     d.text((48 + d.textlength("JAM SIAR PALING BERKESAN", font=font(30)) + 16, y + 7), "ikut platform, video sahaja", font=font(22, False), fill=GREY)
     y += 48
-    for p in PLAT[:5]:
+    for p in sorted(PLAT[:5], key=lambda k: (hours.get(k, (None, 0))[0] is None, (hours.get(k, (None, 0))[0] or (0, 0, 0, 0))[3])):
         res, n = hours.get(p, (None, 0))
         logo(im, d, p, 48, y, 30)
         d.text((92, y + 2), LBL.get(p, p), font=font(24, False), fill=WHITE)
@@ -377,7 +377,7 @@ def analyse(posts):
         for x in vids:
             hrs.setdefault(x["when"].astimezone(MYT).hour, []).append(x["views"])
         bh = max(hrs, key=lambda h: sum(hrs[h]) / len(hrs[h]))
-        hours[pl] = ((lbl(bh), sum(hrs[bh]) / len(hrs[bh]), len(hrs[bh])), len(vids))
+        hours[pl] = ((lbl(bh), sum(hrs[bh]) / len(hrs[bh]), len(hrs[bh]), bh), len(vids))
     best = ""
     return posts, totals, ranked, hours, best
 

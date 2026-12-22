@@ -104,12 +104,24 @@ def senarai():
         print("library tak dapat dibaca:", str(e)[:150]); return stok
 
 
+def aid_lib(name, sulit):
+    """Nama samaran untuk rekod/log terbuka: nama fail peribadi tidak didedahkan."""
+    if name in sulit:
+        import hashlib
+        return "lib:p-" + hashlib.sha256(name.encode()).hexdigest()[:10]
+    return "lib:" + name
+
+
+def stok(name): return name.startswith(("mixkit-", "pixabay-"))
+
+
 def ambil(items, seed, excl, want, out, norm):
     """Sediakan satu visual library (9:16) ke `out`. Pulang (aid, tempoh) atau None."""
-    items = [x for x in items if "lib:" + x[0] not in excl]
+    sulit = peribadi()
+    items = [x for x in items if aid_lib(x[0], sulit) not in excl and "lib:" + x[0] not in excl]
     random.Random(seed).shuffle(items)
-    det = None; sulit = peribadi()
-    for name, fid in items[:8]:
+    det = None
+    for name, fid in items[:24]:
         p = os.path.join("w", "lib_" + name)
         try:
             if fid is None:
@@ -129,11 +141,11 @@ def ambil(items, seed, excl, want, out, norm):
             norm(p, 0, dd, out, 0.5, photo)
             if name in sulit or name.startswith("baru-"):  # sudah disemak (oleh Claude atau Shukri): muka dibenarkan
                 if (photo or name.startswith("baru-")) and R.has_text(out, dd): print("library ditolak (ada tulisan):", name); continue
-                return "lib:" + name, dd
+                return aid_lib(name, sulit), dd
             det = det or R.face_detector()
             if R.face_spans(out, 0, dd - 0.1, det, 0.5):  # library mesti tanpa muka (tiada keluarga/orang lain)
                 print("library ditolak (ada muka):", name); continue
-            return "lib:" + name, dd
+            return aid_lib(name, sulit), dd
         except Exception as e:
             print("library gagal:", name, str(e)[:100])
         finally:

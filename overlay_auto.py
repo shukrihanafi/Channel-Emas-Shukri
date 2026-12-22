@@ -436,12 +436,19 @@ def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=(), ct
         if not pick: raise SystemExit("tiada visual cukup")
         used.add(pick[1]["id"]); last[0] = pick[1]["id"]; plan.append(pick)
     import overlay_lib as LB
-    lib = LB.senarai(); libslots = {2, 4} if theme_i % 2 == 0 else {2}; libdone = []
-    print("library emas:", len(lib), flush=True)
+    lib = LB.senarai(); libdone = []
+    # Shukri (22 Dis): setiap video WAJIB ada tiga sumber: album (muka dia), broll-library dan stok Mixkit/Pixabay
+    kump = {"broll": [x for x in lib if not LB.stok(x[0])], "stok": [x for x in lib if LB.stok(x[0])]}
+    libslots = {2: "broll", 4: "stok"} if theme_i % 2 == 0 else {2: "stok", 4: "broll"}
+    print("library: broll", len(kump["broll"]), "stok", len(kump["stok"]), flush=True)
     parts = []; bounds = []; t = 0.0; okplan = []
     for i, (k, x, s) in enumerate(plan):
         want = 4.2 if i == 0 else 3.9; q = f"w/n{i}.mp4"  # Shukri: video 18-25 saat
-        got = LB.ambil(lib, f"{date_seed}-{i}", set(excl_aid) | set(libdone), want, q, _norm_clip) if i in libslots else None
+        got = None
+        if i in libslots:
+            L = kump[libslots[i]]
+            got = LB.ambil(L, f"{date_seed}-{i}", set(excl_aid) | set(libdone), want, q, _norm_clip) or LB.ambil(L, f"{date_seed}-{i}", set(libdone), want, q, _norm_clip)  # habis yang baharu: ulang
+            if not got: raise SystemExit("tiada visual " + libslots[i])
         if got:
             k, x, dd = "lib", dict(id=got[0], aid=got[0]), got[1]; plan[i] = (k, x, None); libdone.append(got[0])
         else:
@@ -458,6 +465,8 @@ def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=(), ct
             else:
                 raise SystemExit("tiada visual tanpa tulisan")
         parts.append(q); bounds.append((t + (0.3 if i == 0 else 0.0), t + dd - 0.1)); t += dd; okplan.append((k, x["id"], round(dd, 1))); print("visual", i, k, x["id"], round(time.time() - T0), "s", flush=True)
+    k0, x0, s0 = plan[0]
+    if not ((k0 == "v" and s0["shu"] >= 0.6) or (k0 == "p" and x0["shu"])): raise SystemExit("tiada visual muka Shukri")
     open("w/list.txt", "w").write("".join(f"file '{q.split('/')[-1]}'\n" for q in parts))
     R.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "w/list.txt", "-vf", R.SERAGAM, "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "w/combo.mp4"])
     out, cov, cap, meta2 = R.render("w/combo.mp4", th, outdir, seed=zlib.crc32(str(date_seed).encode()) % 100000, style=style, bounds=bounds)

@@ -19,7 +19,7 @@ def ring(j, n=160):
 
 import ig_token
 tok = ig_token.get()
-iguid = os.environ["IG_USER_ID"]
+iguid = os.getenv("IG_USER_ID", "").strip() or "17841404089345637"
 pid = os.environ["FB_PAGE_ID"]
 for metric, period in (("online_followers", "lifetime"),):
     r = requests.get(f"{FB}/{iguid}/insights", params={"metric": metric, "period": period, "access_token": tok}, timeout=30)

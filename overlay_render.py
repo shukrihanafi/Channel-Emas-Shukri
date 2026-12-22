@@ -172,7 +172,14 @@ def watermark(out_png):
 def _ff(): return "ffmpeg"
 
 
-def run(cmd): subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+def run(cmd):
+    """ffmpeg biasanya siap dalam seminit; kalau tersangkut, hentikan dan cuba sekali lagi (22 Dis 2026: satu ujian tersangkut 26 minit)."""
+    for cuba in (1, 2):
+        try:
+            subprocess.run(cmd, check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=420); return
+        except subprocess.TimeoutExpired:
+            print("ffmpeg tersangkut, percubaan", cuba, "output", cmd[-1], flush=True)
+            if cuba == 2: raise
 
 
 def _wavw(path, x, sr=44100):

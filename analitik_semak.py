@@ -61,7 +61,11 @@ except Exception as e:
 # --- Instagram ---
 try:
     import instagram as ig
-    t = ig._tok()
+    try:
+        import ig_token
+        t = ig_token.get() if os.getenv("IG_INSIGHTS_TOKEN") else ig._tok()
+    except Exception:
+        t = ig._tok()
     uid = (ig.me() or {}).get("id") if hasattr(ig, "me") else os.getenv("IG_USER_ID", "")
     sc, exp, valid = scopes(t)
     out.append("\nINSTAGRAM")

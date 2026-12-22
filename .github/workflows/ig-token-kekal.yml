@@ -1,0 +1,32 @@
+name: Token Instagram kekal (statistik)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ig-token-kekal
+  cancel-in-progress: false
+jobs:
+  cetak:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests cryptography
+      - name: Terbit token Page kekal
+        env:
+          IG_INSIGHTS_TOKEN: ${{ secrets.IG_INSIGHTS_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python ig_token.py cetak
+      - name: Simpan (tersulit)
+        run: |
+          if [ -f ig_page.enc ]; then
+            git config user.name "github-actions"; git config user.email "actions@github.com"
+            git add ig_page.enc && git commit -qm "token Instagram statistik (disulitkan)" || exit 0
+            git pull -q --rebase origin main && git push -q origin HEAD:main
+          fi

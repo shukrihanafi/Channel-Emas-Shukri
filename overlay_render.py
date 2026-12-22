@@ -229,12 +229,12 @@ def render(footage, theme, outdir, seed=0, bgm=None, style=0, bounds=None):
     fc.append(f"[th][main]concat=n=2:v=1:a=0[v]")
     # audio
     import bgmusic
-    mood = bgmusic.pick_mood(theme["t1"] + " " + theme["t2"], seed=seed)
-    bg = f"{tmp}/bgm.wav"; bgmusic.make_music(mood, T + 1.5, bg, seed)
+    mood = ("ceria", "tegas")[(style + seed) % 2]  # Shukri: muzik rancak dan semangat
+    bg = f"{tmp}/bgm.wav"; bgmusic.make_music(mood, T + 1.5, bg, seed, bpm={"ceria": 126, "tegas": 120}[mood], punch=True)
     sfx(f"{tmp}/ting.wav", "ting"); sfx(f"{tmp}/pop.wav", "pop")
     ain = ["-i", bg, "-i", f"{tmp}/ting.wav", "-i", f"{tmp}/pop.wav"]
     nb = 4 + len(cards)
-    af = [f"[{nb}:a]loudnorm=I=-21:TP=-2:LRA=7,afade=t=in:d=0.6,afade=t=out:st={T - 0.8:.2f}:d=0.8,atrim=0:{T}[m]"]
+    af = [f"[{nb}:a]loudnorm=I=-18:TP=-2:LRA=7,afade=t=in:d=0.15,afade=t=out:st={T - 0.8:.2f}:d=0.8,atrim=0:{T}[m]"]
     mix = ["[m]"]
     d = int((T - END) * 1000); af.append(f"[{nb+1}:a]adelay={d}|{d},volume=0.9[ti]"); mix.append("[ti]")
     for i, (p, a, b) in enumerate(cards):

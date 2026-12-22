@@ -65,7 +65,7 @@ def _reverb(x, rng, decay=.55, length=1.6, wet=.3):
     return x * (1 - wet * .5) + y * wet * 1.3
 
 
-def make_music(mood, seconds, out, seed=0, bpm=None):
+def make_music(mood, seconds, out, seed=0, bpm=None, punch=False):
     """Jana muzik motivasi `seconds` saat ke fail wav stereo."""
     M = dict(MOODS[mood])
     if bpm:
@@ -153,9 +153,10 @@ def make_music(mood, seconds, out, seed=0, bpm=None):
         t0 = b * bar
         tri = [r % 12 + 60, (r + (3 if minor else 4)) % 12 + 60, (r + 7) % 12 + 60]
         tri = sorted(tri)
-        intro = b < 1
-        build = b < 2
-        full = b >= 2
+        k0 = b + 2 if punch else b  # punch: dram, bass dan melodi penuh dari saat pertama
+        intro = k0 < 1
+        build = k0 < 2
+        full = k0 >= 2
         # string pad: kord penuh + akar rendah
         for i, nt in enumerate(tri):
             for oc in (-12, 0):
@@ -182,7 +183,7 @@ def make_music(mood, seconds, out, seed=0, bpm=None):
                 for st, off in ((0, 0), (8, 0), (14, 7)):
                     put("bass", bassnote(hz(root + off), step * (7 if st == 0 else 5)), t0 + st * step, 0, M["bass"] * .8)
             # melodi (lead): nota panjang yang membina, sama ada naik atau turun mengikut bar
-            if b >= 2:
+            if k0 >= 2:
                 up = [tri[0] + 12, tri[1] + 12, tri[2] + 12, tri[0] + 24]
                 shape = [[0, 1, 2, 1], [1, 2, 3, 2], [2, 1, 0, 1], [1, 2, 1, 3]][(b // 2 + seed) % 4]
                 lens = [(0, 6), (6, 4), (10, 4), (14, 2)] if M["arp"] == "up" else [(0, 8), (8, 6), (14, 2)]
@@ -192,16 +193,16 @@ def make_music(mood, seconds, out, seed=0, bpm=None):
         if not build:
             pass
         # dram
-        if b >= 1:
+        if k0 >= 1:
             kpat = {"four": [0, 4, 8, 12], "drive": [0, 3, 8, 10, 12], "half": [0, 8]}[M["kick"]]
-            if b == 1:  # bar pembinaan: hanya hi-hat + snare roll ringan
+            if k0 == 1:  # bar pembinaan: hanya hi-hat + snare roll ringan
                 kpat = []
                 for st in (8, 10, 12, 13, 14, 15):
                     put("drum", CL, t0 + st * step, .1, M["clap"] * (.25 + .05 * st / 4))
             for st in kpat:
                 put("drum", KK, t0 + st * step, 0, .95)
                 kicks.append(t0 + st * step)
-            if b >= 2:
+            if k0 >= 2:
                 for st in (4, 12):
                     put("drum", CL, t0 + st * step, .1, M["clap"] * .75)
                 for st in range(0, 16, 2):

@@ -400,6 +400,9 @@ def _norm_clip(src, a, dur, out, cx=0.5, photo=False):
     R.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.2f}", "-i", src, "-t", f"{dur:.2f}", "-an", "-vf", "fps=30," + vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", out])
 
 
+import zlib
+
+
 def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=(), cta_i=0):
     """Satu mata teks = satu visual (klip video atau gambar). Bila mata berubah, visual pun berubah. Visual pertama mesti ada muka Shukri."""
     import time; T0 = time.time()
@@ -435,7 +438,7 @@ def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=(), ct
         parts.append(q); bounds.append((t + (0.3 if i == 0 else 0.0), t + dd - 0.1)); t += dd; okplan.append((k, x["id"], round(dd, 1))); print("visual", i, k, x["id"], round(time.time() - T0), "s", flush=True)
     open("w/list.txt", "w").write("".join(f"file '{q.split('/')[-1]}'\n" for q in parts))
     R.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "w/list.txt", "-c", "copy", "w/combo.mp4"])
-    out, cov, cap, meta2 = R.render("w/combo.mp4", th, outdir, style=style, bounds=bounds)
+    out, cov, cap, meta2 = R.render("w/combo.mp4", th, outdir, seed=zlib.crc32(str(date_seed).encode()) % 100000, style=style, bounds=bounds)
     json.dump(okplan, open(f"{outdir}/plan.json", "w")); print("pelan:", okplan, "bounds", [(round(a, 1), round(b, 1)) for a, b in bounds], flush=True)
     # bingkai semakan: satu bingkai pertengahan setiap mata + kad akhir
     mids = [(a + b) / 2 for a, b in bounds] + [meta2["T"] - 1.0]

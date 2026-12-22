@@ -12,7 +12,7 @@ LULUS = {f"img-{n:02d}" for n in (1, 2, 5, 6, 9, 10, 11, 13, 14, 16, 17)} | {f"v
 
 # Klip stok Mixkit (emas/duit/syiling). Disemak 22 Dis 2026: tiada muka/tulisan, dan halaman setiap klip menyatakan
 # "Stock Video Free License" (boleh untuk niaga). Jangan tambah klip tanpa semak lesen: sebahagian "Restricted" (peribadi sahaja).
-MIXKIT = (2861, 2862, 5023, 18261, 18262, 18263, 18296, 18297, 18302, 18304, 18306)
+MIXKIT = (2861, 2862, 5023, 18261, 18263, 18296, 18297, 18302, 18304)
 
 
 def _mixkit(nama, p):

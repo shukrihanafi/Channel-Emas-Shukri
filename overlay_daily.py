@@ -66,7 +66,7 @@ def main(mode):
     if mode == "test":  # setiap ujian: tema, visual dan CTA lain
         k = int(os.environ.get("GITHUB_RUN_NUMBER", "1")); theme_i = (theme_i + k) % len(lines); cta_i = k; seed = f"{today}-{k}"
     aids = None
-    for days in (10, 6, 3, 1, -1):  # elak ulang visual 10 hari; longgarkan jika visual tak cukup
+    for days in (21, 14, 10, 6, 3, 1, -1):  # Shukri: boleh ulang selepas 3 minggu; longgarkan jika visual tak cukup
         cut = (now() - datetime.timedelta(days=days)).date().isoformat()
         used = {a: d for a, d in st.get("used", {}).items() if days >= 0 and d >= cut}
         try: aids = OA.compose(seed, theme_i, style, set(), od, excl_aid=set(used), cta_i=cta_i); break

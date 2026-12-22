@@ -305,9 +305,9 @@ def build_pool(raw=None):
     exa = set(json.load(open("data/exclude.json"))) if os.path.exists("data/exclude.json") else set(); bad_ts = []
     for iid, r in raw.items():
         if iid in exa or any(any(x[2] > 0.40 and x[2] > x[3] + 0.05 and x[0] >= 0.05 for x in fl["f"]) for fl in r["tl"]): bad_ts.append(r["ts"])
-    n0 = 0
+    n0 = 0; lulus = set(json.load(open("data/approved.json"))) if os.path.exists("data/approved.json") else set()
     for x in out:
-        if any(abs(x["ts"] - t) < float(os.environ.get("EVENT_MIN", "10")) * 60 * 1000 for t in bad_ts):
+        if x["aid"] not in lulus and any(abs(x["ts"] - t) < float(os.environ.get("EVENT_MIN", "10")) * 60 * 1000 for t in bad_ts):
             n0 += 1
             if x["kind"] == "p": x["ok"] = False
             else: x["segs"] = []
@@ -350,6 +350,8 @@ def sheet2(N=160, cols=4, rows=5):
         elif x["kind"] == "v":
             ss = [s for s in x["segs"] if s["b"] - s["a"] >= 3.5 and s["shu"] >= 0.6]
             if ss: c.append((x["ts"], x, max(ss, key=lambda s: s["b"] - s["a"])))
+    disemak = [x["ts"] for x in P if x["aid"] in exa or x["aid"] in apr]  # syot hampir sama dengan yang sudah disemak tidak ditanya lagi
+    c = [t for t in c if not any(abs(t[0] - z) < 90000 for z in disemak)]
     c.sort(key=lambda t: t[0]); d = []
     for t in c:
         if d and t[0] - d[-1][0] < 90000: continue

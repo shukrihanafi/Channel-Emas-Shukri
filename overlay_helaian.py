@@ -23,9 +23,10 @@ def nums(s):
 
 def hantar():
     import overlay_auto as OA
-    OA.prep_pool(); OA.sheet2(); info = json.load(open("out/cand_info.json")); n = len(info["pages"])
+    os.environ["EVENT_MIN"] = "0"  # 22 Dis: tapisan masa dilonggarkan; muka keluarga tetap ditapis, selebihnya disemak Shukri
+    OA.prep_pool(); OA.sheet2(N=200); info = json.load(open("out/cand_info.json")); n = len(info["pages"])
     if not n: tg("sendMessage", text="Helaian semakan: tiada calon ditemui."); raise SystemExit("tiada calon")
-    tg("sendMessage", text=f"Helaian semakan pakaian: {info['shown']} calon daripada {info['total']} yang layak ({info['photos']} gambar, {info['clips']} klip), dalam {n} halaman. Balas nombor yang TAK BOLEH dipakai (baju tanpa kolar, tak kemas, nampak keluarga). Yang tak disebut dianggap lulus.")
+    tg("sendMessage", text=f"Helaian semakan pakaian: {info['shown']} calon daripada {info['total']} yang layak ({info['photos']} gambar, {info['clips']} klip), dalam {n} halaman. Balas nombor yang TAK BOLEH dipakai (baju tanpa kolar, tak kemas, NAMPAK KELUARGA walaupun dari jauh atau belakang). Batch ni gambar yang dulu ditolak kerana diambil hampir masa dengan gambar keluarga, jadi semak teliti. Yang tak disebut dianggap lulus.")
     for i, f in enumerate(info["pages"], 1):
         r = tg("sendPhoto", files={"photo": open(f, "rb")}, caption=f"Halaman {i}/{n}"); print("halaman", i, r.status_code, flush=True); time.sleep(1)
 

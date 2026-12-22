@@ -305,7 +305,7 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt):
         x, y = 48 + (i % 3) * (cw + gx), y0 + (i // 3) * (ch + 18)
         d.rounded_rectangle([x, y, x + cw, y + ch], 20, fill=(70, 16, 18), outline=(120, 40, 40), width=2)
         logo(im, d, p, x + 18, y + 14, 38)
-        d.text((x + 66, y + 18), p, font=font(24, False), fill=GREY)
+        d.text((x + 66, y + 18), LBL.get(p, p), font=font(24, False), fill=GREY)
         d.text((x + 18, y + 56), fmt(fol.get(p)), font=font(44), fill=WHITE)
         dl = delta(fol.get(p), (prev.get("followers") or {}).get(p))
         if dl:
@@ -320,7 +320,7 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt):
     mx = max([v for v in totals.values() if v] or [1])
     for p, v in sorted(totals.items(), key=lambda kv: -(kv[1] or 0)):
         logo(im, d, p, 48, y, 40)
-        d.text((100, y + 6), p, font=font(24, False), fill=WHITE)
+        d.text((100, y + 6), LBL.get(p, p), font=font(24, False), fill=WHITE)
         bw = int(430 * (v or 0) / mx)
         d.rounded_rectangle([290, y, 290 + max(bw, 8), y + 40], 9, fill=GOLD if v == mx else RED)
         d.text((290 + max(bw, 8) + 12, y + 4), fmt(v), font=font(26), fill=WHITE)
@@ -374,23 +374,40 @@ def analyse(posts):
     return posts, totals, ranked, hours, best
 
 
+LBL = {"Facebook": "Facebook Page"}
+
+
 def _cut(t, n):
     return t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + "…"
 
 
 def caption(ranked, totals, best, fol, prev):
     e = html.escape
-    lines = ["<b>🏆 Video terbaik minggu ini</b>"]
-    for p in ranked[:5]:
+    nm = lambda k: LBL.get(k, k)
+    lines = ["<b>🏆 Video terbaik</b>"]
+    for i, p in enumerate(ranked[:5], 1):
         link = f' <a href="{e(p["url"])}">(klik sini)</a>' if p.get("url") else ""
-        lines.append(f'• {e(_cut(p["title"], 34))}{link}\n   {e(p["plat"])} · {fmt(p["views"])} views')
+        lines.append(f'{i}. {e(_cut(p["title"], 30))}{link}\n    {nm(p["plat"])} · {fmt(p["views"])} views')
     old = [x for x in ranked if (NOW - x["when"]) >= timedelta(days=2)]
     if len(ranked) > 5 and old:
         w = old[-1]
         link = f' <a href="{e(w["url"])}">(klik sini)</a>' if w.get("url") else ""
-        lines.append(f'\n⚠️ <b>Terlemah:</b> {e(_cut(w["title"], 30))}{link}\n   {e(w["plat"])} · {fmt(w["views"])} views')
+        lines.append(f'⚠️ Terlemah: {e(_cut(w["title"], 26))}{link} · {nm(w["plat"])} · {fmt(w["views"])}')
+    sug = []
+    t = {k: v for k, v in totals.items() if v}
+    if t:
+        top = max(t, key=t.get)
+        sug.append(f"Paling laju: {nm(top)}, utamakan video di situ")
+        low = min(t, key=t.get)
+        if low != top:
+            sug.append(f"{nm(low)} paling perlahan, semak jam dan jenis video")
+    if ranked:
+        sug.append(f"Buat lagi jenis seperti no.1: {e(_cut(ranked[0]['title'], 26))}")
+    if sug:
+        lines.append("\n<b>💡 Cadangan</b>")
+        lines += [f"{i}. {x}" for i, x in enumerate(sug[:3], 1)]
     if NOTES:
-        lines.append("<i>" + e("; ".join(NOTES))[:150] + "</i>")
+        lines.append("<i>" + e("; ".join(NOTES))[:120] + "</i>")
     c = "\n".join(lines)
     return c if len(c) <= 1020 else c[:1015] + "…"
 

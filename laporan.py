@@ -384,15 +384,19 @@ def _cut(t, n):
 def caption(ranked, totals, best, fol, prev):
     e = html.escape
     nm = lambda k: LBL.get(k, k)
-    lines = ["<b>🏆 Video terbaik</b>"]
-    for i, p in enumerate(ranked[:5], 1):
-        link = f' <a href="{e(p["url"])}">(klik sini)</a>' if p.get("url") else ""
-        lines.append(f'{i}. {e(_cut(p["title"], 30))}{link}\n    {nm(p["plat"])} · {fmt(p["views"])} views')
+    SEP = "\n━━━━━━━━━━━━━━\n"
+    blocks = []
+    if ranked:
+        items = []
+        for i, p in enumerate(ranked[:5], 1):
+            link = f' <a href="{e(p["url"])}">(klik sini)</a>' if p.get("url") else ""
+            items.append(f'{i}. {e(_cut(p["title"], 30))}{link}\n    {nm(p["plat"])} · {fmt(p["views"])} views')
+        blocks.append("<b>🏆 VIDEO TERBAIK</b>\n\n" + "\n\n".join(items))
     old = [x for x in ranked if (NOW - x["when"]) >= timedelta(days=2)]
     if len(ranked) > 5 and old:
         w = old[-1]
         link = f' <a href="{e(w["url"])}">(klik sini)</a>' if w.get("url") else ""
-        lines.append(f'⚠️ Terlemah: {e(_cut(w["title"], 26))}{link} · {nm(w["plat"])} · {fmt(w["views"])}')
+        blocks.append(f'<b>⚠️ VIDEO TERLEMAH</b>\n\n{e(_cut(w["title"], 30))}{link}\n    {nm(w["plat"])} · {fmt(w["views"])} views')
     sug = []
     t = {k: v for k, v in totals.items() if v}
     if t:
@@ -404,11 +408,10 @@ def caption(ranked, totals, best, fol, prev):
     if ranked:
         sug.append(f"Buat lagi jenis seperti no.1: {e(_cut(ranked[0]['title'], 26))}")
     if sug:
-        lines.append("\n<b>💡 Cadangan</b>")
-        lines += [f"{i}. {x}" for i, x in enumerate(sug[:3], 1)]
+        blocks.append("<b>💡 CADANGAN</b>\n\n" + "\n\n".join(f"{i}. {x}" for i, x in enumerate(sug[:3], 1)))
+    c = SEP.join(blocks)
     if NOTES:
-        lines.append("<i>" + e("; ".join(NOTES))[:120] + "</i>")
-    c = "\n".join(lines)
+        c += "\n\n<i>" + e("; ".join(NOTES))[:100] + "</i>"
     return c if len(c) <= 1020 else c[:1015] + "…"
 
 

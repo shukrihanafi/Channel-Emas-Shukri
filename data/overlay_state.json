@@ -1,1 +1,17 @@
-{"live": true}
+{
+  "live": true,
+  "done": {
+    "malam": "2026-12-22"
+  },
+  "theme_n": 1,
+  "styles": [
+    7
+  ],
+  "used": {
+    "AF1QipNGxRMgQsDynwGdtO3Nk4wmmL7dEHcqov12FXI": "2026-12-22",
+    "AF1QipM16ZAB9vt4iLlYCG_uK0DS56X7eyHEopww5Yg": "2026-12-22",
+    "lib:orang-shukri-pose-05.jpg": "2026-12-22",
+    "AF1QipPtsBFHt9KxnpprdfpEQTHHyiV_FkWvArRtPik": "2026-12-22",
+    "lib:emas-goldbar-dinar-vid-23.mp4": "2026-12-22"
+  }
+}

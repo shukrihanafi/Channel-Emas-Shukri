@@ -32,6 +32,36 @@ def peribadi():
     return out
 
 
+# Fail yang SUDAH ada dalam broll-library pada 22 Dis 2026 (nombor terakhir setiap jenis). Yang lulus sudah disenaraikan di atas/dalam rahsia;
+# yang lain sengaja ditolak. Apa-apa fail selepas nombor ini ialah fail BAHARU: Shukri tapis sendiri sebelum masukkan, jadi terus dipakai.
+LAMA = {"emas-goldbar-dinar-img": 22, "emas-goldbar-dinar-vid": 26, "emas-gap-img": 2, "emas-gap-vid": 2, "general-video-vid": 8,
+        "orang-other-img": 8, "orang-shukri-img": 18, "orang-shukri-pose": 25, "orang-shukri-vid": 1,
+        "emas-10g-shukri-anis-depan": 1, "emas-10g-shukri-anis-belakang": 1}
+
+
+def fail_baru():
+    """Fail baharu dalam seluruh broll-library. Pautan folder datang dari ruang rahsia BROLL_FOLDER.
+    Nama sebenar dan ID TIDAK dicetak atau disimpan (log dan rekod GitHub terbuka): guna nama samaran."""
+    url = os.environ.get("BROLL_FOLDER", "").strip()
+    if not url: return {}
+    import io, contextlib, hashlib, gdown
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            files = gdown.download_folder(url=url, skip_download=True, quiet=True) or []
+    except Exception:
+        files = []
+    if not files: print("library baharu tak dapat dibaca")
+    out = {}
+    for f in files:
+        n = os.path.basename(f.path.replace("\\", "/")).lower()
+        stem, ext = os.path.splitext(n)
+        if ext not in (".jpg", ".jpeg", ".png", ".webp", ".mp4", ".mov") or stem.startswith("logo"): continue
+        m = re.match(r"^(.*)-(\d+)b?$", stem)
+        if m and int(m[2]) <= LAMA.get(m[1], 0): continue
+        out["baru-" + hashlib.sha256(f.id.encode()).hexdigest()[:10] + ext] = f.id
+    return out
+
+
 def _peribadi(fid, p):
     import io, contextlib, gdown
     try:  # log GitHub terbuka: jangan biar ID atau pautan fail tercetak
@@ -62,7 +92,7 @@ def _mixkit(nama, p):
 
 def senarai():
     stok = [(f"mixkit-{i}.mp4", None) for i in MIXKIT] + [(f"pixabay-{i}.mp4", None) for i in PIXABAY]
-    stok += [(n, v[0]) for n, v in peribadi().items()]
+    stok += [(n, v[0]) for n, v in peribadi().items()] + list(fail_baru().items())
     try:
         import gdown
         out = []
@@ -84,7 +114,7 @@ def ambil(items, seed, excl, want, out, norm):
         try:
             if fid is None:
                 (_pixabay if name.startswith("pixabay-") else _mixkit)(name, p)
-            elif name in sulit:
+            elif name in sulit or name.startswith("baru-"):
                 _peribadi(fid, p)
             else:
                 import gdown
@@ -97,8 +127,8 @@ def ambil(items, seed, excl, want, out, norm):
                 h, w = fr.shape[:2]; dd = min(want, dur)
             if (fid is not None and w > h * 1.05 and not sulit.get(name, ("", False))[1]) or dd < 2.5: continue  # klip stok melintang dipotong tengah  # melintang atau terlalu pendek
             norm(p, 0, dd, out, 0.5, photo)
-            if name in sulit:  # sudah disemak: muka pemilik dibenarkan
-                if photo and R.has_text(out, dd): print("library ditolak (ada tulisan):", name); continue
+            if name in sulit or name.startswith("baru-"):  # sudah disemak (oleh Claude atau Shukri): muka dibenarkan
+                if (photo or name.startswith("baru-")) and R.has_text(out, dd): print("library ditolak (ada tulisan):", name); continue
                 return "lib:" + name, dd
             det = det or R.face_detector()
             if R.face_spans(out, 0, dd - 0.1, det, 0.5):  # library mesti tanpa muka (tiada keluarga/orang lain)

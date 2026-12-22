@@ -49,6 +49,7 @@ jobs:
         env:
           ALBUM_URL: ${{ secrets.ALBUM_URL }}
           BROLL_PERIBADI: ${{ secrets.BROLL_PERIBADI }}
+          BROLL_FOLDER: ${{ secrets.BROLL_FOLDER }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_CHANNEL: "@kenaliemas"

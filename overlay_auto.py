@@ -405,14 +405,28 @@ def _norm_clip(src, a, dur, out, cx=0.5, photo=False):
 import zlib
 
 
+# caption umum untuk video yang ayatnya ditulis Shukri (dia boleh ubah di Telegram)
+CAPTION_AM = [
+    ["Amboi... tengok sampai habis dulu 👀", "Kot-kot ada yang kena dengan kau.", "Fikir-fikirkan."],
+    ["Amboi... yang ni kau setuju tak? 🤔", "Jangan sekadar tengok lepas tu lupa.", "Mula sikit pun tak apa."],
+    ["Amboi... masih nak tangguh lagi? 😅", "Esok lusa bukan makin senang.", "Jom mula dari sekarang."],
+    ["Amboi... ramai scroll je, kau jangan 👀", "Ada benda kena ambil tahu.", "Lepas tu fikir langkah kau."],
+    ["Amboi... duit sendiri dah check belum? 💭", "Jangan sibuk hal lain sampai terlupa.", "Jaga simpanan sendiri dulu."],
+    ["Amboi... kalau bukan sekarang, bila? ⏳", "Tak payah tunggu banyak.", "Yang penting mula."],
+]
+
+
 def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=(), cta_i=0, teks=None):
     """Satu mata teks = satu visual (klip video atau gambar). Bila mata berubah, visual pun berubah. Visual pertama mesti ada muka Shukri."""
+    if str(date_seed) == "2026-12-23-pagi":  # Shukri: video 23/12 pagi KEKAL seperti pratonton 22:40 (aturan lama), sekali sahaja
+        import overlay_auto_2312 as lama
+        return lama.compose(date_seed, theme_i, style, excl, outdir, excl_aid, cta_i, teks)
     import time; T0 = time.time()
     exa = set(json.load(open("data/exclude.json"))) if os.path.exists("data/exclude.json") else set(); P = [x for x in json.load(open("out/pool.json")) if x["id"] not in excl and x["aid"] not in exa and x["aid"] not in excl_aid]
     rnd = random.Random(date_seed); lines = json.load(open("overlay_lines.json")); th = dict(lines[theme_i]); ctas = json.load(open("data/cta.json")); th["pts"] = th["pts"] + [ctas[cta_i % len(ctas)]]; texts = [th["hook"]] + th["pts"]; os.makedirs("w", exist_ok=True)
     for k, v in (teks or {}).items():  # ayat yang Shukri ubah melalui Telegram
         if 0 < int(k) <= len(texts): texts[int(k) - 1] = v
-    if teks: th["cap"] = [t.replace("*", "") for t in texts]  # caption ikut ayat Shukri, bukan ayat tema
+    if teks: th["cap"] = random.Random("cap" + str(date_seed)).choice(CAPTION_AM)  # Shukri: caption TAK BOLEH salin ayat dalam video
     th["hook"], th["pts"] = texts[0], texts[1:]; os.makedirs(outdir, exist_ok=True)
     json.dump(texts, open(f"{outdir}/teks.json", "w"), ensure_ascii=False)
     segs = [(x, s) for x in P if x["kind"] == "v" for s in x["segs"] if s["b"] - s["a"] >= 3.5]
@@ -430,15 +444,17 @@ def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=(), ct
     def take_p(L):
         for x in L:
             if x["id"] not in used and x["id"] != last[0]: return ("p", x, None)
-    order = [lambda: take_v(F1) or take_p(P1) or take_v(V1), lambda: take_p(P1) or take_v(V1), lambda: take_v(V2) or take_p(P2), lambda: take_p(P1) or take_p(P2) or take_v(V1)]
+    # Shukri (22 Dis): babak album SEMUA mesti muka dia (3 babak); 2 babak library ditukar di bawah
+    order = [lambda: take_v(F1) or take_p(P1) or take_v(V1), lambda: take_p(P1) or take_v(V1), lambda: take_v(V1) or take_p(P1), lambda: take_p(P1) or take_v(V1), lambda: take_v(V1) or take_p(P1)]
     for i in range(len(texts)):
-        pick = order[i % len(order)]() or take_v(V2) or take_p(P1) or take_p(P2)
-        if not pick: raise SystemExit("tiada visual cukup")
+        if i in (2, 4): plan.append(("lib", None, None)); continue  # babak library, bukan gambar album
+        pick = order[i]()
+        if not pick: raise SystemExit("tiada visual muka Shukri cukup")
         used.add(pick[1]["id"]); last[0] = pick[1]["id"]; plan.append(pick)
     import overlay_lib as LB
     lib = LB.senarai(); libdone = []
     # Shukri (22 Dis): setiap video WAJIB ada tiga sumber: album (muka dia), broll-library dan stok Mixkit/Pixabay
-    kump = {"broll": [x for x in lib if not LB.stok(x[0])], "stok": [x for x in lib if LB.stok(x[0])]}
+    kump = {"broll": [x for x in lib if not LB.stok(x[0]) and not LB.muka_dia(x[0])], "stok": [x for x in lib if LB.stok(x[0])]}
     libslots = {2: "broll", 4: "stok"} if theme_i % 2 == 0 else {2: "stok", 4: "broll"}
     print("library: broll", len(kump["broll"]), "stok", len(kump["stok"]), flush=True)
     parts = []; bounds = []; t = 0.0; okplan = []
@@ -452,14 +468,14 @@ def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=(), ct
         if got:
             k, x, dd = "lib", dict(id=got[0], aid=got[0]), got[1]; plan[i] = (k, x, None); libdone.append(got[0])
         else:
-            for cuba in range(8):  # visual album yang ada tulisan besar diganti dengan yang lain
+            for cuba in range(12):  # visual album yang ada tulisan besar diganti dengan yang lain
                 if k == "v":
                     p = f"w/c{i}.mp4"; download(x, p); dd = min(want, s["b"] - s["a"]); _norm_clip(p, s["a"], dd, q, s["cx"]); os.remove(p)
                 else:
                     dd = want - 0.5; p = f"w/c{i}.jpg"; open(p, "wb").write(requests.get(x["url"] + "=w1600", headers=H, timeout=60).content); _norm_clip(p, 0, dd, q, x["cx"], True)
                 if not R.has_text(q, dd): break
                 print("ditolak (ada tulisan):", x["id"], flush=True)
-                pick = order[i % len(order)]() or take_v(V2) or take_p(P1) or take_p(P2)
+                pick = order[i]() or take_p(P1) or take_v(V1)
                 if not pick: raise SystemExit("tiada visual cukup")
                 used.add(pick[1]["id"]); k, x, s = plan[i] = pick
             else:

@@ -115,6 +115,9 @@ def aid_lib(name, sulit):
 def stok(name): return name.startswith(("mixkit-", "pixabay-"))
 
 
+def muka_dia(name): return name.startswith("orang-shukri")
+
+
 def ambil(items, seed, excl, want, out, norm):
     """Sediakan satu visual library (9:16) ke `out`. Pulang (aid, tempoh) atau None."""
     sulit = peribadi()
@@ -141,6 +144,9 @@ def ambil(items, seed, excl, want, out, norm):
             norm(p, 0, dd, out, 0.5, photo)
             if name in sulit or name.startswith("baru-"):  # sudah disemak (oleh Claude atau Shukri): muka dibenarkan
                 if (photo or name.startswith("baru-")) and R.has_text(out, dd): print("library ditolak (ada tulisan):", name); continue
+                if name.startswith("baru-"):  # fail baharu tak diketahui siapa: yang ada muka tak dipakai di babak bukan gambar dia
+                    det = det or R.face_detector()
+                    if R.face_spans(out, 0, dd - 0.1, det, 0.5): continue
                 return aid_lib(name, sulit), dd
             det = det or R.face_detector()
             if R.face_spans(out, 0, dd - 0.1, det, 0.5):  # library mesti tanpa muka (tiada keluarga/orang lain)

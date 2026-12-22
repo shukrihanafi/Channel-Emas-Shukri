@@ -16,20 +16,20 @@ def kemas_caption(t):
     if not t.lower().startswith("amboi"): t = "Amboi... " + t
     if t.splitlines()[-1].strip().lower() != "shukriee.com": t += "\n\nshukriee.com"
     return t
-MULA = re.compile(r"^\s*/?overlay\b[ \t:]*", re.I)  # mesej "overlay ..." = ayat untuk video seterusnya
+MULA = re.compile(r"^\s*/?overlay\b(?:[ \t]+(pagi|malam)\b)?[ \t:]*", re.I)  # "overlay pagi" / "overlay malam" + ayat
 SLOT_PERTAMA = datetime.datetime(2026, 12, 23, 7, 39, tzinfo=MYT)
-BANTUAN = ("Tulis macam ni (satu baris satu ayat):\n\noverlay\n1. Amboi... ayat pembuka\n2. isi pertama\n3. isi kedua\n4. isi ketiga\n5. ajakan klik bio\n\n"
-           f"Tak perlu semua baris. Maksimum {MAKS} huruf setiap baris. Nak tahan video: overlay batal")
+BANTUAN = ("Tulis overlay pagi atau overlay malam, kemudian satu baris satu ayat:\n\noverlay pagi\nAmboi... ayat pembuka\nisi pertama\nisi kedua\nisi ketiga\nKlik BIO saya\n\n"
+           f"Nota: maksimum {MAKS} huruf (bukan patah perkataan) setiap baris.\nNak tahan video: overlay pagi batal")
 
 
-def seterusnya(now=None):
+def seterusnya(now=None, pilih=None):
     """(kod, label) video seterusnya yang masih sempat diubah."""
     now = now or datetime.datetime.now(MYT)
     for d in range(3):
         day = now.date() + datetime.timedelta(days=d)
         for slot, h, m in (("pagi", 7, 39), ("malam", 22, 9)):
             t = datetime.datetime(day.year, day.month, day.day, h, m, tzinfo=MYT)
-            if t >= SLOT_PERTAMA and t > now + datetime.timedelta(minutes=10):
+            if (pilih in (None, slot)) and t >= SLOT_PERTAMA and t > now + datetime.timedelta(minutes=10):
                 return f"{day.isoformat()}-{slot}", f"{h}:{m:02d} {'pagi' if slot == 'pagi' else 'malam'}, {day.day}/{day.month}"
 
 
@@ -130,10 +130,10 @@ def butang(rs, cb, base, tg):
     ans("Dibatalkan, tak akan disiar" if act == "ovb" else "OK, akan disiar")
 
 
-def awal(rs, m, base, tg, isi):
+def awal(rs, m, base, tg, isi, pilih=None):
     """Ayat yang ditulis terus ("overlay ...") untuk video seterusnya."""
     say = lambda t: tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=t)
-    key, label = seterusnya()
+    key, label = seterusnya(pilih=pilih)
     if isi.strip().lower() == "batal":
         say(f"❌ Video overlay {label} dibatalkan." if simpan(key, {"batal": True}) else "⚠️ Gagal simpan, hantar sekali lagi.")
         return
@@ -171,7 +171,7 @@ def mesej(rs, m, base, tg):
         k = KOD.search(rtext)
         ubah_caption(rs, m, base, tg, CAP.sub("", text, count=1), k[1] if k else seterusnya()[0]); return True
     if not m.get("photo") and not m.get("video") and MULA.match(text):
-        awal(rs, m, base, tg, MULA.sub("", text, count=1)); return True
+        awal(rs, m, base, tg, MULA.sub("", text, count=1), (MULA.match(text)[1] or "").lower() or None); return True
     wait = rs.get("ov_wait") or {}
     tunggu = bool(wait) and datetime.datetime.now(MYT) < datetime.datetime.fromisoformat(wait["till"])
     key = None

@@ -109,6 +109,7 @@ def pratonton_awal(key):
         if st.get("done", {}).get(dahulu) == d0.isoformat() or now() > t0 + datetime.timedelta(minutes=3) or now() < t0 - datetime.timedelta(hours=1): break
         time.sleep(30)
     if st.get("done", {}).get(slot) == today or arahan(key).get("batal"): return
+    if st.get("done", {}).get(dahulu) != d0.isoformat() and now() < t0: st["theme_n"] = int(st.get("theme_n", 0)) + 1  # video sebelum ini akan guna satu tema dulu
     if not os.path.exists("out/poolraw.json"): alert("senarai analisis album belum ada."); return
     B = bina(st, today, slot, "live")
     if B is None: alert("visual tak cukup untuk pratonton."); return

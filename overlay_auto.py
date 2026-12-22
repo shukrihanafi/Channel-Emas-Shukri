@@ -400,11 +400,11 @@ def _norm_clip(src, a, dur, out, cx=0.5, photo=False):
     R.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.2f}", "-i", src, "-t", f"{dur:.2f}", "-an", "-vf", "fps=30," + vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", out])
 
 
-def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=()):
+def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=(), cta_i=0):
     """Satu mata teks = satu visual (klip video atau gambar). Bila mata berubah, visual pun berubah. Visual pertama mesti ada muka Shukri."""
     import time; T0 = time.time()
     exa = set(json.load(open("data/exclude.json"))) if os.path.exists("data/exclude.json") else set(); P = [x for x in json.load(open("out/pool.json")) if x["id"] not in excl and x["aid"] not in exa and x["aid"] not in excl_aid]
-    rnd = random.Random(date_seed); lines = json.load(open("overlay_lines.json")); th = lines[theme_i]; texts = [th["hook"]] + th["pts"]; os.makedirs("w", exist_ok=True)
+    rnd = random.Random(date_seed); lines = json.load(open("overlay_lines.json")); th = dict(lines[theme_i]); ctas = json.load(open("data/cta.json")); th["pts"] = th["pts"] + [ctas[cta_i % len(ctas)]]; texts = [th["hook"]] + th["pts"]; os.makedirs("w", exist_ok=True)
     segs = [(x, s) for x in P if x["kind"] == "v" for s in x["segs"] if s["b"] - s["a"] >= 3.5]
     apr = set(json.load(open("data/approved.json"))) if os.path.exists("data/approved.json") else set()
     STRICT = len(apr) >= 40  # bila cukup visual yang Shukri dah lulus, visual ada muka dia HANYA daripada senarai lulus (pakaian dijamin); pemandangan tanpa orang bebas

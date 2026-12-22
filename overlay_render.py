@@ -142,7 +142,7 @@ def text_card(text, out_png, y_center=720, style=0):
         ww = d.textlength(w + " ", font=f)
         if cur + ww > maxw and lines[-1]: lines.append([]); cur = 0
         lines[-1].append((w, hi)); cur += ww
-    lh = int(size * 1.3); y = y_center - len(lines) * lh // 2
+    lh = int(size * 1.3); y = max(200, y_center - len(lines) * lh // 2)
     for ln in lines:
         tw = sum(d.textlength(w + " ", font=f) for w, _ in ln) - d.textlength(" ", font=f)
         x = (W - tw) / 2
@@ -202,7 +202,7 @@ def luma(video, t0, t1):
 def render(footage, theme, outdir, seed=0, bgm=None, style=0, bounds=None):
     os.makedirs(outdir, exist_ok=True); tmp = os.path.join(outdir, "t"); os.makedirs(tmp, exist_ok=True)
     cap = cv2.VideoCapture(footage); fps = cap.get(5) or 30; src_dur = cap.get(7) / fps; cap.release()
-    END = 2.0; T = (bounds[-1][1] + 0.1 + END) if bounds else max(18.0, min(src_dur, 40.0))
+    END = 2.5; T = (bounds[-1][1] + 0.1 + END) if bounds else max(18.0, min(src_dur, 40.0))
     thumb(theme, f"{tmp}/thumb.png", f"{outdir}/cover.jpg"); endcard(theme, f"{tmp}/end.png")  # endcard = kad Klik BIO Saya milik Shukri
     lines = [theme["hook"]] + theme["pts"]
     t_start, t_stop = 0.4, T - END - 0.3

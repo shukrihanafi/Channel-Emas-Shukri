@@ -338,24 +338,21 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt):
             d.text((W - 48 - 110, y + 6), ("▲ " if dl[1] >= 0 else "▼ ") + f"{abs(dl[1]):.0f}%", font=font(22), fill=(90, 220, 120) if dl[1] >= 0 else (255, 110, 110))
         y += 50
 
-    # jam siar
-    y += 18
+    # jam siar paling berkesan, ikut platform
+    y += 14
     d.text((48, y), "JAM SIAR PALING BERKESAN", font=font(30), fill=WHITE)
-    y += 50
-    hm = max(hours.values()) if hours else 1
-    bw = 36
-    for h in range(24):
-        x = 48 + h * (bw + 4)
-        v = hours.get(h)
-        hh = int(70 * v / hm) if v else 4
-        col = GOLD if (v and v == hm) else ((150, 50, 50) if v else (70, 30, 30))
-        d.rectangle([x, y + 72 - hh, x + bw, y + 72], fill=col)
-        if h % 3 == 0:
-            d.text((x, y + 78), f"{h:02d}", font=font(18, False), fill=GREY)
-    y += 108
-    d.text((48, y), fit(d, best_hour_txt.replace("  · data masih sedikit", ""), font(26), 984), font=font(26), fill=GOLD)
-    if "data masih sedikit" in best_hour_txt:
-        d.text((48, y + 36), "data masih sedikit, makin tepat bila siaran bertambah", font=font(20, False), fill=GREY)
+    d.text((48 + d.textlength("JAM SIAR PALING BERKESAN", font=font(30)) + 16, y + 7), "ikut platform, video sahaja", font=font(22, False), fill=GREY)
+    y += 48
+    for p in PLAT[:5]:
+        res, n = hours.get(p, (None, 0))
+        logo(im, d, p, 48, y, 30)
+        d.text((92, y + 2), LBL.get(p, p), font=font(24, False), fill=WHITE)
+        if res:
+            d.text((300, y + 1), res[0], font=font(26), fill=GOLD)
+            d.text((560, y + 4), f"purata {fmt(round(res[1]))} views · dari {n} video", font=font(22, False), fill=GREY)
+        else:
+            d.text((300, y + 4), f"belum cukup data ({n} video)", font=font(22, False), fill=(150, 130, 120))
+        y += 38
     buf = io.BytesIO()
     im.save(buf, "PNG")
     return buf.getvalue()
@@ -368,18 +365,20 @@ def analyse(posts):
         vs = [x["views"] for x in posts if x["plat"] == p and x["views"] is not None]
         totals[p] = sum(vs) if vs else None
     ranked = sorted([p for p in posts if p["views"] is not None and p.get("vid")], key=lambda p: -p["views"])
-    hrs = {}
-    for p in [x for x in posts if x["views"] is not None and x.get("vid")]:
-        hrs.setdefault(p["when"].astimezone(MYT).hour, []).append(p["views"])
-    hours = {h: sum(v) / len(v) for h, v in hrs.items()}
-    if hours:
-        bh = max(hours, key=hours.get)
-        n = len(hrs[bh])
-        def lbl(h):
-            return f"{(h % 12) or 12} {'pagi' if h < 12 else ('petang' if h < 19 else 'malam')}" if h else "12 tengah malam"
-        best = f"Jam paling berkesan: {lbl(bh)} (purata {hours[bh]:.0f} views, {n} siaran)" + ("  · data masih sedikit" if len(ranked) < 15 else "")
-    else:
-        best = "Belum cukup data untuk jam terbaik"
+    def lbl(h):
+        return f"{(h % 12) or 12} {'pagi' if h < 12 else ('petang' if h < 19 else 'malam')}" if h else "12 tengah malam"
+    hours = {}
+    for pl in PLAT[:5]:
+        vids = [x for x in posts if x["plat"] == pl and x["views"] is not None and x.get("vid")]
+        if len(vids) < 3:
+            hours[pl] = (None, len(vids))
+            continue
+        hrs = {}
+        for x in vids:
+            hrs.setdefault(x["when"].astimezone(MYT).hour, []).append(x["views"])
+        bh = max(hrs, key=lambda h: sum(hrs[h]) / len(hrs[h]))
+        hours[pl] = ((lbl(bh), sum(hrs[bh]) / len(hrs[bh]), len(hrs[bh])), len(vids))
+    best = ""
     return posts, totals, ranked, hours, best
 
 

@@ -199,6 +199,74 @@ def luma(video, t0, t1):
     return sum(vals) / max(1, len(vals))
 
 
+# ---- tulisan elak muka (22 Dis 2026) ----
+SAFE_TOP, SAFE_BOT, GAP = 170, 1360, 24  # 1360: atas watermark dan butang app
+
+
+def face_detector():
+    path = os.path.join("w", "yunet.onnx")
+    if not os.path.exists(path):
+        os.makedirs("w", exist_ok=True)
+        subprocess.run(["curl", "-sfL", "-o", path, "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx"], check=True)
+    return cv2.FaceDetectorYN.create(path, "", (540, 960), 0.7, 0.3, 500)
+
+
+def face_spans(footage, a, b, det, step=0.4):
+    """Julat menegak (y atas, y bawah, koordinat 1080x1920) setiap muka yang muncul antara saat a dan b, termasuk dahi/rambut dan dagu."""
+    cap = cv2.VideoCapture(footage); fps = cap.get(5) or 30; dur = cap.get(7) / fps; out = []
+    t = a
+    while t <= b:
+        cap.set(1, int((t % max(dur, 0.1)) * fps)); ok, fr = cap.read(); t += step
+        if not ok: continue
+        h, w = fr.shape[:2]; s = max(W / w, H / h); nw, nh = round(w * s), round(h * s)
+        x0, y0 = (nw - W) // 2, (nh - H) // 2
+        fr = cv2.resize(cv2.resize(fr, (nw, nh))[y0:y0 + H, x0:x0 + W], (540, 960))
+        det.setInputSize((540, 960)); _, faces = det.detect(fr)
+        for f in (faces if faces is not None else []):
+            fy, fw, fh = f[1] * 2, f[2] * 2, f[3] * 2
+            if fw >= 60: out.append((fy - 0.35 * fh, fy + 1.1 * fh))  # muka kecil jauh di belakang diabaikan
+    cap.release()
+    return out
+
+
+def _overlap(top, hh, spans):
+    merged = []
+    for lo, hi in sorted(spans):
+        if merged and lo <= merged[-1][1]: merged[-1][1] = max(merged[-1][1], hi)
+        else: merged.append([lo, hi])
+    return sum(max(0, min(top + hh, hi) - max(top, lo)) for lo, hi in merged)
+
+
+def avoid_faces(card_png, spans):
+    """Cuba elak seluruh kepala; kalau muka terlalu dekat (memenuhi skrin), sekurang-kurangnya elak mata hingga dagu."""
+    ov = _place(card_png, spans)
+    if ov:
+        core = [(lo + (hi - lo) * 0.31, hi - (hi - lo) * 0.07) for lo, hi in spans]
+        ov = _place(card_png, core, True)
+    return ov
+
+
+def _place(card_png, spans, keep_if_dirty=False):
+    """Alih (dan kecilkan jika perlu) tulisan pada kad supaya tidak menutup muka. Pulang pertindihan (piksel tinggi), 0 = bersih."""
+    img = Image.open(card_png).convert("RGBA"); box = img.getbbox()
+    if not spans or not box: return 0
+    blk = img.crop(box); best = None
+    for sc in (1.0, 0.85, 0.72, 0.62):
+        ww, hh = int(blk.width * sc), int(blk.height * sc); home = box[1]
+        cand = [home, SAFE_TOP, SAFE_BOT - hh] + [c for lo, hi in spans for c in (lo - GAP - hh, hi + GAP)]
+        cand = [int(min(max(c, SAFE_TOP), SAFE_BOT - hh)) for c in cand]
+        top = min(cand, key=lambda c: (_overlap(c - GAP, hh + 2 * GAP, spans) > 0, _overlap(c, hh, spans), abs(c - home)))
+        ov = _overlap(top, hh, spans)
+        if best is None or ov < best[0]: best = (ov, sc, top, ww, hh)
+        if ov == 0: break
+    ov, sc, top, ww, hh = best
+    if (ov and not keep_if_dirty) or (sc == 1.0 and top == box[1]): return int(ov)
+    new = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    new.paste(blk.resize((ww, hh), Image.LANCZOS) if sc != 1.0 else blk, (box[0] + (blk.width - ww) // 2, top))
+    new.save(card_png)
+    return int(ov)
+
+
 def render(footage, theme, outdir, seed=0, bgm=None, style=0, bounds=None):
     os.makedirs(outdir, exist_ok=True); tmp = os.path.join(outdir, "t"); os.makedirs(tmp, exist_ok=True)
     cap = cv2.VideoCapture(footage); fps = cap.get(5) or 30; src_dur = cap.get(7) / fps; cap.release()
@@ -211,6 +279,12 @@ def render(footage, theme, outdir, seed=0, bgm=None, style=0, bounds=None):
     for i, ln in enumerate(lines):
         p = f"{tmp}/c{i}.png"; text_card(ln, p, 340, style)
         cards.append((p, bounds[i][0], bounds[i][1]) if bounds else (p, t_start + i * seg, t_start + (i + 1) * seg - 0.15))
+    try:
+        det = face_detector()
+        for i, (p, a, b) in enumerate(cards):
+            sp = face_spans(footage, a, b, det); ov = avoid_faces(p, sp)
+            print("tulisan", i, "muka dikesan" if sp else "tiada muka", "tertutup" if ov else "bersih", ov, flush=True)
+    except Exception as e: print("elak muka gagal (tulisan kekal di atas):", str(e)[:150])
     lm = luma(footage, 0, T); dark = "eq=brightness=-0.13:saturation=1.05," if lm > 150 else ""
     inp = ["-stream_loop", "-1", "-t", f"{T}", "-i", footage, "-loop", "1", "-framerate", "30", "-t", "0.1", "-i", f"{tmp}/thumb.png",
            "-loop", "1", "-framerate", "30", "-t", f"{END + .2}", "-i", f"{tmp}/end.png"]

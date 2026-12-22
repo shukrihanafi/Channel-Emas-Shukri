@@ -259,12 +259,12 @@
   "bb_last": 2,
   "relay": {
     "offset": 991464417,
-    "wa_done": "a213",
+    "wa_done": "a564",
     "tries": 0,
-    "tg_done": "a213",
-    "fb_done": "a213",
-    "th_done": "a213",
-    "ig_done": "a213",
+    "tg_done": "a564",
+    "fb_done": "a564",
+    "th_done": "a564",
+    "ig_done": "a564",
     "pending": {
       "a215": {
         "vid": {
@@ -685,19 +685,6 @@
         "tt": true,
         "chat": "-1004451110392",
         "sid": 562
-      },
-      "a564": {
-        "vid": {
-          "file_id": "BAACAgUAAyEGAAMBCU6N-AACAjRrKwndSpKQBElVjTnoWm3-2fgESwACsCsAAjHmWVVXGWW9fdxA1D0E",
-          "file_size": 5317695
-        },
-        "text": "Amboi... sibuk ikut cerita panas, simpanan sendiri dah check? 👀\n\nHal luar memang kita tak boleh nak kawal.\n\nTapi duit sendiri, boleh.\n\nJangan tunggu kelam-kabut baru nak mula.\n\nshukriee.com",
-        "due": "2026-12-22T23:38:06.503877+00:00",
-        "tries": 0,
-        "mid": 564,
-        "tt": true,
-        "chat": "-1004451110392",
-        "auto": true
       }
     },
     "cbdone": [
@@ -3185,21 +3172,59 @@
         "cap": "Amboi... dikata ulat sampah, padahal belajar dengan jutawan dan penulis buku kewangan sendiri?\n\nSiapa sebenarnya yang cakap sampah, ya? Tengok sampai habis, ada soalan penting yang ramai belum jawab. Jangan jadi orang terakhir yang tahu.\n\nshukriee.com",
         "title": "BUKAN MAIN CAKAP SAMPAH?",
         "kb4": true
+      },
+      "564": {
+        "chat": "-1004451110392",
+        "mid": 564,
+        "status": "Approve",
+        "type": "Video",
+        "rep5": {
+          "tg": "ok",
+          "wa": "ok",
+          "fb": "ok",
+          "th": "ok",
+          "ig": "ok",
+          "dom": "ok",
+          "dom_n": "32/100"
+        },
+        "delivered": true,
+        "auto": true,
+        "done_at": "2026-12-22T23:43:14.255628+00:00",
+        "tt": "Done",
+        "yt": "Done",
+        "fb": "Belum",
+        "rem_sent": true,
+        "fixed": true,
+        "fid": "BAACAgUAAyEGAAMBCU6N-AACAjRrKwndSpKQBElVjTnoWm3-2fgESwACsCsAAjHmWVVXGWW9fdxA1D0E",
+        "capf": "Amboi... sibuk ikut cerita panas, simpanan sendiri dah check? 👀\n\nHal luar memang kita tak boleh nak kawal.\n\nTapi duit sendiri, boleh.\n\nJangan tunggu kelam-kabut baru nak mula.\n\nshukriee.com",
+        "fsize": 5317695,
+        "zn_tt": true,
+        "tt_skip": true,
+        "zn_set": [
+          "tt",
+          "yt"
+        ],
+        "zn_yt": true,
+        "yt_skip": true,
+        "kbrows": true,
+        "title_v": 4,
+        "cap": "Amboi... sibuk ikut cerita panas, simpanan sendiri dah check? 👀\n\nHal luar memang kita tak boleh nak kawal.\n\nTapi duit sendiri, boleh.\n\nJangan tunggu kelam-kabut baru nak mula.\n\nshukriee.com",
+        "title": "GAJI HABIS? SIMPAN DULU"
       }
     },
     "dash": {
       "chat": -1004451110392,
       "mid": 488,
-      "text": "<b>📌 RINGKASAN · Rabu 23/12</b>\n━━━━━━━━━━━━━━\n<b>📅 HARI INI</b>\n<b>11:15</b> · 5 platform\n  <a href=\"https://t.me/c/4451110392/428\">428</a> · Nak Rumah? 4.17G Sebulan\n<b>13:00</b> · YouTube\n  <a href=\"https://t.me/c/4451110392/434\">434</a> · Emas Turun Ramai Takut?\n━━━━━━━━━━━━━━\n<b>☁️ ZERNIO</b> <i>(bot hantar 3 hari sebelum)</i>\n<b>▶️ YOUTUBE · 3 hantar, 21 tunggu</b>\nDISEMBER\n✅ 23 · <a href=\"https://t.me/c/4451110392/434\">434</a> · Emas Turun Ramai…\n✅ 24 · <a href=\"https://t.me/c/4451110392/444\">444</a> · Jangan Tunggu…\n✅ 25 · <a href=\"https://t.me/c/4451110392/446\">446</a> · Senang Jual Emas…\n⏳ 26 · <a href=\"https://t.me/c/4451110392/448\">448</a> · Emas Penyelamat…\n<b>🎵 TIKTOK · 0 hantar, 25 tunggu</b>\nJANUARI\n⏳ 5 · <a href=\"https://t.me/c/4451110392/433\">433</a> · Kerja 2 Tahun Tak…"
+      "text": "<b>📌 RINGKASAN · Rabu 23/12</b>\n━━━━━━━━━━━━━━\n<b>📅 HARI INI</b>\n<b>07:45</b> · TikTok\n  <a href=\"https://t.me/c/4451110392/564\">564</a> · Gaji Habis? Simpan Dulu\n<b>07:45</b> · YouTube\n  <a href=\"https://t.me/c/4451110392/564\">564</a> · Gaji Habis? Simpan Dulu\n<b>11:15</b> · 5 platform\n  <a href=\"https://t.me/c/4451110392/428\">428</a> · Nak Rumah? 4.17G Sebulan\n━━━━━━━━━━━━━━\n<b>☁️ ZERNIO</b> <i>(bot hantar 3 hari sebelum)</i>\n<b>▶️ YOUTUBE · 4 hantar, 21 tunggu</b>\nDISEMBER\n✅ 23 · <a href=\"https://t.me/c/4451110392/564\">564</a> · Gaji Habis? Simpan…\n✅ 24 · <a href=\"https://t.me/c/4451110392/434\">434</a> · Emas Turun Ramai…\n✅ 25 · <a href=\"https://t.me/c/4451110392/444\">444</a> · Jangan Tunggu…\n✅ 26 · <a href=\"https://t.me/c/4451110392/446\">446</a> · Senang Jual Emas…\n⏳ 27 · <a href=\"https://t.me/c/4451110392/448\">448</a> · Emas Penyelamat…\n<b>🎵 TIKTOK · 1 hantar, 25 tunggu</b>\nDISEMBER\n✅ 23 · <a href=\"https://t.me/c/4451110392/564\">564</a> · Gaji Habis? Simpan…\nJANUARI\n⏳ 5 · <a href=\"https://t.me/c/4451110392/433\">433</a> · Kerja 2 Tahun Tak…"
     },
     "title_try": true,
-    "sweep_at": "2026-12-22T23:39:35.911926+00:00",
+    "sweep_at": "2026-12-22T23:45:18.467268+00:00",
     "dash2": {
       "chat": -1004451110392,
       "mid": 504,
-      "text": "<b>📋 GILIRAN POSTING</b>\n━━━━━━━━━━━━━━\n<b>📲 5 PLATFORM · 29 video</b>\n<i>Telegram · WhatsApp · FB · Threads · IG</i>\n━━━━━━━━━━━━━━\n<b>📅 DISEMBER</b>\n23 ☀️ <a href=\"https://t.me/c/4451110392/428\">428</a> · Nak Rumah? 4.17G Sebulan\n24 🌙 <a href=\"https://t.me/c/4451110392/429\">429</a> · Orang Lain Dah Mula\n25 ☀️ <a href=\"https://t.me/c/4451110392/430\">430</a> · Awak Simpan Duit Saya…\n26 🌙 <a href=\"https://t.me/c/4451110392/431\">431</a> · Simpan Sedikit Jadi 12…\n28 🌙 <a href=\"https://t.me/c/4451110392/433\">433</a> · Kerja 2 Tahun Tak Ada…\n29 ☀️ <a href=\"https://t.me/c/4451110392/434\">434</a> · Emas Turun Ramai Takut?\n30 🌙 <a href=\"https://t.me/c/4451110392/444\">444</a> · Jangan Tunggu…\n31 ☀️ <a href=\"https://t.me/c/4451110392/446\">446</a> · Senang Jual Emas Tanpa…\n<b>📅 JANUARI</b>\n1 🌙 <a href=\"https://t.me/c/4451110392/448\">448</a> · Emas Penyelamat Bila…\n2 ☀️ <a href=\"https://t.me/c/4451110392/471\">471</a> · Janji Bulanan Emas Hilang?\n3 🌙 <a href=\"https://t.me/c/4451110392/473\">473</a> · Lagi Besar Gram Lagi…\n4 ☀️ <a href=\"https://t.me/c/4451110392/475\">475</a> · Spread Emas 9% Tokey…\n5 🌙 <a href=\"https://t.me/c/4451110392/477\">477</a> · Emas Turun Harga…\n6 ☀️ <a href=\"https://t.me/c/4451110392/478\">478</a> · Kenali Skim Topeng Emas\n7 🌙 <a href=\"https://t.me/c/4451110392/480\">480</a> · Simpan Emas Macam…\n8 ☀️ <a href=\"https://t.me/c/4451110392/491\">491</a> · Takut Emas Mahal?\n9 🌙 <a href=\"https://t.me/c/4451110392/493\">493</a> · Gold Bar Vs Barang Kemas?\n11 🌙 <a href=\"https://t.me/c/4451110392/509\">509</a> · Public Gold Johor Baru\n12 ☀️ <a href=\"https://t.me/c/4451110392/528\">528</a> · Kenapa Kau Tak Ada…\n13 🌙 <a href=\"https://t.me/c/4451110392/537\">537</a> · Mula Simpan Emas RM100\n14 ☀️ <a href=\"https://t.me/c/4451110392/540\">540</a> · Simpan Emas Tak Payah…\n15 🌙 <a href=\"https://t.me/c/4451110392/543\">543</a> · Emas Turun? Jangan Panik\n16 ☀️ <a href=\"https://t.me/c/4451110392/546\">546</a> · Nak Kaya? Konsisten Dulu\n17 🌙 <a href=\"https://t.me/c/4451110392/549\">549</a> · Masa Depan Anak Mula Se\n18 ☀️ <a href=\"https://t.me/c/4451110392/552\">552</a> · Ramai Tak Tahu Simpan…\n19 🌙 <a href=\"https://t.me/c/4451110392/555\">555</a> · Duit Kopi Jadi Emas\n20 ☀️ <a href=\"https://t.me/c/4451110392/558\">558</a> · Jangan Tunggu 4 Tahun!\n21 🌙 <a href=\"https://t.me/c/4451110392/560\">560</a> · Jangan Tunggu Harga…\n22 ☀️ <a href=\"https://t.me/c/4451110392/563\">563</a> · Bukan Main Cakap…\n\n⏳ Telegram · WhatsApp cukup sampai 22/01 (31 hari)\n⏳ FB · Threads · IG cukup sampai 31/01 (40 hari)\n\n━━━━━━━━━━━━━━\n<b>▶️ YOUTUBE · 24 video · 13:00</b>\n━━━━━━━━━━━━━━\n<b>DISEMBER</b>\n23 · <a href=\"https://t.me/c/4451110392/434\">434</a>    24 · <a href=\"https://t.me/c/4451110392/444\">444</a>    25 · <a href=\"https://t.me/c/4451110392/446\">446</a>\n26 · <a href=\"https://t.me/c/4451110392/448\">448</a>    27 · <a href=\"https://t.me/c/4451110392/471\">471</a>    28 · <a href=\"https://t.me/c/4451110392/473\">473</a>\n29 · <a href=\"https://t.me/c/4451110392/475\">475</a>    30 · <a href=\"https://t.me/c/4451110392/477\">477</a>    31 · <a href=\"https://t.me/c/4451110392/478\">478</a>\n<b>JANUARI</b>\n1 · <a href=\"https://t.me/c/4451110392/480\">480</a>    2 · <a href=\"https://t.me/c/4451110392/491\">491</a>    3 · <a href=\"https://t.me/c/4451110392/493\">493</a>\n4 · <a href=\"https://t.me/c/4451110392/509\">509</a>    5 · <a href=\"https://t.me/c/4451110392/528\">528</a>    6 · <a href=\"https://t.me/c/4451110392/537\">537</a>\n7 · <a href=\"https://t.me/c/4451110392/540\">540</a>    8 · <a href=\"https://t.me/c/4451110392/543\">543</a>    9 · <a href=\"https://t.me/c/4451110392/546\">546</a>\n10 · <a href=\"https://t.me/c/4451110392/549\">549</a>    11 · <a href=\"https://t.me/c/4451110392/552\">552</a>    12 · <a href=\"https://t.me/c/4451110392/555\">555</a>\n13 · <a href=\"https://t.me/c/4451110392/558\">558</a>    14 · <a href=\"https://t.me/c/4451110392/560\">560</a>    15 · <a href=\"https://t.me/c/4451110392/563\">563</a>\n⏳ Cukup sampai 28/01 (37 hari) · lepas video baru guna ulangan\n\n━━━━━━━━━━━━━━\n<b>🎵 TIKTOK · 25 video · 13:00</b>\n━━━━━━━━━━━━━━\n<b>JANUARI</b>\n5 · <a href=\"https://t.me/c/4451110392/433\">433</a>    6 · <a href=\"https://t.me/c/4451110392/434\">434</a>    7 · <a href=\"https://t.me/c/4451110392/444\">444</a>\n8 · <a href=\"https://t.me/c/4451110392/446\">446</a>    9 · <a href=\"https://t.me/c/4451110392/448\">448</a>    10 · <a href=\"https://t.me/c/4451110392/471\">471</a>\n11 · <a href=\"https://t.me/c/4451110392/473\">473</a>    12 · <a href=\"https://t.me/c/4451110392/475\">475</a>    13 · <a href=\"https://t.me/c/4451110392/477\">477</a>\n14 · <a href=\"https://t.me/c/4451110392/478\">478</a>    15 · <a href=\"https://t.me/c/4451110392/480\">480</a>    16 · <a href=\"https://t.me/c/4451110392/491\">491</a>\n17 · <a href=\"https://t.me/c/4451110392/493\">493</a>    18 · <a href=\"https://t.me/c/4451110392/509\">509</a>    19 · <a href=\"https://t.me/c/4451110392/528\">528</a>\n20 · <a href=\"https://t.me/c/4451110392/537\">537</a>    21 · <a href=\"https://t.me/c/4451110392/540\">540</a>    22 · <a href=\"https://t.me/c/4451110392/543\">543</a>\n23 · <a href=\"https://t.me/c/4451110392/546\">546</a>    24 · <a href=\"https://t.me/c/4451110392/549\">549</a>    25 · <a href=\"https://t.me/c/4451110392/552\">552</a>\n26 · <a href=\"https://t.me/c/4451110392/555\">555</a>    27 · <a href=\"https://t.me/c/4451110392/558\">558</a>    28 · <a href=\"https://t.me/c/4451110392/560\">560</a>\n29 · <a href=\"https://t.me/c/4451110392/563\">563</a>\n⏳ Cukup sampai 17/02 (57 hari) · lepas video baru guna ulangan\n━━━━━━━━━━━━━━\n<b>⭐️ FB Personal (post sendiri) belum dalam jadual (50)</b> #FB_Belum\n<a href=\"https://t.me/c/4451110392/409\">409</a> · <a href=\"https://t.me/c/4451110392/410\">410</a> · <a href=\"https://t.me/c/4451110392/411\">411</a> · <a href=\"https://t.me/c/4451110392/412\">412</a> · <a href=\"https://t.me/c/4451110392/413\">413</a> · <a href=\"https://t.me/c/4451110392/414\">414</a> · <a href=\"https://t.me/c/4451110392/415\">415</a> · <a href=\"https://t.me/c/4451110392/416\">416</a> · <a href=\"https://t.me/c/4451110392/417\">417</a> · <a href=\"https://t.me/c/4451110392/418\">418</a> · <a href=\"https://t.me/c/4451110392/419\">419</a> · <a href=\"https://t.me/c/4451110392/420\">420</a> · <a href=\"https://t.me/c/4451110392/421\">421</a> · <a href=\"https://t.me/c/4451110392/422\">422</a> · <a href=\"https://t.me/c/4451110392/423\">423</a> · <a href=\"https://t.me/c/4451110392/424\">424</a> · <a href=\"https://t.me/c/4451110392/425\">425</a> · <a href=\"https://t.me/c/4451110392/426\">426</a> · <a href=\"https://t.me/c/4451110392/427\">427</a> · <a href=\"https://t.me/c/4451110392/428\">428</a> · <a href=\"https://t.me/c/4451110392/429\">429</a> · <a href=\"https://t.me/c/4451110392/430\">430</a> · <a href=\"https://t.me/c/4451110392/431\">431</a> · <a href=\"https://t.me/c/4451110392/433\">433</a> · <a href=\"https://t.me/c/4451110392/434\">434</a> · <a href=\"https://t.me/c/4451110392/444\">444</a> · <a href=\"https://t.me/c/4451110392/446\">446</a> · <a href=\"https://t.me/c/4451110392/448\">448</a> · <a href=\"https://t.me/c/4451110392/471\">471</a> · <a href=\"https://t.me/c/4451110392/473\">473</a> · <a href=\"https://t.me/c/4451110392/475\">475</a> · <a href=\"https://t.me/c/4451110392/477\">477</a> · <a href=\"https://t.me/c/4451110392/478\">478</a> · <a href=\"https://t.me/c/4451110392/480\">480</a> · <a href=\"https://t.me/c/4451110392/491\">491</a> · <a href=\"https://t.me/c/4451110392/493\">493</a> · <a href=\"https://t.me/c/4451110392/509\">509</a> · <a href=\"https://t.me/c/4451110392/515\">515</a> · <a href=\"https://t.me/c/4451110392/528\">528</a> · <a href=\"https://t.me/c/4451110392/537\">537</a> ... +10\n━━━━━━━━━━━━━━\n🙋🏻‍♂️ Testimoni auto push: 3\n━━━━━━━━━━━━━━\n<b>🙋 PERLU KAU BUAT</b>\n⭐️ FB Personal belum post: 50\n⏳ Menunggu kelulusan: 0\n━━━━━━━━━━━━━━\nGiliran: 30 video · Ulangan sedia: 50 · Arahan: taip bantuan"
+      "text": "<b>📋 GILIRAN POSTING</b>\n━━━━━━━━━━━━━━\n<b>📲 5 PLATFORM · 29 video</b>\n<i>Telegram · WhatsApp · FB · Threads · IG</i>\n━━━━━━━━━━━━━━\n<b>📅 DISEMBER</b>\n23 ☀️ <a href=\"https://t.me/c/4451110392/428\">428</a> · Nak Rumah? 4.17G Sebulan\n24 🌙 <a href=\"https://t.me/c/4451110392/429\">429</a> · Orang Lain Dah Mula\n25 ☀️ <a href=\"https://t.me/c/4451110392/430\">430</a> · Awak Simpan Duit Saya…\n26 🌙 <a href=\"https://t.me/c/4451110392/431\">431</a> · Simpan Sedikit Jadi 12…\n28 🌙 <a href=\"https://t.me/c/4451110392/433\">433</a> · Kerja 2 Tahun Tak Ada…\n29 ☀️ <a href=\"https://t.me/c/4451110392/434\">434</a> · Emas Turun Ramai Takut?\n30 🌙 <a href=\"https://t.me/c/4451110392/444\">444</a> · Jangan Tunggu…\n31 ☀️ <a href=\"https://t.me/c/4451110392/446\">446</a> · Senang Jual Emas Tanpa…\n<b>📅 JANUARI</b>\n1 🌙 <a href=\"https://t.me/c/4451110392/448\">448</a> · Emas Penyelamat Bila…\n2 ☀️ <a href=\"https://t.me/c/4451110392/471\">471</a> · Janji Bulanan Emas Hilang?\n3 🌙 <a href=\"https://t.me/c/4451110392/473\">473</a> · Lagi Besar Gram Lagi…\n4 ☀️ <a href=\"https://t.me/c/4451110392/475\">475</a> · Spread Emas 9% Tokey…\n5 🌙 <a href=\"https://t.me/c/4451110392/477\">477</a> · Emas Turun Harga…\n6 ☀️ <a href=\"https://t.me/c/4451110392/478\">478</a> · Kenali Skim Topeng Emas\n7 🌙 <a href=\"https://t.me/c/4451110392/480\">480</a> · Simpan Emas Macam…\n8 ☀️ <a href=\"https://t.me/c/4451110392/491\">491</a> · Takut Emas Mahal?\n9 🌙 <a href=\"https://t.me/c/4451110392/493\">493</a> · Gold Bar Vs Barang Kemas?\n11 🌙 <a href=\"https://t.me/c/4451110392/509\">509</a> · Public Gold Johor Baru\n12 ☀️ <a href=\"https://t.me/c/4451110392/528\">528</a> · Kenapa Kau Tak Ada…\n13 🌙 <a href=\"https://t.me/c/4451110392/537\">537</a> · Mula Simpan Emas RM100\n14 ☀️ <a href=\"https://t.me/c/4451110392/540\">540</a> · Simpan Emas Tak Payah…\n15 🌙 <a href=\"https://t.me/c/4451110392/543\">543</a> · Emas Turun? Jangan Panik\n16 ☀️ <a href=\"https://t.me/c/4451110392/546\">546</a> · Nak Kaya? Konsisten Dulu\n17 🌙 <a href=\"https://t.me/c/4451110392/549\">549</a> · Masa Depan Anak Mula Se\n18 ☀️ <a href=\"https://t.me/c/4451110392/552\">552</a> · Ramai Tak Tahu Simpan…\n19 🌙 <a href=\"https://t.me/c/4451110392/555\">555</a> · Duit Kopi Jadi Emas\n20 ☀️ <a href=\"https://t.me/c/4451110392/558\">558</a> · Jangan Tunggu 4 Tahun!\n21 🌙 <a href=\"https://t.me/c/4451110392/560\">560</a> · Jangan Tunggu Harga…\n22 ☀️ <a href=\"https://t.me/c/4451110392/563\">563</a> · Bukan Main Cakap…\n\n⏳ Telegram · WhatsApp cukup sampai 22/01 (31 hari)\n⏳ FB · Threads · IG cukup sampai 01/02 (41 hari)\n\n━━━━━━━━━━━━━━\n<b>▶️ YOUTUBE · 25 video · 13:00</b>\n━━━━━━━━━━━━━━\n<b>DISEMBER</b>\n23 07:45 · <a href=\"https://t.me/c/4451110392/564\">564</a>    24 · <a href=\"https://t.me/c/4451110392/434\">434</a>    25 · <a href=\"https://t.me/c/4451110392/444\">444</a>\n26 · <a href=\"https://t.me/c/4451110392/446\">446</a>    27 · <a href=\"https://t.me/c/4451110392/448\">448</a>    28 · <a href=\"https://t.me/c/4451110392/471\">471</a>\n29 · <a href=\"https://t.me/c/4451110392/473\">473</a>    30 · <a href=\"https://t.me/c/4451110392/475\">475</a>    31 · <a href=\"https://t.me/c/4451110392/477\">477</a>\n<b>JANUARI</b>\n1 · <a href=\"https://t.me/c/4451110392/478\">478</a>    2 · <a href=\"https://t.me/c/4451110392/480\">480</a>    3 · <a href=\"https://t.me/c/4451110392/491\">491</a>\n4 · <a href=\"https://t.me/c/4451110392/493\">493</a>    5 · <a href=\"https://t.me/c/4451110392/509\">509</a>    6 · <a href=\"https://t.me/c/4451110392/528\">528</a>\n7 · <a href=\"https://t.me/c/4451110392/537\">537</a>    8 · <a href=\"https://t.me/c/4451110392/540\">540</a>    9 · <a href=\"https://t.me/c/4451110392/543\">543</a>\n10 · <a href=\"https://t.me/c/4451110392/546\">546</a>    11 · <a href=\"https://t.me/c/4451110392/549\">549</a>    12 · <a href=\"https://t.me/c/4451110392/552\">552</a>\n13 · <a href=\"https://t.me/c/4451110392/555\">555</a>    14 · <a href=\"https://t.me/c/4451110392/558\">558</a>    15 · <a href=\"https://t.me/c/4451110392/560\">560</a>\n16 · <a href=\"https://t.me/c/4451110392/563\">563</a>\n⏳ Cukup sampai 29/01 (38 hari) · lepas video baru guna ulangan\n\n━━━━━━━━━━━━━━\n<b>🎵 TIKTOK · 26 video · 13:00</b>\n━━━━━━━━━━━━━━\n<b>DISEMBER</b>\n23 07:45 · <a href=\"https://t.me/c/4451110392/564\">564</a>\n<b>JANUARI</b>\n5 · <a href=\"https://t.me/c/4451110392/433\">433</a>    6 · <a href=\"https://t.me/c/4451110392/434\">434</a>    7 · <a href=\"https://t.me/c/4451110392/444\">444</a>\n8 · <a href=\"https://t.me/c/4451110392/446\">446</a>    9 · <a href=\"https://t.me/c/4451110392/448\">448</a>    10 · <a href=\"https://t.me/c/4451110392/471\">471</a>\n11 · <a href=\"https://t.me/c/4451110392/473\">473</a>    12 · <a href=\"https://t.me/c/4451110392/475\">475</a>    13 · <a href=\"https://t.me/c/4451110392/477\">477</a>\n14 · <a href=\"https://t.me/c/4451110392/478\">478</a>    15 · <a href=\"https://t.me/c/4451110392/480\">480</a>    16 · <a href=\"https://t.me/c/4451110392/491\">491</a>\n17 · <a href=\"https://t.me/c/4451110392/493\">493</a>    18 · <a href=\"https://t.me/c/4451110392/509\">509</a>    19 · <a href=\"https://t.me/c/4451110392/528\">528</a>\n20 · <a href=\"https://t.me/c/4451110392/537\">537</a>    21 · <a href=\"https://t.me/c/4451110392/540\">540</a>    22 · <a href=\"https://t.me/c/4451110392/543\">543</a>\n23 · <a href=\"https://t.me/c/4451110392/546\">546</a>    24 · <a href=\"https://t.me/c/4451110392/549\">549</a>    25 · <a href=\"https://t.me/c/4451110392/552\">552</a>\n26 · <a href=\"https://t.me/c/4451110392/555\">555</a>    27 · <a href=\"https://t.me/c/4451110392/558\">558</a>    28 · <a href=\"https://t.me/c/4451110392/560\">560</a>\n29 · <a href=\"https://t.me/c/4451110392/563\">563</a>\n⏳ Cukup sampai 18/02 (58 hari) · lepas video baru guna ulangan\n━━━━━━━━━━━━━━\n<b>⭐️ FB Personal (post sendiri) belum dalam jadual (51)</b> #FB_Belum\n<a href=\"https://t.me/c/4451110392/409\">409</a> · <a href=\"https://t.me/c/4451110392/410\">410</a> · <a href=\"https://t.me/c/4451110392/411\">411</a> · <a href=\"https://t.me/c/4451110392/412\">412</a> · <a href=\"https://t.me/c/4451110392/413\">413</a> · <a href=\"https://t.me/c/4451110392/414\">414</a> · <a href=\"https://t.me/c/4451110392/415\">415</a> · <a href=\"https://t.me/c/4451110392/416\">416</a> · <a href=\"https://t.me/c/4451110392/417\">417</a> · <a href=\"https://t.me/c/4451110392/418\">418</a> · <a href=\"https://t.me/c/4451110392/419\">419</a> · <a href=\"https://t.me/c/4451110392/420\">420</a> · <a href=\"https://t.me/c/4451110392/421\">421</a> · <a href=\"https://t.me/c/4451110392/422\">422</a> · <a href=\"https://t.me/c/4451110392/423\">423</a> · <a href=\"https://t.me/c/4451110392/424\">424</a> · <a href=\"https://t.me/c/4451110392/425\">425</a> · <a href=\"https://t.me/c/4451110392/426\">426</a> · <a href=\"https://t.me/c/4451110392/427\">427</a> · <a href=\"https://t.me/c/4451110392/428\">428</a> · <a href=\"https://t.me/c/4451110392/429\">429</a> · <a href=\"https://t.me/c/4451110392/430\">430</a> · <a href=\"https://t.me/c/4451110392/431\">431</a> · <a href=\"https://t.me/c/4451110392/433\">433</a> · <a href=\"https://t.me/c/4451110392/434\">434</a> · <a href=\"https://t.me/c/4451110392/444\">444</a> · <a href=\"https://t.me/c/4451110392/446\">446</a> · <a href=\"https://t.me/c/4451110392/448\">448</a> · <a href=\"https://t.me/c/4451110392/471\">471</a> · <a href=\"https://t.me/c/4451110392/473\">473</a> · <a href=\"https://t.me/c/4451110392/475\">475</a> · <a href=\"https://t.me/c/4451110392/477\">477</a> · <a href=\"https://t.me/c/4451110392/478\">478</a> · <a href=\"https://t.me/c/4451110392/480\">480</a> · <a href=\"https://t.me/c/4451110392/491\">491</a> · <a href=\"https://t.me/c/4451110392/493\">493</a> · <a href=\"https://t.me/c/4451110392/509\">509</a> · <a href=\"https://t.me/c/4451110392/515\">515</a> · <a href=\"https://t.me/c/4451110392/528\">528</a> · <a href=\"https://t.me/c/4451110392/537\">537</a> ... +11\n━━━━━━━━━━━━━━\n🙋🏻‍♂️ Testimoni auto push: 3\n━━━━━━━━━━━━━━\n<b>🙋 PERLU KAU BUAT</b>\n⭐️ FB Personal belum post: 51\n⏳ Menunggu kelulusan: 0\n━━━━━━━━━━━━━━\nGiliran: 30 video · Ulangan sedia: 51 · Arahan: taip bantuan"
     },
-    "maint_at": "2026-12-22T23:40:18.147084+00:00",
+    "maint_at": "2026-12-22T23:45:52.146999+00:00",
     "zn_sched": {
       "a251": {
         "mid": 251,
@@ -3375,6 +3400,14 @@
         "title": "BUKAN MAIN CAKAP SAMPAH?",
         "at": "2027-01-29T13:00:00+08:00",
         "sent": false
+      },
+      "a564": {
+        "mid": 564,
+        "chat": "-1004451110392",
+        "title": "GAJI HABIS? SIMPAN DULU",
+        "at": "2026-12-23T07:45:49.388715+08:00",
+        "sent": true,
+        "zid": "6b2b0b4164b0c56992fc17c7"
       }
     },
     "zn": {
@@ -3445,7 +3478,7 @@
             "at": "2027-01-09T13:00:00+08:00"
           },
           "yt": {
-            "at": "2026-12-26T13:00:00+08:00"
+            "at": "2026-12-27T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3462,7 +3495,7 @@
             "at": "2027-01-10T13:00:00+08:00"
           },
           "yt": {
-            "at": "2026-12-27T13:00:00+08:00"
+            "at": "2026-12-28T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3479,7 +3512,7 @@
             "at": "2027-01-11T13:00:00+08:00"
           },
           "yt": {
-            "at": "2026-12-28T13:00:00+08:00"
+            "at": "2026-12-29T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3496,7 +3529,7 @@
             "at": "2027-01-12T13:00:00+08:00"
           },
           "yt": {
-            "at": "2026-12-29T13:00:00+08:00"
+            "at": "2026-12-30T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3513,7 +3546,7 @@
             "at": "2027-01-13T13:00:00+08:00"
           },
           "yt": {
-            "at": "2026-12-30T13:00:00+08:00"
+            "at": "2026-12-31T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3530,7 +3563,7 @@
             "at": "2027-01-14T13:00:00+08:00"
           },
           "yt": {
-            "at": "2026-12-31T13:00:00+08:00"
+            "at": "2027-01-01T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3547,7 +3580,7 @@
             "at": "2027-01-15T13:00:00+08:00"
           },
           "yt": {
-            "at": "2027-01-01T13:00:00+08:00"
+            "at": "2027-01-02T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3564,7 +3597,7 @@
             "at": "2027-01-16T13:00:00+08:00"
           },
           "yt": {
-            "at": "2027-01-02T13:00:00+08:00"
+            "at": "2027-01-03T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3581,7 +3614,7 @@
             "at": "2027-01-17T13:00:00+08:00"
           },
           "yt": {
-            "at": "2027-01-03T13:00:00+08:00"
+            "at": "2027-01-04T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3598,7 +3631,7 @@
             "at": "2027-01-18T13:00:00+08:00"
           },
           "yt": {
-            "at": "2027-01-04T13:00:00+08:00"
+            "at": "2027-01-05T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3615,7 +3648,7 @@
             "at": "2027-01-19T13:00:00+08:00"
           },
           "yt": {
-            "at": "2027-01-05T13:00:00+08:00"
+            "at": "2027-01-06T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3632,7 +3665,7 @@
             "at": "2027-01-20T13:00:00+08:00"
           },
           "yt": {
-            "at": "2027-01-06T13:00:00+08:00"
+            "at": "2027-01-07T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3649,7 +3682,7 @@
             "at": "2027-01-21T13:00:00+08:00"
           },
           "yt": {
-            "at": "2027-01-07T13:00:00+08:00"
+            "at": "2027-01-08T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3666,7 +3699,7 @@
             "at": "2027-01-22T13:00:00+08:00"
           },
           "yt": {
-            "at": "2027-01-08T13:00:00+08:00"
+            "at": "2027-01-09T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3683,7 +3716,7 @@
             "at": "2027-01-23T13:00:00+08:00"
           },
           "yt": {
-            "at": "2027-01-09T13:00:00+08:00"
+            "at": "2027-01-10T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3700,7 +3733,7 @@
             "at": "2027-01-24T13:00:00+08:00"
           },
           "yt": {
-            "at": "2027-01-10T13:00:00+08:00"
+            "at": "2027-01-11T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3717,7 +3750,7 @@
             "at": "2027-01-25T13:00:00+08:00"
           },
           "yt": {
-            "at": "2027-01-11T13:00:00+08:00"
+            "at": "2027-01-12T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3734,7 +3767,7 @@
             "at": "2027-01-26T13:00:00+08:00"
           },
           "yt": {
-            "at": "2027-01-12T13:00:00+08:00"
+            "at": "2027-01-13T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3751,7 +3784,7 @@
             "at": "2027-01-27T13:00:00+08:00"
           },
           "yt": {
-            "at": "2027-01-13T13:00:00+08:00"
+            "at": "2027-01-14T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3768,7 +3801,7 @@
             "at": "2027-01-28T13:00:00+08:00"
           },
           "yt": {
-            "at": "2027-01-14T13:00:00+08:00"
+            "at": "2027-01-15T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3785,7 +3818,7 @@
             "at": "2027-01-29T13:00:00+08:00"
           },
           "yt": {
-            "at": "2027-01-15T13:00:00+08:00"
+            "at": "2027-01-16T13:00:00+08:00"
           }
         },
         "tries": 0,
@@ -3832,14 +3865,15 @@
       "2027-01-12",
       "2027-01-13",
       "2027-01-14",
-      "2027-01-15"
+      "2027-01-15",
+      "2027-01-16"
     ],
     "zn_sched_yt": {
       "a271": {
         "mid": 271,
         "chat": "-1004451110392",
         "title": "EMAS TURUN RAMAI TAKUT?",
-        "at": "2026-12-23T13:00:00+08:00",
+        "at": "2026-12-24T13:00:00+08:00",
         "sent": true,
         "zid": "6b2760f179c1b3434927d8da"
       },
@@ -3847,7 +3881,7 @@
         "mid": 444,
         "chat": "-1004451110392",
         "title": "JANGAN TUNGGU PANGGILAN HAJI",
-        "at": "2026-12-24T13:00:00+08:00",
+        "at": "2026-12-25T13:00:00+08:00",
         "sent": true,
         "zid": "6b28b299ce22d49d873a533d"
       },
@@ -3855,7 +3889,7 @@
         "mid": 446,
         "chat": "-1004451110392",
         "title": "SENANG JUAL EMAS TANPA DELAY",
-        "at": "2026-12-25T13:00:00+08:00",
+        "at": "2026-12-26T13:00:00+08:00",
         "sent": true,
         "zid": "6b2a03dee4ef9f70c188dcb5"
       },
@@ -3863,148 +3897,156 @@
         "mid": 448,
         "chat": "-1004451110392",
         "title": "EMAS PENYELAMAT BILA KECEMASAN",
-        "at": "2026-12-26T13:00:00+08:00",
+        "at": "2026-12-27T13:00:00+08:00",
         "sent": false
       },
       "a471": {
         "mid": 471,
         "chat": "-1004451110392",
         "title": "JANJI BULANAN EMAS HILANG?",
-        "at": "2026-12-27T13:00:00+08:00",
+        "at": "2026-12-28T13:00:00+08:00",
         "sent": false
       },
       "a473": {
         "mid": 473,
         "chat": "-1004451110392",
         "title": "LAGI BESAR GRAM LAGI MURAH!",
-        "at": "2026-12-28T13:00:00+08:00",
+        "at": "2026-12-29T13:00:00+08:00",
         "sent": false
       },
       "a475": {
         "mid": 475,
         "chat": "-1004451110392",
         "title": "SPREAD EMAS 9% TOKEY UNTUNG?",
-        "at": "2026-12-29T13:00:00+08:00",
+        "at": "2026-12-30T13:00:00+08:00",
         "sent": false
       },
       "a477": {
         "mid": 477,
         "chat": "-1004451110392",
         "title": "EMAS TURUN HARGA? AVERAGE D",
-        "at": "2026-12-30T13:00:00+08:00",
+        "at": "2026-12-31T13:00:00+08:00",
         "sent": false
       },
       "a478": {
         "mid": 478,
         "chat": "-1004451110392",
         "title": "KENALI SKIM TOPENG EMAS",
-        "at": "2026-12-31T13:00:00+08:00",
+        "at": "2027-01-01T13:00:00+08:00",
         "sent": false
       },
       "a480": {
         "mid": 480,
         "chat": "-1004451110392",
         "title": "SIMPAN EMAS MACAM MAIN SKI",
-        "at": "2027-01-01T13:00:00+08:00",
+        "at": "2027-01-02T13:00:00+08:00",
         "sent": false
       },
       "a491": {
         "mid": 491,
         "chat": "-1004451110392",
         "title": "TAKUT EMAS MAHAL?",
-        "at": "2027-01-02T13:00:00+08:00",
+        "at": "2027-01-03T13:00:00+08:00",
         "sent": false
       },
       "a493": {
         "mid": 493,
         "chat": "-1004451110392",
         "title": "GOLD BAR VS BARANG KEMAS?",
-        "at": "2027-01-03T13:00:00+08:00",
+        "at": "2027-01-04T13:00:00+08:00",
         "sent": false
       },
       "a509": {
         "mid": 509,
         "chat": "-1004451110392",
         "title": "PUBLIC GOLD JOHOR BARU",
-        "at": "2027-01-04T13:00:00+08:00",
+        "at": "2027-01-05T13:00:00+08:00",
         "sent": false
       },
       "a528": {
         "mid": 528,
         "chat": "-1004451110392",
         "title": "KENAPA KAU TAK ADA EMAS?",
-        "at": "2027-01-05T13:00:00+08:00",
+        "at": "2027-01-06T13:00:00+08:00",
         "sent": false
       },
       "a537": {
         "mid": 537,
         "chat": -1004451110392,
         "title": "MULA SIMPAN EMAS RM100",
-        "at": "2027-01-06T13:00:00+08:00",
+        "at": "2027-01-07T13:00:00+08:00",
         "sent": false
       },
       "a540": {
         "mid": 540,
         "chat": -1004451110392,
         "title": "SIMPAN EMAS TAK PAYAH INGAT",
-        "at": "2027-01-07T13:00:00+08:00",
+        "at": "2027-01-08T13:00:00+08:00",
         "sent": false
       },
       "a543": {
         "mid": 543,
         "chat": -1004451110392,
         "title": "EMAS TURUN? JANGAN PANIK",
-        "at": "2027-01-08T13:00:00+08:00",
+        "at": "2027-01-09T13:00:00+08:00",
         "sent": false
       },
       "a546": {
         "mid": 546,
         "chat": -1004451110392,
         "title": "NAK KAYA? KONSISTEN DULU",
-        "at": "2027-01-09T13:00:00+08:00",
+        "at": "2027-01-10T13:00:00+08:00",
         "sent": false
       },
       "a549": {
         "mid": 549,
         "chat": -1004451110392,
         "title": "MASA DEPAN ANAK MULA SE",
-        "at": "2027-01-10T13:00:00+08:00",
+        "at": "2027-01-11T13:00:00+08:00",
         "sent": false
       },
       "a552": {
         "mid": 552,
         "chat": -1004451110392,
         "title": "RAMAI TAK TAHU SIMPAN SIKIT",
-        "at": "2027-01-11T13:00:00+08:00",
+        "at": "2027-01-12T13:00:00+08:00",
         "sent": false
       },
       "a555": {
         "mid": 555,
         "chat": -1004451110392,
         "title": "DUIT KOPI JADI EMAS",
-        "at": "2027-01-12T13:00:00+08:00",
+        "at": "2027-01-13T13:00:00+08:00",
         "sent": false
       },
       "a558": {
         "mid": 558,
         "chat": "-1004451110392",
         "title": "JANGAN TUNGGU 4 TAHUN!",
-        "at": "2027-01-13T13:00:00+08:00",
+        "at": "2027-01-14T13:00:00+08:00",
         "sent": false
       },
       "a560": {
         "mid": 560,
         "chat": "-1004451110392",
         "title": "JANGAN TUNGGU HARGA MURAH?",
-        "at": "2027-01-14T13:00:00+08:00",
+        "at": "2027-01-15T13:00:00+08:00",
         "sent": false
       },
       "a563": {
         "mid": 563,
         "chat": "-1004451110392",
         "title": "BUKAN MAIN CAKAP SAMPAH?",
-        "at": "2027-01-15T13:00:00+08:00",
+        "at": "2027-01-16T13:00:00+08:00",
         "sent": false
+      },
+      "a564": {
+        "mid": 564,
+        "chat": "-1004451110392",
+        "title": "GAJI HABIS? SIMPAN DULU",
+        "at": "2026-12-23T07:45:49.388757+08:00",
+        "sent": true,
+        "zid": "6b2b0b45d42f3f1baedbabdc"
       }
     },
     "zn_upd": [],
@@ -4051,7 +4093,7 @@
       "281": "ceria",
       "350": "mewah"
     },
-    "bgm_last": "mewah",
+    "bgm_last": "tegas",
     "dash3": {
       "chat": -1004451110392,
       "mid": 468,
@@ -4096,7 +4138,8 @@
       "2861133677": "ceria",
       "3384209416": "tegas",
       "3515954653": "ceria",
-      "3319182122": "mewah"
+      "3319182122": "mewah",
+      "185334739": "tegas"
     },
     "pin_dedupe": true,
     "dash5": {},
@@ -4196,7 +4239,7 @@
     "zn_pause": "2026-12-10T16:37:43.239196+00:00",
     "fix_all453": true,
     "yt251_late": true,
-    "dom_done": "a213",
+    "dom_done": "a564",
     "fix_rep522": true,
     "rep": {
       "522": {
@@ -4230,6 +4273,10 @@
       "213": {
         "chat": "1004123469",
         "mid": 2299
+      },
+      "564": {
+        "chat": "1004123469",
+        "mid": 2321
       }
     },
     "fix_rep522b": true,

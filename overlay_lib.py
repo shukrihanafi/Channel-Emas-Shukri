@@ -7,7 +7,7 @@ FOLDER = "https://drive.google.com/drive/folders/1vtoBFhizVA8tvO023Pvgtrk-LTdYVq
 NAMA = re.compile(r"^emas-goldbar-dinar-(img|vid)-\d+\.(jpe?g|png|mp4|mov)$", re.I)
 # Hanya fail yang sudah disemak satu per satu (22 Dis 2026): tiada tulisan/poster/logo tambahan, tiada animasi AI.
 # Fail baharu dalam library TIDAK dipakai sehingga disemak dan dimasukkan di sini.
-LULUS = {f"img-{n:02d}" for n in (1, 2, 5, 6, 9, 10, 11, 13, 14, 16, 17)} | {f"vid-{n:02d}" for n in (*range(4, 17), 22, 23)}
+LULUS = {f"img-{n:02d}" for n in (1, 2, 5, 6, 9, 10, 11, 13, 14, 16, 17, 18, 21)} | {f"vid-{n:02d}" for n in (*range(4, 17), 22, 23, 25, 26)}
 
 
 # Klip stok Mixkit (emas/duit/syiling). Disemak 22 Dis 2026: tiada muka/tulisan, dan halaman setiap klip menyatakan

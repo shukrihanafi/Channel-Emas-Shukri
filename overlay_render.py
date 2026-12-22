@@ -267,6 +267,21 @@ def _place(card_png, spans, keep_if_dirty=False):
     return int(ov)
 
 
+def has_text(video, dur):
+    """True jika visual ada tulisan besar (poster/caption asal) yang akan bertindih dengan tulisan kita."""
+    cap = cv2.VideoCapture(video); fps = cap.get(5) or 30; hit = False
+    for q in (0.1, 0.5, 0.9):
+        cap.set(1, int(dur * q * fps)); ok, fr = cap.read()
+        if not ok: continue
+        cv2.imwrite(video + ".ocr.png", cv2.cvtColor(fr[:int(fr.shape[0] * 0.75)], cv2.COLOR_BGR2GRAY))
+        tsv = subprocess.run(["tesseract", video + ".ocr.png", "-", "--psm", "11", "tsv"], capture_output=True, text=True).stdout
+        words = [c for c in (l.split("\t") for l in tsv.splitlines()[1:]) if len(c) == 12 and float(c[10]) >= 75 and int(c[9]) >= 40 and len(re.sub(r"[^A-Za-z0-9]", "", c[11])) >= 3]
+        if len(words) >= 2: hit = True; break
+    cap.release()
+    if os.path.exists(video + ".ocr.png"): os.remove(video + ".ocr.png")
+    return hit
+
+
 def render(footage, theme, outdir, seed=0, bgm=None, style=0, bounds=None):
     os.makedirs(outdir, exist_ok=True); tmp = os.path.join(outdir, "t"); os.makedirs(tmp, exist_ok=True)
     cap = cv2.VideoCapture(footage); fps = cap.get(5) or 30; src_dur = cap.get(7) / fps; cap.release()

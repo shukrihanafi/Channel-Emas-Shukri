@@ -5,8 +5,9 @@ import overlay_render as R
 
 FOLDER = "https://drive.google.com/drive/folders/1vtoBFhizVA8tvO023Pvgtrk-LTdYVqoA"
 NAMA = re.compile(r"^emas-goldbar-dinar-(img|vid)-\d+\.(jpe?g|png|mp4|mov)$", re.I)
-# tidak sesuai: jadual harga lama, poster bertulisan, animasi AI, tangan orang lain, bilah pisau
-BUANG = {"img-03", "img-04", "img-12", "vid-17", "vid-19", "vid-20", "vid-24"}
+# Hanya fail yang sudah disemak satu per satu (22 Dis 2026): tiada tulisan/poster/logo tambahan, tiada animasi AI.
+# Fail baharu dalam library TIDAK dipakai sehingga disemak dan dimasukkan di sini.
+LULUS = {f"img-{n:02d}" for n in (1, 2, 5, 6, 9, 10, 11, 13, 14, 16, 17)} | {f"vid-{n:02d}" for n in (*range(4, 17), 22, 23)}
 
 
 def senarai():
@@ -15,7 +16,7 @@ def senarai():
         out = []
         for f in gdown.download_folder(url=FOLDER, skip_download=True, quiet=True) or []:
             n = os.path.basename(f.path.replace("\\", "/"))
-            if NAMA.match(n) and not any(f"-{b}." in n for b in BUANG): out.append((n, f.id))
+            if NAMA.match(n) and n.rsplit(".", 1)[0][len("emas-goldbar-dinar-"):] in LULUS: out.append((n, f.id))
         return out
     except Exception as e:
         print("library tak dapat dibaca:", str(e)[:150]); return []

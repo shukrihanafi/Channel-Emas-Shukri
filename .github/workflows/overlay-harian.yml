@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests numpy opencv-python-headless pillow scipy imageio-ffmpeg gdown -q
-      - run: sudo apt-get install -y ffmpeg -qq >/dev/null
+      - run: sudo apt-get install -y ffmpeg tesseract-ocr -qq >/dev/null
       - name: buka data muka dan analisis (disulitkan)
         env:
           EMB_KEY: ${{ secrets.EMB_KEY }}

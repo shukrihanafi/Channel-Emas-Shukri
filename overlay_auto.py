@@ -437,10 +437,19 @@ def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=(), ct
         got = LB.ambil(lib, f"{date_seed}-{i}", set(excl_aid) | set(libdone), want, q, _norm_clip) if i in libslots else None
         if got:
             k, x, dd = "lib", dict(id=got[0], aid=got[0]), got[1]; plan[i] = (k, x, None); libdone.append(got[0])
-        elif k == "v":
-            p = f"w/c{i}.mp4"; download(x, p); dd = min(want, s["b"] - s["a"]); _norm_clip(p, s["a"], dd, q, s["cx"]); os.remove(p)
         else:
-            dd = want - 0.5; p = f"w/c{i}.jpg"; open(p, "wb").write(requests.get(x["url"] + "=w1600", headers=H, timeout=60).content); _norm_clip(p, 0, dd, q, x["cx"], True)
+            for cuba in range(8):  # visual album yang ada tulisan besar diganti dengan yang lain
+                if k == "v":
+                    p = f"w/c{i}.mp4"; download(x, p); dd = min(want, s["b"] - s["a"]); _norm_clip(p, s["a"], dd, q, s["cx"]); os.remove(p)
+                else:
+                    dd = want - 0.5; p = f"w/c{i}.jpg"; open(p, "wb").write(requests.get(x["url"] + "=w1600", headers=H, timeout=60).content); _norm_clip(p, 0, dd, q, x["cx"], True)
+                if not R.has_text(q, dd): break
+                print("ditolak (ada tulisan):", x["id"], flush=True)
+                pick = order[i % len(order)]() or take_v(V2) or take_p(P1) or take_p(P2)
+                if not pick: raise SystemExit("tiada visual cukup")
+                used.add(pick[1]["id"]); k, x, s = plan[i] = pick
+            else:
+                raise SystemExit("tiada visual tanpa tulisan")
         parts.append(q); bounds.append((t + (0.3 if i == 0 else 0.0), t + dd - 0.1)); t += dd; okplan.append((k, x["id"], round(dd, 1))); print("visual", i, k, x["id"], round(time.time() - T0), "s", flush=True)
     open("w/list.txt", "w").write("".join(f"file '{q.split('/')[-1]}'\n" for q in parts))
     R.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "w/list.txt", "-c", "copy", "w/combo.mp4"])

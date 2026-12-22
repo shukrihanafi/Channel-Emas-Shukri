@@ -78,7 +78,15 @@ def get(url, **kw):
 def facebook():
     import fb
     pid = os.environ["FB_PAGE_ID"]
-    tok = fb.page_token(pid, os.environ["FB_PAGE_TOKEN"])
+    tok = None
+    if os.environ.get("IG_INSIGHTS_TOKEN"):
+        try:
+            import ig_token
+            tok = ig_token.get()  # token Page kekal yang ada kebenaran baca statistik
+        except Exception:
+            tok = None
+    if not tok:
+        tok = fb.page_token(pid, os.environ["FB_PAGE_TOKEN"])
     s, j = get(f"{FB}/{pid}", params={"fields": "followers_count,fan_count", "access_token": tok})
     fol = j.get("followers_count") or j.get("fan_count")
     s, j = get(f"{FB}/{pid}/posts", params={"fields": "id,message,created_time,permalink_url,attachments{media_type},reactions.summary(true).limit(0),comments.summary(true).limit(0)",

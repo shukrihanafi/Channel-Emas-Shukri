@@ -32,7 +32,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests numpy opencv-python-headless pillow scipy imageio-ffmpeg -q
+      - run: pip install requests numpy opencv-python-headless pillow scipy imageio-ffmpeg gdown -q
       - run: sudo apt-get install -y ffmpeg -qq >/dev/null
       - name: buka data muka dan analisis (disulitkan)
         env:

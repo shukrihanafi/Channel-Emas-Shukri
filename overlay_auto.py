@@ -428,10 +428,16 @@ def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=(), ct
         pick = order[i % len(order)]() or take_v(V2) or take_p(P1) or take_p(P2)
         if not pick: raise SystemExit("tiada visual cukup")
         used.add(pick[1]["id"]); last[0] = pick[1]["id"]; plan.append(pick)
+    import overlay_lib as LB
+    lib = LB.senarai(); libslots = {2, 4} if theme_i % 2 == 0 else {2}; libdone = []
+    print("library emas:", len(lib), flush=True)
     parts = []; bounds = []; t = 0.0; okplan = []
     for i, (k, x, s) in enumerate(plan):
         want = 5.0 if i == 0 else 4.5; q = f"w/n{i}.mp4"
-        if k == "v":
+        got = LB.ambil(lib, f"{date_seed}-{i}", set(excl_aid) | set(libdone), want, q, _norm_clip) if i in libslots else None
+        if got:
+            k, x, dd = "lib", dict(id=got[0], aid=got[0]), got[1]; plan[i] = (k, x, None); libdone.append(got[0])
+        elif k == "v":
             p = f"w/c{i}.mp4"; download(x, p); dd = min(want, s["b"] - s["a"]); _norm_clip(p, s["a"], dd, q, s["cx"]); os.remove(p)
         else:
             dd = want - 0.5; p = f"w/c{i}.jpg"; open(p, "wb").write(requests.get(x["url"] + "=w1600", headers=H, timeout=60).content); _norm_clip(p, 0, dd, q, x["cx"], True)

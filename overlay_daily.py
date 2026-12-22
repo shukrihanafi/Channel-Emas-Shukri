@@ -73,13 +73,8 @@ def semak(v, cap):
         return f"tempoh {dur:.0f}s, {size:.1f}MB, audio={'audio' in kinds}"
 
 
-def main(mode):
-    st = load_state(); today = now().date().isoformat(); slot = slot_now(now())
-    if mode == "live":
-        if not st.get("live"): print("belum dihidupkan (menunggu persetujuan bingkai/video ujian)"); return
-        if not slot: print("di luar waktu slot"); return
-        if st.get("done", {}).get(slot) == today: print("slot", slot, "hari ini sudah disiar"); return
-    if not os.path.exists("out/poolraw.json"): alert("senarai analisis album belum ada, hari ini dilangkau."); return
+def bina(st, today, slot, mode):
+    """Bina video untuk satu slot. Pratonton awal dan siaran sebenar guna pilihan yang sama."""
     n = OA.prep_pool(); lines = json.load(open("overlay_lines.json")); print("item album bersama analisis:", n)
     day = datetime.date.fromisoformat(today).toordinal(); rnd = random.Random(day * 2 + (slot == "malam"))
     theme_i = int(st.get("theme_n", 0)) % len(lines)
@@ -91,12 +86,44 @@ def main(mode):
     aids = None
     dulu = (arahan(f"{today}-{slot}").get("teks") or {}) if mode == "live" else {}  # ayat yang ditulis awal di Telegram
     for days in (21, 14, 10, 6, 3, 1, -1):  # Shukri: boleh ulang selepas 3 minggu; longgarkan jika visual tak cukup
-        cut = (now() - datetime.timedelta(days=days)).date().isoformat()
+        cut = (datetime.datetime.fromisoformat(today) - datetime.timedelta(days=days)).date().isoformat()
         used = {a: d for a, d in st.get("used", {}).items() if days >= 0 and d >= cut}
         try: aids = OA.compose(seed, theme_i, style, set(), od, excl_aid=set(used), cta_i=cta_i, teks=dulu); break
         except SystemExit as e:
             if "visual" not in str(e): raise
-    if aids is None: alert("visual lulus tak cukup, tidak disiar."); return
+    if aids is None: return None
+    return aids, dulu, od, theme_i, style, cta_i, seed, used
+
+
+def pratonton_awal(key):
+    """Bina pratonton serta-merta selepas Shukri tulis ayat (tidak menyiar, tidak mengubah keadaan)."""
+    today, slot = key.rsplit("-", 1)
+    (h, m), dahulu = SLOTS[slot][0], {"pagi": "malam", "malam": "pagi"}[slot]
+    d0 = datetime.date.fromisoformat(today) - datetime.timedelta(days=slot == "pagi")
+    t0 = datetime.datetime(d0.year, d0.month, d0.day, *SLOTS[dahulu][0], tzinfo=MYT)
+    # video sebelumnya mesti disiar dulu supaya tema/visual pratonton sama dengan siaran sebenar
+    while True:
+        subprocess.run(["git", "pull", "--rebase", "-q", "origin", "main"]); st = load_state()
+        if st.get("done", {}).get(dahulu) == d0.isoformat() or now() > t0 + datetime.timedelta(minutes=3) or now() < t0 - datetime.timedelta(hours=1): break
+        time.sleep(30)
+    if st.get("done", {}).get(slot) == today or arahan(key).get("batal"): return
+    if not os.path.exists("out/poolraw.json"): alert("senarai analisis album belum ada."); return
+    B = bina(st, today, slot, "live")
+    if B is None: alert("visual tak cukup untuk pratonton."); return
+    od = B[2]
+    pratonton(od, f"{od}/video.mp4", key, f"{'7:39 pagi' if slot == 'pagi' else '10:09 malam'}, {int(today[8:])}/{int(today[5:7])}", "(pratonton awal) ")
+
+
+def main(mode):
+    st = load_state(); today = now().date().isoformat(); slot = slot_now(now())
+    if mode == "live":
+        if not st.get("live"): print("belum dihidupkan (menunggu persetujuan bingkai/video ujian)"); return
+        if not slot: print("di luar waktu slot"); return
+        if st.get("done", {}).get(slot) == today: print("slot", slot, "hari ini sudah disiar"); return
+    if not os.path.exists("out/poolraw.json"): alert("senarai analisis album belum ada, hari ini dilangkau."); return
+    B = bina(st, today, slot, mode)
+    if B is None: alert("visual lulus tak cukup, tidak disiar."); return
+    aids, dulu, od, theme_i, style, cta_i, seed, used = B
     v = f"{od}/video.mp4"; cap = open(f"{od}/caption.txt", encoding="utf-8").read()
     salah = semak(v, cap)
     if salah: alert(f"video gagal semakan ({salah}). Tidak disiar."); return
@@ -140,7 +167,7 @@ def main(mode):
 
 
 if __name__ == "__main__":
-    try: main(sys.argv[1])
+    try: pratonton_awal(sys.argv[2]) if sys.argv[1] == "pratonton" else main(sys.argv[1])
     except SystemExit: raise
     except Exception as e:
         alert(f"ralat tak dijangka: {str(e)[:200]}"); raise

@@ -1,0 +1,56 @@
+name: Video overlay pratonton
+
+# Pratonton awal video overlay (diminta oleh bot selepas ayat ditulis di Telegram). Tidak menyiar apa-apa.
+on:
+  workflow_dispatch:
+    inputs:
+      kod:
+        description: "kod slot, cth 2026-12-23-pagi"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: overlay-pratonton
+  cancel-in-progress: true
+
+jobs:
+  harian:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy opencv-python-headless pillow scipy imageio-ffmpeg gdown -q
+      - run: sudo apt-get install -y ffmpeg tesseract-ocr -qq >/dev/null
+      - name: buka data muka dan analisis (disulitkan)
+        env:
+          EMB_KEY: ${{ secrets.EMB_KEY }}
+        run: |
+          mkdir -p out w
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in data/emb.enc -out data/cache_clusters.npz -pass env:EMB_KEY
+          git fetch -q origin overlay-data || true
+          if git cat-file -e origin/overlay-data:poolraw.enc 2>/dev/null; then
+            git show origin/overlay-data:poolraw.enc > /tmp/p.enc
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in /tmp/p.enc -pass env:EMB_KEY | gunzip > out/poolraw.json
+          fi
+      - name: bina pratonton
+        env:
+          KOD: ${{ github.event.inputs.kod }}
+          ALBUM_URL: ${{ secrets.ALBUM_URL }}
+          BROLL_PERIBADI: ${{ secrets.BROLL_PERIBADI }}
+          BROLL_FOLDER: ${{ secrets.BROLL_FOLDER }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHANNEL: "@kenaliemas"
+          EVENT_MIN: "10"
+        run: |
+          git config user.name channel-bot
+          git config user.email bot@users.noreply.github.com
+          python overlay_daily.py pratonton "$KOD"

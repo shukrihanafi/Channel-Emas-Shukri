@@ -76,6 +76,32 @@ def _lewat(key):
         return False  # kod ujian
 
 
+def minta_pratonton(key):
+    """Bina pratonton serta-merta. "larian" jika larian siaran slot itu sudah berjalan (ia hantar sendiri), "bina" jika diminta, None jika gagal."""
+    repo, tok = os.getenv("GITHUB_REPOSITORY", ""), os.getenv("GITHUB_TOKEN", "")
+    H = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}
+    W = f"https://api.github.com/repos/{repo}/actions/workflows/"
+    tarikh, slot = key.rsplit("-", 1)
+    mula, akhir = {"pagi": ((4, 0), (10, 0)), "malam": ((20, 0), (23, 50))}[slot]
+    try:
+        for r in requests.get(W + "overlay-harian.yml/runs", headers=H, params={"per_page": 10}, timeout=20).json().get("workflow_runs", []):
+            t = datetime.datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")).astimezone(MYT)
+            if r.get("status") == "in_progress" and t.date().isoformat() == tarikh and datetime.time(*mula) <= t.time() <= datetime.time(*akhir):
+                return "larian"
+        r = requests.post(W + "overlay-pratonton.yml/dispatches", headers=H, json={"ref": "main", "inputs": {"kod": key}}, timeout=20)
+        return "bina" if r.status_code == 204 else None
+    except Exception as e:
+        print("minta pratonton gagal", str(e)[:100])
+        return None
+
+
+def nota_pratonton(key):
+    r = minta_pratonton(key)
+    if r == "bina": return "Pratonton sedang dibina, sampai dalam kira-kira 5 minit (kalau video sebelumnya belum disiar, selepas ia disiar)."
+    if r == "larian": return "Pratonton baharu sampai dalam kira-kira 5 minit."
+    return "Pratonton awal tak dapat dibina sekarang; pratonton tetap sampai sebelum disiar."
+
+
 def butang(rs, cb, base, tg):
     """Tekanan butang ov* (pemilik sudah disahkan oleh relay)."""
     act, _, key = cb.get("data", "").partition("|")
@@ -109,7 +135,7 @@ def awal(rs, m, base, tg, isi):
     if not simpan(key, {"teks": teks, "batal": False}):
         say("⚠️ Gagal simpan, hantar sekali lagi."); return
     rs.pop("ov_wait", None)
-    say(f"✅ Disimpan untuk video {label}:\n" + "\n".join(f"{k}. {v}" for k, v in sorted(teks.items())) + "\n\nPratonton akan sampai sebelum disiar. Tak tekan apa-apa = auto post.")
+    say(f"✅ Disimpan untuk video {label}:\n" + "\n".join(f"{k}. {v}" for k, v in sorted(teks.items())) + "\n\n" + nota_pratonton(key) + "\nTak tekan apa-apa = auto post.")
 
 
 def mesej(rs, m, base, tg):
@@ -136,7 +162,7 @@ def mesej(rs, m, base, tg):
         return True
     if simpan(key, {"teks": teks, "batal": False}):
         rs.pop("ov_wait", None)
-        say("✅ Diterima. Saya bina semula video dan hantar pratonton baharu (kira-kira 30 minit). Kalau lepas masa siar, ia disiar sejurus selepas siap.")
+        say("✅ Diterima. " + nota_pratonton(key))
     else:
         say("⚠️ Gagal simpan, hantar sekali lagi.")
     return True

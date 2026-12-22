@@ -713,6 +713,9 @@ def mode_pinjadual(p, st):
     base = f"https://api.telegram.org/bot{token}"
     rec = st.setdefault("pin_jadual", {})
     mid = rec.get("mid")
+    if rec.get("gambar"):  # Shukri ganti pin teks dengan gambar jadual (22 Dis 2026): jangan timpa
+        print("Pin jadual ialah gambar; tidak diubah.")
+        return
     if mid:
         r = requests.post(f"{base}/editMessageText", data={"chat_id": chat, "message_id": mid, "text": JADUAL_TEXT}, timeout=30)
         if r.status_code < 300 or "not modified" in r.text:

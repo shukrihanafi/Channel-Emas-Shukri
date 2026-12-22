@@ -284,91 +284,69 @@ def delta(cur, prev):
 
 def render(fol, totals, ranked, hours, prev, best_hour_txt):
     from PIL import Image, ImageDraw
-    W, H = 1080, 1960
+    W, H = 1080, 1080
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, W, 8], fill=GOLD)
-    d.text((54, 50), "LAPORAN MINGGUAN", font=font(58), fill=GOLD)
+    d.text((48, 30), "LAPORAN MINGGUAN", font=font(48), fill=GOLD)
     a, b = (NOW - timedelta(days=7)).astimezone(MYT), NOW.astimezone(MYT)
-    d.text((54, 122), f"{a:%d/%m} – {b:%d/%m/%Y}  ·  7 hari lepas", font=font(30, False), fill=GREY)
+    d.text((48, 88), f"{a:%d/%m} – {b:%d/%m/%Y}", font=font(26, False), fill=GREY)
     pill = "shukriee.com"
-    pf = font(28)
-    pw = d.textlength(pill, font=pf) + 40
-    d.rounded_rectangle([W - 54 - pw, 56, W - 54, 106], 25, fill=(0, 0, 0), outline=GOLD, width=3)
-    d.text((W - 54 - pw + 20, 66), pill, font=pf, fill=GOLD)
+    pf = font(26)
+    pw = d.textlength(pill, font=pf) + 36
+    d.rounded_rectangle([W - 48 - pw, 40, W - 48, 86], 23, fill=(0, 0, 0), outline=GOLD, width=3)
+    d.text((W - 48 - pw + 18, 48), pill, font=pf, fill=GOLD)
 
-    # pengikut: 3x2
-    d.text((54, 190), "PENGIKUT", font=font(34), fill=WHITE)
-    cw, ch, gx, y0 = 305, 150, 28, 245
-    for i, p in enumerate(PLAT):
-        x, y = 54 + (i % 3) * (cw + gx), y0 + (i // 3) * (ch + 22)
-        d.rounded_rectangle([x, y, x + cw, y + ch], 22, fill=(70, 16, 18), outline=(120, 40, 40), width=2)
-        d.text((x + 22, y + 16), p, font=font(26, False), fill=GREY)
-        logo(im, d, p, x + cw - 22 - 44, y + 16)
-        d.text((x + 22, y + 52), fmt(fol.get(p)), font=font(48), fill=WHITE)
+    # pengikut: paling ramai dahulu
+    d.text((48, 134), "PENGIKUT", font=font(30), fill=WHITE)
+    cw, ch, gx, y0 = 311, 128, 22, 178
+    order = sorted(PLAT, key=lambda k: -(fol.get(k) or 0))
+    for i, p in enumerate(order):
+        x, y = 48 + (i % 3) * (cw + gx), y0 + (i // 3) * (ch + 18)
+        d.rounded_rectangle([x, y, x + cw, y + ch], 20, fill=(70, 16, 18), outline=(120, 40, 40), width=2)
+        logo(im, d, p, x + 18, y + 14, 38)
+        d.text((x + 66, y + 18), p, font=font(24, False), fill=GREY)
+        d.text((x + 18, y + 56), fmt(fol.get(p)), font=font(44), fill=WHITE)
         dl = delta(fol.get(p), (prev.get("followers") or {}).get(p))
         if dl:
             up = dl[0] >= 0
-            d.text((x + 22, y + 112), ("▲ +" if up else "▼ ") + f"{dl[0]:,}", font=font(24), fill=(90, 220, 120) if up else (255, 110, 110))
-        else:
-            d.text((x + 22, y + 112), "minggu pertama", font=font(22, False), fill=(150, 130, 120))
+            d.text((x + 190, y + 68), ("▲ +" if up else "▼ ") + f"{dl[0]:,}", font=font(22), fill=(90, 220, 120) if up else (255, 110, 110))
 
-    # views
-    y = 640
-    d.text((54, y), "VIEWS SIARAN BARU (7 HARI)", font=font(34), fill=WHITE)
-    y += 62
+    # views siaran baru (semua siaran 7 hari)
+    y = 500
+    d.text((48, y), "VIEWS SIARAN BARU", font=font(30), fill=WHITE)
+    d.text((48 + d.textlength("VIEWS SIARAN BARU", font=font(30)) + 16, y + 7), "semua siaran 7 hari lepas", font=font(22, False), fill=GREY)
+    y += 50
     mx = max([v for v in totals.values() if v] or [1])
     for p, v in sorted(totals.items(), key=lambda kv: -(kv[1] or 0)):
-        logo(im, d, p, 54, y, 44)
-        d.text((112, y + 6), p, font=font(26, False), fill=WHITE)
-        bw = int(420 * (v or 0) / mx)
-        d.rounded_rectangle([300, y, 300 + max(bw, 8), y + 44], 10, fill=GOLD if v == mx else RED)
-        d.text((300 + max(bw, 8) + 14, y + 4), fmt(v), font=font(28), fill=WHITE)
+        logo(im, d, p, 48, y, 40)
+        d.text((100, y + 6), p, font=font(24, False), fill=WHITE)
+        bw = int(430 * (v or 0) / mx)
+        d.rounded_rectangle([290, y, 290 + max(bw, 8), y + 40], 9, fill=GOLD if v == mx else RED)
+        d.text((290 + max(bw, 8) + 12, y + 4), fmt(v), font=font(26), fill=WHITE)
         dl = delta(v, (prev.get("views") or {}).get(p))
         if dl:
-            d.text((W - 54 - 110, y + 6), ("▲ " if dl[1] >= 0 else "▼ ") + f"{abs(dl[1]):.0f}%", font=font(24), fill=(90, 220, 120) if dl[1] >= 0 else (255, 110, 110))
-        y += 62
-
-    # video teratas
-    y += 22
-    d.text((54, y), "VIDEO TERATAS", font=font(34), fill=WHITE)
-    y += 28
-    d.text((54, y + 22), "klik nombor yang sama di bawah gambar untuk buka video", font=font(22, False), fill=GREY)
-    y += 72
-    for i, p in enumerate(ranked[:5], 1):
-        d.ellipse([54, y, 54 + 56, y + 56], fill=GOLD)
-        nf = font(32)
-        d.text((54 + 28 - d.textlength(str(i), font=nf) / 2, y + 8), str(i), font=nf, fill=BG)
-        d.text((132, y - 2), fit(d, p["title"], font(28), 640), font=font(28), fill=WHITE)
-        logo(im, d, p["plat"], 132, y + 31, 28)
-        d.text((168, y + 32), f'{p["plat"]}  ·  {fmt(p["views"])} views', font=font(22, False), fill=GREY)
-        y += 78
-    if ranked:
-        w = ranked[-1]
-        y += 6
-        d.text((54, y), "PALING LEMAH:", font=font(24), fill=(255, 140, 120))
-        d.text((300, y), fit(d, f'{w["title"]}  ({w["plat"]}, {fmt(w["views"])})', font(24, False), 720), font=font(24, False), fill=GREY)
+            d.text((W - 48 - 110, y + 6), ("▲ " if dl[1] >= 0 else "▼ ") + f"{abs(dl[1]):.0f}%", font=font(22), fill=(90, 220, 120) if dl[1] >= 0 else (255, 110, 110))
         y += 50
 
-    # jam
-    y += 14
-    d.text((54, y), "JAM SIAR (MYT)", font=font(34), fill=WHITE)
-    y += 60
+    # jam siar
+    y += 18
+    d.text((48, y), "JAM SIAR PALING BERKESAN", font=font(30), fill=WHITE)
+    y += 50
     hm = max(hours.values()) if hours else 1
-    bw = 37
+    bw = 36
     for h in range(24):
-        x = 54 + h * (bw + 4)
+        x = 48 + h * (bw + 4)
         v = hours.get(h)
-        hh = int(110 * v / hm) if v else 4
+        hh = int(70 * v / hm) if v else 4
         col = GOLD if (v and v == hm) else ((150, 50, 50) if v else (70, 30, 30))
-        d.rectangle([x, y + 120 - hh, x + bw, y + 120], fill=col)
+        d.rectangle([x, y + 72 - hh, x + bw, y + 72], fill=col)
         if h % 3 == 0:
-            d.text((x, y + 128), f"{h:02d}", font=font(20, False), fill=GREY)
-    y += 168
-    d.text((54, y), fit(d, best_hour_txt.replace("  · data masih sedikit", ""), font(26), 972), font=font(26), fill=GOLD)
+            d.text((x, y + 78), f"{h:02d}", font=font(18, False), fill=GREY)
+    y += 108
+    d.text((48, y), fit(d, best_hour_txt.replace("  · data masih sedikit", ""), font(26), 984), font=font(26), fill=GOLD)
     if "data masih sedikit" in best_hour_txt:
-        d.text((54, y + 40), "data masih sedikit, makin tepat bila siaran bertambah", font=font(22, False), fill=GREY)
-    d.text((54, H - 50), "Data: Meta, Zernio, Telegram · dikemas kini " + b.strftime("%d/%m %H:%M"), font=font(20, False), fill=(130, 110, 100))
+        d.text((48, y + 36), "data masih sedikit, makin tepat bila siaran bertambah", font=font(20, False), fill=GREY)
     buf = io.BytesIO()
     im.save(buf, "PNG")
     return buf.getvalue()
@@ -396,42 +374,25 @@ def analyse(posts):
     return posts, totals, ranked, hours, best
 
 
+def _cut(t, n):
+    return t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + "…"
+
+
 def caption(ranked, totals, best, fol, prev):
     e = html.escape
-    lines = ["<b>📊 Laporan mingguan</b>"]
-    if ranked:
-        lines.append("\n<b>🏆 Video teratas</b> (tekan nombor)")
-        for i, p in enumerate(ranked[:5], 1):
-            n = f'<a href="{e(p["url"])}">{i}</a>' if p.get("url") else str(i)
-            lines.append(f'{n}. {e(p["plat"])} · {fmt(p["views"])} views · {e(p["title"][:26])}')
-        old = [x for x in ranked if (NOW - x["when"]) >= timedelta(days=2)]
-        if len(ranked) > 5 and old:
-            w = old[-1]
-            wn = f'<a href="{e(w["url"])}">▶</a>' if w.get("url") else "•"
-            lines.append(f'\n⚠️ Terlemah {wn} {e(w["plat"])} · {fmt(w["views"])} views · {e(w["title"][:22])}')
-    sug = []
-    t = {k: v for k, v in totals.items() if v}
-    if t:
-        top = max(t, key=t.get)
-        sug.append(f"Paling laju minggu ini: {top}, utamakan video di situ")
-        low = min(t, key=t.get)
-        if low != top:
-            sug.append(f"{low} paling perlahan, semak jam dan jenis video")
-    if ranked:
-        sug.append(f"Buat lagi jenis seperti video no.1: {e(ranked[0]['title'][:26])}")
-    if sug:
-        lines.append("\n<b>💡 Cadangan</b>")
-        lines += ["• " + s for s in sug[:3]]
-    lines.append("\n⏰ " + best)
+    lines = ["<b>🏆 Video terbaik minggu ini</b>"]
+    for p in ranked[:5]:
+        link = f' <a href="{e(p["url"])}">(klik sini)</a>' if p.get("url") else ""
+        lines.append(f'• {e(_cut(p["title"], 34))}{link}\n   {e(p["plat"])} · {fmt(p["views"])} views')
+    old = [x for x in ranked if (NOW - x["when"]) >= timedelta(days=2)]
+    if len(ranked) > 5 and old:
+        w = old[-1]
+        link = f' <a href="{e(w["url"])}">(klik sini)</a>' if w.get("url") else ""
+        lines.append(f'\n⚠️ <b>Terlemah:</b> {e(_cut(w["title"], 30))}{link}\n   {e(w["plat"])} · {fmt(w["views"])} views')
     if NOTES:
         lines.append("<i>" + e("; ".join(NOTES))[:150] + "</i>")
     c = "\n".join(lines)
-    if len(c) > 1020:  # buang baris cadangan terakhir dahulu, jangan potong tengah baris
-        parts = c.split("\n")
-        while len("\n".join(parts)) > 1020 and len(parts) > 6:
-            parts.pop(-3 if NOTES else -2)
-        c = "\n".join(parts)
-    return c
+    return c if len(c) <= 1020 else c[:1015] + "…"
 
 
 def main():

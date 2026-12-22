@@ -391,21 +391,12 @@ def _cut(t, n):
 
 
 def caption(ranked, totals, best, fol, prev):
+    import re
     e = html.escape
     nm = lambda k: LBL.get(k, k)
+    vis = lambda x: len(html.unescape(re.sub(r"<[^>]+>", "", x)))
     SEP = "\n━━━━━━━━━━\n"
-    blocks = []
-    if ranked:
-        items = []
-        for i, p in enumerate(ranked[:5], 1):
-            link = f' <a href="{e(p["url"])}">(klik sini)</a>' if p.get("url") else ""
-            items.append(f'{i}. {e(_cut(p["title"], 32))}{link}\n    {nm(p["plat"])} · {fmt(p["views"])} views')
-        blocks.append("<b>🏆 VIDEO TERBAIK</b>\n\n" + "\n\n".join(items))
     old = [x for x in ranked if (NOW - x["when"]) >= timedelta(days=2)]
-    if len(ranked) > 5 and old:
-        w = old[-1]
-        link = f' <a href="{e(w["url"])}">(klik sini)</a>' if w.get("url") else ""
-        blocks.append(f'<b>⚠️ VIDEO TERLEMAH</b>\n\n{e(_cut(w["title"], 32))}{link}\n    {nm(w["plat"])} · {fmt(w["views"])} views')
     sug = []
     t = {k: v for k, v in totals.items() if v}
     if t:
@@ -416,14 +407,31 @@ def caption(ranked, totals, best, fol, prev):
             sug.append(f"{nm(low)} paling perlahan, semak jam dan jenis video")
     if ranked:
         sug.append(f"Buat lagi jenis seperti no.1: {e(_cut(ranked[0]['title'], 26))}")
-    if sug:
-        blocks.append("<b>💡 CADANGAN</b>\n\n" + "\n".join(f"{i}. {x}" for i, x in enumerate(sug[:3], 1)))
-    c = SEP.join(blocks)
-    if NOTES:
-        c += "\n\n<i>" + e("; ".join(NOTES))[:100] + "</i>"
-    import re
-    vis = lambda x: len(html.unescape(re.sub(r"<[^>]+>", "", x)))
-    return c if vis(c) <= 1020 else c[:1015] + "…"
+
+    def build(gap, tlen, n):
+        blocks = []
+        if ranked:
+            items = []
+            for i, p in enumerate(ranked[:5], 1):
+                link = f' <a href="{e(p["url"])}">(klik sini)</a>' if p.get("url") else ""
+                items.append(f'{i}. {e(_cut(p["title"], tlen))}{link}\n    {nm(p["plat"])} · {fmt(p["views"])} views')
+            blocks.append("<b>🏆 VIDEO TERBAIK</b>\n\n" + gap.join(items))
+        if len(ranked) > 5 and old:
+            w = old[-1]
+            link = f' <a href="{e(w["url"])}">(klik sini)</a>' if w.get("url") else ""
+            blocks.append(f'<b>⚠️ VIDEO TERLEMAH</b>\n\n{e(_cut(w["title"], tlen))}{link}\n    {nm(w["plat"])} · {fmt(w["views"])} views')
+        if sug:
+            blocks.append("<b>💡 CADANGAN</b>\n\n" + "\n".join(f"{i}. {x}" for i, x in enumerate(sug[:n], 1)))
+        return SEP.join(blocks)
+
+    # cuba bentuk paling lega dahulu; kecilkan secara teratur, jangan potong tengah ayat
+    for gap, tlen in (("\n\n", 32), ("\n\n", 24), ("\n", 28), ("\n", 22), ("\n", 16)):
+        c = build(gap, tlen, 3)
+        if vis(c) <= 1010:
+            break
+    if NOTES and vis(c) + 60 <= 1010:
+        c += "\n\n<i>" + e("; ".join(NOTES))[:50] + "</i>"
+    return c
 
 
 def main():
@@ -437,7 +445,7 @@ def main():
     png = render(fol, totals, ranked, hours, prev, best)
     print(cap)
     if sample:
-        r = tg("sendPhoto", data={"chat_id": chat, "caption": cap[:1020], "parse_mode": "HTML", "disable_notification": "true"}, files={"photo": ("laporan.png", png)})
+        r = tg("sendPhoto", data={"chat_id": chat, "caption": cap, "parse_mode": "HTML", "disable_notification": "true"}, files={"photo": ("laporan.png", png)})
         print("sample:", r.status_code, r.text[:200])
         return
     mid = st.get("msg_id")

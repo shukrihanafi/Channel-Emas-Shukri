@@ -1,0 +1,21 @@
+{
+ "msg_id": 2250,
+ "prev": {
+  "followers": {
+   "Facebook": 273,
+   "Instagram": 1122,
+   "Threads": 219,
+   "TikTok": 27296,
+   "YouTube": 191,
+   "Telegram": 1514
+  },
+  "views": {
+   "Facebook": 2,
+   "Instagram": 729,
+   "Threads": 1375,
+   "TikTok": 1911,
+   "YouTube": 4041
+  },
+  "date": "2026-12-22T07:48:46.080892+00:00"
+ }
+}

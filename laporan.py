@@ -421,7 +421,7 @@ def caption(ranked, totals, best, fol, prev):
             blocks.append(f'<b>⚠️ VIDEO TERLEMAH</b>\n\n{e(_cut(w["title"], tlen))}{link}\n    {nm(w["plat"])} · {fmt(w["views"])} views')
         if sug:
             blocks.append("<b>💡 CADANGAN</b>\n\n" + "\n".join(f"{i}. {x}" for i, x in enumerate(sug[:n], 1)))
-        return SEP.join(blocks)
+        return "<b>📊 LAPORAN SOSIAL MEDIA</b>\n\n" + SEP.join(blocks)
 
     # cuba bentuk paling lega dahulu; kecilkan secara teratur, jangan potong tengah ayat
     for gap, tlen in (("\n\n", 32), ("\n\n", 24), ("\n", 28), ("\n", 22), ("\n", 16)):

@@ -310,7 +310,156 @@ def vdelta(cur, prev):
     return ("▲ " if diff > 0 else "▼ ") + txt, GRN if diff > 0 else REDC
 
 
-def render(fol, totals, ranked, hours, prev, best_hour_txt):
+LINEC = {"TikTok": (37, 244, 238), "Telegram": (42, 171, 238), "Instagram": (255, 105, 180), "Facebook": (80, 140, 255),
+         "Threads": (230, 230, 230), "YouTube": (255, 70, 70)}
+
+
+def weekly(hist, fol):
+    """hist: [{'date': iso, 'f': {plat: n}}]. Satu titik seminggu (laporan terakhir minggu itu), termasuk semasa."""
+    pts = list(hist) + [{"date": NOW.isoformat(), "f": {k: v for k, v in fol.items() if v is not None}}]
+    wk = {}
+    for h in pts:
+        dt = datetime.fromisoformat(h["date"]).astimezone(MYT)
+        wk[dt.isocalendar()[:2]] = (dt, h["f"])
+    out = [wk[k] for k in sorted(wk)]
+    if len(out) < 2:  # minggu pertama: guna setiap laporan (Rabu, Ahad) supaya graf mula bergerak
+        day = {}
+        for h in pts:
+            dt = datetime.fromisoformat(h["date"]).astimezone(MYT)
+            day[dt.date()] = (dt, h["f"])
+        out = [day[k] for k in sorted(day)]
+    return out[-4:]
+
+
+def follower_graph(im, d, fol, hist, y0=128, y1=764):
+    from PIL import Image, ImageDraw
+    W = im.size[0]
+    pts = weekly(hist, fol)
+    d.text((48, y0), "FOLLOWER", font=font(30), fill=WHITE)
+    d.text((48 + d.textlength("FOLLOWER", font=font(30)) + 16, y0 + 7), "naik turun 4 minggu terkini", font=font(22, False), fill=GREY)
+    cx0, cx1, cy0, cy1 = 100, 735, y0 + 46, y1 - 30
+    base = pts[0][1]
+    ser = {p: [((f.get(p) or 0) / base[p] - 1) * 100 if base.get(p) else 0 for _, f in pts] for p in LINEC if base.get(p)}
+    vmin = min(min(v) for v in ser.values()); vmax = max(max(v) for v in ser.values())
+    span = max(vmax - vmin, 0.5)
+    T = lambda v: (abs(v) ** 0.6) * (1 if v >= 0 else -1)  # skala dimampatkan supaya perubahan kecil (TikTok) tetap nampak
+    lo, hi = T(min(vmin, 0)) - 0.12, max(T(vmax) + 0.25, T(1.0) + 0.1)
+    Y = lambda v: cy1 - (T(v) - lo) / (hi - lo) * (cy1 - cy0)
+    X = lambda i: cx0 + 30 + i * ((cx1 - cx0 - 60) / max(len(pts) - 1, 1)) if len(pts) > 1 else cx0 + 30
+    cand = [0, 0.5, 1, 2, 3, 5, 8, 12, 20, 30, 50]
+    tv = [c for c in cand if c <= vmax + 0.01 and (len([x for x in cand if x <= vmax + 0.01]) <= 5 or c in (0, 1, 2, 5, 12, 30))] or [0]
+    if vmin < 0: tv = [-1] + tv
+    S = 3
+    g = Image.new("RGBA", (W * S, (y1 + 4) * S), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
+    ticks = [v for v in tv if cy0 - 6 <= Y(v) <= cy1 + 2]
+    for v in ticks:
+        gd.line([cx0 * S, Y(v) * S, cx1 * S, Y(v) * S], fill=(190, 170, 160, 255) if v == 0 else (110, 50, 50, 255), width=(4 if v == 0 else 2) * S)
+    for p, vs in ser.items():
+        xy = [(X(i) * S, Y(val) * S) for i, val in enumerate(vs)]
+        gd.line(xy, fill=LINEC[p], width=int(3.5 * S), joint="curve")
+        for x, yv in xy:
+            r = 3.5 * S
+            gd.ellipse([x - r, yv - r, x + r, yv + r], fill=LINEC[p])
+    g = g.resize((W, y1 + 4), Image.LANCZOS)
+    im.paste(g, (0, 0), g)
+    d = ImageDraw.Draw(im)
+    for v in ticks:
+        d.text((48, Y(v) - 11), (f"{v:g}%"), font=font(17, False), fill=GREY)
+    for i, (dt, _) in enumerate(pts):
+        d.text((X(i) - 20, cy1 + 10), f"{dt:%d/%m}", font=font(18, False), fill=GREY)
+    # nombor kenaikan seminggu terus atas titik (elak bertindih)
+    lf = font(19)
+    for i in range(1, len(pts)):
+        items = []
+        for p in ser:
+            ch = (pts[i][1].get(p) or 0) - (pts[i - 1][1].get(p) or 0)
+            items.append([Y(ser[p][i]), ch, p])
+        items.sort(key=lambda t: t[0])
+        pos = []
+        for it in items:
+            pos.append(max(it[0] - 24, (pos[-1] + 21) if pos else cy0 - 8))
+        lim = cy1 - 14
+        for k in range(len(pos) - 1, -1, -1):
+            pos[k] = min(pos[k], lim - (len(pos) - 1 - k) * 21)
+        for it, ly in zip(items, pos):
+            ch = it[1]
+            txt = f"+{ch:,}" if ch > 0 else (f"{ch:,}".replace("-", "−") if ch < 0 else "0")
+            d.text((X(i), ly + 10), txt, font=lf, fill=LINEC[it[2]] if ch != 0 else GRYC, anchor="mm", stroke_width=4, stroke_fill=BG)
+    # lajur kanan: follower paling ramai di atas
+    last = pts[-1][1]
+    order = sorted(ser, key=lambda p: -(last.get(p) or 0))
+    gap = min(64, (cy1 - cy0 - 20) / max(len(order) - 1, 1))
+    y = cy0 + 10
+    for p in order:
+        d.line([762, y + 1, 790, y + 1], fill=LINEC[p], width=5)
+        logo(im, d, p, 796, int(y - 16), 32)
+        d.text((836, y - 20), f"{last.get(p) or 0:,}", font=font(22), fill=WHITE)
+        tot = (last.get(p) or 0) - base[p]
+        if len(pts) < 2:
+            d.text((836, y + 3), f"data pertama {pts[0][0]:%d/%m}", font=font(15, False), fill=GREY)
+        else:
+            d.text((836, y + 3), ("▲ +" if tot > 0 else ("▼ " if tot < 0 else "▬ ")) + f"{abs(tot):,} sejak {pts[0][0]:%d/%m}", font=font(15, False), fill=GRN if tot > 0 else (REDC if tot < 0 else GRYC))
+        y += gap
+    if len(pts) < 2:
+        d.text(((cx0 + cx1) // 2, (cy0 + cy1) // 2 - 40), "Data pertama. Garis mula bergerak", font=font(22, False), fill=GREY, anchor="mm")
+        d.text(((cx0 + cx1) // 2, (cy0 + cy1) // 2 - 12), "selepas laporan seterusnya.", font=font(22, False), fill=GREY, anchor="mm")
+
+
+def follower_minis(im, d, fol, hist, y0=128, y1=764):
+    """6 kad kecil, satu platform satu graf (skala sendiri), ikut follower paling ramai. Nombor kenaikan minggu terus atas titik."""
+    from PIL import Image, ImageDraw
+    pts = weekly(hist, fol)
+    d.text((48, y0), "FOLLOWER", font=font(30), fill=WHITE)
+    d.text((48 + d.textlength("FOLLOWER", font=font(30)) + 16, y0 + 7), "naik turun 4 minggu terkini · nombor atas titik = tambah/kurang minggu itu", font=font(19, False), fill=GREY)
+    last = pts[-1][1]
+    order = sorted([p for p in LINEC if (last.get(p) is not None)], key=lambda p: -(last.get(p) or 0))
+    cw, gx = 311, 22
+    top = y0 + 46
+    ch = (y1 - top - 16) // 2
+    S = 3
+    for i, p in enumerate(order):
+        x, y = 48 + (i % 3) * (cw + gx), top + (i // 3) * (ch + 16)
+        d.rounded_rectangle([x, y, x + cw, y + ch], 20, fill=(70, 16, 18), outline=(120, 40, 40), width=2)
+        logo(im, d, p, x + 16, y + 14, 36)
+        d.text((x + 62, y + 20), LBL.get(p, p), font=font(21, False), fill=GREY)
+        d.text((x + 16, y + 58), fmt(last.get(p)), font=font(40), fill=WHITE)
+        vals = [(f.get(p) if f.get(p) is not None else None) for _, f in pts]
+        first = next((v for v in vals if v is not None), None)
+        tot = (last.get(p) or 0) - (first or 0)
+        if len(pts) > 1:
+            txt = ("▲ +" if tot > 0 else ("▼ " if tot < 0 else "▬ ")) + f"{abs(tot):,}"
+            d.text((x + cw - 16 - d.textlength(txt, font=font(19)), y + 70), txt, font=font(19), fill=GRN if tot > 0 else (REDC if tot < 0 else GRYC))
+        # carta kecil
+        px0, px1, py0, py1 = x + 34, x + cw - 34, y + 128, y + ch - 36
+        nums = [v for v in vals if v is not None]
+        lo, hi = min(nums), max(nums)
+        if hi == lo:
+            lo, hi = lo - 1, hi + 1
+        pad = (hi - lo) * 0.28
+        Yv = lambda v: py1 - (v - lo) / (hi - lo + pad) * (py1 - py0)
+        Xv = lambda k: (px0 + k * (px1 - px0) / (len(pts) - 1)) if len(pts) > 1 else (px0 + px1) / 2
+        g = Image.new("RGBA", (cw * S, ch * S), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
+        xy = [((Xv(k) - x) * S, (Yv(v) - y) * S) for k, v in enumerate(vals) if v is not None]
+        if len(xy) > 1:
+            gd.line(xy, fill=LINEC[p], width=int(4 * S), joint="curve")
+        for qx, qy in xy:
+            r = 5 * S
+            gd.ellipse([qx - r, qy - r, qx + r, qy + r], fill=LINEC[p])
+        g = g.resize((cw, ch), Image.LANCZOS)
+        im.paste(g, (x, y), g)
+        for k, v in enumerate(vals):
+            if v is None:
+                continue
+            d.text((Xv(k), py1 + 22), f"{pts[k][0]:%d/%m}", font=font(15, False), fill=GREY, anchor="mm")
+            if k > 0 and vals[k - 1] is not None:
+                c = v - vals[k - 1]
+                t, col = (f"+{c:,}", GRN) if c > 0 else ((f"−{abs(c):,}", REDC) if c < 0 else ("0", GRYC))
+                d.text((Xv(k), Yv(v) - 18), t, font=font(18), fill=col, anchor="mm", stroke_width=3, stroke_fill=(70, 16, 18))
+        if len(pts) < 2:
+            d.text((x + cw // 2, py0 + 20), "data pertama", font=font(17, False), fill=GREY, anchor="mm")
+
+
+def render(fol, totals, ranked, hours, prev, best_hour_txt, hist=None):
     from PIL import Image, ImageDraw
     W, H = 1080, 1080
     im = Image.new("RGB", (W, H), BG)
@@ -325,59 +474,52 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt):
     d.rounded_rectangle([W - 48 - pw, 40, W - 48, 86], 23, fill=(0, 0, 0), outline=GOLD, width=3)
     d.text((W - 48 - pw + 18, 48), pill, font=pf, fill=GOLD)
 
-    # pengikut: paling ramai dahulu
-    d.text((48, 134), "PENGIKUT", font=font(30), fill=WHITE)
-    cw, ch, gx, y0 = 311, 128, 22, 178
-    order = sorted(PLAT, key=lambda k: -(fol.get(k) or 0))
-    for i, p in enumerate(order):
-        x, y = 48 + (i % 3) * (cw + gx), y0 + (i // 3) * (ch + 18)
-        d.rounded_rectangle([x, y, x + cw, y + ch], 20, fill=(70, 16, 18), outline=(120, 40, 40), width=2)
-        logo(im, d, p, x + 18, y + 14, 38)
-        d.text((x + 66, y + 18), LBL.get(p, p), font=font(24, False), fill=GREY)
-        d.text((x + 18, y + 56), fmt(fol.get(p)), font=font(44), fill=WHITE)
-        dl = delta(fol.get(p), (prev.get("followers") or {}).get(p))
-        if dl:
-            if dl[0] == 0:
-                d.text((x + 190, y + 68), "▬ 0", font=font(22), fill=GRYC)
-            else:
-                up = dl[0] > 0
-                d.text((x + 190, y + 68), ("▲ +" if up else "▼ ") + f"{abs(dl[0]):,}", font=font(22), fill=GRN if up else REDC)
+    if hist is not None:
+        follower_minis(im, d, fol, hist)
+    else:
+        # pengikut: paling ramai dahulu
+        d.text((48, 134), "PENGIKUT", font=font(30), fill=WHITE)
+        cw, ch, gx, y0 = 311, 128, 22, 178
+        order = sorted(PLAT, key=lambda k: -(fol.get(k) or 0))
+        for i, p in enumerate(order):
+            x, y = 48 + (i % 3) * (cw + gx), y0 + (i // 3) * (ch + 18)
+            d.rounded_rectangle([x, y, x + cw, y + ch], 20, fill=(70, 16, 18), outline=(120, 40, 40), width=2)
+            logo(im, d, p, x + 18, y + 14, 38)
+            d.text((x + 66, y + 18), LBL.get(p, p), font=font(24, False), fill=GREY)
+            d.text((x + 18, y + 56), fmt(fol.get(p)), font=font(44), fill=WHITE)
+            dl = delta(fol.get(p), (prev.get("followers") or {}).get(p))
+            if dl:
+                if dl[0] == 0:
+                    d.text((x + 190, y + 68), "▬ 0", font=font(22), fill=GRYC)
+                else:
+                    up = dl[0] > 0
+                    d.text((x + 190, y + 68), ("▲ +" if up else "▼ ") + f"{abs(dl[0]):,}", font=font(22), fill=GRN if up else REDC)
 
-    # views siaran baru (semua siaran 7 hari)
-    y = 500
-    d.text((48, y), "VIEWS SIARAN BARU", font=font(30), fill=WHITE)
-    d.text((48 + d.textlength("VIEWS SIARAN BARU", font=font(30)) + 16, y + 7), "semua siaran 7 hari lepas", font=font(22, False), fill=GREY)
-    y += 50
+
+    # jadual gabungan: views 7 hari + jam siar terbaik, satu baris setiap platform
+    y = 786
+    d.text((48, y), "VIEWS & JAM SIAR", font=font(28), fill=WHITE)
+    d.text((48 + d.textlength("VIEWS & JAM SIAR", font=font(28)) + 14, y + 6), "views semua siaran 7 hari · jam terbaik video sahaja", font=font(19, False), fill=GREY)
+    y += 44
     mx = max([v for v in totals.values() if v] or [1])
     for p, v in sorted(totals.items(), key=lambda kv: -(kv[1] or 0)):
-        logo(im, d, p, 48, y, 40)
-        d.text((100, y + 6), LBL.get(p, p), font=font(24, False), fill=WHITE)
-        bw = int(430 * (v or 0) / mx)
-        d.rounded_rectangle([290, y, 290 + max(bw, 8), y + 40], 9, fill=GOLD if v == mx else RED)
-        d.text((290 + max(bw, 8) + 12, y + 4), fmt(v), font=font(26), fill=WHITE)
+        logo(im, d, p, 48, y, 30)
+        d.text((86, y + 2), LBL.get(p, p), font=font(21, False), fill=WHITE)
+        bw = int(150 * (v or 0) / mx)
+        d.rounded_rectangle([262, y + 3, 262 + max(bw, 6), y + 27], 7, fill=GOLD if v == mx else RED)
+        d.text((262 + max(bw, 6) + 8, y + 1), fmt(v), font=font(21), fill=WHITE)
         vd = vdelta(v, (prev.get("views") or {}).get(p))
         if vd:
-            d.text((W - 48 - 110, y + 6), vd[0], font=font(22), fill=vd[1])
-        y += 47
-
-    # jam siar paling berkesan, ikut platform
-    y += 14
-    d.text((48, y), "JAM SIAR PALING BERKESAN", font=font(30), fill=WHITE)
-    d.text((48 + d.textlength("JAM SIAR PALING BERKESAN", font=font(30)) + 16, y + 7), "ikut platform, video sahaja", font=font(22, False), fill=GREY)
-    y += 48
-    for p in sorted(PLAT[:5], key=lambda k: (hours.get(k, (None, 0))[0] is None, (hours.get(k, (None, 0))[0] or (0, 0, 0, 0))[3])):
+            d.text((502, y + 3), vd[0], font=font(19), fill=vd[1])
         res, n = hours.get(p, (None, 0))
-        logo(im, d, p, 48, y, 30)
-        d.text((92, y + 2), LBL.get(p, p), font=font(24, False), fill=WHITE)
         if res:
-            d.text((300, y + 1), res[0], font=font(26), fill=GOLD)
-            d.text((560, y + 4), f"purata {fmt(round(res[1]))} views · dari {n} video", font=font(22, False), fill=GREY)
+            d.text((616, y), res[0], font=font(23), fill=GOLD)
+            d.text((616 + d.textlength(res[0], font=font(23)) + 10, y + 4), f"purata {fmt(round(res[1]))} · {n} video", font=font(17, False), fill=GREY)
         else:
-            d.text((300, y + 4), f"belum cukup data ({n} video)", font=font(22, False), fill=(150, 130, 120))
-        y += 36
+            d.text((616, y + 4), f"belum cukup data ({n} video)", font=font(17, False), fill=(150, 130, 120))
+        y += 38
     fn = font(16, False)
-    d.text((48, y + 4), "▲▼ berbanding laporan sebelum ini. Pengikut: bilangan orang. ▬ kelabu = tiada perubahan.", font=fn, fill=GREY)
-    d.text((48, y + 26), "Views: % lawan views 7 hari pada laporan lepas. Jika angka lepas bawah 100, ditunjuk jumlah views (elak % melampau).", font=fn, fill=GREY)
+    d.text((48, y + 8), "Views: ▲▼ lawan laporan lepas, dalam % (jika angka lepas bawah 100, ditunjuk jumlah views supaya tak melampau).", font=fn, fill=GREY)
     buf = io.BytesIO()
     im.save(buf, "PNG")
     return buf.getvalue()
@@ -500,20 +642,28 @@ def caption(ranked, totals, best, fol, prev, agg=None):
 
 def main():
     sample = len(sys.argv) > 1 and sys.argv[1] == "sample"
+    ganti = len(sys.argv) > 1 and sys.argv[1] == "ganti"  # hantar baharu + pin, buang mesej lama
     chat = os.environ["TELEGRAM_CHAT_ID"]
     st = json.load(open(STATE)) if os.path.exists(STATE) else {}
     prev = st.get("prev", {})
+    hist = st.get("hist")
+    if hist is None:  # benih: rekod laporan sebelumnya jika ada
+        pf = (prev or {}).get("followers")
+        hist = [{"date": prev["date"], "f": pf}] if pf and prev.get("date") else []
     fol, posts = collect()
     posts, totals, ranked, hours, best = analyse(posts)
     agg = ujian(posts, st)
     cap = caption(ranked, totals, best, fol, prev, agg)
-    png = render(fol, totals, ranked, hours, prev, best)
+    png = render(fol, totals, ranked, hours, prev, best, hist)
     print(cap)
     if sample:
         r = tg("sendPhoto", data={"chat_id": chat, "caption": cap, "parse_mode": "HTML", "disable_notification": "true"}, files={"photo": ("laporan.png", png)})
         print("sample:", r.status_code, r.text[:200])
         return
     mid = st.get("msg_id")
+    old_mid = None
+    if ganti and mid:
+        old_mid, mid = mid, None
     ok = False
     if mid:
         media = json.dumps({"type": "photo", "media": "attach://p", "caption": cap, "parse_mode": "HTML"})
@@ -526,6 +676,12 @@ def main():
         pr = tg("pinChatMessage", data={"chat_id": chat, "message_id": mid, "disable_notification": "true"})
         print("pin:", pr.status_code, pr.text[:150])
         st["msg_id"] = mid
+        if old_mid:
+            u = tg("unpinChatMessage", data={"chat_id": chat, "message_id": old_mid})
+            dl = tg("deleteMessage", data={"chat_id": chat, "message_id": old_mid})
+            print("buang lama:", u.status_code, dl.status_code, dl.text[:80])
+    hist = list(hist) + [{"date": NOW.isoformat(), "f": {k: v for k, v in fol.items() if v is not None}}]
+    st["hist"] = hist[-16:]
     st["prev"] = {"followers": {k: v for k, v in fol.items() if v is not None}, "views": {k: v for k, v in totals.items() if v is not None}, "date": NOW.isoformat()}
     json.dump(st, open(STATE, "w"), indent=1)
 

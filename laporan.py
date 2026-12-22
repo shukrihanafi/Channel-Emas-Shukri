@@ -315,20 +315,13 @@ LINEC = {"TikTok": (37, 244, 238), "Telegram": (42, 171, 238), "Instagram": (255
 
 
 def weekly(hist, fol):
-    """hist: [{'date': iso, 'f': {plat: n}}]. Satu titik seminggu (laporan terakhir minggu itu), termasuk semasa."""
+    """hist: [{'date': iso, 'f': {plat: n}}]. Satu titik setiap laporan (Rabu, Ahad), 6 terkini; laporan semasa disertakan."""
     pts = list(hist) + [{"date": NOW.isoformat(), "f": {k: v for k, v in fol.items() if v is not None}}]
-    wk = {}
+    day = {}
     for h in pts:
         dt = datetime.fromisoformat(h["date"]).astimezone(MYT)
-        wk[dt.isocalendar()[:2]] = (dt, h["f"])
-    out = [wk[k] for k in sorted(wk)]
-    if len(out) < 2:  # minggu pertama: guna setiap laporan (Rabu, Ahad) supaya graf mula bergerak
-        day = {}
-        for h in pts:
-            dt = datetime.fromisoformat(h["date"]).astimezone(MYT)
-            day[dt.date()] = (dt, h["f"])
-        out = [day[k] for k in sorted(day)]
-    return out[-4:]
+        day[dt.date()] = (dt, h["f"])
+    return [day[k] for k in sorted(day)][-6:]
 
 
 def follower_graph(im, d, fol, hist, y0=128, y1=764):
@@ -410,7 +403,7 @@ def follower_minis(im, d, fol, hist, y0=128, y1=764):
     from PIL import Image, ImageDraw
     pts = weekly(hist, fol)
     d.text((48, y0), "FOLLOWER", font=font(30), fill=WHITE)
-    d.text((48 + d.textlength("FOLLOWER", font=font(30)) + 16, y0 + 7), "naik turun 4 minggu terkini · nombor atas titik = tambah/kurang minggu itu", font=font(19, False), fill=GREY)
+    d.text((48 + d.textlength("FOLLOWER", font=font(30)) + 16, y0 + 7), "setiap titik = satu laporan · nombor atas titik = tambah/kurang sejak laporan lepas", font=font(19, False), fill=GREY)
     last = pts[-1][1]
     order = sorted([p for p in LINEC if (last.get(p) is not None)], key=lambda p: -(last.get(p) or 0))
     cw, gx = 311, 22
@@ -430,7 +423,7 @@ def follower_minis(im, d, fol, hist, y0=128, y1=764):
             txt = ("▲ +" if tot > 0 else ("▼ " if tot < 0 else "▬ ")) + f"{abs(tot):,}"
             d.text((x + cw - 16 - d.textlength(txt, font=font(19)), y + 70), txt, font=font(19), fill=GRN if tot > 0 else (REDC if tot < 0 else GRYC))
         # carta kecil
-        px0, px1, py0, py1 = x + 34, x + cw - 34, y + 128, y + ch - 36
+        px0, px1, py0, py1 = x + 30, x + cw - 30, y + 118, y + ch - 50
         nums = [v for v in vals if v is not None]
         lo, hi = min(nums), max(nums)
         if hi == lo:
@@ -450,7 +443,8 @@ def follower_minis(im, d, fol, hist, y0=128, y1=764):
         for k, v in enumerate(vals):
             if v is None:
                 continue
-            d.text((Xv(k), py1 + 22), f"{pts[k][0]:%d/%m}", font=font(15, False), fill=GREY, anchor="mm")
+            d.text((Xv(k), py1 + 20), str(pts[k][0].day), font=font(19, True), fill=(235, 225, 215), anchor="mm")
+            d.text((Xv(k), py1 + 38), ["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogo","Sep","Okt","Nov","Dis"][pts[k][0].month - 1], font=font(13, False), fill=GREY, anchor="mm")
             if k > 0 and vals[k - 1] is not None:
                 c = v - vals[k - 1]
                 t, col = (f"+{c:,}", GRN) if c > 0 else ((f"−{abs(c):,}", REDC) if c < 0 else ("0", GRYC))

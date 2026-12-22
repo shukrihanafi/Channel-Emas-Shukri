@@ -1,0 +1,37 @@
+name: Ujian jam rekod
+on:
+  schedule:
+    - cron: "41 * * * *"   # setiap jam; keluar awal jika tiada apa untuk direkod
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ujian-rekod
+  cancel-in-progress: false
+jobs:
+  rekod:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests cryptography pillow
+      - name: Rekod
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_INSIGHTS_TOKEN: ${{ secrets.IG_INSIGHTS_TOKEN }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python ujian_rekod.py
+      - name: Simpan
+        run: |
+          if [ -f ujian_state.json ] && [ -n "$(git status --porcelain ujian_state.json)" ]; then
+            git config user.name "github-actions"; git config user.email "actions@github.com"
+            git add ujian_state.json && git commit -qm "rekod ujian jam"
+            for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
+          fi

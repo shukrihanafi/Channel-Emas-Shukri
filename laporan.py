@@ -386,47 +386,36 @@ LBL = {"Facebook": "Facebook Page"}
 
 
 def ujian(posts, st):
-    """Ujian jam video ulangan malam: rekod jumlah views setiap hari ujian (selepas 48 jam), purata ikut jam."""
+    """Keputusan ujian jam dibaca daripada ujian_state.json (direkod setiap jam pada umur 48 jam, oleh ujian_rekod.py)."""
     import jam_ujian
-    rec = st.setdefault("ujian", {})
-    byday = {}
-    for p in posts:
-        if not p.get("vid") or not p.get("when") or p.get("views") is None:
-            continue
-        w = p["when"].astimezone(MYT)
-        d = w.date()
-        if not jam_ujian.active(d):
-            continue
-        sl = jam_ujian.slot_for(d)
-        diff = w.hour * 60 + w.minute - (sl[0] * 60 + sl[1])
-        if -5 <= diff <= 25 and (NOW - p["when"]) >= timedelta(hours=48):
-            b = byday.setdefault(d.isoformat(), [sl, 0, 0])
-            b[1] += p["views"]
-            b[2] += 1
-    for d, (sl, v, n) in byday.items():
-        if n >= 3 and d not in rec:
-            rec[d] = {"slot": jam_ujian.hhmm(sl), "views": v, "n": n}
-    agg = {}
-    for d, r in rec.items():
-        a = agg.setdefault(r["slot"], [0, 0])
-        a[0] += r["views"]
-        a[1] += 1
-    return agg
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), jam_ujian.STATE_FILE)
+    try:
+        us = json.load(open(f)) if os.path.exists(f) else {}
+    except Exception:
+        us = {}
+    return jam_ujian.summarise(us)
 
 
-def ujian_block(agg):
+def ujian_block(agg, compact=False):
     import jam_ujian
+    out, total = agg if agg else ({}, 0)
     today = NOW.astimezone(MYT).date()
-    if not jam_ujian.active(today) and not agg:
+    active = jam_ujian.active(today)
+    finished = today >= jam_ujian.END
+    if not active and not out:
         return None
     lines = ["<b>🧪 UJIAN JAM VIDEO ULANGAN</b>", ""]
-    if jam_ujian.active(today):
+    if active:
         lines.append(f"Hari {(today - jam_ujian.START).days + 1}/{jam_ujian.DAYS} · esok {jam_ujian.pretty(jam_ujian.slot_for(today + timedelta(days=1)))}")
-    for sl in sorted(agg):
-        v, n = agg[sl]
-        h, m = int(sl[:2]), int(sl[3:])
-        lines.append(f"{jam_ujian.pretty((h, m))}: purata {fmt(round(v / n))} views ({n} hari)")
-    if not agg:
+    if out and not compact:
+        for sl in sorted(out):
+            idx, n = out[sl]
+            pc = round((idx - 1) * 100)
+            lines.append(f"{jam_ujian.pretty((int(sl[:2]), int(sl[3:])))}: {'🟢▲' if pc > 0 else ('🔴▼' if pc < 0 else '▬')} {abs(pc)}% ({n} hari)")
+    v, _ = jam_ujian.verdict(out, total, finished)
+    if v:
+        lines.append(v)
+    elif not out:
         lines.append("Belum ada keputusan, perlu 2 hari selepas siar.")
     return "\n".join(lines)
 
@@ -453,7 +442,7 @@ def caption(ranked, totals, best, fol, prev, agg=None):
     if ranked:
         sug.append(f"Buat lagi jenis seperti no.1: {e(_cut(ranked[0]['title'], 26))}")
 
-    def build(gap, tlen, n):
+    def build(gap, tlen, n, compact=False):
         blocks = []
         if ranked:
             items = []
@@ -465,7 +454,7 @@ def caption(ranked, totals, best, fol, prev, agg=None):
             w = old[-1]
             link = f' <a href="{e(w["url"])}">(klik sini)</a>' if w.get("url") else ""
             blocks.append(f'<b>⚠️ VIDEO TERLEMAH</b>\n\n{e(_cut(w["title"], tlen))}{link}\n    {nm(w["plat"])} · {fmt(w["views"])} views')
-        ub = ujian_block(agg or {})
+        ub = ujian_block(agg, compact)
         if ub:
             blocks.append(ub)
         if sug:
@@ -477,6 +466,8 @@ def caption(ranked, totals, best, fol, prev, agg=None):
         c = build(gap, tlen, 3)
         if vis(c) <= 1010:
             break
+    else:
+        c = build("\n", 16, 3, True)
     if NOTES and vis(c) + 60 <= 1010:
         c += "\n\n<i>" + e("; ".join(NOTES))[:50] + "</i>"
     return c

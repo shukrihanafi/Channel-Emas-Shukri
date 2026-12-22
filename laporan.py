@@ -86,9 +86,11 @@ def facebook():
     posts, miss = [], 0
     for p in j.get("data", []):
         v = None
-        for m in ("post_media_view", "post_impressions"):
+        for m in ("post_media_view", "post_impressions", "post_impressions_unique", "post_video_views", "post_total_media_view_unique"):
             s2, j2 = get(f"{FB}/{p['id']}/insights", params={"metric": m, "access_token": tok})
             v = metric(j2, (m,))
+            if v is None and miss < 2:
+                dbg("FBDBG", m, s2, str(j2)[:230])
             if v is not None:
                 break
         if v is None:

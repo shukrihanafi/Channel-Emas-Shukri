@@ -3914,6 +3914,8 @@
     "alerts": 0
   },
   "pin_jadual": {
-    "mid": 455
+    "mid": 2200,
+    "gambar": true,
+    "lama": 455
   }
 }

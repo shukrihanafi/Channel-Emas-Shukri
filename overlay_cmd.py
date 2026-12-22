@@ -1,0 +1,105 @@
+"""Butang Telegram untuk video overlay: Batal / Ubah ayat. Lalai tetap auto post (tak tekan apa-apa = disiar).
+Relay menulis arahan terus ke data/overlay_cmd.json (API GitHub, serta-merta); overlay_daily.py membacanya sebelum siar."""
+import os, re, json, base64, datetime, time, requests
+
+FAIL = "data/overlay_cmd.json"
+MYT = datetime.timezone(datetime.timedelta(hours=8))
+KOD = re.compile(r"Kod: (\S+)")
+BARIS = re.compile(r"^\s*(?:ubah\s+)?([1-5])\s*[.):\-]\s*(\S.*?)\s*$", re.I)
+MAKS = 60
+
+
+def keyboard(key, batal=False):
+    if batal:
+        return {"inline_keyboard": [[{"text": "↩️ Jangan batal (siar)", "callback_data": "ovr|" + key}]]}
+    return {"inline_keyboard": [[{"text": "❌ Batal", "callback_data": "ovb|" + key}, {"text": "✏️ Ubah ayat", "callback_data": "ovu|" + key}]]}
+
+
+def parse(text):
+    """'2. ayat baharu' (satu atau beberapa baris) -> {"2": "ayat baharu"}; None jika format salah."""
+    out = {}
+    for line in (text or "").strip().splitlines():
+        if not line.strip(): continue
+        m = BARIS.match(line)
+        if not m or len(m[2]) > MAKS: return None
+        t = m[2]
+        if m[1] == "1" and not t.lower().startswith("amboi"): t = "Amboi... " + t
+        out[m[1]] = t
+    return out or None
+
+
+def simpan(key, ubah):
+    """Gabungkan `ubah` ke dalam arahan untuk `key` dan tulis terus ke GitHub. True jika berjaya."""
+    repo, tok = os.getenv("GITHUB_REPOSITORY", ""), os.getenv("GITHUB_TOKEN", "")
+    url = f"https://api.github.com/repos/{repo}/contents/{FAIL}"
+    H = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}
+    for i in range(4):
+        r = requests.get(url, headers=H, params={"ref": "main"}, timeout=20)
+        if r.status_code not in (200, 404): time.sleep(1 + i); continue
+        data, sha = {}, None
+        if r.status_code == 200:
+            sha = r.json()["sha"]; data = json.loads(base64.b64decode(r.json()["content"]) or b"{}")
+        cur = data.get(key, {})
+        for k, v in ubah.items():
+            cur[k] = {**cur.get(k, {}), **v} if k == "teks" else v
+        data = {k: v for k, v in sorted(data.items())[-10:]}; data[key] = cur
+        body = {"message": "overlay: arahan dari Telegram", "branch": "main", "content": base64.b64encode(json.dumps(data, ensure_ascii=False, indent=1).encode()).decode()}
+        if sha: body["sha"] = sha
+        if requests.put(url, headers=H, json=body, timeout=20).status_code in (200, 201): return True
+        time.sleep(1 + i)
+    return False
+
+
+def _lewat(key):
+    """Masa siar sudah lepas lebih 30 minit: butang lama tidak lagi berfungsi."""
+    try:
+        d, slot = key.rsplit("-", 1)
+        h, m = {"pagi": (7, 39), "malam": (22, 9)}[slot]
+        t = datetime.datetime.fromisoformat(d).replace(hour=h, minute=m, tzinfo=MYT)
+        return datetime.datetime.now(MYT) > t + datetime.timedelta(minutes=30)
+    except (ValueError, KeyError):
+        return False  # kod ujian
+
+
+def butang(rs, cb, base, tg):
+    """Tekanan butang ov* (pemilik sudah disahkan oleh relay)."""
+    act, _, key = cb.get("data", "").partition("|")
+    m = cb.get("message") or {}; chat, mid = m.get("chat", {}).get("id"), m.get("message_id")
+    ans = lambda t: tg(base, "answerCallbackQuery", callback_query_id=cb["id"], text=t)
+    if _lewat(key): return ans("Video ini sudah lepas masa siar.")
+    if act == "ovu":
+        rs["ov_wait"] = {"key": key, "till": (datetime.datetime.now(MYT) + datetime.timedelta(minutes=15)).isoformat()}
+        ans("Balas dengan nombor baris")
+        return tg(base, "sendMessage", chat_id=chat, reply_markup=json.dumps({"force_reply": True}),
+                  text=f"✏️ UBAH VIDEO OVERLAY\nBalas mesej ini dengan nombor baris dan ayat baharu, contoh:\n2. Simpan sikit-sikit pun jadi\n\nBoleh beberapa baris. Maksimum {MAKS} huruf setiap baris.\nKod: {key}")
+    if not simpan(key, {"batal": act == "ovb"}): return ans("Gagal simpan, tekan sekali lagi.")
+    tg(base, "editMessageReplyMarkup", chat_id=chat, message_id=mid, reply_markup=json.dumps(keyboard(key, act == "ovb")))
+    ans("Dibatalkan, tak akan disiar" if act == "ovb" else "OK, akan disiar")
+
+
+def mesej(rs, m, base, tg):
+    """True jika mesej peribadi ini untuk video overlay (JANGAN disalin ke mana-mana channel)."""
+    text = (m.get("text") or m.get("caption") or "").strip()
+    rep = m.get("reply_to_message") or {}
+    rtext = rep.get("text") or rep.get("caption") or ""
+    wait = rs.get("ov_wait") or {}
+    tunggu = bool(wait) and datetime.datetime.now(MYT) < datetime.datetime.fromisoformat(wait["till"])
+    key = None
+    if ("UBAH VIDEO OVERLAY" in rtext or "Video overlay" in rtext) and KOD.search(rtext): key = KOD.search(rtext)[1]
+    elif tunggu and text and len(text) <= 300 and not m.get("photo") and not m.get("video"): key = wait["key"]  # selepas tekan Ubah, teks pendek tak pernah disiar ke channel
+    if not key: return False
+    say = lambda t: tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=t)
+    if _lewat(key): say("⚠️ Video itu sudah lepas masa siar. Mesej ini tidak disiarkan ke mana-mana."); return True
+    if text.lower() == "batal":
+        say("❌ Dibatalkan, video itu tak akan disiar." if simpan(key, {"batal": True}) else "⚠️ Gagal simpan, hantar sekali lagi.")
+        return True
+    teks = parse(text)
+    if not teks:
+        say(f"⚠️ Format: nombor, titik, ayat. Contoh:\n2. Simpan sikit-sikit pun jadi\nMaksimum {MAKS} huruf. Balas mesej ✏️ tadi sekali lagi.")
+        return True
+    if simpan(key, {"teks": teks, "batal": False}):
+        rs.pop("ov_wait", None)
+        say("✅ Diterima. Saya bina semula video dan hantar pratonton baharu (kira-kira 30 minit). Kalau lepas masa siar, ia disiar sejurus selepas siap.")
+    else:
+        say("⚠️ Gagal simpan, hantar sekali lagi.")
+    return True

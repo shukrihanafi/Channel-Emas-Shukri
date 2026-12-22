@@ -1920,6 +1920,9 @@ def _handle_callback(rs, cb, owner, base, notify):
     if str(cb.get("from", {}).get("id")) != owner:
         _tg(base, "answerCallbackQuery", callback_query_id=cb["id"], text="Tidak dibenarkan.")
         return
+    if cb.get("data", "").startswith("ov"):  # video overlay: batal / ubah ayat
+        import overlay_cmd
+        return overlay_cmd.butang(rs, cb, base, _tg)
     m = cb.get("message") or {}
     vid, data = _vid_obj(m), cb.get("data", "")
     photo = m.get("photo")
@@ -3546,6 +3549,16 @@ def run(st, notify=print, poll=0):
         elif str(m["chat"]["id"]) != owner:  # hanya pemilik boleh guna chat peribadi
             rs["offset"] = uid + 1
             continue
+        if not from_channel:  # balasan "ubah ayat" video overlay: jangan sesekali disiarkan
+            try:
+                import overlay_cmd
+                if overlay_cmd.mesej(rs, m, base, _tg):
+                    rs["offset"] = uid + 1
+                    continue
+            except Exception as e:
+                notify(f"⚠️ Gagal proses ubah video overlay: {str(e)[:150]}")
+                rs["offset"] = uid + 1
+                continue
         text = (m.get("caption") or m.get("text") or "").strip()
         vid = m.get("video")
         if text.startswith("/") or (not text and not m.get("photo") and not vid):  # arahan / jenis tidak disokong

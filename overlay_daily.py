@@ -3,6 +3,7 @@ Mod:  test = bina dan hantar ke DM Shukri sahaja (tiada siaran).   live = bina d
 """
 import os, sys, json, time, random, subprocess, datetime, requests
 import overlay_auto as OA
+import overlay_cmd as OC
 
 MYT = datetime.timezone(datetime.timedelta(hours=8)); SF = "data/overlay_state.json"
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", ""); CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -50,6 +51,28 @@ def slot_now(t):
     return None
 
 
+def arahan(key):
+    """Arahan Batal/Ubah dari Telegram (ditulis oleh relay ke main)."""
+    subprocess.run(["git", "fetch", "-q", "origin", "main"])
+    r = subprocess.run(["git", "show", f"origin/main:{OC.FAIL}"], capture_output=True, text=True)
+    try: return json.loads(r.stdout).get(key, {})
+    except ValueError: return {}
+
+
+def pratonton(od, v, key, jam, nota=""):
+    texts = json.load(open(f"{od}/teks.json"))
+    cap = (f"🎬 Video overlay {nota}akan disiar {jam}.\nTak tekan apa-apa = auto post.\n\n"
+           + "\n".join(f"{i}. {t.replace('*', '')}" for i, t in enumerate(texts, 1)) + f"\n\nKod: {key}")[:1024]
+    r = tg("sendVideo", files={"video": open(v, "rb")}, caption=cap, supports_streaming="true", reply_markup=json.dumps(OC.keyboard(key)))
+    if r.status_code != 200: alert("pratonton tak dapat dihantar (video tetap akan disiar).")
+
+
+def semak(v, cap):
+    size = os.path.getsize(v) / 1048576; dur, kinds, vs = probe(v)
+    if not (18 <= dur <= 25) or "audio" not in kinds or size > 19.5 or (vs.get("width"), vs.get("height")) != (1080, 1920) or len(cap) > 1024 or not cap.startswith("Amboi"):
+        return f"tempoh {dur:.0f}s, {size:.1f}MB, audio={'audio' in kinds}"
+
+
 def main(mode):
     st = load_state(); today = now().date().isoformat(); slot = slot_now(now())
     if mode == "live":
@@ -73,21 +96,36 @@ def main(mode):
         except SystemExit as e:
             if "visual" not in str(e): raise
     if aids is None: alert("visual lulus tak cukup, tidak disiar."); return
-    v = f"{od}/video.mp4"; cap = open(f"{od}/caption.txt", encoding="utf-8").read(); size = os.path.getsize(v) / 1048576; dur, kinds, vs = probe(v)
-    if not (18 <= dur <= 25) or "audio" not in kinds or size > 19.5 or (vs.get("width"), vs.get("height")) != (1080, 1920) or len(cap) > 1024 or not cap.startswith("Amboi"):
-        alert(f"video gagal semakan (tempoh {dur:.0f}s, {size:.1f}MB, audio={'audio' in kinds}). Tidak disiar."); return
-    # ringkasan bingkai ke DM peribadi (bukan ke channel)
-    try:
-        fr = sorted(f for f in os.listdir(od) if f.startswith("f") and f.endswith(".jpg"))
-        import cv2, numpy as np
-        im = np.hstack([cv2.imread(f"{od}/{f}") for f in fr]); cv2.imwrite(f"{od}/sheet.jpg", im)
-        tg("sendPhoto", files={"photo": open(f"{od}/sheet.jpg", "rb")}, caption=f"Bingkai video overlay {today} ({'UJIAN' if mode == 'test' else 'akan disiar ' + ('07:39' if slot == 'pagi' else '22:09')}), tema {lines[theme_i]['id']}, gaya {style}")
-    except Exception as e: print("bingkai gagal", e)
+    v = f"{od}/video.mp4"; cap = open(f"{od}/caption.txt", encoding="utf-8").read()
+    salah = semak(v, cap)
+    if salah: alert(f"video gagal semakan ({salah}). Tidak disiar."); return
     if mode == "test":
         r = tg("sendVideo", files={"video": open(v, "rb")}, caption=cap, supports_streaming="true"); print("video ujian dihantar", r.status_code); return
-    # tunggu masa siar
+    # tunggu masa siar sambil dengar arahan Telegram; lalai = siar
     h, m = SLOTS[slot][0]; t = now(); target = t.replace(hour=h, minute=m, second=0, microsecond=0)
-    if t < target: time.sleep((target - t).total_seconds())
+    key = f"{today}-{slot}"; jam = "07:39" if slot == "pagi" else "22:09"; dipakai = {}
+    pratonton(od, v, key, jam)
+    while True:
+        c = arahan(key); teks = c.get("teks") or {}
+        if teks != dipakai and not c.get("batal"):
+            dipakai = dict(teks)
+            try:
+                baru = OA.compose(seed, theme_i, style, set(), od, excl_aid=set(used), cta_i=cta_i, teks=teks)
+                ncap = open(f"{od}/caption.txt", encoding="utf-8").read(); salah = semak(v, ncap)
+                if salah: raise RuntimeError(salah)
+                aids, cap = baru, ncap
+                pratonton(od, v, key, jam, "(ayat baharu) ")
+                target = max(target, now() + datetime.timedelta(minutes=3))
+            except (Exception, SystemExit) as e:
+                alert(f"ayat baharu tak dapat dibina ({str(e)[:80]}), video ini TIDAK disiar."); c = {"batal": True}
+                st = load_state(); st.setdefault("done", {})[slot] = today; save_state(st); return
+            continue
+        if now() >= target: break
+        time.sleep(min(30, max(1, (target - now()).total_seconds())))
+    if c.get("batal"):
+        subprocess.run(["git", "pull", "--rebase", "-q", "origin", "main"]); st = load_state()
+        st.setdefault("done", {})[slot] = today; st["theme_n"] = int(st.get("theme_n", 0)) + 1; save_state(st)
+        tg("sendMessage", text=f"❌ Video overlay {jam} dibatalkan, tidak disiar."); return
     subprocess.run(["git", "pull", "--rebase", "-q", "origin", "main"]); st = load_state()
     if not st.get("live") or st.get("done", {}).get(slot) == today: print("dimatikan atau sudah disiar"); return
     st.setdefault("done", {})[slot] = today; st["theme_n"] = int(st.get("theme_n", 0)) + 1; st["styles"] = (st.get("styles", []) + [style])[-12:]

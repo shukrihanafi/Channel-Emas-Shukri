@@ -1,7 +1,7 @@
 """Video overlay automatik 2 kali sehari (07:39 dan 22:09 MYT): bina -> tunggu -> siar ke semua platform melalui laluan auto-push sedia ada.
 Mod:  test = bina dan hantar ke DM Shukri sahaja (tiada siaran).   live = bina dan siar (hanya jika data/overlay_state.json "live": true).
 """
-import os, sys, html, json, time, random, subprocess, datetime, requests
+import os, sys, json, time, random, subprocess, datetime, requests
 import overlay_auto as OA
 import overlay_cmd as OC
 
@@ -65,8 +65,6 @@ def pratonton(od, v, key, jam, nota=""):
            + "\n".join(f"{i}. {t.replace('*', '')}" for i, t in enumerate(texts, 1)) + f"\n\nKod: {key}")[:1024]
     r = tg("sendVideo", files={"video": open(v, "rb")}, caption=cap, supports_streaming="true", reply_markup=json.dumps(OC.keyboard(key)))
     if r.status_code != 200: alert("pratonton tak dapat dihantar (video tetap akan disiar).")
-    post = arahan(key).get("caption") or open(f"{od}/caption.txt", encoding="utf-8").read()
-    tg("sendMessage", parse_mode="HTML", text=f"📝 CAPTION VIDEO OVERLAY\nNak ubah? Salin kotak di bawah, edit, hantar.\nKod: {key}\n\n<pre>caption\n{html.escape(post)}</pre>")
 
 
 def semak(v, cap):

@@ -172,6 +172,10 @@ def watermark(out_png):
 def _ff(): return "ffmpeg"
 
 
+# semua klip disatukan dengan tanda warna yang sama: klip telefon bertanda warna lain membuat ffmpeg memulakan semula penapis di tengah video lalu tersangkut
+SERAGAM = "scale=1080:1920:out_range=tv,format=yuv420p,setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709,setsar=1"
+
+
 def run(cmd):
     """ffmpeg biasanya siap dalam seminit; kalau tersangkut, hentikan dan cuba sekali lagi (22 Dis 2026: satu ujian tersangkut 26 minit)."""
     for cuba in (1, 2):

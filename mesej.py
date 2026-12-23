@@ -1,51 +1,40 @@
 """Mesej bergambar automatik (5:09 petang): satu gambar penuh + aksi Lego Shukri + ayat pendek, caption di bawah.
 Ke Telegram, WhatsApp, Facebook, Threads dan Instagram.  Mod: live = ikut jadual; test = ke chat Shukri sahaja.
 """
-import io, os, sys, json, time, zipfile, datetime, subprocess, requests
+import io, os, re, sys, json, time, zipfile, datetime, subprocess, requests
 from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
 import carousel as C, kunci
 
 C.SF = "data/mesej_state.json"
 KHAS = {"2026-12-23": datetime.time(23, 30)}  # hari yang masanya lain daripada 17:09
 
-# (ayat putih, ayat emas, pembuka caption, isi caption, aksi Lego)
-BANK = [
- ("Mula kecil pun tak apa.", "Yang penting mula.", "masih tunggu duit banyak baru nak mula? 😊", "Tak perlu tergesa-gesa. Mula ikut kemampuan anda, sikit pun sudah cantik.", "A07"),
- ("Gaji masuk,", "asingkan simpanan dulu.", "gaji baru masuk, terus ke mana ya? 🤍", "Asingkan sedikit dahulu, barulah belanja. Hati pun lebih tenang.", "B06"),
- ("Sikit-sikit,", "lama-lama jadi banyak.", "duit syiling pun kalau dikumpul, terasa juga 🤍", "Simpanan pun begitu. Yang penting anda konsisten.", "B10"),
- ("Niat sudah ada.", "Bila nak mula?", "niat tu dah lama simpan ya? 😊", "Langkah kecil hari ini lebih bermakna daripada rancangan yang tertangguh.", "A01"),
- ("Simpanan kecemasan", "jangan dilupakan.", "kalau tiba-tiba perlukan duit, dah sedia? 🤍", "Sediakan sikit-sikit dari sekarang. Semoga anda dijauhkan daripada kesusahan.", "B02"),
- ("Belanja boleh,", "simpan jangan lupa.", "dah raikan diri bulan ini? 😊", "Tak salah gembirakan hati. Cuma sisihkan juga bahagian untuk masa depan anda.", "A02"),
- ("Kenal dulu,", "baru melabur duit.", "jangan cepat percaya janji manis ya 🤍", "Semak dahulu dengan siapa anda berurusan. Tanya sampai anda betul-betul faham.", "B04"),
- ("Konsisten lebih cantik", "daripada banyak sekali.", "semangat di awal saja ke? 😊", "Tetapkan jumlah yang selesa, supaya anda boleh teruskan setiap bulan.", "C10"),
- ("Duit dalam poket", "cepat sangat hilang?", "hujung bulan selalu tertanya-tanya? 🤍", "Cuba catat belanja anda seminggu. Mungkin ada yang boleh dijimatkan.", "D08"),
- ("Simpan untuk", "orang tersayang.", "anda berusaha keras untuk siapa? 🤍", "Sisihkan sedikit untuk mereka juga. Semoga keluarga anda sentiasa dilindungi.", "B08"),
- ("Harga naik turun,", "rancangan tetap jalan.", "tengok harga sikit terus risau? 😊", "Simpan ikut kemampuan dan fikir jangka panjang. Tak perlu kelam-kabut.", "A05"),
- ("Jangan tunggu", "esok yang tak sudah.", "esok, lusa, minggu depan... bila ya? 😊", "Mula hari ini walaupun sedikit. Anda pasti berterima kasih pada diri sendiri.", "C08"),
- ("Tanya dulu,", "tak rugi apa-apa.", "ada soalan tapi segan nak tanya? 😊", "Tanyalah saya. Saya cuba terangkan dengan cara yang mudah untuk anda.", "B05"),
- ("Tujuan jelas,", "simpanan lebih semangat.", "anda simpan untuk apa ya? 🤍", "Haji, pendidikan, rumah atau hari tua. Tulis tujuan anda supaya tak mudah putus asa.", "D05"),
- ("Kurang satu kopi,", "tambah satu simpanan.", "sehari berapa cawan tu? 😊", "Tak perlu berhenti terus. Kurangkan sikit, selebihnya boleh disimpan.", "D01"),
- ("Bonus datang,", "jangan habis semua.", "bonus belum masuk, senarai dah panjang? 😊", "Seronok boleh, tetapi ketepikan bahagian simpanan dahulu ya.", "D10"),
- ("Masa tak menunggu,", "mulakan sekarang.", "rasa baru semalam awal tahun kan? 🤍", "Masa berlalu cepat. Biarlah simpanan anda turut bertambah bersamanya.", "C02"),
- ("Belajar dulu,", "simpan dengan yakin.", "masih keliru nak mula dari mana? 😊", "Fahamkan caranya sedikit demi sedikit. Saya sedia bantu.", "A08"),
- ("Emas bukan jalan", "cepat kaya.", "jangan salah faham ya 🤍", "Harga emas boleh naik dan turun. Simpanlah dengan sabar dan ikut kemampuan anda.", "C05"),
- ("Anak membesar,", "simpanan pun patut.", "baju anak cepat sempit, simpanan dia bagaimana? 🤍", "Mula awal walaupun kecil. Semoga anak-anak kita diberi kemudahan.", "B09"),
- ("Sasaran kecil", "lebih mudah dicapai.", "sasaran besar buat anda penat? 😊", "Pecahkan kepada sasaran bulanan. Raikan setiap satu yang berjaya.", "A10"),
- ("Simpan diam-diam,", "tenang lama-lama.", "tak perlu cerita satu dunia 😊", "Cukup anda tahu simpanan anda sedang bertambah sikit demi sikit.", "A07"),
- ("Jaga duit,", "jaga masa depan.", "duit penat dicari, jangan hilang begitu saja 🤍", "Rancang sebelum belanja. Semoga rezeki anda diberkati.", "D09"),
- ("Hari ini satu langkah,", "esok satu lagi.", "tak perlu lari, jalan pun sampai 😊", "Ambil satu langkah kecil hari ini. Itu pun sudah satu kemajuan.", "C09"),
- ("Sebelum beli,", "tanya perlu atau mahu.", "troli dah penuh tu? 😊", "Berhenti sekejap dan fikir semula. Selalunya ada yang boleh ditangguhkan.", "A05"),
- ("Hari tua kita,", "siapa yang sediakan?", "pernah terfikir belum? 🤍", "Mula sediakan sedikit dari sekarang, supaya hati lebih lapang nanti.", "C06"),
- ("Disiplin itu", "hadiah untuk diri.", "susah sikit, tapi berbaloi 😊", "Tetapkan tarikh simpanan setiap bulan dan cuba jangan tangguh.", "A04"),
- ("Tak perlu banding,", "ikut mampu sendiri.", "tengok orang lain dah jauh ke depan? 🤍", "Setiap orang ada rezeki dan masanya. Fokus pada langkah anda.", "B07"),
- ("Rezeki datang,", "sisihkan sebahagian.", "dapat duit lebih hari ini? 😊", "Syukur dan simpan sedikit. Semoga bertambah lagi rezeki anda.", "B08"),
- ("Nak tahu caranya?", "Jom tengok di bio.", "dah lama perhatikan tapi belum mula? 😊", "Singgah di pautan saya bila anda lapang. Saya sedia bantu.", "A09"),
+# 100 ayat Shukri (data/mesej_ayat.json): [ayat putih, ayat emas]. Selepas 100 siaran, mula semula daripada nombor 1.
+AYAT = "data/mesej_ayat.json"
+
+# caption: tidak menyalin ayat dalam gambar; mula "Amboi...", tamat shukriee.com
+CAPTION = [
+    ("Amboi... yang ini untuk kita fikirkan sama-sama 🤍", "Luangkan masa sekejap ya. Semoga urusan anda dipermudahkan."),
+    ("Amboi... anda rasa macam mana? 😊", "Kongsikan pendapat anda. Saya suka mendengarnya."),
+    ("Amboi... singgah sekejap ya 🤍", "Sesibuk mana pun, jangan lupa jaga diri dan simpanan anda."),
+    ("Amboi... peringatan manis untuk petang ini 😊", "Mula ikut kemampuan anda, tak perlu tergesa-gesa."),
+    ("Amboi... kalau bukan sekarang, bila lagi ya? 🌷", "Langkah kecil hari ini sangat bermakna."),
+    ("Amboi... ada yang terasa tak? 😊", "Tak apa, kita perbaiki sikit demi sedikit. Saya sedia bantu."),
+    ("Amboi... simpan dulu pesanan ini ya 🤍", "Mana tahu berguna nanti. Kongsikan juga dengan orang tersayang."),
 ]
 
+# aksi Lego ikut kata dalam ayat; jika tiada padanan, bergilir
+AKSI = [(r"kecemasan|rosak|hilang kerja|masalah|mendesak|ekonomi", ("C07", "C02", "B06")), (r"emas|gram", ("A03", "B03", "B10", "A04")),
+        (r"anak|keluarga|pendidikan", ("B08", "C09", "D09")), (r"gaji|duit|belanja|bil|bonus|ringgit|rm", ("B06", "D08", "B02", "A05"))]
+LAIN = ("A07", "A01", "B02", "B05", "B09", "C09", "C10", "D01", "D05", "A10", "A05", "B04", "B08", "A02")
 
-def pilih(tarikh):
-    w1, w2, buka, isi, aksi = BANK[(tarikh.toordinal() - datetime.date(2026, 12, 23).toordinal()) % len(BANK)]
-    return w1, w2, "\n\n".join([f"Amboi... {buka}", isi, "shukriee.com"]), aksi
+
+def pilih(n):
+    ayat = json.load(open(AYAT, encoding="utf-8"))
+    w1, w2 = ayat[n % len(ayat)]
+    t = f"{w1} {w2}".lower()
+    senarai = next((a for pola, a in AKSI if re.search(r"\b(" + pola + r")\b", t)), LAIN)
+    buka, isi = CAPTION[n % len(CAPTION)]
+    return w1, w2, "\n\n".join([buka, isi, "shukriee.com"]), senarai[n % len(senarai)]
 
 
 def lego(aksi):
@@ -94,12 +83,13 @@ def lukis(foto, w1, w2, p, H=1440):
     b = Image.open(foto).convert("RGB"); k = max(W / b.width, H / b.height); b = b.resize((round(b.width * k) + 1, round(b.height * k) + 1), Image.LANCZOS)
     x, y = (b.width - W) // 2, (b.height - H) // 2
     im = ImageEnhance.Brightness(b.crop((x, y, x + W, y + H)).filter(ImageFilter.GaussianBlur(2))).enhance(0.8).convert("RGBA")
-    g = Image.new("L", (1, H)); g.putdata([int(225 * max(0, 1 - i / 820)) for i in range(H)])
+    g = Image.new("L", (1, H)); g.putdata([int(228 * max(0, min(1, (980 - i) / 560))) for i in range(H)])
     s = Image.new("RGBA", (W, H), (8, 6, 4, 0)); s.putalpha(g.resize((W, H))); im.alpha_composite(s)
     d = ImageDraw.Draw(im)
-    for saiz in range(120, 75, -4):
+    tinggi = 590 if H >= 1440 else 530  # had blok ayat, selebihnya untuk aksi Lego
+    for saiz in range(100, 51, -2):
         f, a = baris(d, w1, saiz); _, e = baris(d, w2, saiz)
-        if len(a) + len(e) <= 4 and all(d.textlength(t, font=f) <= 960 for t in a + e): break
+        if (len(a) + len(e)) * int(saiz * 1.2) <= tinggi and all(d.textlength(t, font=f) <= 960 for t in a + e): break
     y = 80 if H >= 1440 else 56
     for t, col in [(t, (255, 255, 255)) for t in a] + [(t, C.GOLD) for t in e]:
         d.text((W / 2 + 3, y + 5), t, font=f, fill=(0, 0, 0), anchor="ma"); d.text((W / 2, y), t, font=f, fill=col, anchor="ma"); y += int(saiz * 1.2)
@@ -151,8 +141,10 @@ def main(mode):
         if not (-7200 <= (t - sasar).total_seconds() <= 10200): print("di luar waktu"); return
         if C.load_state().get("done") == today: print("sudah disiar hari ini"); return
     pull()
-    w1, w2, cap, aksi = pilih(t.date())
-    foto, aid = latar(today + "-mesej", C.load_state().get("used", []))
+    n = C.load_state().get("n", 0)  # siaran ke berapa (0 = ayat nombor 1)
+    w1, w2, cap, aksi = pilih(n)
+    print("ayat nombor", n % 100 + 1)
+    foto, aid = latar(f"{today}-mesej-{n}", C.load_state().get("used", []))
     p = lego(aksi)
     path, path_ig = "out/mesej/mesej.jpg", "out/mesej/mesej-45.jpg"
     lukis(foto, w1, w2, p).save(path, quality=92); lukis(foto, w1, w2, p, 1350).save(path_ig, quality=92)
@@ -169,7 +161,7 @@ def main(mode):
     pull()
     if C.load_state().get("done") == today: return
     # tanda dahulu supaya tidak sekali-kali berganda
-    if not C.save_state(lambda s: s.update(done=today, used=(s.get("used", []) + [aid])[-40:])):
+    if not C.save_state(lambda s: s.update(done=today, used=(s.get("used", []) + [aid])[-40:], n=n + 1)):
         lapor("tak dapat simpan keadaan, tidak disiar."); return
     n = [0]
     ok, gagal = siar(path, path_ig, cap, lambda: n.__setitem__(0, n[0] + 1))

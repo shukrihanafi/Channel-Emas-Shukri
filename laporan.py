@@ -868,6 +868,53 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt, hist=None, jenis=Non
     return buf.getvalue()
 
 
+def gabung_besar(im, d, y, jenis, topik, fol=None):
+    """Versi tulisan besar untuk skrin telefon: satu kad bagi setiap platform (style teratas, tema teratas, video terbaik)."""
+    order = sorted(("Instagram", "Threads", "TikTok", "YouTube"), key=lambda p: -((fol or {}).get(p) or 0))
+    cw, ch, gap = 984, 316, 14
+    est = jenis_tarikh()
+    tn = lambda t: t.replace(" & ", " dan ")
+
+    def bar(y0, text, val, star=False):
+        d.rounded_rectangle([170, y0, 48 + cw - 18, y0 + 46], 12, fill=GOLD)
+        d.text((188, y0 + 23), text + (" *" if star else ""), font=font(27), fill=(34, 8, 10), anchor="lm")
+        d.text((48 + cw - 36, y0 + 23), val, font=font(27), fill=(34, 8, 10), anchor="rm")
+
+    for pl in order:
+        d.rounded_rectangle([48, y, 48 + cw, y + ch], 20, fill=(74, 14, 18), outline=(120, 40, 40), width=2)
+        logo(im, d, pl, 70, y + 14, 44)
+        d.text((128, y + 18), LBL.get(pl, pl), font=font(34), fill=WHITE)
+        rows = jenis.get(pl) or []
+        t = topik.get(pl) or {}
+        temas = t.get("temas") or []
+        d.text((70, y + 84), "STYLE", font=font(21), fill=GREY, anchor="lm")
+        if rows:
+            nm, v, n = rows[0]
+            bar(y + 62, nm, f"{fmt(round(v))} purata", n < 5)
+        else:
+            d.text((170, y + 84), f"belum cukup data · dijangka {est}", font=font(23, False), fill=(205, 175, 150), anchor="lm")
+        d.text((70, y + 142), "TEMA", font=font(21), fill=GREY, anchor="lm")
+        if temas:
+            nm, v, n = temas[0]
+            bar(y + 120, tn(nm), f"{fmt(round(v))} purata", n < 5)
+        else:
+            d.text((170, y + 142), "belum cukup data", font=font(23, False), fill=(205, 175, 150), anchor="lm")
+        d.line([(70, y + 186), (48 + cw - 22, y + 186)], fill=(120, 40, 40), width=1)
+        d.text((70, y + 214), "VIDEO", font=font(21), fill=GREY, anchor="lm")
+        b = t.get("best")
+        if b:
+            for j, ln in enumerate(_wrap(d, f"“{b[0]}”", font(25, False), 790, 2)):
+                d.text((170, y + 204 + j * 32), ln, font=font(25, False), fill=WHITE, anchor="lm")
+            d.text((170, y + 280), f"{fmt(round(b[1]))} views", font=font(27), fill=GOLD, anchor="lm")
+        else:
+            d.text((170, y + 214), "belum ada video", font=font(23, False), fill=(150, 130, 120), anchor="lm")
+        y += ch + gap
+    d.text((48, y + 2), "Angka = purata views setiap siaran.  * = kurang 5 siaran, belum pasti.", font=font(21, False), fill=GREY)
+    d.text((48, y + 32), "Style video belum ada rekod jenis, dijangka cukup " + est + ".  Facebook tak dimasukkan.", font=font(21, False), fill=GREY)
+    return y + 64
+
+
+
 def render_platform(fol, jenis, topik):
     """Gambar kedua: setiap platform (style posting + tema video + video terbaik)."""
     from PIL import Image, ImageDraw
@@ -875,7 +922,7 @@ def render_platform(fol, jenis, topik):
     im = Image.new("RGB", (W, 1440), BG)
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, W, 8], fill=GOLD)
-    y2 = gabung_section(im, d, 34, jenis or {}, topik or {}, fol)
+    y2 = gabung_besar(im, d, 30, jenis or {}, topik or {}, fol)
     buf = io.BytesIO()
     im.save(buf, "PNG")
     return buf.getvalue()

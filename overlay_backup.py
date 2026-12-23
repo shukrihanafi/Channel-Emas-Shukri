@@ -28,12 +28,14 @@ def decide(now, state, runs_slot):
 def carousel():
     """Sandaran jadual carousel 12:09: hidupkan workflow jika belum berjalan hari ini."""
     now = datetime.datetime.now(MYT); repo = os.environ.get("GITHUB_REPOSITORY", ""); tok = os.environ.get("GITHUB_TOKEN", "")
-    if not (repo and tok and datetime.time(11, 40) <= now.time() <= datetime.time(14, 0)): return
+    jam = {"2026-12-23": (19, 9)}.get(now.date().isoformat(), (12, 9))  # sama dengan KHAS dalam carousel.py
+    sasar = now.replace(hour=jam[0], minute=jam[1], second=0, microsecond=0)
+    if not (repo and tok and -1740 <= (now - sasar).total_seconds() <= 6660): return
     st = json.load(open("data/carousel_state.json")) if os.path.exists("data/carousel_state.json") else {}
     if st.get("done") == now.date().isoformat(): return
     H = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}
     url = f"https://api.github.com/repos/{repo}/actions/workflows/carousel.yml"
-    start = now.replace(hour=11, minute=0, second=0, microsecond=0).astimezone(datetime.timezone.utc)
+    start = (sasar - datetime.timedelta(hours=2)).astimezone(datetime.timezone.utc)
     runs = requests.get(url + "/runs?per_page=10", headers=H, timeout=20).json().get("workflow_runs", [])
     if any(datetime.datetime.fromisoformat(x["created_at"].replace("Z", "+00:00")) >= start for x in runs): return
     r = requests.post(url + "/dispatches", headers=H, json={"ref": "main", "inputs": {"mode": "live"}}, timeout=20); print("sandaran carousel:", r.status_code)

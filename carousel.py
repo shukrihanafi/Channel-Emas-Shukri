@@ -5,7 +5,8 @@ import os, re, sys, json, time, random, datetime, subprocess, requests
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 MYT = datetime.timezone(datetime.timedelta(hours=8)); SF = "data/carousel_state.json"
-MULA_AWAM = "2026-12-28"  # sebelum tarikh ini: ujian kepada Shukri sahaja
+MULA_AWAM = "2026-12-23"  # siaran awam bermula (arahan Shukri 23/12)
+KHAS = {"2026-12-23": datetime.time(19, 9)}  # hari yang masanya lain daripada 12:09
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", ""); CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")
 W = 1080; H = 1440; GOLD = (255, 200, 53); CY = (90, 225, 255); WH = (255, 255, 255)
 
@@ -226,7 +227,7 @@ def album_tg(chat, paths, cap):
 
 def wa(paths, cap, kira):
     import whapi
-    for p in paths[1:4]:  # WhatsApp: 3 gambar isi sahaja, tanpa caption
+    for p in paths:  # WhatsApp: semua 5 gambar, tanpa caption
         whapi.post_channel("", p); kira(); time.sleep(4)
     whapi.post_channel(cap); kira()  # caption sebagai mesej berasingan selepas gambar
 
@@ -266,7 +267,7 @@ def load_state():
 def save_state(ubah):
     """Tarik terkini, ubah, commit, push."""
     for _ in range(6):
-        subprocess.run(["git", "pull", "--rebase", "-q", "origin", "main"])
+        subprocess.run(["git", "pull", "--rebase", "--autostash", "-q", "origin", "main"])
         st = load_state(); ubah(st); json.dump(st, open(SF, "w"), ensure_ascii=False, indent=2)
         subprocess.run(["git", "add", SF]); subprocess.run(["git", "-c", "user.name=channel-bot", "-c", "user.email=bot@users.noreply.github.com", "commit", "-q", "-m", "carousel: kemas kini keadaan"])
         if subprocess.run(["git", "push", "-q", "origin", "HEAD:main"]).returncode == 0: return True
@@ -274,32 +275,48 @@ def save_state(ubah):
     return False
 
 
+def sasaran(t):
+    j = KHAS.get(t.date().isoformat(), datetime.time(12, 9))
+    return t.replace(hour=j.hour, minute=j.minute, second=0, microsecond=0)
+
+
+def pilih_sumber(t, st, ov):
+    """(tarikh sumber, 5 ayat, tajuk kulit). Ayat video pagi 2 hari lepas; jika tiada atau sudah dipakai,
+    guna tema daripada pustaka overlay (hanya yang tiada "kau"/"aku")."""
+    ayat = ov.get("ayat", {}); today = t.date().isoformat()
+    s = (t.date() - datetime.timedelta(days=2)).isoformat()
+    if today in KHAS and ayat: s = max(ayat)
+    if len(ayat.get(s) or []) >= 5 and s not in st.get("sumber", []):
+        return s, ayat[s][:5], ov.get("tajuk", {}).get(s)
+    lib = [x for x in json.load(open("overlay_lines.json"))[50:]
+           if not re.search(r"(kau\b|\baku\b)", " ".join([x["t1"], x["t2"], x["hook"], *x["pts"], x["close"]]), re.I)]
+    x = lib[t.date().toordinal() % len(lib)]
+    return "tema:" + x["id"], [x["hook"], *x["pts"][:3], x["close"]], [x["t1"], x["t2"]]
+
+
 def main(mode):
     t = now(); today = t.date().isoformat(); st = load_state()
     if mode == "live":
-        if not (datetime.time(11, 0) <= t.time() <= datetime.time(15, 0)): print("di luar waktu"); return
+        if not (-7200 <= (t - sasaran(t)).total_seconds() <= 10200): print("di luar waktu"); return
         if st.get("done") == today: print("sudah disiar hari ini"); return
-    subprocess.run(["git", "pull", "--rebase", "-q", "origin", "main"])
-    ayat = json.load(open("data/overlay_state.json")).get("ayat", {})
-    sumber = (t.date() - datetime.timedelta(days=2)).isoformat()
-    if mode == "test" and sumber not in ayat and ayat: sumber = max(ayat)
-    texts = ayat.get(sumber)
-    if not texts or len(texts) < 5:
-        if mode == "live": save_state(lambda s: s.update(done=today))
-        lapor(f"tiada video pagi pada {sumber[8:]}/{sumber[5:7]}, jadi tiada carousel hari ini."); return
-    tema = json.load(open("data/overlay_state.json")).get("tajuk", {}).get(sumber)
+    subprocess.run(["git", "pull", "--rebase", "--autostash", "-q", "origin", "main"])
+    sumber, texts, tema = pilih_sumber(t, load_state(), json.load(open("data/overlay_state.json")))
+    print("sumber ayat:", sumber)
     paths, paths_ig, aids, tajuk = bina(texts, today, st.get("used", []), tema=tema)
     cap = caption_for(today)
     if mode == "live":
-        t = now(); sasar = t.replace(hour=12, minute=9, second=0, microsecond=0)
-        if t < sasar: time.sleep((sasar - t).total_seconds())
-        subprocess.run(["git", "pull", "--rebase", "-q", "origin", "main"])
+        t = now(); sasar = sasaran(t)
+        if t < sasar:
+            lapor(f"5 gambar sudah siap, akan disiar pukul {sasar:%H:%M}.")
+            if today in KHAS: album_tg(CHAT, paths, cap)  # hari pertama: salinan untuk Shukri lihat dahulu
+            time.sleep((sasar - now()).total_seconds())
+        subprocess.run(["git", "pull", "--rebase", "--autostash", "-q", "origin", "main"])
         if load_state().get("done") == today: return
         # tanda dahulu supaya tidak sekali-kali berganda
-        if not save_state(lambda s: s.update(done=today, used=(s.get("used", []) + aids)[-60:])):
+        if not save_state(lambda s: s.update(done=today, used=(s.get("used", []) + aids)[-60:], sumber=(s.get("sumber", []) + [sumber])[-60:])):
             lapor("tak dapat simpan keadaan, tidak disiar."); return
     if mode == "test" or today < MULA_AWAM:
-        tg("sendMessage", text="UJIAN carousel (anda sahaja yang nampak). Nanti di WhatsApp: gambar 2, 3, 4 dahulu, kemudian caption.")
+        tg("sendMessage", text="UJIAN carousel (anda sahaja yang nampak). Di WhatsApp: 5 gambar dahulu, kemudian caption.")
         album_tg(CHAT, paths, cap); return
     n = [0]
     def kira(): n[0] += 1

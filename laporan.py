@@ -624,9 +624,7 @@ def topik_kemas(st, posts):
             continue
         if p.get("views") is None or not p.get("when") or (NOW - p["when"]) < timedelta(hours=48):
             continue
-        nm = topik_of(p.get("title"))
-        if nm:
-            tp[f'{p["plat"]}|{p["when"].isoformat()}'] = [nm, p["views"], p["when"].isoformat()]
+        tp[f'{p["plat"]}|{p["when"].isoformat()}'] = [topik_of(p.get("title")) or "Lain", p["views"], p["when"].isoformat(), (p.get("title") or "")[:90]]
     cut = (NOW - timedelta(days=28)).isoformat()
     for k in [k for k, v in tp.items() if v[2] < cut]:
         del tp[k]
@@ -634,50 +632,78 @@ def topik_kemas(st, posts):
 
 
 def topik_top(tp):
-    """Skor = views berbanding purata video di platform yang sama (1.0x = biasa)."""
-    by = {}
-    for k, (nm, v, w) in tp.items():
-        by.setdefault(k.split("|")[0], []).append(v)
-    avg = {pl: (sum(v) / len(v)) or 1 for pl, v in by.items()}
-    g = {}
-    for k, (nm, v, w) in tp.items():
-        g.setdefault(nm, []).append(v / avg[k.split("|")[0]])
-    rows = [(nm, sum(r) / len(r), len(r)) for nm, r in g.items() if len(r) >= 2]
-    rows.sort(key=lambda r: -r[1])
-    return rows
+    """Bagi setiap platform: 2 tema terbaik (purata views, bil. video) dan video terbaik."""
+    out = {}
+    for pl in ("TikTok", "Instagram", "Threads", "YouTube"):
+        items = [v for k, v in tp.items() if k.startswith(pl + "|")]
+        g = {}
+        for nm, views, w, title in items:
+            if nm != "Lain":
+                g.setdefault(nm, []).append(views)
+        rows = sorted(((nm, sum(v) / len(v), len(v)) for nm, v in g.items() if len(v) >= 2), key=lambda r: -r[1])
+        best = max(items, key=lambda v: v[1]) if items else None
+        out[pl] = {"temas": rows[:2], "best": (best[3], best[1], best[0]) if best else None, "n": len(items)}
+    return out
 
 
-def topik_section(im, d, y, rows):
-    d.text((48, y), "TOPIK VIDEO PALING LAKU", font=font(28), fill=WHITE)
+def _wrap(d, text, f, width, maxl=2):
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        t = (cur + " " + w).strip()
+        if d.textlength(t, font=f) <= width:
+            cur = t
+        else:
+            lines.append(cur)
+            cur = w
+    lines.append(cur)
+    if len(lines) > maxl:
+        lines = lines[:maxl]
+        lines[-1] = lines[-1].rstrip(" ,.?") + "…"
+    return lines
+
+
+def topik_section(im, d, y, top, fol=None):
+    d.text((48, y), "TEMA & VIDEO TERBAIK", font=font(28), fill=WHITE)
     y += 42
-    d.text((48, y), "Jenis hook video · 2.0x = dua kali ganda views video biasa kau di platform itu", font=font(17, False), fill=GREY)
-    y += 36
-    if not rows:
-        d.text((48, y), "belum cukup data", font=font(18, False), fill=(150, 130, 120))
-        return y + 40
-    top = rows[:5]
-    mx = top[0][1] or 1
-    for k, (nm, v, n) in enumerate(top):
-        win = k == 0
-        lab = nm + (" *" if n < 5 else "")
-        val = f"{v:.1f}x · {n} video"
-        bw = max(int(d.textlength(lab, font=font(18)) + d.textlength(val, font=font(18)) + 70), int(984 * v / mx))
-        d.rounded_rectangle([48, y, 48 + bw, y + 38], 10, fill=GOLD if win else (150, 45, 45))
-        tc = (34, 8, 10) if win else WHITE
-        d.text((64, y + 19), lab, font=font(18), fill=tc, anchor="lm")
-        d.text((48 + bw - 14, y + 19), val, font=font(18), fill=tc, anchor="rm")
-        y += 48
-    if len(rows) > 5:
-        nm, v, n = rows[-1]
-        d.text((48, y + 4), f"Paling lemah: {nm} ({v:.1f}x)", font=font(17, False), fill=GREY)
-        y += 30
-    d.text((48, y + 4), "* kurang 5 video, belum pasti.  Video umur 2 hari ke atas, 4 platform digabung.", font=font(15, False), fill=GREY)
-    return y + 34
+    d.text((48, y), "Setiap platform: tema video paling laku (purata views) dan video paling tinggi", font=font(17, False), fill=GREY)
+    y += 34
+    cw, ch, gx, gy = 486, 262, 24, 16
+    order = sorted(("Instagram", "Threads", "TikTok", "YouTube"), key=lambda p: -((fol or {}).get(p) or 0))
+    for i, pl in enumerate(order):
+        x = 48 + (i % 2) * (cw + gx)
+        yy = y + (i // 2) * (ch + gy)
+        d.rounded_rectangle([x, yy, x + cw, yy + ch], 18, fill=(74, 14, 18), outline=(120, 40, 40), width=2)
+        logo(im, d, pl, x + 16, yy + 12, 30)
+        d.text((x + 56, yy + 14), LBL.get(pl, pl), font=font(21, False), fill=WHITE)
+        t = top.get(pl) or {}
+        d.text((x + 18, yy + 54), "TEMA TERBAIK", font=font(14), fill=GREY)
+        temas = t.get("temas") or []
+        if not temas:
+            d.text((x + 18, yy + 78), "belum cukup data", font=font(17, False), fill=(150, 130, 120))
+        mx = temas[0][1] if temas else 1
+        for k, (nm, v, n) in enumerate(temas):
+            ry = yy + 74 + k * 36
+            lab = nm + (" *" if n < 5 else "")
+            val = fmt(round(v))
+            bw = max(int(d.textlength(lab, font=font(16)) + d.textlength(val, font=font(17)) + 56), int((cw - 36) * v / (mx or 1)))
+            d.rounded_rectangle([x + 16, ry, x + 16 + bw, ry + 30], 9, fill=GOLD if k == 0 else (150, 45, 45))
+            tc = (34, 8, 10) if k == 0 else WHITE
+            d.text((x + 28, ry + 15), lab, font=font(16), fill=tc, anchor="lm")
+            d.text((x + 16 + bw - 10, ry + 15), val, font=font(17), fill=tc, anchor="rm")
+        d.text((x + 18, yy + 156), "VIDEO TERBAIK", font=font(14), fill=GREY)
+        b = t.get("best")
+        if b:
+            for j, ln in enumerate(_wrap(d, f"“{b[0]}”", font(16, False), cw - 36)):
+                d.text((x + 18, yy + 178 + j * 22), ln, font=font(16, False), fill=WHITE)
+            d.text((x + 18, yy + 228), f"{fmt(round(b[1]))} views · tema {b[2].lower()}", font=font(15), fill=GOLD)
+    y += 2 * ch + gy + 8
+    d.text((48, y), "* kurang 5 video, belum pasti.  Video umur 2 hari ke atas.  Facebook tak dimasukkan.", font=font(15, False), fill=GREY)
+    return y + 28
 
 
 def render(fol, totals, ranked, hours, prev, best_hour_txt, hist=None, jenis=None, topik=None):
     from PIL import Image, ImageDraw
-    W, H = 1080, (2100 if jenis is not None else 1080)
+    W, H = 1080, (2400 if jenis is not None else 1080)
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, W, 8], fill=GOLD)
@@ -739,7 +765,7 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt, hist=None, jenis=Non
     if jenis is not None:
         y2 = jenis_section(im, d, y + 44, jenis, fol)
         if topik is not None:
-            y2 = topik_section(im, d, y2 + 24, topik)
+            y2 = topik_section(im, d, y2 + 24, topik, fol)
         im = im.crop((0, 0, W, y2 + 20))
     buf = io.BytesIO()
     im.save(buf, "PNG")

@@ -31,7 +31,7 @@ jobs:
           st=json.load(open(L.STATE)) if __import__("os").path.exists(L.STATE) else {}
           prev=st.get("prev",{}); hist=st.get("hist") or []
           jenis=L.jenis_top(L.pool_kemas({},raw)); topik=L.topik_top(L.topik_kemas({},raw))
-          print("TOPIK",[(a,round(b,2),c) for a,b,c in topik])
+          print("TOPIK",topik)
           open("out.png","wb").write(L.render(fol,totals,ranked,hours,prev,best,hist,jenis,topik))
           PY
       - uses: actions/upload-artifact@v4

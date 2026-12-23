@@ -138,30 +138,6 @@ def pin_baru(st, teks):
     return True
 
 
-def susun_pin(st):
-    """Telegram menyusun pin ikut masa dihantar. Alert mesti paling bawah: jadual, laporan, alert."""
-    lain = []
-    for fail, kunci in (("laporan_state.json", ("msg_id",)), ("data/state.json", ("pin_jadual", "mid"))):
-        try:
-            d = json.load(open(fail))
-            for k in kunci:
-                d = d[k]
-            lain.append(int(d))
-        except Exception:
-            pass
-    lama = st.get("pin")
-    if not lama or not lain or max(lain) < lama:
-        return
-    r = tg("copyMessage", from_chat_id=os.environ["TELEGRAM_CHAT_ID"], message_id=lama, disable_notification="true")
-    if not r:
-        return
-    tg("pinChatMessage", message_id=r["message_id"], disable_notification="true")
-    if not tg("deleteMessage", message_id=lama):
-        tg("unpinChatMessage", message_id=lama)
-    st["pin"] = r["message_id"]
-    print("pin disusun semula")
-
-
 def jalan():
     try:
         st = json.load(open(SF))
@@ -194,7 +170,6 @@ def jalan():
             print("hantar gagal")
     elif not st.get("pin"):
         print("pin pertama", pin_baru(st, mesej_alert([])))
-    susun_pin(st)
     del lihat[:-3000]
     json.dump(st, open(SF, "w"), separators=(",", ":"))
 

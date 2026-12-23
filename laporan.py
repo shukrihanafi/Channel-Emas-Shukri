@@ -74,6 +74,25 @@ def get(url, **kw):
     return r.status_code, j
 
 
+def pages(url, params, headers=None, maxp=10):
+    """Baca semua halaman siaran sehingga lepas tempoh SINCE (dahulu hanya 50 terkini)."""
+    out = []
+    for _ in range(maxp):
+        r = requests.get(url, params=params, headers=headers, timeout=40)
+        try:
+            j = r.json()
+        except Exception:
+            break
+        d = j.get("data", [])
+        out += d
+        nxt = (j.get("paging") or {}).get("next")
+        last = pdt((d[-1].get("timestamp") or d[-1].get("created_time") or "")) if d else None
+        if not nxt or not d or (last and last < SINCE):
+            break
+        url, params = nxt, None
+    return out
+
+
 # ---------- pengumpul data: (pengikut, [siaran]) ; siaran = dict(plat, title, url, views, likes, when) ----------
 def facebook():
     import fb
@@ -89,10 +108,10 @@ def facebook():
         tok = fb.page_token(pid, os.environ["FB_PAGE_TOKEN"])
     s, j = get(f"{FB}/{pid}", params={"fields": "followers_count,fan_count", "access_token": tok})
     fol = j.get("followers_count") or j.get("fan_count")
-    s, j = get(f"{FB}/{pid}/posts", params={"fields": "id,message,created_time,permalink_url,attachments{media_type},reactions.summary(true).limit(0),comments.summary(true).limit(0)",
-                                            "since": int(SINCE.timestamp()), "limit": 50, "access_token": tok})
+    fbd = pages(f"{FB}/{pid}/posts", {"fields": "id,message,created_time,permalink_url,attachments{media_type},reactions.summary(true).limit(0),comments.summary(true).limit(0)",
+                                      "since": int(SINCE.timestamp()), "limit": 100, "access_token": tok})
     posts, miss = [], 0
-    for p in j.get("data", []):
+    for p in fbd:
         v = None
         for m in ("post_media_view", "post_impressions", "post_impressions_unique", "post_video_views", "post_total_media_view_unique"):
             s2, j2 = get(f"{FB}/{p['id']}/insights", params={"metric": m, "access_token": tok})
@@ -103,7 +122,8 @@ def facebook():
         if v is None:
             miss += 1
         vid = any("video" in str(a.get("media_type", "")).lower() for a in (p.get("attachments") or {}).get("data", []))
-        posts.append(dict(plat="Facebook", vid=vid, title=title_of(p.get("message")), url=p.get("permalink_url"), views=v,
+        att = (p.get("attachments") or {}).get("data", [])
+        posts.append(dict(plat="Facebook", vid=vid, kind=("video" if vid else ("gambar" if att else "teks")), title=title_of(p.get("message")), url=p.get("permalink_url"), views=v,
                           likes=(p.get("reactions") or {}).get("summary", {}).get("total_count"), when=pdt(p.get("created_time"))))
     if miss:
         NOTES.append(f"Facebook: views {miss} siaran tak tersedia")
@@ -119,9 +139,9 @@ def instagram():
     uid = os.getenv("IG_USER_ID", "").strip() or "17841404089345637"
     s, j = get(f"{FB}/{uid}", params={"fields": "followers_count", "access_token": tok})
     fol = j.get("followers_count")
-    s, j = get(f"{FB}/{uid}/media", params={"fields": "id,caption,permalink,timestamp,media_type,like_count,comments_count", "limit": 50, "access_token": tok})
+    igd = pages(f"{FB}/{uid}/media", {"fields": "id,caption,permalink,timestamp,media_type,like_count,comments_count", "limit": 100, "access_token": tok})
     posts, miss = [], 0
-    for p in j.get("data", []):
+    for p in igd:
         w = pdt(p.get("timestamp"))
         if not w or w < SINCE:
             continue
@@ -133,7 +153,7 @@ def instagram():
                 break
         if v is None:
             miss += 1
-        posts.append(dict(plat="Instagram", vid=(p.get("media_type") == "VIDEO"), title=title_of(p.get("caption")), url=p.get("permalink"), views=v, likes=p.get("like_count"), when=w))
+        posts.append(dict(plat="Instagram", vid=(p.get("media_type") == "VIDEO"), kind=("video" if p.get("media_type") == "VIDEO" else "gambar"), title=title_of(p.get("caption")), url=p.get("permalink"), views=v, likes=p.get("like_count"), when=w))
     if miss:
         NOTES.append(f"Instagram: views {miss} siaran tak tersedia")
     return fol, posts
@@ -148,14 +168,15 @@ def threads():
     fol = metric(j, ("followers_count",))
     if fol is None:
         fol = find_num(j, ("total_value", "value", "followers_count"))
-    s, j = get(f"{TH}/me/threads", params={"fields": "id,text,permalink,timestamp,media_type", "limit": 50, "since": int(SINCE.timestamp())}, headers=h)
+    thd = pages(f"{TH}/me/threads", {"fields": "id,text,permalink,timestamp,media_type", "limit": 100, "since": int(SINCE.timestamp())}, headers=h)
     posts = []
-    for p in j.get("data", []):
+    for p in thd:
         w = pdt(p.get("timestamp"))
         if not w or w < SINCE:
             continue
         s2, j2 = get(f"{TH}/{p['id']}/insights", params={"metric": "views,likes"}, headers=h)
-        posts.append(dict(plat="Threads", vid=(p.get("media_type") == "VIDEO"), title=title_of(p.get("text")), url=p.get("permalink"), views=metric(j2, ("views",)), likes=metric(j2, ("likes",)), when=w))
+        mt = p.get("media_type")
+        posts.append(dict(plat="Threads", vid=(mt == "VIDEO"), kind=("video" if mt == "VIDEO" else ("teks" if mt == "TEXT_POST" else "gambar")), title=title_of(p.get("text")), url=p.get("permalink"), views=metric(j2, ("views",)), likes=metric(j2, ("likes",)), when=w))
     return fol, posts
 
 
@@ -176,7 +197,7 @@ def zernio_all():
         if not w or w < SINCE:
             continue
         a = p.get("analytics") or {}
-        posts[name].append(dict(plat=name, vid=True, title=title_of(p.get("content") or p.get("title")),
+        posts[name].append(dict(plat=name, vid=True, kind="video", title=title_of(p.get("content") or p.get("title")),
                                 url=p.get("platformPostUrl") or p.get("postUrl") or p.get("url") or p.get("permalink"),
                                 views=a.get("views", a.get("impressions")), likes=a.get("likes"), when=w))
     fol = {}
@@ -453,9 +474,57 @@ def follower_minis(im, d, fol, hist, y0=128, y1=764):
             d.text((x + cw // 2, py0 + 20), "data pertama", font=font(17, False), fill=GREY, anchor="mm")
 
 
-def render(fol, totals, ranked, hours, prev, best_hour_txt, hist=None):
+
+def jenis_agg(posts, min_age_h=48):
+    """Purata views setiap siaran ikut jenis, dalam platform yang sama; siaran umur >= 2 hari sahaja."""
+    out = {}
+    for p in posts:
+        if p["plat"] == "Facebook" or p.get("views") is None or not p.get("when"):
+            continue
+        if (NOW - p["when"]) < timedelta(hours=min_age_h):
+            continue
+        k = p.get("kind") or ("video" if p.get("vid") else "gambar")
+        out.setdefault(p["plat"], {}).setdefault(k, []).append(p["views"])
+    return {pl: {k: (sum(v) / len(v), len(v)) for k, v in d.items()} for pl, d in out.items()}
+
+
+def jenis_section(im, d, y, jenis):
+    NM = {"video": "VIDEO", "gambar": "GAMBAR", "teks": "TEKS"}
+    d.text((48, y), "JENIS SIARAN MANA PALING DITONTON?", font=font(28), fill=WHITE)
+    y += 42
+    d.text((48, y), "Bar paling panjang (emas) = jenis siaran yang paling banyak views, bagi setiap platform.", font=font(18, False), fill=GREY)
+    y += 34
+    X0, XW = 300, 700
+    for pl in ("Instagram", "Threads", "TikTok", "YouTube"):
+        row = {k: v for k, v in jenis.get(pl, {}).items() if v[1] >= 5}
+        order = sorted(row.items(), key=lambda kv: -kv[1][0])
+        nb = max(1, len(order))
+        h = nb * 32 + 18
+        cy = y + (h - 18) / 2
+        logo(im, d, pl, 48, int(cy - 17), 34)
+        d.text((92, int(cy - 14)), LBL.get(pl, pl), font=font(22, False), fill=WHITE)
+        if not order:
+            d.text((X0, int(cy - 10)), "belum cukup data", font=font(19, False), fill=(150, 130, 120))
+            y += h
+            continue
+        mx = order[0][1][0] or 1
+        for i, (k, v) in enumerate(order):
+            by = y + i * 32
+            bw = max(150, int(XW * v[0] / mx)) if len(order) > 1 else 360
+            win = (i == 0)
+            d.rounded_rectangle([X0, by, X0 + bw, by + 26], 8, fill=GOLD if win else (150, 45, 45))
+            d.text((X0 + 12, by + 13), NM.get(k, k.upper()), font=font(16), fill=(34, 8, 10) if win else WHITE, anchor="lm")
+            d.text((X0 + bw - 12, by + 13), fmt(round(v[0])), font=font(18), fill=(34, 8, 10) if win else WHITE, anchor="rm")
+        if len(order) == 1:
+            d.text((X0 + 360 + 14, y + 13), "hanya ada video di sini, jenis video diasingkan nanti", font=font(14, False), fill=GREY, anchor="lm")
+        y += h
+    d.text((48, y + 6), "Angka = purata views setiap siaran. Siaran umur 2 hari ke atas. Facebook belum dikira (views tak boleh dibaca).", font=font(15, False), fill=GREY)
+    return y + 30
+
+
+def render(fol, totals, ranked, hours, prev, best_hour_txt, hist=None, jenis=None):
     from PIL import Image, ImageDraw
-    W, H = 1080, 1080
+    W, H = 1080, (1480 if jenis else 1080)
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, W, 8], fill=GOLD)
@@ -514,6 +583,8 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt, hist=None):
         y += 38
     fn = font(16, False)
     d.text((48, y + 8), "Views: ▲▼ lawan laporan lepas, dalam % (jika angka lepas bawah 100, ditunjuk jumlah views supaya tak melampau).", font=fn, fill=GREY)
+    if jenis:
+        jenis_section(im, d, y + 44, jenis)
     buf = io.BytesIO()
     im.save(buf, "PNG")
     return buf.getvalue()

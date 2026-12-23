@@ -635,6 +635,10 @@ def topik_kemas(st, posts):
     return tp
 
 
+# Video viral musim (bukan tema): dikecualikan daripada purata tema supaya gambar dan cadangan sama. Tambah ID video di sini.
+KECUALI = ("7695439494861884679",)  # TikTok gunung emas hantaran kahwin (viral selebriti)
+
+
 def topik_top(tp):
     """Bagi setiap platform: 2 tema terbaik, video terbaik, serta semua tema dan contoh video bagi setiap tema."""
     out = {}
@@ -644,6 +648,8 @@ def topik_top(tp):
         for it in items:
             nm, views, w, title = it[0], it[1], it[2], it[3]
             url = it[4] if len(it) > 4 else ""
+            if any(x in url for x in KECUALI):
+                continue
             if nm == "Lain" or not title or "tanpa tajuk" in title:
                 continue
             g.setdefault(nm, []).append(views)
@@ -653,6 +659,7 @@ def topik_top(tp):
             if nm not in ex_lo or views < ex_lo[nm][1]:
                 ex_lo[nm] = (title, views, url)
         allr = sorted(((nm, sum(v) / len(v), len(v)) for nm, v in g.items() if len(v) >= 2), key=lambda r: -r[1])
+        items = [it for it in items if not any(x in (it[4] if len(it) > 4 else "") for x in KECUALI)]
         tit = [it for it in items if it[3] and "tanpa tajuk" not in it[3]]
         best = max(tit, key=lambda v: v[1]) if tit else None
         avg = (sum(it[1] for it in items) / len(items)) if items else 0
@@ -1064,7 +1071,7 @@ def caption(ranked, totals, best, fol, prev, agg=None, jenis=None, topik=None):
         cuk = [x for x in (t.get("semua") or []) if x[2] >= 5]
         eg = ""
         if cuk and pl != "Threads":
-            th = max(cuk, key=lambda x: (t.get("med") or {}).get(x[0], x[1]))[0]
+            th = cuk[0][0]
             parts.append(f"video {tn(th)}")
             ti, vw, url = (t.get("ex") or t["hi"])[th]
             eg = f'\nContoh: "{short(ti, 48)}"{link(url)}, {fmt(vw)} views'

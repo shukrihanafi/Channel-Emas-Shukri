@@ -407,12 +407,12 @@ import zlib
 
 # caption umum untuk video yang ayatnya ditulis Shukri (dia boleh ubah di Telegram)
 CAPTION_AM = [
-    ["Amboi... tengok sampai habis dulu 👀", "Kot-kot ada yang kena dengan kau.", "Fikir-fikirkan."],
-    ["Amboi... yang ni kau setuju tak? 🤔", "Jangan sekadar tengok lepas tu lupa.", "Mula sikit pun tak apa."],
-    ["Amboi... masih nak tangguh lagi? 😅", "Esok lusa bukan makin senang.", "Jom mula dari sekarang."],
-    ["Amboi... ramai scroll je, kau jangan 👀", "Ada benda kena ambil tahu.", "Lepas tu fikir langkah kau."],
-    ["Amboi... duit sendiri dah check belum? 💭", "Jangan sibuk hal lain sampai terlupa.", "Jaga simpanan sendiri dulu."],
-    ["Amboi... kalau bukan sekarang, bila? ⏳", "Tak payah tunggu banyak.", "Yang penting mula."],
+    ["Amboi... jom tengok sampai habis ya 😊", "Mana tahu ada yang berguna untuk anda.", "Semoga urusan anda dipermudahkan."],
+    ["Amboi... simpanan anda apa khabar? 🤍", "Sesibuk mana pun, jangan lupa jaga diri dan simpanan ya.", "Mula sikit-sikit pun sudah cantik."],
+    ["Amboi... yang ini anda setuju tak? 😊", "Luangkan masa sekejap untuk fikirkan.", "Semoga anda sentiasa diberi kemudahan."],
+    ["Amboi... masih tunggu masa sesuai? 🤍", "Tak perlu tergesa-gesa, cukup mula dengan selesa.", "Saya doakan yang terbaik untuk anda."],
+    ["Amboi... singgah sekejap ya 😊", "Ada perkongsian kecil yang manis untuk anda.", "Kongsikan juga dengan orang tersayang."],
+    ["Amboi... kalau bukan sekarang, bila lagi ya? 🌷", "Langkah kecil hari ini sangat bermakna.", "Semoga rezeki anda terus bertambah."],
 ]
 
 

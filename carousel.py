@@ -11,12 +11,12 @@ W = 1080; H = 1440; GOLD = (255, 200, 53); CY = (90, 225, 255); WH = (255, 255, 
 
 # caption: tidak menyalin ayat dalam gambar; mula "Amboi...", tamat shukriee.com
 CAPTION = [
-    ["Amboi... jangan skip, leret sampai habis 👀", "Kadang benda ringkas macam ni yang kita selalu lupa.", "Fikirkan sekejap."],
-    ["Amboi... duit sendiri dah check belum? 💭", "Sibuk macam mana pun, simpanan jangan diabaikan.", "Mula sikit pun tak apa."],
-    ["Amboi... yang ni kau setuju tak? 🤔", "Tengok satu-satu, baru fikir langkah kau.", "Jangan tunggu lama."],
-    ["Amboi... masih nak tangguh lagi? 😅", "Esok lusa belum tentu makin senang.", "Simpan slide ni, baca balik nanti."],
-    ["Amboi... ramai scroll je, kau jangan 👀", "Ada benda kena ambil tahu.", "Kongsi dengan orang yang kau sayang."],
-    ["Amboi... kalau bukan sekarang, bila lagi? ⏳", "Tak payah tunggu banyak.", "Yang penting mula."],
+    ["Amboi... jom tengok sampai habis ya 😊", "Mana tahu ada yang berguna untuk anda.", "Semoga urusan anda dipermudahkan."],
+    ["Amboi... simpanan anda apa khabar? 🤍", "Sesibuk mana pun, jangan lupa jaga diri dan simpanan ya.", "Mula sikit-sikit pun sudah cantik."],
+    ["Amboi... yang ini anda setuju tak? 😊", "Luangkan masa sekejap untuk fikirkan.", "Semoga anda sentiasa diberi kemudahan."],
+    ["Amboi... masih tunggu masa sesuai? 🤍", "Tak perlu tergesa-gesa, cukup mula dengan selesa.", "Saya doakan yang terbaik untuk anda."],
+    ["Amboi... singgah sekejap ya 😊", "Ada perkongsian kecil yang manis untuk anda.", "Kongsikan juga dengan orang tersayang."],
+    ["Amboi... kalau bukan sekarang, bila lagi ya? 🌷", "Langkah kecil hari ini sangat bermakna.", "Semoga rezeki anda terus bertambah."],
 ]
 
 

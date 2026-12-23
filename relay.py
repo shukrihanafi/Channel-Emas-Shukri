@@ -879,7 +879,7 @@ def _recycle_caption(rs, text, title=""):
     t = _safe_caption((text or "").strip(), title).strip()
     if not t or "Tengok video ini sampai habis" in t:
         tajuk = (title or "").strip().capitalize()
-        buka = "Amboi... " + (tajuk if tajuk else "simpanan kau dah sampai mana?")
+        buka = "Amboi... " + (tajuk if tajuk else "simpanan anda dah sampai mana?")
         t = buka + "\n\n" + RC_ISI[n % len(RC_ISI)] + "\n\nshukriee.com"
     if not re.match(r"(?i)amboi", t):
         t = "Amboi... " + t
@@ -3049,7 +3049,7 @@ def _clean_title(t):
 def _caption_fallback(title):
     """Caption selamat tanpa AI: 'Amboi...' + tajuk bersih, perenggan pendek, akhir 'shukriee.com'."""
     t = _clean_title(title).strip()
-    return (f"Amboi... {t.capitalize()}\n\n" if t else "Amboi... ada satu perkara ramai terlepas pandang.\n\n") + "Tengok video ini sampai habis, mungkin ada yang kena dengan kau.\n\nshukriee.com"
+    return (f"Amboi... {t.capitalize()}\n\n" if t else "Amboi... ada satu perkara ramai terlepas pandang.\n\n") + "Tengok video ini sampai habis, mungkin ada yang berguna untuk anda.\n\nshukriee.com"
 
 
 def _safe_caption(text, title=""):
@@ -3199,7 +3199,7 @@ def _yt_caption(title, cap):
         r = requests.post("https://api.anthropic.com/v1/messages", timeout=60,
                           headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
                           json={"model": news.MODEL, "max_tokens": 120, "messages": [{"role": "user", "content":
-                                "Ringkaskan caption siaran ini jadi SATU atau DUA ayat caption YouTube Shorts, bahasa Melayu santai, guna perkataan asal caption sebanyak mungkin. "
+                                "Ringkaskan caption siaran ini jadi SATU atau DUA ayat caption YouTube Shorts, bahasa Melayu santai, guna perkataan asal caption sebanyak mungkin. Guna bahasa sopan dan manis (anda, saya; jangan kau atau aku). "
                                 "WAJIB kurang 90 aksara (termasuk ruang). Mula dengan 'Amboi...' jika caption asal begitu. Jangan letak hashtag. "
                                 "Satu baris, tanpa tanda petik, balas ayat itu sahaja.\n\n" + cap[:700]}]})
         aiwatch.check(r, "caption YouTube")

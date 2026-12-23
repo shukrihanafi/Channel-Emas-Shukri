@@ -151,7 +151,7 @@ def casual(text):
     key = os.getenv("ANTHROPIC_API_KEY")
     if not key:
         return None
-    prompt = ("Tulis semula berita emas ini sebagai satu post Threads dalam Bahasa Melayu santai, 50-80 patah perkataan, jumlah TIDAK melebihi 400 aksara.\n"
+    prompt = ("Tulis semula berita emas ini sebagai satu post Threads dalam Bahasa Melayu santai, 50-80 patah perkataan, jumlah TIDAK melebihi 400 aksara. Guna bahasa yang sopan dan manis; panggil pembaca anda dan diri sendiri saya, jangan guna kau atau aku.\n"
               "Struktur: ayat pembuka yang menarik perhatian (hook), fakta utama berita, sudut pandang orang yang simpan emas, "
               "dan satu soalan penutup kepada pembaca. Maksimum SATU emoji. Susun dalam 3 hingga 4 perenggan pendek dipisahkan baris kosong. Tiada hashtag, tiada pautan, jangan tulis shukriee.com. Jangan reka fakta.\n"
               "Beri teks post sahaja.\n\nBERITA:\n" + text[:3000])

@@ -87,6 +87,23 @@ def laporan():
     r = requests.post(url + "/dispatches", headers=H, json={"ref": "main", "inputs": {"mod": "ganti"}}, timeout=20); print("laporan sosmed:", r.status_code)
 
 
+def teks():
+    """Posting teks Threads + FB 9:09 pagi (mula 24/12). Cuba semula sehingga 3 kali jika belum siap."""
+    now = datetime.datetime.now(MYT); repo = os.environ.get("GITHUB_REPOSITORY", ""); tok = os.environ.get("GITHUB_TOKEN", "")
+    sasar = now.replace(hour=9, minute=9, second=0, microsecond=0)
+    if not (repo and tok) or now.date().isoformat() < "2026-12-24" or not 0 <= (now - sasar).total_seconds() <= 3 * 3600 - 300: return
+    st = json.load(open("data/teks_state.json")) if os.path.exists("data/teks_state.json") else {}
+    h = st.get("hari", {})
+    if h.get("tarikh") == now.date().isoformat() and (len(h.get("siap", [])) >= 2 or h.get("cuba", 0) >= 3): return
+    H = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}
+    url = f"https://api.github.com/repos/{repo}/actions/workflows/teks.yml"
+    runs = [x for x in requests.get(url + "/runs?per_page=10", headers=H, timeout=20).json().get("workflow_runs", [])
+            if datetime.datetime.fromisoformat(x["created_at"].replace("Z", "+00:00")) >= sasar]
+    if any(x["status"] != "completed" for x in runs) or len(runs) >= 3: return
+    if runs and (now - datetime.datetime.fromisoformat(runs[0]["created_at"].replace("Z", "+00:00"))).total_seconds() < 600: return
+    r = requests.post(url + "/dispatches", headers=H, json={"ref": "main", "inputs": {"mode": "live"}}, timeout=20); print("posting teks:", r.status_code)
+
+
 def main():
     now = datetime.datetime.now(MYT); repo = os.environ.get("GITHUB_REPOSITORY", ""); tok = os.environ.get("GITHUB_TOKEN", "")
     st = json.load(open("data/overlay_state.json")) if os.path.exists("data/overlay_state.json") else {}
@@ -112,5 +129,7 @@ if __name__ == "__main__":
     except Exception as e: print("sandaran mesej ralat (diabaikan):", str(e)[:150])
     try: laporan()
     except Exception as e: print("laporan ralat (diabaikan):", str(e)[:150])
+    try: teks()
+    except Exception as e: print("teks ralat (diabaikan):", str(e)[:150])
     try: alert()
     except Exception as e: print("alert ralat (diabaikan):", str(e)[:150])

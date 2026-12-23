@@ -1,0 +1,48 @@
+name: Posting teks harian
+
+# 9:09 pagi MYT: Threads dan Facebook Page. Dicetuskan oleh relay (overlay_backup.teks).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = hantar ke chat Shukri sahaja; live = siar"
+        default: "live"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: teks-harian
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pillow cryptography -q
+      - run: git config user.name channel-bot && git config user.email bot@users.noreply.github.com
+      - name: siar
+        env:
+          ALBUM_URL: ${{ secrets.ALBUM_URL }}
+          BROLL_PERIBADI: ${{ secrets.BROLL_PERIBADI }}
+          BROLL_FOLDER: ${{ secrets.BROLL_FOLDER }}
+          EMB_KEY: ${{ secrets.EMB_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHANNEL: "@kenaliemas"
+          WHAPI_TOKEN: ${{ secrets.WHAPI_TOKEN }}
+          WA_CHANNEL_ID: ${{ secrets.WA_CHANNEL_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        run: python teks.py "${{ github.event.inputs.mode || 'live' }}"

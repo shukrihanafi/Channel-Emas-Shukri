@@ -74,11 +74,26 @@ def baris(d, teks, saiz, maxw=960):
     return f, out
 
 
+def latar(seed, used, out="out/mesej"):
+    """Latar lain setiap hari: mana-mana klip pustaka yang lulus penapis dan belum dipakai dalam 40 hari lepas."""
+    import overlay_lib as LB, overlay_auto as OA
+    os.makedirs(out, exist_ok=True); os.makedirs("w", exist_ok=True)
+    lib = [x for x in LB.senarai() if "depan" not in x[0].lower() and not LB.muka_dia(x[0])]
+    clip = f"{out}/latar.mp4"; r = None
+    for excl in (set(used), set(used[-5:])):  # kalau pustaka habis, ulang yang paling lama dahulu
+        r = LB.ambil(lib, seed, excl, 3.0, clip, OA._norm_clip)
+        if r: break
+    if not r: raise RuntimeError("tiada gambar latar yang lulus")
+    jpg = f"{out}/latar.jpg"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.2", "-i", clip, "-frames:v", "1", "-q:v", "2", jpg], check=True)
+    print("latar ->", r[0]); return jpg, r[0]
+
+
 def lukis(foto, w1, w2, p, H=1440):
     W = 1080
     b = Image.open(foto).convert("RGB"); k = max(W / b.width, H / b.height); b = b.resize((round(b.width * k) + 1, round(b.height * k) + 1), Image.LANCZOS)
     x, y = (b.width - W) // 2, (b.height - H) // 2
-    im = ImageEnhance.Brightness(b.crop((x, y, x + W, y + H)).filter(ImageFilter.GaussianBlur(3))).enhance(0.8).convert("RGBA")
+    im = ImageEnhance.Brightness(b.crop((x, y, x + W, y + H)).filter(ImageFilter.GaussianBlur(2))).enhance(0.8).convert("RGBA")
     g = Image.new("L", (1, H)); g.putdata([int(225 * max(0, 1 - i / 820)) for i in range(H)])
     s = Image.new("RGBA", (W, H), (8, 6, 4, 0)); s.putalpha(g.resize((W, H))); im.alpha_composite(s)
     d = ImageDraw.Draw(im)
@@ -137,10 +152,10 @@ def main(mode):
         if C.load_state().get("done") == today: print("sudah disiar hari ini"); return
     pull()
     w1, w2, cap, aksi = pilih(t.date())
-    fotos, aids = C.gambar([f"{w1} {w2}"], today + "-mesej", C.load_state().get("used", []), "out/mesej")
-    p = lego(aksi); os.makedirs("out/mesej", exist_ok=True)
+    foto, aid = latar(today + "-mesej", C.load_state().get("used", []))
+    p = lego(aksi)
     path, path_ig = "out/mesej/mesej.jpg", "out/mesej/mesej-45.jpg"
-    lukis(fotos[0], w1, w2, p).save(path, quality=92); lukis(fotos[0], w1, w2, p, 1350).save(path_ig, quality=92)
+    lukis(foto, w1, w2, p).save(path, quality=92); lukis(foto, w1, w2, p, 1350).save(path_ig, quality=92)
 
     def pratonton(nota):
         C.tg("sendMessage", text=nota); r = C.tg("sendPhoto", files={"photo": open(path, "rb")}, caption=cap)
@@ -154,7 +169,7 @@ def main(mode):
     pull()
     if C.load_state().get("done") == today: return
     # tanda dahulu supaya tidak sekali-kali berganda
-    if not C.save_state(lambda s: s.update(done=today, used=(s.get("used", []) + aids)[-30:])):
+    if not C.save_state(lambda s: s.update(done=today, used=(s.get("used", []) + [aid])[-40:])):
         lapor("tak dapat simpan keadaan, tidak disiar."); return
     n = [0]
     ok, gagal = siar(path, path_ig, cap, lambda: n.__setitem__(0, n[0] + 1))

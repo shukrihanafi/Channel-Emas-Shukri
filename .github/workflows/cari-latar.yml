@@ -1,23 +1,20 @@
-name: Cari latar stok (sekali guna)
+name: Semak latar mesej (sekali guna, tidak menghantar apa-apa)
 on:
   workflow_dispatch:
-permissions:
-  contents: write
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests numpy opencv-python-headless pillow scipy imageio-ffmpeg -q
-      - run: sudo apt-get install -y ffmpeg tesseract-ocr -qq >/dev/null
-      - run: python cari_latar.py
-      - name: simpan calon (gambar stok awam sahaja) ke cabang sementara
-        run: |
-          cd out/calon && git init -q && git checkout -qb stok-latar-tmp
-          git config user.name channel-bot && git config user.email bot@users.noreply.github.com
-          git add . && git commit -qm calon
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" stok-latar-tmp
+      - run: pip install requests numpy opencv-python-headless pillow scipy imageio-ffmpeg gdown cryptography -q
+      - run: sudo apt-get install -y ffmpeg -qq >/dev/null
+      - run: |
+          python -u -c "
+          import mesej
+          for n in range(100): mesej.latar(n)
+          print('SEMAKAN SELESAI')
+          "

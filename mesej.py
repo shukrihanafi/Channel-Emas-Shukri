@@ -8,8 +8,9 @@ import carousel as C, kunci
 C.SF = "data/mesej_state.json"
 KHAS = {"2026-12-23": datetime.time(23, 30)}  # hari yang masanya lain daripada 17:09
 
-# 100 ayat Shukri (data/mesej_ayat.json): [ayat putih, ayat emas]. Selepas 100 siaran, mula semula daripada nombor 1.
-AYAT = "data/mesej_ayat.json"
+# 100 ayat Shukri (data/mesej_ayat.json): [ayat putih, soalan emas]. Selepas 100 siaran, mula semula daripada nombor 1.
+# data/mesej_rupa.json: latar dan aksi Lego tetap bagi setiap ayat [sumber, nama, aksi].
+AYAT, RUPA = "data/mesej_ayat.json", "data/mesej_rupa.json"
 
 # caption: tidak menyalin ayat dalam gambar; mula "Amboi...", tamat shukriee.com
 CAPTION = [
@@ -22,19 +23,12 @@ CAPTION = [
     ("Amboi... simpan dulu pesanan ini ya 🤍", "Mana tahu berguna nanti. Kongsikan juga dengan orang tersayang."),
 ]
 
-# aksi Lego ikut kata dalam ayat; jika tiada padanan, bergilir
-AKSI = [(r"kecemasan|rosak|hilang kerja|masalah|mendesak|ekonomi", ("C07", "C02", "B06")), (r"emas|gram", ("A03", "B03", "B10", "A04")),
-        (r"anak|keluarga|pendidikan", ("B08", "C09", "D09")), (r"gaji|duit|belanja|bil|bonus|ringgit|rm", ("B06", "D08", "B02", "A05"))]
-LAIN = ("A07", "A01", "B02", "B05", "B09", "C09", "C10", "D01", "D05", "A10", "A05", "B04", "B08", "A02")
-
 
 def pilih(n):
     ayat = json.load(open(AYAT, encoding="utf-8"))
     w1, w2 = ayat[n % len(ayat)]
-    t = f"{w1} {w2}".lower()
-    senarai = next((a for pola, a in AKSI if re.search(r"\b(" + pola + r")\b", t)), LAIN)
     buka, isi = CAPTION[n % len(CAPTION)]
-    return w1, w2, "\n\n".join([buka, isi, "shukriee.com"]), senarai[n % len(senarai)]
+    return w1, w2, "\n\n".join([buka, isi, "shukriee.com"]), json.load(open(RUPA))[n % len(ayat)][2]
 
 
 def lego(aksi):
@@ -63,39 +57,48 @@ def baris(d, teks, saiz, maxw=960):
     return f, out
 
 
-def latar(seed, used, out="out/mesej"):
-    """Latar lain setiap hari: mana-mana klip pustaka yang lulus penapis dan belum dipakai dalam 40 hari lepas."""
-    import overlay_lib as LB, overlay_auto as OA
+def latar(n, out="out/mesej"):
+    """Latar tetap ikut nombor ayat: 30 pertama jongkong/dinar dari broll-library, selebihnya klip stok Mixkit."""
+    import overlay_lib as LB
     os.makedirs(out, exist_ok=True); os.makedirs("w", exist_ok=True)
-    lib = [x for x in LB.senarai() if "depan" not in x[0].lower() and not LB.muka_dia(x[0])]
-    clip = f"{out}/latar.mp4"; r = None
-    for excl in (set(used), set(used[-5:])):  # kalau pustaka habis, ulang yang paling lama dahulu
-        r = LB.ambil(lib, seed, excl, 3.0, clip, OA._norm_clip)
-        if r: break
-    if not r: raise RuntimeError("tiada gambar latar yang lulus")
-    jpg = f"{out}/latar.jpg"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.2", "-i", clip, "-frames:v", "1", "-q:v", "2", jpg], check=True)
-    print("latar ->", r[0]); return jpg, r[0]
+    rupa = json.load(open(RUPA)); n %= len(rupa); jpg = f"{out}/latar.jpg"
+    for k in (n, (n + 1) % 30, (n + 2) % 30):  # jika satu gagal dimuat turun, guna gambar emas lain
+        sumber, nama = rupa[k][:2]
+        try:
+            if sumber == "mixkit":
+                p = "w/latar.mp4"; LB._mixkit(f"mixkit-{nama}.mp4", p)
+            else:
+                import gdown
+                nama_fail, fid = next(x for x in LB.senarai() if x[0].rsplit(".", 1)[0] == nama)
+                p = "w/latar" + os.path.splitext(nama_fail)[1].lower()
+                if not gdown.download(id=fid, output=p, quiet=True): raise RuntimeError("muat turun gagal")
+            masa = [] if p.endswith((".jpg", ".jpeg", ".png")) else ["-ss", "1.2"]
+            subprocess.run(["ffmpeg", "-v", "error", "-y", *masa, "-i", p, "-frames:v", "1", "-q:v", "2", jpg], check=True)
+            os.remove(p); print("latar ->", sumber, nama); return jpg
+        except Exception as e:
+            print("latar gagal:", nama, str(e)[:100])
+    raise RuntimeError("gambar latar tak dapat dimuat turun")
 
 
 def lukis(foto, w1, w2, p, H=1440):
     W = 1080
     b = Image.open(foto).convert("RGB"); k = max(W / b.width, H / b.height); b = b.resize((round(b.width * k) + 1, round(b.height * k) + 1), Image.LANCZOS)
     x, y = (b.width - W) // 2, (b.height - H) // 2
-    im = ImageEnhance.Brightness(b.crop((x, y, x + W, y + H)).filter(ImageFilter.GaussianBlur(2))).enhance(0.8).convert("RGBA")
-    g = Image.new("L", (1, H)); g.putdata([int(228 * max(0, min(1, (980 - i) / 560))) for i in range(H)])
-    s = Image.new("RGBA", (W, H), (8, 6, 4, 0)); s.putalpha(g.resize((W, H))); im.alpha_composite(s)
+    im = ImageEnhance.Brightness(b.crop((x, y, x + W, y + H)).filter(ImageFilter.GaussianBlur(1))).enhance(0.92).convert("RGBA")
     d = ImageDraw.Draw(im)
     tinggi = 590 if H >= 1440 else 530  # had blok ayat, selebihnya untuk aksi Lego
     for saiz in range(100, 51, -2):
         f, a = baris(d, w1, saiz); _, e = baris(d, w2, saiz)
         if (len(a) + len(e)) * int(saiz * 1.2) <= tinggi and all(d.textlength(t, font=f) <= 960 for t in a + e): break
     y = 80 if H >= 1440 else 56
+    bawah = y + (len(a) + len(e)) * int(saiz * 1.2) + 110  # hujung pil shukriee.com
+    g = Image.new("L", (1, H)); g.putdata([int(178 * max(0, min(1, (bawah + 130 - i) / 190))) for i in range(H)])
+    t_ = Image.new("RGBA", (W, H), (8, 6, 4, 0)); t_.putalpha(g.resize((W, H))); im.alpha_composite(t_); d = ImageDraw.Draw(im)
     for t, col in [(t, (255, 255, 255)) for t in a] + [(t, C.GOLD) for t in e]:
         d.text((W / 2 + 3, y + 5), t, font=f, fill=(0, 0, 0), anchor="ma"); d.text((W / 2, y), t, font=f, fill=col, anchor="ma"); y += int(saiz * 1.2)
     py = y + 22; g2 = C.F("archivo-black", 44); n = d.textlength("shukriee.com", font=g2) + 76
     d.rounded_rectangle([(W - n) / 2, py, (W + n) / 2, py + 80], 40, fill=(20, 16, 16), outline=C.GOLD, width=5); d.text((W / 2, py + 41), "shukriee.com", font=g2, fill=(255, 255, 255), anchor="mm")
-    k = min((H - (py + 80 + 36) - 24) / p.height, (W - 80) / p.width); p = p.resize((int(p.width * k), int(p.height * k)), Image.LANCZOS)
+    k = min(min(H - (py + 80 + 36) - 24, 640) / p.height, (W - 80) / p.width); p = p.resize((int(p.width * k), int(p.height * k)), Image.LANCZOS)
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh.paste((0, 0, 0, 130), ((W - p.width) // 2 + 10, H - 24 - p.height + 14), p.split()[3]); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
     im.alpha_composite(p, ((W - p.width) // 2, H - 24 - p.height))
     return im.convert("RGB")
@@ -145,7 +148,7 @@ def main(mode):
     n = C.load_state().get("n", 0)  # siaran ke berapa (0 = ayat nombor 1)
     w1, w2, cap, aksi = pilih(n)
     print("ayat nombor", n % 100 + 1)
-    foto, aid = latar(f"{today}-mesej-{n}", C.load_state().get("used", []))
+    foto = latar(n)
     p = lego(aksi)
     path, path_ig = "out/mesej/mesej.jpg", "out/mesej/mesej-45.jpg"
     lukis(foto, w1, w2, p).save(path, quality=92); lukis(foto, w1, w2, p, 1350).save(path_ig, quality=92)
@@ -162,7 +165,7 @@ def main(mode):
     pull()
     if C.load_state().get("done") == today or C.load_state().get("tahan"): return
     # tanda dahulu supaya tidak sekali-kali berganda
-    if not C.save_state(lambda s: s.update(done=today, used=(s.get("used", []) + [aid])[-40:], n=n + 1)):
+    if not C.save_state(lambda s: s.update(done=today, n=n + 1)):
         lapor("tak dapat simpan keadaan, tidak disiar."); return
     n = [0]
     ok, gagal = siar(path, path_ig, cap, lambda: n.__setitem__(0, n[0] + 1))

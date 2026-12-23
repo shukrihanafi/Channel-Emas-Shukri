@@ -562,7 +562,7 @@ def style_of(p, lm):
             return n
         if p["plat"] in ("TikTok", "YouTube"):
             return None  # gaya video baru/ulangan bukan gaya; tunggu catatan jenis
-        return n
+        return "Video (jenis belum direkod)"  # baru/ulangan hanya jam siaran, bukan gaya video
     n = _nearest(PIC_SLOT, p["when"])
     return f"Gambar {n}" if n else None
 

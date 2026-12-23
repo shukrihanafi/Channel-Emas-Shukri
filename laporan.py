@@ -641,7 +641,8 @@ def topik_top(tp):
             if nm != "Lain":
                 g.setdefault(nm, []).append(views)
         rows = sorted(((nm, sum(v) / len(v), len(v)) for nm, v in g.items() if len(v) >= 2), key=lambda r: -r[1])
-        best = max(items, key=lambda v: v[1]) if items else None
+        tit = [v for v in items if v[3] and "tanpa tajuk" not in v[3]]
+        best = max(tit, key=lambda v: v[1]) if tit else None
         out[pl] = {"temas": rows[:2], "best": (best[3], best[1], best[0]) if best else None, "n": len(items)}
     return out
 

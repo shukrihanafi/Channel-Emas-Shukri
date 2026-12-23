@@ -176,15 +176,11 @@
   },
   "alert_n": 74,
   "slots": {
-    "2026-12-23|07:09": "07:10"
+    "2026-12-23|07:09": "07:10",
+    "2026-12-23|13:09": "13:11"
   },
   "news": {
     "posted": [
-      "https://theedgemalaysia.com/node/824618",
-      "https://www.bernama.com/bm/pasaran/news.php?id=2630148",
-      "https://www.kitco.com/news/article/2026-11-05/world-bank-sees-gold-holding-above-4000-through-2028-warns-silver-faces",
-      "https://goldseek.com/article/why-gold-crashed-below-4000-and-what-feds-rate-pause-means-gold-and-silver",
-      "https://theedgemalaysia.com/node/824799",
       "https://www.bernama.com/bm/pasaran/news.php?id=2631223",
       "https://www.kitco.com/news/article/2026-11-06/democrats-midterm-sweep-gives-gold-boost-federal-reserve-still-holds-cards",
       "https://goldseek.com/article/gold-stocks-across-board-buys",
@@ -239,9 +235,14 @@
       "https://goldseek.com/article/trump-wants-venezuela-gold-rush-armed-groups-control-mining-regions",
       "https://goldseek.com/article/gold-stocks-finding-bottom",
       "https://theedgemalaysia.com/node/830465",
-      "https://www.kitco.com/news/article/2026-12-21/gold-will-reach-4500oz-silver-54oz-q4-2027-markets-price-fed-easing-ing"
+      "https://www.kitco.com/news/article/2026-12-21/gold-will-reach-4500oz-silver-54oz-q4-2027-markets-price-fed-easing-ing",
+      "https://www.astroawani.com/berita-malaysia/lelaki-dipercayai-pengasas-rangkaian-kedai-emas-dirakam-keterangan-di-pejabat-amla",
+      "https://www.astroawani.com/video/awani-745-vpmyuwxeg/pengasas-pengarah-kedai-emas-direman-enam-hari",
+      "https://goldseek.com/article/texass-gold-currency-just-met-its-first-election",
+      "https://goldseek.com/article/gold-slides-crude-oil-price-surge-accelerates-fed-rate-hike-expectations",
+      "https://theedgemalaysia.com/node/830782"
     ],
-    "rot": 3,
+    "rot": 1,
     "imgs": [
       "bar-bd-img-06.jpg",
       "bar-bd-vid-01.jpg",
@@ -4466,7 +4467,7 @@
   },
   "wa_usage": {
     "month": "2026-12",
-    "n": 304,
+    "n": 305,
     "day": "2026-12-23",
     "alerts": 0
   },

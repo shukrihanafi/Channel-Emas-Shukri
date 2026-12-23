@@ -8,6 +8,10 @@ MYT = timezone(timedelta(hours=8))
 F = os.path.join(os.path.dirname(os.path.abspath(__file__)), jam_ujian.STATE_FILE)
 
 
+# 23/12: siaran 10:39 ialah video pagi yang berganda; video ulangan sebenar keluar 11:15 (dikira sebagai slot 10:39)
+MASA_SEBENAR = {"2026-12-23": (11, 15)}
+
+
 def main():
     st = json.load(open(F)) if os.path.exists(F) else {}
     now = datetime.now(timezone.utc)
@@ -25,7 +29,8 @@ def main():
         if not jam_ujian.active(d):
             continue
         sl = jam_ujian.slot_for(d)
-        diff = w.hour * 60 + w.minute - (sl[0] * 60 + sl[1])
+        at = MASA_SEBENAR.get(d.isoformat(), sl)
+        diff = w.hour * 60 + w.minute - (at[0] * 60 + at[1])
         age = (now - p["when"]).total_seconds() / 3600
         if not (-5 <= diff <= 25 and jam_ujian.MIN_H <= age <= jam_ujian.MAX_H):
             continue

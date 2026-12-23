@@ -162,6 +162,10 @@ def main(mode):
     used = st.get("used", {})
     for x in aids: used[x] = today
     st["used"] = used
+    if slot == "pagi":  # ayat disimpan untuk carousel dua hari kemudian
+        try:
+            ay = st.get("ayat", {}); ay[today] = json.load(open(f"{od}/teks.json")); st["ayat"] = {k: ay[k] for k in sorted(ay)[-10:]}
+        except Exception as e: print("ayat tak disimpan", e)
     if not save_state(st): alert("tak dapat simpan keadaan, tidak disiar supaya tak berganda."); return
     rc = subprocess.run([sys.executable, "send_for_approval.py", v, cap, "--auto"]).returncode
     if rc != 0: alert("hantar ke giliran siaran gagal. Sila semak GitHub Actions.")

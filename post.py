@@ -176,7 +176,11 @@ def wa_budget(label):
     u = _wa_u()
     if u is None:
         return True, ""
-    if u.get("n", 0) >= WA_MONTH_CAP:
+    try:  # mesej carousel dikira berasingan (workflow lain)
+        lain = json.load(open("data/carousel_state.json")).get("wa", {}).get(u.get("month"), 0)
+    except Exception:
+        lain = 0
+    if u.get("n", 0) + lain >= WA_MONTH_CAP:
         if not u.get("warned"):
             u["warned"] = True
             try:

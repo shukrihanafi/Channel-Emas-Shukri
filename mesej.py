@@ -86,21 +86,27 @@ def lukis(foto, w1, w2, p, H=1440):
     x, y = (b.width - W) // 2, (b.height - H) // 2
     im = ImageEnhance.Brightness(b.crop((x, y, x + W, y + H)).filter(ImageFilter.GaussianBlur(1))).enhance(0.92).convert("RGBA")
     d = ImageDraw.Draw(im)
-    tinggi = 590 if H >= 1440 else 530  # had blok ayat, selebihnya untuk aksi Lego
-    for saiz in range(100, 51, -2):
-        f, a = baris(d, w1, saiz); _, e = baris(d, w2, saiz)
-        if (len(a) + len(e)) * int(saiz * 1.2) <= tinggi and all(d.textlength(t, font=f) <= 960 for t in a + e): break
-    y = 80 if H >= 1440 else 56
-    bawah = y + (len(a) + len(e)) * int(saiz * 1.2) + 110  # hujung pil shukriee.com
+    # format tetap: "Amboi..." / ayat / soalan?  Saiz seragam 74, dikecilkan hanya jika ayat panjang.
+    tinggi = 650 if H >= 1440 else 590  # had blok ayat, selebihnya untuk aksi Lego
+    isi = w1.removeprefix("Amboi...").strip()
+    for saiz in range(74, 51, -2):
+        f, a = baris(d, isi, saiz, 940); _, e = baris(d, w2, saiz, 940)
+        lh, jarak = int(saiz * 1.22), int(saiz * 0.42)
+        if len(a) <= 4 and len(e) <= 2 and lh * (1 + len(a) + len(e)) + 2 * jarak <= tinggi and all(d.textlength(t, font=f) <= 940 for t in a + e): break
+    y = 76 if H >= 1440 else 54
+    bawah = y + lh * (1 + len(a) + len(e)) + 2 * jarak + 110  # hujung pil shukriee.com
     g = Image.new("L", (1, H)); g.putdata([int(178 * max(0, min(1, (bawah + 130 - i) / 190))) for i in range(H)])
     t_ = Image.new("RGBA", (W, H), (8, 6, 4, 0)); t_.putalpha(g.resize((W, H))); im.alpha_composite(t_); d = ImageDraw.Draw(im)
-    for t, col in [(t, (255, 255, 255)) for t in a] + [(t, C.GOLD) for t in e]:
-        d.text((W / 2 + 3, y + 5), t, font=f, fill=(0, 0, 0), anchor="ma"); d.text((W / 2, y), t, font=f, fill=col, anchor="ma"); y += int(saiz * 1.2)
+    for kump, col in ((["Amboi..."], (255, 255, 255)), (a, (255, 255, 255)), (e, C.GOLD)):
+        for t in kump:
+            d.text((W / 2 + 3, y + 5), t, font=f, fill=(0, 0, 0), anchor="ma"); d.text((W / 2, y), t, font=f, fill=col, anchor="ma"); y += lh
+        y += jarak
+    y -= jarak
     py = y + 22; g2 = C.F("archivo-black", 44); n = d.textlength("shukriee.com", font=g2) + 76
     d.rounded_rectangle([(W - n) / 2, py, (W + n) / 2, py + 80], 40, fill=(20, 16, 16), outline=C.GOLD, width=5); d.text((W / 2, py + 41), "shukriee.com", font=g2, fill=(255, 255, 255), anchor="mm")
-    k = min(min(H - (py + 80 + 36) - 24, 640) / p.height, (W - 80) / p.width); p = p.resize((int(p.width * k), int(p.height * k)), Image.LANCZOS)
-    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh.paste((0, 0, 0, 130), ((W - p.width) // 2 + 10, H - 24 - p.height + 14), p.split()[3]); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
-    im.alpha_composite(p, ((W - p.width) // 2, H - 24 - p.height))
+    k = min(min(H - (py + 80 + 30) - 20, 700) / p.height, (W - 80) / p.width); p = p.resize((int(p.width * k), int(p.height * k)), Image.LANCZOS)
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh.paste((0, 0, 0, 130), ((W - p.width) // 2 + 10, H - 20 - p.height + 14), p.split()[3]); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    im.alpha_composite(p, ((W - p.width) // 2, H - 20 - p.height))
     return im.convert("RGB")
 
 

@@ -260,7 +260,7 @@
   "pts": [
    "Asingkan bahagian simpanan *dulu*",
    "Baru raikan dengan baki",
-   "Setahun lagi kau akan *berterima kasih*"
+   "Setahun lagi anda akan *berterima kasih*"
   ],
   "close": "Klik bio",
   "cap": [
@@ -362,12 +362,12 @@
  {
   "id": "kawan",
   "t1": "KAWAN DAH MULA",
-  "t2": "KAU BILA?",
+  "t2": "ANDA BILA?",
   "pose": "04",
-  "hook": "Amboi... kawan dah mula simpan, kau masih *tanya-tanya*? 😏",
+  "hook": "Amboi... kawan dah mula simpan, anda masih *tanya-tanya*? 😏",
   "pts": [
    "Tak perlu lawan *sesiapa*",
-   "Lawan diri kau yang dulu",
+   "Lawan diri anda yang dulu",
    "Satu langkah kecil *hari ni*"
   ],
   "close": "Klik bio",
@@ -420,7 +420,7 @@
   "pose": "03",
   "hook": "Amboi... simpan tanpa *sasaran*, sebab tu cepat give up? 🎯",
   "pts": [
-   "Tulis tujuan kau *menyimpan*",
+   "Tulis tujuan anda *menyimpan*",
    "Pecahkan jadi sasaran kecil",
    "Raikan bila capai *satu demi satu*"
   ],
@@ -566,7 +566,7 @@
   "pts": [
    "Mula dengan jumlah *kecil*",
    "Belajar urus duit awal-awal",
-   "Masa muda tu *aset* kau"
+   "Masa muda tu *aset* anda"
   ],
   "close": "Klik bio",
   "cap": [
@@ -616,10 +616,10 @@
   "t1": "UNTUNG LUMAYAN?",
   "t2": "HATI-HATI",
   "pose": "11",
-  "hook": "Amboi... janji untung *tetap* setiap bulan, kau percaya? 🚨",
+  "hook": "Amboi... janji untung *tetap* setiap bulan, anda percaya? 🚨",
   "pts": [
    "Untung pasti terlalu cantik, *curiga*",
-   "Semak dengan siapa kau *berurusan*",
+   "Semak dengan siapa anda *berurusan*",
    "Pastikan emas tu *wujud*"
   ],
   "close": "Klik bio",
@@ -866,7 +866,7 @@
  {
   "id": "setahun",
   "t1": "SETAHUN LEPAS",
-  "t2": "KAU TAK MULA",
+  "t2": "ANDA TAK MULA",
   "pose": "04",
   "hook": "Amboi... kalau mula *tahun lepas*, sekarang dah ada simpanan 😬",
   "pts": [
@@ -1394,7 +1394,7 @@
   "pts": [
    "Sebulan lebih kurang *RM300*",
    "Setahun lebih kurang *RM3,650*",
-   "Itu pun kalau kau *konsisten*"
+   "Itu pun kalau anda *konsisten*"
   ],
   "close": "Klik bio",
   "cap": [
@@ -1430,7 +1430,7 @@
   "pts": [
    "Boleh kumpul *sikit-sikit*",
    "Gram bertambah, hati *gembira*",
-   "Tengok baki gram kau *berkala*"
+   "Tengok baki gram anda *berkala*"
   ],
   "close": "Jom mula, klik bio",
   "cap": [
@@ -1538,7 +1538,7 @@
   "pts": [
    "Bar ada pelbagai *berat*",
    "Dinar berbentuk *syiling*",
-   "Pilih ikut *tujuan* kau"
+   "Pilih ikut *tujuan* anda"
   ],
   "close": "Jom mula, klik bio",
   "cap": [
@@ -1734,7 +1734,7 @@
   "pose": "11",
   "hook": "Amboi... simpan diam-diam sampai *waris* pun tak tahu? 📜",
   "pts": [
-   "Rekodkan apa yang kau *ada*",
+   "Rekodkan apa yang anda *ada*",
    "Beritahu orang yang *dipercayai*",
    "Urus *penama* atau wasiat"
   ],

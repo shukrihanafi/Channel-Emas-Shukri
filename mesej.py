@@ -166,7 +166,7 @@ def main(mode):
     ok, gagal = siar(path, path_ig, cap, lambda: n.__setitem__(0, n[0] + 1))
     bulan = today[:7]
     C.save_state(lambda s: s.setdefault("wa", {}).update({bulan: s.get("wa", {}).get(bulan, 0) + n[0]}))
-    lapor("sudah disiar ke " + (", ".join(ok) or "(tiada)") + (". GAGAL: " + "; ".join(gagal) if gagal else "."))
+    C.lapor_siar("MESEJ BERGAMBAR", ok, gagal)
 
 
 if __name__ == "__main__":

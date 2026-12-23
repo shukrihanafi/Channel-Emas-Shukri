@@ -1,7 +1,7 @@
 """Carousel automatik 12:09 MYT: 5 gambar daripada 5 ayat video overlay PAGI dua hari sebelumnya.
 Mod:  live = ikut jadual (sebelum MULA_AWAM dihantar ke chat Shukri sahaja).   test = hantar ke chat Shukri sekarang.
 """
-import os, re, sys, json, time, random, datetime, subprocess, requests
+import html, os, re, sys, json, time, random, datetime, subprocess, requests
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 MYT = datetime.timezone(datetime.timedelta(hours=8)); SF = "data/carousel_state.json"
@@ -31,6 +31,21 @@ def tg(method, files=None, **kw):
 def lapor(msg):
     print(msg, flush=True)
     try: tg("sendMessage", text="Carousel: " + msg)
+    except Exception as e: print("lapor gagal", type(e).__name__)
+
+
+def lapor_siar(jenis, ok, gagal):
+    """Laporan standard bernombor (sama rupa dengan "POSTING MANUAL SUDAH DISIAR")."""
+    nama = {"Telegram": "Telegram Channel", "WhatsApp": "WhatsApp Channel", "Facebook": "Facebook Page", "Threads": "Threads", "Instagram": "Instagram", "TikTok": "TikTok"}
+    sebab = {g.split(" (", 1)[0]: g.split(" (", 1)[-1].rstrip(")")[:70] for g in gagal}
+    senarai = [k for k in nama if k in ok or k in sebab]
+    kepala = f"✅ <b>{jenis} SUDAH DISIAR</b>" if ok else f"❌ <b>{jenis} TIDAK BERJAYA DISIAR</b>"
+    L = [kepala, "━━━━━━━━━━━━━━"]
+    for i, k in enumerate(senarai, 1):
+        L.append(f"{i}. ❌ {nama[k]} · gagal: {html.escape(sebab[k])}" if k in sebab else f"{i}. ✅ {nama[k]}")
+    L += ["━━━━━━━━━━━━━━", f"📊 {len(ok)} / {len(senarai)} siap" + (f" · {len(sebab)} gagal" if sebab else "")]
+    teks = "\n".join(L); print(teks, flush=True)
+    try: tg("sendMessage", text=teks, parse_mode="HTML")
     except Exception as e: print("lapor gagal", type(e).__name__)
 
 
@@ -323,7 +338,7 @@ def main(mode):
     ok, gagal = siar(paths, paths_ig, cap, tajuk, kira)
     bulan = today[:7]
     save_state(lambda s: s.setdefault("wa", {}).update({bulan: s.get("wa", {}).get(bulan, 0) + n[0]}))
-    lapor("sudah disiar ke " + (", ".join(ok) or "(tiada)") + (". GAGAL: " + "; ".join(gagal) if gagal else "."))
+    lapor_siar("CAROUSEL", ok, gagal)
 
 
 if __name__ == "__main__":

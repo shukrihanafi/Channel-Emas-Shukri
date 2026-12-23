@@ -70,6 +70,23 @@ def alert():
     r = requests.post(url + "/dispatches", headers=H, json={"ref": "main"}, timeout=20); print("alert komen:", r.status_code)
 
 
+def laporan():
+    """Laporan sosmed Ahad & Rabu 20:17. Dicetuskan dari sini kerana jadual GitHub selalu lambat atau terlepas."""
+    now = datetime.datetime.now(MYT); repo = os.environ.get("GITHUB_REPOSITORY", ""); tok = os.environ.get("GITHUB_TOKEN", "")
+    sasar = now.replace(hour=20, minute=17, second=0, microsecond=0)
+    if not (repo and tok) or now.weekday() not in (2, 6) or not 0 <= (now - sasar).total_seconds() <= 3 * 3600: return
+    st = json.load(open("laporan_state.json")) if os.path.exists("laporan_state.json") else {}
+    lalu = st.get("prev", {}).get("date")
+    if lalu and datetime.datetime.fromisoformat(lalu) >= sasar: return
+    H = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}
+    url = f"https://api.github.com/repos/{repo}/actions/workflows/laporan-mingguan.yml"
+    runs = [x for x in requests.get(url + "/runs?per_page=10", headers=H, timeout=20).json().get("workflow_runs", [])
+            if datetime.datetime.fromisoformat(x["created_at"].replace("Z", "+00:00")) >= sasar]
+    # jangan hantar dua kali: berhenti jika ada larian sedang jalan atau berjaya, atau sudah gagal 3 kali
+    if any(x["status"] != "completed" or x["conclusion"] == "success" for x in runs) or len(runs) >= 3: return
+    r = requests.post(url + "/dispatches", headers=H, json={"ref": "main", "inputs": {"mod": "ganti"}}, timeout=20); print("laporan sosmed:", r.status_code)
+
+
 def main():
     now = datetime.datetime.now(MYT); repo = os.environ.get("GITHUB_REPOSITORY", ""); tok = os.environ.get("GITHUB_TOKEN", "")
     st = json.load(open("data/overlay_state.json")) if os.path.exists("data/overlay_state.json") else {}
@@ -93,5 +110,7 @@ if __name__ == "__main__":
     except Exception as e: print("sandaran carousel ralat (diabaikan):", str(e)[:150])
     try: mesej()
     except Exception as e: print("sandaran mesej ralat (diabaikan):", str(e)[:150])
+    try: laporan()
+    except Exception as e: print("laporan ralat (diabaikan):", str(e)[:150])
     try: alert()
     except Exception as e: print("alert ralat (diabaikan):", str(e)[:150])

@@ -1,7 +1,6 @@
 name: Laporan mingguan
 on:
-  schedule:
-    - cron: "17 12 * * 0,3"   # Ahad & Rabu 8:17 malam MYT
+  # Ahad & Rabu 8:17 malam MYT: dicetuskan oleh relay (overlay_backup.laporan)
   workflow_dispatch:
     inputs:
       mod:

@@ -864,19 +864,28 @@ def _rc_evergreen(v):
     return not _RC_STALE.search(txt)
 
 
-RC_OPENERS = ["Tengok balik video ni...", "Ramai terlepas video ni...", "Video ni patut ditonton sekali lagi...",
-              "Kalau belum tengok, ni dia...", "Masih relevan hari ni...", "Sekali lagi, sebab ia penting..."]
+RC_ISI = [  # untuk video lama yang captionnya cuma ayat kosong: isi sebenar, berselang-seli
+    "Ramai tunggu duit lebih baru nak mula, akhirnya tak mula-mula.\n\nSimpan emas boleh mula kecil, asalkan konsisten.",
+    "Gaji masuk, asingkan dulu untuk diri sendiri.\n\nBaru belanja yang lain, supaya simpanan tak tinggal baki.",
+    "Duit dalam tangan senang sangat keluar.\n\nTukar sikit kepada emas, biar ada benda disimpan.",
+    "Tak perlu tunggu pandai semua baru bermula.\n\nFaham satu langkah, buat satu langkah.",
+]
 
 
 def _recycle_caption(rs, text, title=""):
-    """Caption ulangan: ayat pembuka ditukar (bukan 100% sama), mesej dan 'shukriee.com' kekal."""
+    """Caption ulangan: caption penuh bermula "Amboi..." tanpa ayat "tengok lagi" (Shukri 23 Dis)."""
     n = rs.get("rc_n", 0)
     rs["rc_n"] = n + 1
-    op = RC_OPENERS[n % len(RC_OPENERS)]
     t = _safe_caption((text or "").strip(), title).strip()
-    if re.match(r"(?i)amboi\.{0,3}", t):
-        return re.sub(r"(?i)^amboi\.{0,3}", op, t, count=1)
-    return op + "\n\n" + t
+    if not t or "Tengok video ini sampai habis" in t:
+        tajuk = (title or "").strip().capitalize()
+        buka = "Amboi... " + (tajuk if tajuk else "simpanan kau dah sampai mana?")
+        t = buka + "\n\n" + RC_ISI[n % len(RC_ISI)] + "\n\nshukriee.com"
+    if not re.match(r"(?i)amboi", t):
+        t = "Amboi... " + t
+    if not t.endswith("shukriee.com"):
+        t += "\n\nshukriee.com"
+    return t
 
 
 def _zn_make_recycle(rs, base, owner, rec, at, notify):

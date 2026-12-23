@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 MYT = datetime.timezone(datetime.timedelta(hours=8)); SF = "data/carousel_state.json"
 MULA_AWAM = "2026-12-28"  # sebelum tarikh ini: ujian kepada Shukri sahaja
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", ""); CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")
-W, H = 1080, 1350; GOLD = (255, 200, 53); CY = (90, 225, 255); WH = (255, 255, 255)
+W = 1080; H = 1440; GOLD = (255, 200, 53); CY = (90, 225, 255); WH = (255, 255, 255)
 
 # caption: tidak menyalin ayat dalam gambar; mula "Amboi...", tamat shukriee.com
 CAPTION = [
@@ -117,34 +117,103 @@ def slide_gambar(ayat, foto):
     ImageDraw.Draw(im).line([(0, top), (W, top)], fill=GOLD, width=6); return im
 
 
-def gambar(seed, used, out):
-    """3 gambar daripada broll-library / Mixkit / Pixabay yang sudah disemak (penapis sama seperti video overlay)."""
+def pecah(ayat):
+    """Ayat pertama -> 2 baris tajuk (maks 18 aksara, saiz tulisan tetap). Tak muat = None."""
+    ws = ayat.split(); d = ImageDraw.Draw(Image.new("RGB", (1, 1))); pilihan = []
+    for i in range(1, len(ws)):
+        a, b = " ".join(ws[:i]), " ".join(ws[i:])
+        if len(a) <= 18 and len(b) <= 18 and d.textlength(a, font=F("anton", 104)) <= 880 and d.textlength(b, font=F("anton", 88)) <= 700:
+            pilihan.append((abs(len(a) - len(b)), a, b))
+    return min(pilihan)[1:] if pilihan else None
+
+
+def tajuk_kulit(hook, tema=None):
+    if tema: return [t.upper() for t in tema]
+    t = re.sub(r"[^\w\s.,!?'-]", "", hook.replace("*", "")); t = re.sub(r"^\s*amboi[.,!\s]*", "", t, flags=re.I).upper()
+    for s in re.findall(r"[^.!?]+[?!]?", t):
+        r = pecah(s.strip())
+        if r: return list(r)
+    return ["JOM TENGOK", "SAMPAI HABIS"]
+
+
+def kulit(tajuk, nama):
+    """Templat thumbnail Shukri: baris putih Anton 104, label gold Anton 88, pil hitam, gambar aksi di bawah."""
+    a, b = tajuk; im = bg(); d = ImageDraw.Draw(im); atas = 72 if H >= 1440 else 56
+    f = F("anton", 104); x0, y0, x1, y1 = d.textbbox((0, 0), a, font=f)
+    xa, ya = (W - (x1 - x0)) / 2 - x0, atas - y0
+    d.text((xa + 3, ya + 5), a, font=f, fill=(40, 0, 0)); d.text((xa, ya), a, font=f, fill=WH)
+    g = F("anton", 88); hx0, hy0, hx1, hy1 = d.textbbox((0, 0), "HG", font=g); lw, lh = int(d.textlength(b, font=g)) + 66, (hy1 - hy0) + 44
+    l = Image.new("RGBA", (lw + 24, lh + 24), (0, 0, 0, 0))
+    grad = Image.new("RGBA", (lw, lh)); gd = ImageDraw.Draw(grad)
+    for x in range(lw):
+        k = x / max(1, lw - 1); gd.line([(x, 0), (x, lh)], fill=(255, int(222 - 42 * k), int(80 - 50 * k), 255))
+    m = Image.new("L", (lw, lh), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, lw - 1, lh - 1], 22, fill=255)
+    bayang = Image.new("RGBA", l.size, (0, 0, 0, 0)); bayang.paste((0, 0, 0, 110), (12, 20), m); l.alpha_composite(bayang.filter(ImageFilter.GaussianBlur(5)))
+    l.paste(grad, (12, 12), m)
+    ImageDraw.Draw(l).text(((l.width - d.textlength(b, font=g)) / 2, 12 + (lh - (hy1 - hy0)) / 2 - hy0), b, font=g, fill=(20, 12, 0))
+    l = l.rotate(2, expand=True, resample=Image.BICUBIC); ly = atas + (y1 - y0) + 20 - 12
+    im.alpha_composite(l, ((W - l.width) // 2, ly))
+    py = ly + l.height - 6 + 6; d = ImageDraw.Draw(im); p = F("archivo-black", 52); t = "shukriee.com"; n = d.textlength(t, font=p) + 90
+    d.rounded_rectangle([(W - n) / 2, py, (W + n) / 2, py + 96], 48, fill=(20, 16, 16), outline=GOLD, width=5); d.text((W / 2, py + 49), t, font=p, fill=WH, anchor="mm")
+    pose(im, nama, py + 96 + 18); return im
+
+
+# gambar stok yang sudah disemak, ikut maksud ayat (kata kunci -> klip)
+TEMA = [(r"digital|online|bank|telefon|phone|app|akaun|auto", ("4915", "18264", "1781")),
+        (r"politik|polisi|kerajaan|negara|kontrak|rancang|tulis", ("241", "1781")),
+        (r"gaji|belanja|duit|wang|ringgit|rm\d|kos|harga|habis|boros", ("18299", "18297", "18296", "18302", "18304")),
+        (r"simpan|kumpul|sikit|konsisten|tabung", ("18263", "2862")),
+        (r"emas|gold|dinar", ("2862", "2861"))]
+
+
+def padan(ayat):
+    """(klip stok yang kena dengan ayat, utamakan broll emas dahulu?)"""
+    t = ayat.replace("*", "").lower()
+    if re.search(r"\b(emas|gold|dinar)", t) and not re.search(r"digital|bank|politik", t): return TEMA[4][1], True
+    for pola, ids in TEMA:
+        if re.search(r"\b(" + pola + ")", t): return ids, False
+    return (), True
+
+
+def gambar(texts, seed, used, out):
+    """Satu gambar bagi setiap ayat isi (2, 3, 4): ikut maksud ayat; penapis sama seperti video overlay."""
     import overlay_lib as LB, overlay_auto as OA
     os.makedirs("w", exist_ok=True)
     lib = [x for x in LB.senarai() if "depan" not in x[0].lower() and not LB.muka_dia(x[0])]
-    broll = [x for x in lib if not LB.stok(x[0])]; stok = [x for x in lib if LB.stok(x[0])]
+    broll = [x for x in lib if not LB.stok(x[0])]
     fotos, aids = [], []
-    for i, utama in enumerate((broll, stok, broll)):
-        clip = f"{out}/k{i}.mp4"; lain = stok if utama is broll else broll; r = None
-        for senarai, excl in ((utama, set(used) | set(aids)), (lain, set(used) | set(aids)), (lib, set(aids))):
-            r = LB.ambil(senarai, f"{seed}-{i}", excl, 3.0, clip, OA._norm_clip)
+    for i, ayat in enumerate(texts):
+        ids, emas = padan(ayat); clip = f"{out}/k{i}.mp4"; r = None
+        kena = [x for x in lib if x[0].startswith(tuple(f"mixkit-{n}." for n in ids))]
+        lama = set(used) | set(aids)
+        # padanan ayat dahulu (ulang gambar lama lebih baik daripada gambar tak kena), kemudian broll emas, kemudian apa-apa yang lulus
+        giliran = ([(broll, lama)] if emas else []) + [(kena, lama), (kena, set(aids)), (broll, lama), (lib, set(aids))]
+        for senarai, excl in giliran:
+            if senarai: r = LB.ambil(senarai, f"{seed}-{i}", excl, 3.0, clip, OA._norm_clip)
             if r: break
         if not r: raise RuntimeError("gambar lulus tak cukup")
         jpg = f"{out}/g{i}.jpg"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.2", "-i", clip, "-frames:v", "1", "-q:v", "2", jpg], check=True)
-        fotos.append(jpg); aids.append(r[0])
+        print("slide", i + 2, "->", r[0]); fotos.append(jpg); aids.append(r[0])
     return fotos, aids
 
 
-def bina(texts, seed, used, out="out/car", fotos=None):
+def bina(texts, seed, used, out="out/car", fotos=None, tema=None):
+    """Dua set: 3:4 (templat Shukri) dan 4:5 (Instagram tidak menerima 3:4 melalui bot)."""
+    global H
     os.makedirs(out, exist_ok=True); aids = []
-    if fotos is None: fotos, aids = gambar(seed, used, out)
-    k = datetime.date.fromisoformat(seed).toordinal(); poses = ["12", "04", "03", "11"]
-    slides = [slide_pose(texts[0], poses[k % 4])] + [slide_gambar(t, f) for t, f in zip(texts[1:4], fotos)] + [slide_pose(texts[4], poses[(k + 1) % 4])]
-    paths = []
-    for i, s in enumerate(slides, 1):
-        p = f"{out}/carousel-{i}.jpg"; s.convert("RGB").save(p, quality=92); paths.append(p)
-    return paths, aids
+    if fotos is None: fotos, aids = gambar(texts[1:4], seed, used, out)
+    k = datetime.date.fromisoformat(seed).toordinal(); poses = ["12", "04", "03", "11"]; tajuk = tajuk_kulit(texts[0], tema)
+    set_ = []
+    for tinggi, akhiran in ((1440, ""), (1350, "-ig")):
+        H = tinggi
+        slides = [kulit(tajuk, poses[k % 4])] + [slide_gambar(t, f) for t, f in zip(texts[1:4], fotos)] + [slide_pose(texts[4], poses[(k + 1) % 4])]
+        paths = []
+        for i, s in enumerate(slides, 1):
+            p = f"{out}/carousel-{i}{akhiran}.jpg"; s.convert("RGB").save(p, quality=92); paths.append(p)
+        set_.append(paths)
+    H = 1440
+    return set_[0], set_[1], aids, " ".join(tajuk)
 
 
 # ---------- hantaran ----------
@@ -172,13 +241,13 @@ def tiktok(paths, cap, tajuk):
                                      "allow_comment": True, "auto_add_music": True, "content_preview_confirmed": True, "express_consent_given": True}})
 
 
-def siar(paths, cap, tajuk, kira_wa):
+def siar(paths, paths_ig, cap, tajuk, kira_wa):
     import fb, instagram, threads
     state = json.load(open("data/state.json"))
     kerja = [("Telegram", lambda: album_tg(os.environ.get("TELEGRAM_CHANNEL", "@kenaliemas"), paths, cap)),
              ("WhatsApp", lambda: wa(paths, cap, kira_wa)),
              ("Facebook", lambda: fb.post_album(cap, paths)),
-             ("Instagram", lambda: instagram.post_album(cap, paths)),
+             ("Instagram", lambda: instagram.post_album(cap, paths_ig)),
              ("Threads", lambda: threads.post_album(state, cap, paths)),
              ("TikTok", lambda: tiktok(paths, cap, tajuk))]
     ok, gagal = [], []
@@ -218,8 +287,9 @@ def main(mode):
     if not texts or len(texts) < 5:
         if mode == "live": save_state(lambda s: s.update(done=today))
         lapor(f"tiada video pagi pada {sumber[8:]}/{sumber[5:7]}, jadi tiada carousel hari ini."); return
-    paths, aids = bina(texts, today, st.get("used", []))
-    cap = caption_for(today); tajuk = re.sub(r"\*", "", texts[0])
+    tema = json.load(open("data/overlay_state.json")).get("tajuk", {}).get(sumber)
+    paths, paths_ig, aids, tajuk = bina(texts, today, st.get("used", []), tema=tema)
+    cap = caption_for(today)
     if mode == "live":
         t = now(); sasar = t.replace(hour=12, minute=9, second=0, microsecond=0)
         if t < sasar: time.sleep((sasar - t).total_seconds())
@@ -233,7 +303,7 @@ def main(mode):
         album_tg(CHAT, paths, cap); return
     n = [0]
     def kira(): n[0] += 1
-    ok, gagal = siar(paths, cap, tajuk, kira)
+    ok, gagal = siar(paths, paths_ig, cap, tajuk, kira)
     bulan = today[:7]
     save_state(lambda s: s.setdefault("wa", {}).update({bulan: s.get("wa", {}).get(bulan, 0) + n[0]}))
     lapor("sudah disiar ke " + (", ".join(ok) or "(tiada)") + (". GAGAL: " + "; ".join(gagal) if gagal else "."))

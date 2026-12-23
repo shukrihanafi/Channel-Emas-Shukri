@@ -165,6 +165,9 @@ def main(mode):
     if slot == "pagi":  # ayat disimpan untuk carousel dua hari kemudian
         try:
             ay = st.get("ayat", {}); ay[today] = json.load(open(f"{od}/teks.json")); st["ayat"] = {k: ay[k] for k in sorted(ay)[-10:]}
+            tm = json.load(open("overlay_lines.json"))[theme_i]; tj = st.get("tajuk", {})
+            if ay[today][0] == tm["hook"]: tj[today] = [tm["t1"], tm["t2"]]  # ayat tema: guna tajuk tema untuk kulit
+            st["tajuk"] = {k: tj[k] for k in sorted(tj)[-10:]}
         except Exception as e: print("ayat tak disimpan", e)
     if not save_state(st): alert("tak dapat simpan keadaan, tidak disiar supaya tak berganda."); return
     rc = subprocess.run([sys.executable, "send_for_approval.py", v, cap, "--auto"]).returncode

@@ -141,6 +141,7 @@ def main(mode):
         if not (-7200 <= (t - sasar).total_seconds() <= 10200): print("di luar waktu"); return
         if C.load_state().get("done") == today: print("sudah disiar hari ini"); return
     pull()
+    if mode == "live" and C.load_state().get("tahan"): print("ditahan: menunggu kelulusan Shukri"); return
     n = C.load_state().get("n", 0)  # siaran ke berapa (0 = ayat nombor 1)
     w1, w2, cap, aksi = pilih(n)
     print("ayat nombor", n % 100 + 1)
@@ -159,7 +160,7 @@ def main(mode):
         if today in KHAS: pratonton(f"Mesej bergambar sudah siap, akan disiar pukul {sasar:%H:%M}. Ini salinannya.")
         time.sleep(max(0, (sasar - C.now()).total_seconds()))
     pull()
-    if C.load_state().get("done") == today: return
+    if C.load_state().get("done") == today or C.load_state().get("tahan"): return
     # tanda dahulu supaya tidak sekali-kali berganda
     if not C.save_state(lambda s: s.update(done=today, used=(s.get("used", []) + [aid])[-40:], n=n + 1)):
         lapor("tak dapat simpan keadaan, tidak disiar."); return

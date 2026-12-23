@@ -12,23 +12,12 @@ KHAS = {"2026-12-23": datetime.time(23, 30)}  # hari yang masanya lain daripada 
 # data/mesej_rupa.json: latar dan aksi Lego tetap bagi setiap ayat [sumber, nama, aksi].
 AYAT, RUPA = "data/mesej_ayat.json", "data/mesej_rupa.json"
 
-# caption: tidak menyalin ayat dalam gambar; mula "Amboi...", tamat shukriee.com
-CAPTION = [
-    ("Amboi... yang ini untuk kita fikirkan sama-sama 🤍", "Luangkan masa sekejap ya. Semoga urusan anda dipermudahkan."),
-    ("Amboi... anda rasa macam mana? 😊", "Kongsikan pendapat anda. Saya suka mendengarnya."),
-    ("Amboi... singgah sekejap ya 🤍", "Sesibuk mana pun, jangan lupa jaga diri dan simpanan anda."),
-    ("Amboi... peringatan manis untuk petang ini 😊", "Mula ikut kemampuan anda, tak perlu tergesa-gesa."),
-    ("Amboi... kalau bukan sekarang, bila lagi ya? 🌷", "Langkah kecil hari ini sangat bermakna."),
-    ("Amboi... ada yang terasa tak? 😊", "Tak apa, kita perbaiki sikit demi sedikit. Saya sedia bantu."),
-    ("Amboi... simpan dulu pesanan ini ya 🤍", "Mana tahu berguna nanti. Kongsikan juga dengan orang tersayang."),
-]
-
-
+# data/mesej_caption.json: 100 caption Shukri, caption nombor N untuk ayat nombor N.
 def pilih(n):
     ayat = json.load(open(AYAT, encoding="utf-8"))
     w1, w2 = ayat[n % len(ayat)]
-    buka, isi = CAPTION[n % len(CAPTION)]
-    return w1, w2, "\n\n".join([buka, isi, "shukriee.com"]), json.load(open(RUPA))[n % len(ayat)][2]
+    cap = json.load(open("data/mesej_caption.json", encoding="utf-8"))[n % len(ayat)]
+    return w1, w2, cap, json.load(open(RUPA))[n % len(ayat)][2]
 
 
 def lego(aksi):

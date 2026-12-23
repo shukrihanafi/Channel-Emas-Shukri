@@ -1,9 +1,10 @@
 """Alert komen baharu (FB, Instagram, Threads, TikTok, YouTube) dan mesej TikTok ke chat peribadi Shukri di Telegram.
 Repo ini AWAM: jangan sekali-kali cetak kandungan, nama atau pautan dalam log; simpan cap (hash) dan kiraan sahaja."""
-import hashlib, html, json, os, sys
+import datetime, hashlib, html, json, os
 import requests
 import fb, instagram, threads, zernio
 
+MYT = datetime.timezone(datetime.timedelta(hours=8))
 SF = "data/alert_state.json"
 F = "https://graph.facebook.com/v21.0"
 TH = "https://graph.threads.net/v1.0"
@@ -25,7 +26,7 @@ def get(url, params=None, headers=None):
 def blok(app, nama, teks, url):
     t = " ".join((teks or "").split())
     t = t[:200] + ("…" if len(t) > 200 else "")
-    s = f"🔔 <b>{app}</b>"
+    s = f"<b>{app}</b>"
     if nama:
         s += f"\n👤 {html.escape(str(nama))}"
     if t:
@@ -103,10 +104,62 @@ def s_mesej_zernio():
     return out
 
 
-def hantar(teks):
-    r = requests.post(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage", timeout=40,
-                      data={"chat_id": os.environ["TELEGRAM_CHAT_ID"], "text": teks, "parse_mode": "HTML", "disable_web_page_preview": "true"})
-    return r.status_code < 300
+def tg(method, **data):
+    data["chat_id"] = os.environ["TELEGRAM_CHAT_ID"]
+    try:
+        r = requests.post(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/{method}", data=data, timeout=40)
+        return r.json().get("result") if r.status_code < 300 else None
+    except requests.RequestException:
+        return None
+
+
+def mesej_alert(senarai):
+    """Teks mesej alert yang dipin."""
+    masa = datetime.datetime.now(MYT).strftime("%d/%m, %I:%M %p")
+    L = [f"🔔 <b>ALERT KOMEN</b> · {masa}", "━━━━━━━━━━━━━━"]
+    if not senarai:
+        L.append("Belum ada komen baharu.")
+    for i, t in enumerate(senarai[:10], 1):
+        L += [f"{i}. {t}", ""]
+    if len(senarai) > 10:
+        L.append(f"…dan {len(senarai) - 10} lagi. Sila semak aplikasi.")
+    return "\n".join(L).strip()
+
+
+def pin_baru(st, teks):
+    """Hantar alert baharu dan pin; pin lama dilepaskan (mesejnya kekal dalam chat)."""
+    r = tg("sendMessage", text=teks, parse_mode="HTML", disable_web_page_preview="true")
+    if not r:
+        return False
+    tg("pinChatMessage", message_id=r["message_id"], disable_notification="true")
+    if st.get("pin"):
+        tg("unpinChatMessage", message_id=st["pin"])
+    st["pin"] = r["message_id"]
+    return True
+
+
+def susun_pin(st):
+    """Telegram menyusun pin ikut masa dihantar. Alert mesti paling bawah: jadual, laporan, alert."""
+    lain = []
+    for fail, kunci in (("laporan_state.json", ("msg_id",)), ("data/state.json", ("pin_jadual", "mid"))):
+        try:
+            d = json.load(open(fail))
+            for k in kunci:
+                d = d[k]
+            lain.append(int(d))
+        except Exception:
+            pass
+    lama = st.get("pin")
+    if not lama or not lain or max(lain) < lama:
+        return
+    r = tg("copyMessage", from_chat_id=os.environ["TELEGRAM_CHAT_ID"], message_id=lama, disable_notification="true")
+    if not r:
+        return
+    tg("pinChatMessage", message_id=r["message_id"], disable_notification="true")
+    if not tg("deleteMessage", message_id=lama):
+        tg("unpinChatMessage", message_id=lama)
+    st["pin"] = r["message_id"]
+    print("pin disusun semula")
 
 
 def jalan():
@@ -117,11 +170,10 @@ def jalan():
     lihat = st.setdefault("lihat", [])
     asas = st.setdefault("asas", [])
     ada = set(lihat)
-    if not asas:
-        print("salam", hantar("🔔 <b>Alert komen sudah hidup</b>\nKomen baharu di Facebook, Instagram, Threads, TikTok, YouTube dan mesej TikTok akan masuk di sini."))
+    kira_lama = dict(st.get("kira", {}))
+    semua = []  # (sumber, kunci, teks)
     sumber = {"fb": s_fb, "ig": s_ig, "threads": s_threads, "komen": lambda: s_komen_zernio(st), "mesej": s_mesej_zernio}
     for nama, f in sumber.items():
-        kira_lama = dict(st.get("kira", {}))
         try:
             item = f()
         except Exception as e:
@@ -133,16 +185,16 @@ def jalan():
             asas.append(nama)
             lihat += [k for k, _ in baru]
             continue
-        gagal = False
-        for i, (k, t) in enumerate(baru):
-            if i < 10 and not hantar(t):
-                gagal = True
-                continue
-            lihat.append(k)
-        if len(baru) > 10:
-            hantar(f"🔔 Ada {len(baru) - 10} lagi komen/mesej baharu. Sila semak aplikasi.")
-        if gagal and nama == "komen":
+        semua += [(nama, k, t) for k, t in baru]
+    if semua:
+        if pin_baru(st, mesej_alert([t for _, _, t in semua])):
+            lihat += [k for _, k, _ in semua]
+        else:
             st["kira"] = kira_lama  # cuba semula pusingan depan
+            print("hantar gagal")
+    elif not st.get("pin"):
+        print("pin pertama", pin_baru(st, mesej_alert([])))
+    susun_pin(st)
     del lihat[:-3000]
     json.dump(st, open(SF, "w"), separators=(",", ":"))
 

@@ -57,6 +57,19 @@ def mesej():
     r = requests.post(url + "/dispatches", headers=H, json={"ref": "main", "inputs": {"mode": "live"}}, timeout=20); print("sandaran mesej:", r.status_code)
 
 
+def alert():
+    """Hidupkan semakan komen baharu jika larian terakhir sudah 10 minit atau lebih."""
+    repo = os.environ.get("GITHUB_REPOSITORY", ""); tok = os.environ.get("GITHUB_TOKEN", "")
+    if not (repo and tok): return
+    H = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}
+    url = f"https://api.github.com/repos/{repo}/actions/workflows/alert.yml"
+    runs = requests.get(url + "/runs?per_page=1", headers=H, timeout=20).json().get("workflow_runs", [])
+    if runs:
+        lalu = datetime.datetime.fromisoformat(runs[0]["created_at"].replace("Z", "+00:00"))
+        if (datetime.datetime.now(datetime.timezone.utc) - lalu).total_seconds() < 570: return
+    r = requests.post(url + "/dispatches", headers=H, json={"ref": "main"}, timeout=20); print("alert komen:", r.status_code)
+
+
 def main():
     now = datetime.datetime.now(MYT); repo = os.environ.get("GITHUB_REPOSITORY", ""); tok = os.environ.get("GITHUB_TOKEN", "")
     st = json.load(open("data/overlay_state.json")) if os.path.exists("data/overlay_state.json") else {}
@@ -80,3 +93,5 @@ if __name__ == "__main__":
     except Exception as e: print("sandaran carousel ralat (diabaikan):", str(e)[:150])
     try: mesej()
     except Exception as e: print("sandaran mesej ralat (diabaikan):", str(e)[:150])
+    try: alert()
+    except Exception as e: print("alert ralat (diabaikan):", str(e)[:150])

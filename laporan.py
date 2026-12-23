@@ -591,7 +591,7 @@ def jenis_top(pool):
         g.setdefault(k.split("|")[0], {}).setdefault(nm, []).append(v)
     out = {p: [] for p in ('TikTok', 'Instagram', 'Threads', 'YouTube')}
     for pl, d in g.items():
-        rows = [(nm, sum(v) / len(v), len(v)) for nm, v in d.items() if len(v) >= 2]
+        rows = [(nm, sum(v) / len(v), len(v)) for nm, v in d.items() if len(v) >= 2 and not nm.startswith("Video (jenis")]
         rows.sort(key=lambda r: -r[1])
         out[pl] = rows[:3]
     return out
@@ -702,9 +702,85 @@ def topik_section(im, d, y, top, fol=None):
     return y + 28
 
 
+def jenis_tarikh():
+    """Anggaran bila data style video cukup: ~14 hari selepas rekod jenis pertama."""
+    try:
+        rows = json.load(open(JENIS_LOG, encoding="utf-8"))
+        w = min(pdt(r["waktu"]) for r in rows if r.get("waktu"))
+    except Exception:
+        w = datetime(2026, 12, 24, tzinfo=MYT)
+    e = w.astimezone(MYT) + timedelta(days=14)
+    bln = ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogos", "Sep", "Okt", "Nov", "Dis"][e.month - 1]
+    return f"{e.day} {bln} {e.year}"
+
+
+def gabung_section(im, d, y, jenis, topik, fol=None):
+    """Satu kad bagi setiap platform: style posting + tema video + video terbaik."""
+    d.text((48, y), "SETIAP PLATFORM: APA YANG PALING LAKU", font=font(28), fill=WHITE)
+    y += 42
+    d.text((48, y), "Angka = purata views setiap siaran · emas = paling tinggi · * = kurang 5 siaran, belum pasti", font=font(17, False), fill=GREY)
+    y += 34
+    order = sorted(("Instagram", "Threads", "TikTok", "YouTube"), key=lambda p: -((fol or {}).get(p) or 0))
+    cw, ch, col = 984, 346, 456
+    est = jenis_tarikh()
+
+    def bars(x, y0, rows, w):
+        mx = (rows[0][1] if rows else 1) or 1
+        for k, (nm, v, n) in enumerate(rows):
+            ry = y0 + k * 38
+            lab = nm + (" *" if n < 5 else "")
+            val = fmt(round(v))
+            bw = max(int(d.textlength(lab, font=font(16)) + d.textlength(val, font=font(17)) + 54), int(w * v / mx))
+            d.rounded_rectangle([x, ry, x + bw, ry + 31], 9, fill=GOLD if k == 0 else (150, 45, 45))
+            tc = (34, 8, 10) if k == 0 else WHITE
+            d.text((x + 12, ry + 16), lab, font=font(16), fill=tc, anchor="lm")
+            d.text((x + bw - 10, ry + 16), val, font=font(17), fill=tc, anchor="rm")
+
+    for pl in order:
+        nr = len(jenis.get(pl) or [])
+        dy = 0 if nr >= 3 else (80 if nr == 0 else 40)
+        ch2 = ch - dy
+        d.rounded_rectangle([48, y, 48 + cw, y + ch2], 18, fill=(74, 14, 18), outline=(120, 40, 40), width=2)
+        logo(im, d, pl, 66, y + 12, 32)
+        d.text((108, y + 15), LBL.get(pl, pl), font=font(23), fill=WHITE)
+        x1, x2 = 68, 68 + col + 28
+        y0 = y + 62
+        d.text((x1, y0), "STYLE POSTING", font=font(14), fill=GREY)
+        d.text((x2, y0), "TEMA VIDEO", font=font(14), fill=GREY)
+        rows = (jenis.get(pl) or [])
+        if rows:
+            bars(x1, y0 + 24, rows[:3], col - 10)
+        vid_no = pl in ("TikTok", "YouTube") or not any("Video" in r[0] for r in rows)
+        if not rows or vid_no:
+            yy = y0 + 24 + (len(rows[:3]) * 38 if rows else 0)
+            if rows:
+                d.text((x1, yy + 6), f"Style video: belum cukup data · dijangka sekitar {est}", font=font(15, False), fill=(205, 175, 150))
+            else:
+                d.text((x1, yy + 4), "belum cukup data", font=font(16, False), fill=(205, 175, 150))
+                d.text((x1, yy + 26), f"dijangka cukup sekitar {est}", font=font(15, False), fill=(150, 130, 120))
+        t = (topik.get(pl) or {})
+        temas = t.get("temas") or []
+        if temas:
+            bars(x2, y0 + 24, temas[:2], col - 10)
+        else:
+            d.text((x2, y0 + 28), "belum cukup data", font=font(16, False), fill=(205, 175, 150))
+        d.line([(68, y + 246 - dy), (48 + cw - 20, y + 246 - dy)], fill=(120, 40, 40), width=1)
+        d.text((x1, y + 260 - dy), "VIDEO TERBAIK", font=font(14), fill=GREY)
+        b = t.get("best")
+        if b:
+            for j, ln in enumerate(_wrap(d, f"“{b[0]}”", font(17, False), cw - 60)):
+                d.text((x1, y + 282 - dy + j * 24), ln, font=font(17, False), fill=WHITE)
+            d.text((x1, y + 322 - dy), f"{fmt(round(b[1]))} views · tema {b[2].lower()}", font=font(16), fill=GOLD)
+        else:
+            d.text((x1, y + 284 - dy), "belum ada video", font=font(16, False), fill=(150, 130, 120))
+        y += ch2 + 16
+    d.text((48, y), "Facebook tak dimasukkan (views hampir kosong). Siaran umur 2 hari ke atas.", font=font(15, False), fill=GREY)
+    return y + 28
+
+
 def render(fol, totals, ranked, hours, prev, best_hour_txt, hist=None, jenis=None, topik=None):
     from PIL import Image, ImageDraw
-    W, H = 1080, (2400 if jenis is not None else 1080)
+    W, H = 1080, (3000 if jenis is not None else 1080)
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, W, 8], fill=GOLD)
@@ -764,9 +840,7 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt, hist=None, jenis=Non
     fn = font(16, False)
     d.text((48, y + 8), "Views: ▲▼ lawan laporan lepas, dalam % (jika angka lepas bawah 100, ditunjuk jumlah views supaya tak melampau).", font=fn, fill=GREY)
     if jenis is not None:
-        y2 = jenis_section(im, d, y + 44, jenis, fol)
-        if topik is not None:
-            y2 = topik_section(im, d, y2 + 24, topik, fol)
+        y2 = gabung_section(im, d, y + 44, jenis, topik or {}, fol)
         im = im.crop((0, 0, W, y2 + 20))
     buf = io.BytesIO()
     im.save(buf, "PNG")

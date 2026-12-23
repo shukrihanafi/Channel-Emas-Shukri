@@ -2,13 +2,14 @@
   "live": true,
   "done": {
     "malam": "2026-12-23",
-    "pagi": "2026-12-23"
+    "pagi": "2026-12-24"
   },
-  "theme_n": 3,
+  "theme_n": 4,
   "styles": [
     7,
     1,
-    9
+    9,
+    6
   ],
   "used": {
     "AF1QipNGxRMgQsDynwGdtO3Nk4wmmL7dEHcqov12FXI": "2026-12-22",
@@ -25,7 +26,12 @@
     "AF1QipO-rkcRu-J3xFBd1VXiRUKfEFj6CtWtpbC7mlg": "2026-12-23",
     "lib:emas-goldbar-dinar-vid-07.mov": "2026-12-23",
     "AF1QipMZL-afmz-nTTouXARRFLwKGd-6ivSrtMAoMZ4": "2026-12-23",
-    "lib:mixkit-18261.mp4": "2026-12-23"
+    "lib:mixkit-18261.mp4": "2026-12-23",
+    "AF1QipM5tAKYAF7sGW_2MDWDcnhARPnF1uHoxr9z0lw": "2026-12-24",
+    "AF1QipO_5pu6wPoKdRnc9CxkheHnOKI_EKQH0uS1A1M": "2026-12-24",
+    "lib:mixkit-18263.mp4": "2026-12-24",
+    "AF1QipMmKXMa1CFpvEiOTSg6yexnkUAWPxabDVsax3A": "2026-12-24",
+    "lib:emas-goldbar-dinar-img-14.jpg": "2026-12-24"
   },
   "ayat": {
     "2026-12-23": [
@@ -34,6 +40,19 @@
       "Bank pula berdepan gangguan perkhidmatan digital.",
       "Jangan panik, pastikan simpanan anda kukuh.",
       "Bina simpanan duit dan emas. Klik BIO saya!"
+    ],
+    "2026-12-24": [
+      "Amboi... harga emas turun sikit, terus *panik*? ✋",
+      "Harga memang naik turun, itu normal",
+      "Simpan *sikit-sikit* lagi tenang",
+      "Fikir jangka panjang, bukan harian",
+      "Dah sedia simpan *emas*? Klik bio shukriee.com"
+    ]
+  },
+  "tajuk": {
+    "2026-12-24": [
+      "EMAS TURUN?",
+      "JANGAN PANIK"
     ]
   }
 }

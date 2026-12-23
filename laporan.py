@@ -640,13 +640,14 @@ def topik_top(tp):
     out = {}
     for pl in ("TikTok", "Instagram", "Threads", "YouTube"):
         items = [v for k, v in tp.items() if k.startswith(pl + "|")]
-        g, ex_hi, ex_lo = {}, {}, {}
+        g, ex_hi, ex_lo, vids = {}, {}, {}, {}
         for it in items:
             nm, views, w, title = it[0], it[1], it[2], it[3]
             url = it[4] if len(it) > 4 else ""
             if nm == "Lain" or not title or "tanpa tajuk" in title:
                 continue
             g.setdefault(nm, []).append(views)
+            vids.setdefault(nm, []).append((title, views, url))
             if nm not in ex_hi or views > ex_hi[nm][1]:
                 ex_hi[nm] = (title, views, url)
             if nm not in ex_lo or views < ex_lo[nm][1]:
@@ -655,7 +656,14 @@ def topik_top(tp):
         tit = [it for it in items if it[3] and "tanpa tajuk" not in it[3]]
         best = max(tit, key=lambda v: v[1]) if tit else None
         avg = (sum(it[1] for it in items) / len(items)) if items else 0
-        out[pl] = {"temas": allr[:2], "semua": allr, "best": (best[3], best[1], best[0]) if best else None, "n": len(items),
+        med, ex = {}, {}
+        for nm, vl in vids.items():
+            vs = sorted(x[1] for x in vl)
+            m = vs[len(vs) // 2] if len(vs) % 2 else (vs[len(vs) // 2 - 1] + vs[len(vs) // 2]) / 2
+            med[nm] = m
+            ok_ = [x for x in vl if x[1] <= max(10 * m, 1)]
+            ex[nm] = max(ok_, key=lambda x: x[1]) if ok_ else max(vl, key=lambda x: x[1])
+        out[pl] = {"med": med, "ex": ex, "temas": allr[:2], "semua": allr, "best": (best[3], best[1], best[0]) if best else None, "n": len(items),
                    "hi": ex_hi, "lo": ex_lo, "avg": avg}
     return out
 
@@ -738,7 +746,7 @@ def gabung_section(im, d, y, jenis, topik, fol=None):
     est = jenis_tarikh()
 
     def bars(x, y0, rows, w):
-        mx = (rows[0][1] if rows else 1) or 1
+        mx = (max(r[1] for r in rows[:3]) if rows else 1) or 1
         for k, (nm, v, n) in enumerate(rows):
             ry = y0 + k * 34
             lab = nm + (" *" if n < 5 else "")
@@ -875,11 +883,29 @@ def gabung_besar(im, d, y, jenis, topik, fol=None):
     colw = 456
     est = jenis_tarikh()
     tn = lambda t: t.replace(" & ", " dan ")
-    BLU, BLU2, GRN, GRN2 = (84, 184, 242), (40, 98, 148), (88, 208, 128), (36, 112, 70)
+    BLU, BLU2, GRN, GRN2 = (84, 184, 242), (40, 98, 148), (196, 148, 245), (104, 66, 156)
     DARK = (10, 22, 30)
 
+    OK, WAIT, NONE = (88, 208, 128), (255, 170, 60), (170, 145, 125)
+
+    def pill(x, y0, txt, col):
+        w = int(d.textlength(txt, font=font(18)) + 20)
+        d.rounded_rectangle([x, y0, x + w, y0 + 26], 13, fill=col)
+        d.text((x + 10, y0 + 13), txt, font=font(18), fill=DARK, anchor="lm")
+        return w
+
+    def status(x, y0, rows, kosong):
+        if not rows:
+            pill(x + 0, y0, "BELUM ADA", NONE)
+            return
+        n = rows[0][2]
+        if n >= 5:
+            pill(x, y0, "DATA CUKUP", OK)
+        else:
+            pill(x, y0, "DATA AWAL", WAIT)
+
     def bars(x, y0, rows, c1, c2):
-        mx = (rows[0][1] if rows else 1) or 1
+        mx = (max(r[1] for r in rows[:3]) if rows else 1) or 1
         for k, (nm, v, n) in enumerate(rows[:3]):
             lab = nm + (" *" if n < 5 else "")
             val = fmt(round(v))
@@ -887,8 +913,9 @@ def gabung_besar(im, d, y, jenis, topik, fol=None):
             d.rounded_rectangle([x, ry, x + colw, ry + 36], 10, fill=(60, 18, 22))
             bw = max(int(colw * v / mx), int(d.textlength(lab, font=font(22)) + d.textlength(val, font=font(22)) + 74))
             bw = min(bw, colw)
-            d.rounded_rectangle([x, ry, x + bw, ry + 36], 10, fill=c1 if k == 0 else c2)
-            tc = DARK if k == 0 else WHITE
+            gr = n < 5
+            d.rounded_rectangle([x, ry, x + bw, ry + 36], 10, fill=(112, 104, 110) if gr else (c1 if k == 0 else c2))
+            tc = (232, 226, 226) if gr else (DARK if k == 0 else WHITE)
             d.text((x + 12, ry + 18), lab, font=font(22), fill=tc, anchor="lm")
             d.text((x + bw - 10, ry + 18), val, font=font(22), fill=tc, anchor="rm")
 
@@ -897,16 +924,19 @@ def gabung_besar(im, d, y, jenis, topik, fol=None):
         logo(im, d, pl, 70, y + 12, 40)
         d.text((124, y + 14), LBL.get(pl, pl), font=font(32), fill=WHITE)
         x1, x2 = 70, 70 + colw + 22
+        srt = lambda r: sorted(r, key=lambda z: (z[2] < 5, -z[1]))
+        rows = srt(jenis.get(pl) or [])
+        t = topik.get(pl) or {}
+        temas = srt(t.get("semua") or t.get("temas") or [])[:3]
         d.text((x1, y + 66), "STYLE", font=font(20), fill=BLU)
         d.text((x2, y + 66), "TEMA", font=font(20), fill=GRN)
-        rows = jenis.get(pl) or []
-        t = topik.get(pl) or {}
-        temas = (t.get("semua") or t.get("temas") or [])[:3]
+        status(x1 + 82, y + 63, rows, est)
+        status(x2 + 82, y + 63, temas, est)
         if rows:
             bars(x1, y + 98, rows, BLU, BLU2)
         else:
             d.text((x1, y + 106), "belum cukup data", font=font(23, False), fill=(205, 175, 150))
-            d.text((x1, y + 138), f"dijangka {est}", font=font(21, False), fill=(170, 145, 125))
+            d.text((x1, y + 138), f"cukup sekitar {est}", font=font(21, False), fill=(255, 190, 110))
         if temas:
             bars(x2, y + 98, [(tn(a), b, c) for a, b, c in temas], GRN, GRN2)
         else:
@@ -922,7 +952,7 @@ def gabung_besar(im, d, y, jenis, topik, fol=None):
             d.text((70, y + 266), "belum ada video", font=font(23, False), fill=(150, 130, 120), anchor="lm")
         y += ch + gap
     d.text((48, y + 2), "Angka = purata views setiap siaran.  * = kurang 5 siaran, belum pasti.", font=font(20, False), fill=GREY)
-    d.text((48, y + 30), "Style video dijangka cukup " + est + ".  Facebook tak dimasukkan.", font=font(20, False), fill=GREY)
+    d.text((48, y + 30), "CUKUP = 5 siaran ke atas.  AWAL = baru sikit, jangan ubah jadual lagi.  Facebook tak dimasukkan.", font=font(20, False), fill=GREY)
     return y + 60
 
 
@@ -1020,76 +1050,53 @@ def caption(ranked, totals, best, fol, prev, agg=None, jenis=None, topik=None):
     short = lambda t, n=44: e(_cut(t, n))
     link = lambda u: f' <a href="{e(u)}">(klik sini)</a>' if u else ""
     lines = [f"<b>📊 LAPORAN SOSIAL MEDIA</b>\n<i>{tarikh_penuh()}</i>\n"]
-    # PALING LAKU: kumpul platform ikut tema terbaik yang sama
-    grp = {}
-    for pl in ("TikTok", "Instagram", "YouTube", "Threads"):
+    # CADANGAN: hanya yang datanya cukup (5 siaran ke atas) disuruh buat
+    vl = lambda t: lines.append(t)
+    ok, lock = [], []
+    for pl in ("Instagram", "Threads", "TikTok", "YouTube"):
+        parts = []
+        if pl in ("Instagram", "Threads"):
+            gr = [r for r in (jenis.get(pl) or []) if r[0].startswith("Gambar") and r[2] >= 5]
+            gr = sorted(gr, key=lambda r: -r[1])[: (1 if pl == "Instagram" else 2)]
+            if gr:
+                parts.append("gambar " + " dan ".join(e(r[0][7:]) for r in gr))
         t = topik.get(pl) or {}
-        if t.get("temas"):
-            grp.setdefault(t["temas"][0][0], []).append(pl)
-    hot = []
-    for th, pls in sorted(grp.items(), key=lambda kv: -max((topik[p]["temas"][0][1] for p in kv[1]))):
-        bp = max(pls, key=lambda p: topik[p]["hi"][th][1])
-        ti, vw, url = topik[bp]["hi"][th]
-        hot.append(f"• <b>{', '.join(pls)}:</b> tema {tn(th)}\n\"{short(ti)}\"{link(url)}\n{fmt(vw)} views di {bp}")
-    sty = [(pl, r) for pl, r in ((p, (jenis.get(p) or [None])[0]) for p in ("Threads", "Instagram")) if r and r[0].startswith("Gambar")]
-    top_sty = max(sty, key=lambda x: x[1][1]) if sty else None
-    if top_sty:
-        pl, (nm, v, n) = top_sty
-        hot.append(f"• <b>{pl}:</b> {e(nm.lower())}\n{fmt(round(v))} views purata")
-    if hot:
-        lines.append("<b>🔥 PALING LAKU</b>\n\n" + "\n\n".join(hot) + "\n")
-    # PALING LEMAH: tema paling rendah berbanding purata platform sendiri
-    sc = {}
+        cuk = [x for x in (t.get("semua") or []) if x[2] >= 5]
+        eg = ""
+        if cuk and pl != "Threads":
+            th = max(cuk, key=lambda x: (t.get("med") or {}).get(x[0], x[1]))[0]
+            parts.append(f"video {tn(th)}")
+            ti, vw, url = (t.get("ex") or t["hi"])[th]
+            eg = f'\nContoh: "{short(ti, 48)}"{link(url)}, {fmt(vw)} views'
+        if parts:
+            ok.append(f"<b>{pl}:</b> " + ", ".join(parts) + "." + eg)
+    # tema yang belum cukup: yang views paling tinggi tetapi kurang 5 video
+    cand = []
     for pl in ("TikTok", "Instagram", "YouTube", "Threads"):
         t = topik.get(pl) or {}
         for nm, v, n in (t.get("semua") or []):
-            if t.get("avg"):
-                sc.setdefault(nm, []).append((v / t["avg"], pl))
-    weak = None
-    if sc:
-        wn = min(sc, key=lambda k: sum(x[0] for x in sc[k]) / len(sc[k]))
-        pls = [p for _, p in sc[wn]]
-        bp = min(pls, key=lambda p: topik[p]["lo"][wn][1])
-        ti, vw, url = topik[bp]["lo"][wn]
-        weak = wn
-        lines.append(f"<b>🐢 PALING LEMAH</b>\n\n• <b>{', '.join(pls)}:</b> video {tn(wn)}\n\"{short(ti)}\"{link(url)}\n{fmt(vw)} views di {bp}\n")
-    ok, wait, lock = [], [], []
-    # gambar (Threads / Instagram): boleh dipercayai bila 5 siaran ke atas
-    for pl in ("Threads", "Instagram"):
-        rows = [r for r in (jenis.get(pl) or []) if r[0].startswith("Gambar")]
-        if rows and rows[0][2] >= 5:
-            nm = ", ".join(e(r[0].lower()) for r in rows[:2] if r[2] >= 5)
-            ok.append(f"<b>{pl}:</b> utamakan {nm} ({fmt(round(rows[0][1]))} views purata)")
-        elif rows:
-            wait.append(f"<b>{pl}:</b> {e(rows[0][0].lower())} nampak tinggi, baru {rows[0][2]} siaran")
-    if grp:
-        best_th = max(grp, key=lambda k: max(topik[p]["temas"][0][1] for p in grp[k]))
-        bp = max(grp[best_th], key=lambda p: topik[p]["temas"][0][1])
-        v, n = topik[bp]["temas"][0][1], topik[bp]["temas"][0][2]
-        (ok if n >= 5 else wait).append(f"Video tema {tn(best_th)}: " + (f"buat lagi ({fmt(round(v))} views purata)" if n >= 5 else f"cuba 1 hingga 2 video minggu ini. Baru {n} video, boleh jadi satu viral"))
-    if weak:
-        n = min([x[2] for p in pls for x in (topik[p].get("semua") or []) if x[0] == weak] or [0])
-        (ok if n >= 5 else wait).append(f"Video {tn(weak)}: " + ("kurangkan" if n >= 5 else "kurangkan sedikit sahaja, data masih awal"))
-    lock.append(f"Style video (bercakap, voice over, 3D, kartun): data cukup sekitar {jenis_tarikh()}")
-    lock.append("Jam siaran terbaik: keputusan ujian 19 Jan 2027")
+            if n < 5:
+                cand.append((v, nm, pl))
+    if cand:
+        v, nm, pl = max(cand)
+        ti, vw, url = topik[pl]["hi"][nm]
+        lock.append(f"<b>Tema {tn(nm)}:</b> uji 1 video sahaja dahulu.\nContoh: \"{short(ti, 48)}\"{link(url)}, {fmt(vw)} views di {pl}")
+    lock.append(f"<b>Style video:</b> data cukup {jenis_tarikh()}")
+    n = 0
     blocks = []
-    k = 1
-    for title, items in (("✅ <b>Boleh buat sekarang</b>", ok), ("⏳ <b>Uji sedikit dahulu, data masih awal</b>", wait), ("🔒 <b>Belum boleh dinilai</b>", lock)):
-        if not items:
-            continue
+    for title, items in (("✅ <b>Boleh buat sekarang</b>", ok or ["Belum ada yang cukup data."]), ("🔒 <b>Belum boleh buat lagi</b>", lock)):
         ls = []
         for it in items:
-            ls.append(f"{k}. {it}")
-            k += 1
-        blocks.append(title + "\n" + "\n".join(ls))
+            n += 1
+            ls.append(f"<b>{n}.</b> {it}")
+        blocks.append(title + "\n\n" + "\n\n".join(ls))
     lines.append("<b>💡 CADANGAN</b>\n\n" + "\n\n".join(blocks) + "\n")
     lines.append("➡️ Leret ke sebelah untuk lihat setiap platform")
+    weak = None
     vis = lambda x: len(re.sub(r"<[^>]+>", "", html.unescape(x)))
     c = "\n".join(lines)
     if vis(c) > 1010:
         c = c.replace("\n\n• ", "\n• ")
-    if vis(c) > 1010:
-        c = re.sub(r"\n• <b>Threads:</b> gambar [^\n]*\n[^\n]*views purata", "", c, count=1)
     return c
 
 

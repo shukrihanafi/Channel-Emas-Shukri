@@ -869,50 +869,61 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt, hist=None, jenis=Non
 
 
 def gabung_besar(im, d, y, jenis, topik, fol=None):
-    """Versi tulisan besar untuk skrin telefon: satu kad bagi setiap platform (style teratas, tema teratas, video terbaik)."""
+    """Tulisan besar untuk telefon: setiap platform ada 3 style teratas (biru), 3 tema teratas (hijau) dan video terbaik."""
     order = sorted(("Instagram", "Threads", "TikTok", "YouTube"), key=lambda p: -((fol or {}).get(p) or 0))
-    cw, ch, gap = 984, 316, 14
+    cw, ch, gap = 984, 324, 10
+    colw = 456
     est = jenis_tarikh()
     tn = lambda t: t.replace(" & ", " dan ")
+    BLU, BLU2, GRN, GRN2 = (84, 184, 242), (40, 98, 148), (88, 208, 128), (36, 112, 70)
+    DARK = (10, 22, 30)
 
-    def bar(y0, text, val, star=False):
-        d.rounded_rectangle([170, y0, 48 + cw - 18, y0 + 46], 12, fill=GOLD)
-        d.text((188, y0 + 23), text + (" *" if star else ""), font=font(27), fill=(34, 8, 10), anchor="lm")
-        d.text((48 + cw - 36, y0 + 23), val, font=font(27), fill=(34, 8, 10), anchor="rm")
+    def bars(x, y0, rows, c1, c2):
+        mx = (rows[0][1] if rows else 1) or 1
+        for k, (nm, v, n) in enumerate(rows[:3]):
+            lab = nm + (" *" if n < 5 else "")
+            val = fmt(round(v))
+            ry = y0 + k * 41
+            d.rounded_rectangle([x, ry, x + colw, ry + 36], 10, fill=(60, 18, 22))
+            bw = max(int(colw * v / mx), int(d.textlength(lab, font=font(22)) + d.textlength(val, font=font(22)) + 74))
+            bw = min(bw, colw)
+            d.rounded_rectangle([x, ry, x + bw, ry + 36], 10, fill=c1 if k == 0 else c2)
+            tc = DARK if k == 0 else WHITE
+            d.text((x + 12, ry + 18), lab, font=font(22), fill=tc, anchor="lm")
+            d.text((x + bw - 10, ry + 18), val, font=font(22), fill=tc, anchor="rm")
 
     for pl in order:
         d.rounded_rectangle([48, y, 48 + cw, y + ch], 20, fill=(74, 14, 18), outline=(120, 40, 40), width=2)
-        logo(im, d, pl, 70, y + 14, 44)
-        d.text((128, y + 18), LBL.get(pl, pl), font=font(34), fill=WHITE)
+        logo(im, d, pl, 70, y + 12, 40)
+        d.text((124, y + 14), LBL.get(pl, pl), font=font(32), fill=WHITE)
+        x1, x2 = 70, 70 + colw + 22
+        d.text((x1, y + 66), "STYLE", font=font(20), fill=BLU)
+        d.text((x2, y + 66), "TEMA", font=font(20), fill=GRN)
         rows = jenis.get(pl) or []
         t = topik.get(pl) or {}
-        temas = t.get("temas") or []
-        d.text((70, y + 84), "STYLE", font=font(21), fill=GREY, anchor="lm")
+        temas = (t.get("semua") or t.get("temas") or [])[:3]
         if rows:
-            nm, v, n = rows[0]
-            bar(y + 62, nm, f"{fmt(round(v))} purata", n < 5)
+            bars(x1, y + 98, rows, BLU, BLU2)
         else:
-            d.text((170, y + 84), f"belum cukup data · dijangka {est}", font=font(23, False), fill=(205, 175, 150), anchor="lm")
-        d.text((70, y + 142), "TEMA", font=font(21), fill=GREY, anchor="lm")
+            d.text((x1, y + 106), "belum cukup data", font=font(23, False), fill=(205, 175, 150))
+            d.text((x1, y + 138), f"dijangka {est}", font=font(21, False), fill=(170, 145, 125))
         if temas:
-            nm, v, n = temas[0]
-            bar(y + 120, tn(nm), f"{fmt(round(v))} purata", n < 5)
+            bars(x2, y + 98, [(tn(a), b, c) for a, b, c in temas], GRN, GRN2)
         else:
-            d.text((170, y + 142), "belum cukup data", font=font(23, False), fill=(205, 175, 150), anchor="lm")
-        d.line([(70, y + 186), (48 + cw - 22, y + 186)], fill=(120, 40, 40), width=1)
-        d.text((70, y + 214), "VIDEO", font=font(21), fill=GREY, anchor="lm")
+            d.text((x2, y + 106), "belum cukup data", font=font(23, False), fill=(205, 175, 150))
+        d.line([(70, y + 230), (48 + cw - 22, y + 230)], fill=(120, 40, 40), width=1)
         b = t.get("best")
         if b:
-            for j, ln in enumerate(_wrap(d, f"“{b[0]}”", font(25, False), 790, 2)):
-                d.text((170, y + 204 + j * 32), ln, font=font(25, False), fill=WHITE, anchor="lm")
-            d.text((170, y + 280), f"{fmt(round(b[1]))} views", font=font(27), fill=GOLD, anchor="lm")
+            d.text((70, y + 254), "VIDEO", font=font(20), fill=GREY, anchor="lm")
+            ln = _wrap(d, f"“{b[0]}”", font(24, False), 760, 1)[0]
+            d.text((160, y + 254), ln, font=font(24, False), fill=WHITE, anchor="lm")
+            d.text((160, y + 292), f"{fmt(round(b[1]))} views", font=font(26), fill=(150, 225, 235), anchor="lm")
         else:
-            d.text((170, y + 214), "belum ada video", font=font(23, False), fill=(150, 130, 120), anchor="lm")
+            d.text((70, y + 266), "belum ada video", font=font(23, False), fill=(150, 130, 120), anchor="lm")
         y += ch + gap
-    d.text((48, y + 2), "Angka = purata views setiap siaran.  * = kurang 5 siaran, belum pasti.", font=font(21, False), fill=GREY)
-    d.text((48, y + 32), "Style video belum ada rekod jenis, dijangka cukup " + est + ".  Facebook tak dimasukkan.", font=font(21, False), fill=GREY)
-    return y + 64
-
+    d.text((48, y + 2), "Angka = purata views setiap siaran.  * = kurang 5 siaran, belum pasti.", font=font(20, False), fill=GREY)
+    d.text((48, y + 30), "Style video dijangka cukup " + est + ".  Facebook tak dimasukkan.", font=font(20, False), fill=GREY)
+    return y + 60
 
 
 def render_platform(fol, jenis, topik):
@@ -1042,20 +1053,43 @@ def caption(ranked, totals, best, fol, prev, agg=None, jenis=None, topik=None):
         ti, vw, url = topik[bp]["lo"][wn]
         weak = wn
         lines.append(f"<b>🐢 PALING LEMAH</b>\n\n• <b>{', '.join(pls)}:</b> video {tn(wn)}\n\"{short(ti)}\"{link(url)}\n{fmt(vw)} views di {bp}\n")
-    sug = []
+    ok, wait, lock = [], [], []
+    # gambar (Threads / Instagram): boleh dipercayai bila 5 siaran ke atas
+    for pl in ("Threads", "Instagram"):
+        rows = [r for r in (jenis.get(pl) or []) if r[0].startswith("Gambar")]
+        if rows and rows[0][2] >= 5:
+            nm = ", ".join(e(r[0].lower()) for r in rows[:2] if r[2] >= 5)
+            ok.append(f"<b>{pl}:</b> utamakan {nm} ({fmt(round(rows[0][1]))} views purata)")
+        elif rows:
+            wait.append(f"<b>{pl}:</b> {e(rows[0][0].lower())} nampak tinggi, baru {rows[0][2]} siaran")
     if grp:
         best_th = max(grp, key=lambda k: max(topik[p]["temas"][0][1] for p in grp[k]))
-        sug.append(f"Buat lagi video tema {tn(best_th)}")
+        bp = max(grp[best_th], key=lambda p: topik[p]["temas"][0][1])
+        v, n = topik[bp]["temas"][0][1], topik[bp]["temas"][0][2]
+        (ok if n >= 5 else wait).append(f"Video tema {tn(best_th)}: " + (f"buat lagi ({fmt(round(v))} views purata)" if n >= 5 else f"cuba 1 hingga 2 video minggu ini. Baru {n} video, boleh jadi satu viral"))
     if weak:
-        sug.append(f"Kurangkan video {tn(weak)}")
-    if top_sty:
-        sug.append(f"Utamakan {e(top_sty[1][0].lower())} di {top_sty[0]}")
-    if sug:
-        lines.append("<b>💡 CADANGAN</b>\n" + "\n".join(f"{i}. {x}" for i, x in enumerate(sug[:3], 1)) + "\n")
+        n = min([x[2] for p in pls for x in (topik[p].get("semua") or []) if x[0] == weak] or [0])
+        (ok if n >= 5 else wait).append(f"Video {tn(weak)}: " + ("kurangkan" if n >= 5 else "kurangkan sedikit sahaja, data masih awal"))
+    lock.append(f"Style video (bercakap, voice over, 3D, kartun): data cukup sekitar {jenis_tarikh()}")
+    lock.append("Jam siaran terbaik: keputusan ujian 19 Jan 2027")
+    blocks = []
+    k = 1
+    for title, items in (("✅ <b>Boleh buat sekarang</b>", ok), ("⏳ <b>Uji sedikit dahulu, data masih awal</b>", wait), ("🔒 <b>Belum boleh dinilai</b>", lock)):
+        if not items:
+            continue
+        ls = []
+        for it in items:
+            ls.append(f"{k}. {it}")
+            k += 1
+        blocks.append(title + "\n" + "\n".join(ls))
+    lines.append("<b>💡 CADANGAN</b>\n\n" + "\n\n".join(blocks) + "\n")
     lines.append("➡️ Leret ke sebelah untuk lihat setiap platform")
+    vis = lambda x: len(re.sub(r"<[^>]+>", "", html.unescape(x)))
     c = "\n".join(lines)
-    if len(re.sub(r"<[^>]+>", "", html.unescape(c))) > 1010:
+    if vis(c) > 1010:
         c = c.replace("\n\n• ", "\n• ")
+    if vis(c) > 1010:
+        c = re.sub(r"\n• <b>Threads:</b> gambar [^\n]*\n[^\n]*views purata", "", c, count=1)
     return c
 
 

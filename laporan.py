@@ -597,9 +597,87 @@ def jenis_top(pool):
     return out
 
 
-def render(fol, totals, ranked, hours, prev, best_hour_txt, hist=None, jenis=None):
+# ---------- topik hook video ----------
+TOPIK = [("Scam & skim pelaburan", ("scam", "penipuan", "skim", "janji", "pulangan", "diserah", "ditahan", "bekukan")),
+         ("Berita & isu semasa", ("bank", "atm", "kecoh", "panik", "terganggu", "berita")),
+         ("ASB & dividen", ("asb", "dividen")),
+         ("Gaji & duit", ("gaji", "duit", "simpanan masih", "belanja", "rm100", "deposit")),
+         ("Anak & keluarga", ("anak", "ibu", "sekolah", "universiti", "keluarga")),
+         ("Raya & musim", ("raya",)),
+         ("Gadai", ("gadai", "tebus")),
+         ("Harga emas", ("harga emas", "murah", "mahal")),
+         ("Simpan emas (umum)", ("simpan emas", "akaun gap", "gap", "dealer", "dinar", "emas"))]
+
+
+def topik_of(title):
+    t = (title or "").lower()
+    for nm, ks in TOPIK:
+        if any(k in t for k in ks):
+            return nm
+    return None
+
+
+def topik_kemas(st, posts):
+    tp = st.setdefault("tpool", {})
+    for p in posts:
+        if p["plat"] not in ("TikTok", "Instagram", "Threads", "YouTube") or p.get("kind") != "video":
+            continue
+        if p.get("views") is None or not p.get("when") or (NOW - p["when"]) < timedelta(hours=48):
+            continue
+        nm = topik_of(p.get("title"))
+        if nm:
+            tp[f'{p["plat"]}|{p["when"].isoformat()}'] = [nm, p["views"], p["when"].isoformat()]
+    cut = (NOW - timedelta(days=28)).isoformat()
+    for k in [k for k, v in tp.items() if v[2] < cut]:
+        del tp[k]
+    return tp
+
+
+def topik_top(tp):
+    """Skor = views berbanding purata video di platform yang sama (1.0x = biasa)."""
+    by = {}
+    for k, (nm, v, w) in tp.items():
+        by.setdefault(k.split("|")[0], []).append(v)
+    avg = {pl: (sum(v) / len(v)) or 1 for pl, v in by.items()}
+    g = {}
+    for k, (nm, v, w) in tp.items():
+        g.setdefault(nm, []).append(v / avg[k.split("|")[0]])
+    rows = [(nm, sum(r) / len(r), len(r)) for nm, r in g.items() if len(r) >= 2]
+    rows.sort(key=lambda r: -r[1])
+    return rows
+
+
+def topik_section(im, d, y, rows):
+    d.text((48, y), "TOPIK VIDEO PALING LAKU", font=font(28), fill=WHITE)
+    y += 42
+    d.text((48, y), "Jenis hook video · 2.0x = dua kali ganda views video biasa kau di platform itu", font=font(17, False), fill=GREY)
+    y += 36
+    if not rows:
+        d.text((48, y), "belum cukup data", font=font(18, False), fill=(150, 130, 120))
+        return y + 40
+    top = rows[:5]
+    mx = top[0][1] or 1
+    for k, (nm, v, n) in enumerate(top):
+        win = k == 0
+        lab = nm + (" *" if n < 5 else "")
+        val = f"{v:.1f}x · {n} video"
+        bw = max(int(d.textlength(lab, font=font(18)) + d.textlength(val, font=font(18)) + 70), int(984 * v / mx))
+        d.rounded_rectangle([48, y, 48 + bw, y + 38], 10, fill=GOLD if win else (150, 45, 45))
+        tc = (34, 8, 10) if win else WHITE
+        d.text((64, y + 19), lab, font=font(18), fill=tc, anchor="lm")
+        d.text((48 + bw - 14, y + 19), val, font=font(18), fill=tc, anchor="rm")
+        y += 48
+    if len(rows) > 5:
+        nm, v, n = rows[-1]
+        d.text((48, y + 4), f"Paling lemah: {nm} ({v:.1f}x)", font=font(17, False), fill=GREY)
+        y += 30
+    d.text((48, y + 4), "* kurang 5 video, belum pasti.  Video umur 2 hari ke atas, 4 platform digabung.", font=font(15, False), fill=GREY)
+    return y + 34
+
+
+def render(fol, totals, ranked, hours, prev, best_hour_txt, hist=None, jenis=None, topik=None):
     from PIL import Image, ImageDraw
-    W, H = 1080, (1560 if jenis is not None else 1080)
+    W, H = 1080, (2100 if jenis is not None else 1080)
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, W, 8], fill=GOLD)
@@ -659,7 +737,10 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt, hist=None, jenis=Non
     fn = font(16, False)
     d.text((48, y + 8), "Views: ▲▼ lawan laporan lepas, dalam % (jika angka lepas bawah 100, ditunjuk jumlah views supaya tak melampau).", font=fn, fill=GREY)
     if jenis is not None:
-        jenis_section(im, d, y + 44, jenis, fol)
+        y2 = jenis_section(im, d, y + 44, jenis, fol)
+        if topik is not None:
+            y2 = topik_section(im, d, y2 + 24, topik)
+        im = im.crop((0, 0, W, y2 + 20))
     buf = io.BytesIO()
     im.save(buf, "PNG")
     return buf.getvalue()
@@ -797,13 +878,18 @@ def main():
     if hist is None:  # benih: rekod laporan sebelumnya jika ada
         pf = (prev or {}).get("followers")
         hist = [{"date": prev["date"], "f": pf}] if pf and prev.get("date") else []
+    global SINCE
+    SINCE7 = SINCE
+    SINCE = NOW - timedelta(days=14)  # kutip 14 hari untuk analisa style/topik
     fol, posts = collect()
+    SINCE = SINCE7
     raw_posts = list(posts)
     posts, totals, ranked, hours, best = analyse(posts)
     agg = ujian(posts, st)
     cap = caption(ranked, totals, best, fol, prev, agg)
     jenis = jenis_top(pool_kemas(st, raw_posts))
-    png = render(fol, totals, ranked, hours, prev, best, hist, jenis)
+    topik = topik_top(topik_kemas(st, raw_posts))
+    png = render(fol, totals, ranked, hours, prev, best, hist, jenis, topik)
     print(cap)
     print('jenis:', {k: [(a, round(b), c) for a, b, c in v] for k, v in jenis.items()})
     if sample:

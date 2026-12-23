@@ -981,7 +981,7 @@ def _zn_recycle(rs, base, owner, notify):
         return
     queued = {str(x.get("mid")) for x in rs.get("zn_sched", {}).values()}
     done = set(rs.get("rc_used", []))
-    pool = [v for v in vids if not v.get("norecycle") and _rc_evergreen(v) and str(v["mid"]) not in queued]
+    pool = [v for v in vids if not v.get("norecycle") and not _rc_baru(v) and _rc_evergreen(v) and str(v["mid"]) not in queued]
     fresh = [v for v in pool if v["mid"] not in done]
     if not fresh:
         rs["rc_used"], fresh = [], pool
@@ -995,12 +995,26 @@ RC7_PLATS = (("fb", "Facebook"), ("th", "Threads"), ("ig", "Instagram"), ("yt", 
 RC8_PLATS = RC7_PLATS + (("tt", "TikTok"),)  # ulangan malam 19:39: 5 platform
 
 
+RC_MIN_HARI = 21  # video yang baru disiar tidak diulang (Shukri 23 Dis: video pagi diulang hari sama)
+
+
+def _rc_baru(v):
+    """Benar jika video disiar (atau dijadualkan siar) dalam RC_MIN_HARI hari lepas, atau belum sampai masanya."""
+    for k in ("done_at", "due"):
+        try:
+            if _now() - datetime.fromisoformat(v[k]) < timedelta(days=RC_MIN_HARI):
+                return True
+        except (KeyError, TypeError, ValueError):
+            pass
+    return False
+
+
 def _rc7_pick(rs):
     """Pilih video lama untuk ulangan harian (kitaran sendiri: semua diulang sekali dahulu sebelum mula semula)."""
     import random
     used = {str(x) for x in rs.get("rc7_used", [])}
     pool = [v for v in rs.get("vids", {}).values() if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid")
-            and not v.get("norecycle") and _rc_evergreen(v) and (v.get("rc_only") or v.get("rc_arch") or v.get("delivered"))]
+            and not v.get("norecycle") and not _rc_baru(v) and _rc_evergreen(v) and (v.get("rc_only") or v.get("rc_arch") or v.get("delivered"))]
     fresh = [v for v in pool if str(v["mid"]) not in used]
     if not fresh:
         rs["rc7_used"], fresh = [], pool

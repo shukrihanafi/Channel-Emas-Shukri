@@ -1,0 +1,25 @@
+name: Kunci awam (sekali guna)
+
+# Terbitkan kunci AWAM daripada rahsia EMB_KEY, supaya fail boleh disulitkan tanpa mendedahkan rahsia.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: pip install cryptography -q
+      - env:
+          EMB_KEY: ${{ secrets.EMB_KEY }}
+        run: |
+          python -c "import kunci; open('data/kunci_awam.txt','w').write(kunci.awam())"
+          git config user.name channel-bot && git config user.email bot@users.noreply.github.com
+          git add data/kunci_awam.txt && git commit -qm "kunci awam untuk fail tersulit" && git pull --rebase -q && git push -q origin HEAD:main

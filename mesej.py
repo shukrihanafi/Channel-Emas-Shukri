@@ -58,7 +58,7 @@ def baris(d, teks, saiz, maxw=960):
 
 
 def latar(n, out="out/mesej"):
-    """Latar tetap ikut nombor ayat: 30 pertama jongkong/dinar dari broll-library, selebihnya klip stok Mixkit."""
+    """Latar tetap ikut nombor ayat: gambar emas broll-library diselang dengan stok percuma Mixkit."""
     import overlay_lib as LB
     os.makedirs(out, exist_ok=True); os.makedirs("w", exist_ok=True)
     rupa = json.load(open(RUPA)); n %= len(rupa); jpg = f"{out}/latar.jpg"

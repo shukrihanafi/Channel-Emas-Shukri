@@ -4033,7 +4033,7 @@
       }
     },
     "zn_upd": [],
-    "rc_n": 3,
+    "rc_n": 4,
     "zn_used": [
       "2026-12-07",
       "2026-12-11",
@@ -4338,14 +4338,8 @@
     "rc8_start": "2026-12-23",
     "rc8": {
       "date": "2026-12-23",
-      "mid": 564,
-      "done": [
-        "fb",
-        "th",
-        "ig",
-        "yt",
-        "tt"
-      ],
+      "mid": 345,
+      "done": [],
       "plats": [
         "fb",
         "th",
@@ -4354,11 +4348,12 @@
         "tt"
       ],
       "tries": 0,
-      "text": "Video ni patut ditonton sekali lagi... sibuk ikut cerita panas, simpanan sendiri dah check? 👀\n\nHal luar memang kita tak boleh nak kawal.\n\nTapi duit sendiri, boleh.\n\nJangan tunggu kelam-kabut baru nak mula.\n\nshukriee.com"
+      "text": "Kalau belum tengok, ni dia... Boleh buat apa dengan rm100?\n\nTengok video ini sampai habis, mungkin ada yang kena dengan kau.\n\nshukriee.com"
     },
     "rc7_used": [
       350,
-      564
+      564,
+      345
     ]
   },
   "testi": {

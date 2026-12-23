@@ -43,6 +43,38 @@ jobs:
           git config user.name channel-bot
           git config user.email bot@users.noreply.github.com
           bash /tmp/job/args.sh
+      - name: Rekod jenis video (untuk laporan)
+        if: success()
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import json, re, subprocess, datetime
+          j = json.load(open("/tmp/job/job.json"))
+          jenis = (j.get("jenis") or "").strip()
+          if not jenis:
+              raise SystemExit("tiada jenis, langkau")
+          cap = open("/tmp/job/" + j["caption_file"]).read().strip().split("\n")[0]
+          cap = re.sub(r"(?i)^\s*(amboi\.*\s*|ramai terlepas video ni\.*\s*)", "", cap).strip(" ,.-:;")
+          MYT = datetime.timezone(datetime.timedelta(hours=8))
+          row = {"waktu": datetime.datetime.now(MYT).isoformat(timespec="minutes"), "caption": cap[:70], "jenis": jenis, "mod": "auto" if j.get("auto") else "kelulusan"}
+          open("/tmp/job/row.json", "w").write(json.dumps(row, ensure_ascii=False))
+          PY
+          [ -f /tmp/job/row.json ] || exit 0
+          git fetch -q origin main
+          for i in 1 2 3; do
+            git checkout -q -B jenislog origin/main
+            python3 - <<'PY'
+          import json, os
+          p = "data/jenis_log.json"
+          log = json.load(open(p)) if os.path.exists(p) else []
+          log.append(json.load(open("/tmp/job/row.json")))
+          json.dump(log[-400:], open(p, "w"), ensure_ascii=False, indent=1)
+          PY
+            git add data/jenis_log.json
+            git commit -qm "rekod jenis video"
+            git push -q origin HEAD:main && break
+            sleep 5; git fetch -q origin main
+          done
       - name: Padam cabang outbox
         if: always()
         run: git push origin --delete "${{ github.ref_name }}" || true

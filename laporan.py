@@ -488,43 +488,118 @@ def jenis_agg(posts, min_age_h=48):
     return {pl: {k: (sum(v) / len(v), len(v)) for k, v in d.items()} for pl, d in out.items()}
 
 
-def jenis_section(im, d, y, jenis):
-    NM = {"video": "VIDEO", "gambar": "GAMBAR", "teks": "TEKS"}
-    d.text((48, y), "JENIS SIARAN MANA PALING DITONTON?", font=font(28), fill=WHITE)
+def jenis_section(im, d, y, top, fol=None):
+    """top = {platform: [(nama style, purata views, bilangan siaran), ...]} sudah disusun, 3 teratas."""
+    d.text((48, y), "STYLE POSTING PALING TINGGI", font=font(28), fill=WHITE)
     y += 42
-    d.text((48, y), "Bar paling panjang (emas) = jenis siaran yang paling banyak views, bagi setiap platform.", font=font(18, False), fill=GREY)
+    d.text((48, y), "3 teratas bagi setiap platform · emas = paling banyak views · angka = purata views setiap siaran", font=font(17, False), fill=GREY)
     y += 34
-    X0, XW = 300, 700
-    for pl in ("Instagram", "Threads", "TikTok", "YouTube"):
-        row = {k: v for k, v in jenis.get(pl, {}).items() if v[1] >= 5}
-        order = sorted(row.items(), key=lambda kv: -kv[1][0])
-        nb = max(1, len(order))
-        h = nb * 32 + 18
-        cy = y + (h - 18) / 2
-        logo(im, d, pl, 48, int(cy - 17), 34)
-        d.text((92, int(cy - 14)), LBL.get(pl, pl), font=font(22, False), fill=WHITE)
-        if not order:
-            d.text((X0, int(cy - 10)), "belum cukup data", font=font(19, False), fill=(150, 130, 120))
-            y += h
+    cw, ch, gx, gy = 486, 178, 24, 16
+    order = sorted(("Instagram", "Threads", "TikTok", "YouTube"), key=lambda p: -((fol or {}).get(p) or 0))  # paling ramai follower di atas
+    for i, pl in enumerate(order):
+        x = 48 + (i % 2) * (cw + gx)
+        yy = y + (i // 2) * (ch + gy)
+        d.rounded_rectangle([x, yy, x + cw, yy + ch], 18, fill=(74, 14, 18), outline=(120, 40, 40), width=2)
+        logo(im, d, pl, x + 16, yy + 12, 30)
+        d.text((x + 56, yy + 14), LBL.get(pl, pl), font=font(21, False), fill=WHITE)
+        rows = top.get(pl) or []
+        if not rows:
+            d.text((x + 20, yy + 80), "belum cukup data", font=font(18, False), fill=(150, 130, 120))
             continue
-        mx = order[0][1][0] or 1
-        for i, (k, v) in enumerate(order):
-            by = y + i * 32
-            bw = max(150, int(XW * v[0] / mx)) if len(order) > 1 else 360
-            win = (i == 0)
-            d.rounded_rectangle([X0, by, X0 + bw, by + 26], 8, fill=GOLD if win else (150, 45, 45))
-            d.text((X0 + 12, by + 13), NM.get(k, k.upper()), font=font(16), fill=(34, 8, 10) if win else WHITE, anchor="lm")
-            d.text((X0 + bw - 12, by + 13), fmt(round(v[0])), font=font(18), fill=(34, 8, 10) if win else WHITE, anchor="rm")
-        if len(order) == 1:
-            d.text((X0 + 360 + 14, y + 13), "hanya ada video di sini, jenis video diasingkan nanti", font=font(14, False), fill=GREY, anchor="lm")
-        y += h
-    d.text((48, y + 6), "Angka = purata views setiap siaran. Siaran umur 2 hari ke atas. Facebook belum dikira (views tak boleh dibaca).", font=font(15, False), fill=GREY)
-    return y + 30
+        mx = rows[0][1] or 1
+        for k, (nm, v, n) in enumerate(rows[:3]):
+            ry = yy + 56 + k * 38
+            win = k == 0
+            lab = nm + (" *" if n < 5 else "")
+            bw = max(int(d.textlength(lab, font=font(16)) + d.textlength(fmt(round(v)), font=font(18)) + 60), int((cw - 40) * v / mx))
+            d.rounded_rectangle([x + 16, ry, x + 16 + bw, ry + 30], 9, fill=GOLD if win else (150, 45, 45))
+            tc = (34, 8, 10) if win else WHITE
+            d.text((x + 28, ry + 15), nm + (" *" if n < 5 else ""), font=font(16), fill=tc, anchor="lm")
+            d.text((x + 16 + bw - 10, ry + 15), fmt(round(v)), font=font(18), fill=tc, anchor="rm")
+    y += 2 * ch + gy + 10
+    d.text((48, y), "* kurang 5 siaran, belum pasti.  Siaran umur 2 hari ke atas.  Facebook tak dimasukkan (views hampir kosong).", font=font(15, False), fill=GREY)
+    return y + 28
+
+
+# ---------- style posting paling tinggi ----------
+PIC_SLOT = [(7, 9, "Kata Semangat"), (8, 9, "Harga GAP"), (8, 39, "Harga Emas Fizikal"), (10, 9, "Item PG"), (13, 9, "Berita Emas"),
+            (15, 9, "Testimoni"), (16, 9, "Harga PG Jewel"), (18, 9, "Item PG Jewel"), (20, 9, "Harga GAP"), (21, 9, "Ilmu Emas"), (22, 39, "Item PG"),
+            (9, 9, "Teks")]
+VID_SLOT = [(7, 39, "Video overlay"), (22, 9, "Video overlay"), (11, 15, "Video baru"), (23, 15, "Video baru"),
+            (13, 0, "Video ulangan"), (19, 39, "Video ulangan")]
+JENIS_NAMA = {"bercakap": "Video bercakap", "voice over": "Voice over", "overlay": "Video overlay", "carousel video": "Video carousel",
+              "3d": "Video 3D", "kartun": "Video kartun", "lain": "Video lain"}
+JENIS_LOG = "data/jenis_log.json"
+
+
+def _nearest(slots, w, tol=40):
+    m = w.astimezone(MYT)
+    t = m.hour * 60 + m.minute
+    best = min(slots, key=lambda x: abs(x[0] * 60 + x[1] - t))
+    return best[2] if abs(best[0] * 60 + best[1] - t) <= tol else None
+
+
+def jenis_log_map():
+    try:
+        rows = json.load(open(JENIS_LOG, encoding="utf-8"))
+    except Exception:
+        return {}
+    return {re.sub(r"\W+", "", r["caption"].lower())[:28]: (r.get("jenis") or "").strip().lower() for r in rows if r.get("caption")}
+
+
+def style_of(p, lm):
+    """Nama style siaran; None jika tak dapat dikenal pasti."""
+    kind = p.get("kind") or ("video" if p.get("vid") else "gambar")
+    if kind == "teks":
+        return "Teks sahaja"
+    if kind == "video":
+        key = re.sub(r"\W+", "", (p.get("title") or "").lower())[:28]
+        j = lm.get(key)
+        if j in JENIS_NAMA:
+            return JENIS_NAMA[j]
+        n = _nearest(VID_SLOT, p["when"])
+        if n == "Video overlay":
+            return n
+        if p["plat"] in ("TikTok", "YouTube"):
+            return None  # gaya video baru/ulangan bukan gaya; tunggu catatan jenis
+        return n
+    n = _nearest(PIC_SLOT, p["when"])
+    return f"Gambar {n}" if n else None
+
+
+def pool_kemas(st, posts):
+    """Simpan views siaran berumur 2 hari ke atas, kumpul sehingga 28 hari supaya sampel bertambah."""
+    pool = st.setdefault("pool", {})
+    lm = jenis_log_map()
+    for p in posts:
+        if p["plat"] not in ("TikTok", "Instagram", "Threads", "YouTube") or p.get("views") is None or not p.get("when"):
+            continue
+        if (NOW - p["when"]) < timedelta(hours=48):
+            continue
+        nm = style_of(p, lm)
+        if nm:
+            pool[f'{p["plat"]}|{p["when"].isoformat()}'] = [nm, p["views"], p["when"].isoformat()]
+    cut = (NOW - timedelta(days=28)).isoformat()
+    for k in [k for k, v in pool.items() if v[2] < cut]:
+        del pool[k]
+    return pool
+
+
+def jenis_top(pool):
+    g = {}
+    for k, (nm, v, w) in pool.items():
+        g.setdefault(k.split("|")[0], {}).setdefault(nm, []).append(v)
+    out = {p: [] for p in ('TikTok', 'Instagram', 'Threads', 'YouTube')}
+    for pl, d in g.items():
+        rows = [(nm, sum(v) / len(v), len(v)) for nm, v in d.items() if len(v) >= 2]
+        rows.sort(key=lambda r: -r[1])
+        out[pl] = rows[:3]
+    return out
 
 
 def render(fol, totals, ranked, hours, prev, best_hour_txt, hist=None, jenis=None):
     from PIL import Image, ImageDraw
-    W, H = 1080, (1480 if jenis else 1080)
+    W, H = 1080, (1560 if jenis is not None else 1080)
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, W, 8], fill=GOLD)
@@ -583,8 +658,8 @@ def render(fol, totals, ranked, hours, prev, best_hour_txt, hist=None, jenis=Non
         y += 38
     fn = font(16, False)
     d.text((48, y + 8), "Views: ▲▼ lawan laporan lepas, dalam % (jika angka lepas bawah 100, ditunjuk jumlah views supaya tak melampau).", font=fn, fill=GREY)
-    if jenis:
-        jenis_section(im, d, y + 44, jenis)
+    if jenis is not None:
+        jenis_section(im, d, y + 44, jenis, fol)
     buf = io.BytesIO()
     im.save(buf, "PNG")
     return buf.getvalue()
@@ -723,11 +798,14 @@ def main():
         pf = (prev or {}).get("followers")
         hist = [{"date": prev["date"], "f": pf}] if pf and prev.get("date") else []
     fol, posts = collect()
+    raw_posts = list(posts)
     posts, totals, ranked, hours, best = analyse(posts)
     agg = ujian(posts, st)
     cap = caption(ranked, totals, best, fol, prev, agg)
-    png = render(fol, totals, ranked, hours, prev, best, hist)
+    jenis = jenis_top(pool_kemas(st, raw_posts))
+    png = render(fol, totals, ranked, hours, prev, best, hist, jenis)
     print(cap)
+    print('jenis:', {k: [(a, round(b), c) for a, b, c in v] for k, v in jenis.items()})
     if sample:
         r = tg("sendPhoto", data={"chat_id": chat, "caption": cap, "parse_mode": "HTML", "disable_notification": "true"}, files={"photo": ("laporan.png", png)})
         print("sample:", r.status_code, r.text[:200])

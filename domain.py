@@ -13,7 +13,7 @@ def _ff():
 ACCOUNT = "61707fb4c4c59c16f8acee45ec621a54"
 BUCKET = "video-shukriee"
 MAX = 100
-PINNED = ["v179", "v365", "v345"]  # 3 video teratas tetap (1: Dealer Bukan Sekadar Penjual, 2: Kepercayaan 100%, 3: RM100); video baru masuk nombor 4
+PINNED = ["vpilih1", "v365", "v345"]  # 3 video teratas tetap (1: Kenapa Pilih Saya Jadi Dealer?, 2: Kepercayaan 100%, 3: RM100); video baru masuk nombor 4
 
 
 def enabled():

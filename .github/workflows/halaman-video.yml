@@ -1,0 +1,27 @@
+name: Ganti video halaman
+
+# Cabang halaman/<nama> berisi halaman_job/video.enc (disulitkan) dan job.json. Cabang dipadam selepas berjaya.
+on:
+  push:
+    branches: ["halaman/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install boto3 cryptography imageio-ffmpeg requests -q
+      - env:
+          EMB_KEY: ${{ secrets.EMB_KEY }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python halaman_ganti.py halaman_job
+      - name: Padam cabang sementara
+        run: git push origin --delete "${{ github.ref_name }}" || true

@@ -643,8 +643,8 @@ def _zn_sync(rs, base, owner, notify):
             _drop_yt_copy(base, rec)
         _refresh_after(rs, base, rec)
         lines.append(f"🤖 Video {rec['mid']}" + (f" ({rec['title']})" if rec.get("title") else "") + " masuk giliran TikTok / YouTube:\n" + "\n".join(parts))
-    if lines:
-        notify("\n\n".join(lines))
+    if lines:  # Shukri 24 Dis: laporan berjaya didiamkan, hanya ralat dihantar
+        print(f"Zernio: {len(lines)} video masuk giliran")
 
 
 def _process_zn_upd(rs, notify):
@@ -660,7 +660,7 @@ def _process_zn_upd(rs, notify):
                 raise RuntimeError("post tidak ditemui di Zernio")
             zernio.update_time(zid, u["at"])
             sc["zid"], sc["at"] = zid, u["at"]
-            notify(f"✅ {ZN_KEYS[u['k']][4]} video {sc['mid']} di Zernio ditukar ke {datetime.fromisoformat(u['at']):%d/%m %H:%M}.")
+            print(f"Zernio: masa {u['k']} video {sc['mid']} ditukar")
         except Exception as e:
             u["n"] = u.get("n", 0) + 1
             if u["n"] < 3:
@@ -961,8 +961,8 @@ def _zn_compact(rs, notify):
             keep |= {datetime.fromisoformat(v["at"]).astimezone(MYT).date().isoformat() for v in zs.values()}
             rs[ukey] = sorted(keep)
             msgs.append(f"🔄 Susunan {nm} dirapatkan (tiada hari kosong, video baru paling akhir):\n" + ", ".join(moved[:10]) + (f" … +{len(moved) - 10} lagi" if len(moved) > 10 else ""))
-    if msgs:
-        notify("\n\n".join(msgs))
+    if msgs:  # senyap: susunan semula ialah kerja belakang tabir
+        print(f"Zernio: susunan dirapatkan ({len(msgs)})")
 
 
 def _zn_recycle(rs, base, owner, notify):

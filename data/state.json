@@ -176,11 +176,11 @@
   },
   "alert_n": 74,
   "slots": {
-    "2026-12-24|07:09": "07:10"
+    "2026-12-24|07:09": "07:10",
+    "2026-12-24|13:09": "13:11"
   },
   "news": {
     "posted": [
-      "https://www.bernama.com/bm/pasaran/news.php?id=2631223",
       "https://www.kitco.com/news/article/2026-11-06/democrats-midterm-sweep-gives-gold-boost-federal-reserve-still-holds-cards",
       "https://goldseek.com/article/gold-stocks-across-board-buys",
       "https://theedgemalaysia.com/node/825102",
@@ -239,9 +239,10 @@
       "https://www.astroawani.com/video/awani-745-vpmyuwxeg/pengasas-pengarah-kedai-emas-direman-enam-hari",
       "https://goldseek.com/article/texass-gold-currency-just-met-its-first-election",
       "https://goldseek.com/article/gold-slides-crude-oil-price-surge-accelerates-fed-rate-hike-expectations",
-      "https://theedgemalaysia.com/node/830782"
+      "https://theedgemalaysia.com/node/830782",
+      "https://www.kitco.com/news/article/2026-12-23/gold-will-rally-currency-debasement-silver-set-outperform-pgm-prices-could"
     ],
-    "rot": 1,
+    "rot": 3,
     "imgs": [
       "bar-bd-img-06.jpg",
       "bar-bd-vid-01.jpg",
@@ -4563,7 +4564,7 @@
   },
   "wa_usage": {
     "month": "2026-12",
-    "n": 308,
+    "n": 309,
     "day": "2026-12-24",
     "alerts": 0
   },

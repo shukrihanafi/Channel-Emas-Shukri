@@ -115,7 +115,7 @@ def tg(method, **data):
 
 
 def mesej_alert(senarai):
-    """Teks mesej alert yang dipin."""
+    """Teks mesej alert."""
     masa = datetime.datetime.now(MYT).strftime("%d/%m, %I:%M %p")
     L = [f"🔔 <b>ALERT KOMEN</b> · {masa}", "━━━━━━━━━━━━━━"]
     if not senarai:
@@ -127,16 +127,9 @@ def mesej_alert(senarai):
     return "\n".join(L).strip()
 
 
-def pin_baru(st, teks):
-    """Hantar alert baharu dan pin; pin lama dilepaskan (mesejnya kekal dalam chat)."""
-    r = tg("sendMessage", text=teks, parse_mode="HTML", disable_web_page_preview="true")
-    if not r:
-        return False
-    tg("pinChatMessage", message_id=r["message_id"], disable_notification="true")
-    if st.get("pin"):
-        tg("unpinChatMessage", message_id=st["pin"])
-    st["pin"] = r["message_id"]
-    return True
+def hantar(teks):
+    """Hantar alert komen baharu. Tidak dipin (Shukri: pin hanya jadual auto push dan laporan sosmed)."""
+    return bool(tg("sendMessage", text=teks, parse_mode="HTML", disable_web_page_preview="true"))
 
 
 def jalan():
@@ -147,6 +140,8 @@ def jalan():
     grp = kumpulan.kumpulan()
     if grp and st.get("chat") != grp:  # alert dipindah ke kumpulan: guna ID salinan di situ
         st["pin"] = kumpulan._baca(kumpulan.SF).get("relay", {}).get("pindah", {}).get("alert"); st["chat"] = grp
+    if st.get("pin") and tg("unpinChatMessage", message_id=st["pin"]):  # lepaskan pin alert lama
+        st.pop("pin")
     lihat = st.setdefault("lihat", [])
     asas = st.setdefault("asas", [])
     ada = set(lihat)
@@ -167,13 +162,11 @@ def jalan():
             continue
         semua += [(nama, k, t) for k, t in baru]
     if semua:
-        if pin_baru(st, mesej_alert([t for _, _, t in semua])):
+        if hantar(mesej_alert([t for _, _, t in semua])):
             lihat += [k for _, k, _ in semua]
         else:
             st["kira"] = kira_lama  # cuba semula pusingan depan
             print("hantar gagal")
-    elif not st.get("pin"):
-        print("pin pertama", pin_baru(st, mesej_alert([])))
     del lihat[:-3000]
     json.dump(st, open(SF, "w"), separators=(",", ":"))
 

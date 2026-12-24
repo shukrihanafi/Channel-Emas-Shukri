@@ -51,7 +51,7 @@ def _baca(p):
 
 
 def daftar(st, rs, gid, base, owner):
-    """Daftarkan kumpulan, salin jadual, laporan sosmed dan alert komen ke situ (ikut turutan) dan pin.
+    """Daftarkan kumpulan, salin jadual, laporan sosmed dan alert komen ke situ (ikut turutan); pin jadual dan laporan sahaja.
     Mesej lama di chat bot hanya dinyahpin, tidak dipadam."""
     rs["bot_group"] = gid
 
@@ -74,7 +74,7 @@ def daftar(st, rs, gid, base, owner):
             kurang.append(nama); continue
         baru = [x["message_id"] for x in res]
         rs.setdefault("pindah", {})[kunci] = baru
-        ok = [tg("pinChatMessage", chat_id=gid, message_id=m, disable_notification="true") for m in (baru if semua else baru[:1])]
+        ok = [tg("pinChatMessage", chat_id=gid, message_id=m, disable_notification="true") for m in ([] if kunci == "alert" else baru if semua else baru[:1])]  # alert komen tidak dipin
         if not all(ok):
             kurang.append(f"pin {nama}"); continue
         for m in ids: tg("unpinChatMessage", chat_id=owner, message_id=m)

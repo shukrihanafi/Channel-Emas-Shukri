@@ -2,6 +2,7 @@
 hantar : bina helaian calon dan hantar ke DM peribadi Shukri sahaja.
 guna   : baca nombor yang Shukri mahu buang (data/helaian_job.json), selebihnya diluluskan, simpan ke data/approved.json dan data/exclude.json di main.
 """
+import kumpulan  # alert ralat -> kumpulan BOT SHUKRI
 import os, sys, json, time, subprocess, requests
 
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", ""); CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")

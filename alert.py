@@ -1,5 +1,6 @@
 """Alert komen baharu (FB, Instagram, Threads, TikTok, YouTube) dan mesej TikTok ke chat peribadi Shukri di Telegram.
 Repo ini AWAM: jangan sekali-kali cetak kandungan, nama atau pautan dalam log; simpan cap (hash) dan kiraan sahaja."""
+import kumpulan  # alert ralat -> kumpulan BOT SHUKRI
 import datetime, hashlib, html, json, os
 import requests
 import fb, instagram, threads, zernio
@@ -105,7 +106,7 @@ def s_mesej_zernio():
 
 
 def tg(method, **data):
-    data["chat_id"] = os.environ["TELEGRAM_CHAT_ID"]
+    data["chat_id"] = kumpulan.chat()
     try:
         r = requests.post(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/{method}", data=data, timeout=40)
         return r.json().get("result") if r.status_code < 300 else None
@@ -143,6 +144,9 @@ def jalan():
         st = json.load(open(SF))
     except FileNotFoundError:
         st = {}
+    grp = kumpulan.kumpulan()
+    if grp and st.get("chat") != grp:  # alert dipindah ke kumpulan: guna ID salinan di situ
+        st["pin"] = kumpulan._baca(kumpulan.SF).get("relay", {}).get("pindah", {}).get("alert"); st["chat"] = grp
     lihat = st.setdefault("lihat", [])
     asas = st.setdefault("asas", [])
     ada = set(lihat)

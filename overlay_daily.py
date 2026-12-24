@@ -1,6 +1,7 @@
 """Video overlay automatik 2 kali sehari (07:39 dan 22:09 MYT): bina -> tunggu -> siar ke semua platform melalui laluan auto-push sedia ada.
 Mod:  test = bina dan hantar ke DM Shukri sahaja (tiada siaran).   live = bina dan siar (hanya jika data/overlay_state.json "live": true).
 """
+import kumpulan  # alert ralat -> kumpulan BOT SHUKRI
 import os, sys, json, time, random, subprocess, datetime, requests
 import overlay_auto as OA
 import overlay_cmd as OC

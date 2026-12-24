@@ -7,6 +7,7 @@ Video disokong sehingga 20 MB (had muat turun bot Telegram). Mesej bermula denga
 C) Video siap edit: dihantar ke chat peribadi OLEH BOT (send_for_approval.py) dengan butang. Tiada apa disiar sehingga Shukri tekan
    Approve sekarang / pilih jadual. Butang diproses di sini (callback_query); item dijadual disimpan dalam state["relay"]["pending"].
 """
+import kumpulan  # alert ralat -> kumpulan BOT SHUKRI
 import subprocess
 import os, re, tempfile, json, html
 from datetime import datetime, timedelta, timezone
@@ -3548,6 +3549,14 @@ def run(st, notify=print, poll=0):
             continue
         from_channel = "channel_post" in u
         # Daftar chat khas video: pemilik taip /video dalam kumpulan peribadi yang ada bot; video kelulusan dihantar ke situ
+        # Kumpulan BOT SHUKRI (laporan sosmed, alert komen, jadual, ralat): pemilik taip /bot dalam kumpulan itu
+        if not from_channel and m.get("migrate_to_chat_id") and m["chat"]["id"] == rs.get("bot_group"):
+            rs["bot_group"] = m["migrate_to_chat_id"]  # kumpulan dinaik taraf oleh Telegram: ID bertukar
+        if not from_channel and (m.get("text") or "").strip().lower().split("@")[0] in ("/bot", "/botshukri") \
+                and str(m.get("from", {}).get("id")) == owner and str(m["chat"]["id"]) != owner and m["chat"]["id"] != rs.get("video_chat"):
+            rs["offset"] = uid + 1
+            kumpulan.daftar(st, rs, m["chat"]["id"], base, owner)
+            continue
         if not from_channel and (m.get("text") or "").strip().lower().split("@")[0] in ("/video", "/video_chat") \
                 and str(m.get("from", {}).get("id")) == owner and str(m["chat"]["id"]) != owner:
             rs["video_chat"] = m["chat"]["id"]

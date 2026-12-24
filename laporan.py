@@ -1,5 +1,6 @@
 """Laporan analitik mingguan (Rabu & Ahad 8:17 malam MYT): satu gambar infografik + caption berpaut, dipin dan dikemas kini di tempat yang sama.
 Baca sahaja daripada API (tiada AI, tiada kos kredit). `python laporan.py sample` = hantar contoh (tidak dipin, tidak simpan keadaan)."""
+import kumpulan  # alert ralat -> kumpulan BOT SHUKRI
 import io, json, os, re, sys, html
 from datetime import datetime, timedelta, timezone
 import requests
@@ -1110,7 +1111,7 @@ def caption(ranked, totals, best, fol, prev, agg=None, jenis=None, topik=None):
 def main():
     sample = len(sys.argv) > 1 and sys.argv[1] == "sample"
     ganti = len(sys.argv) > 1 and sys.argv[1] == "ganti"  # hantar baharu + pin, buang mesej lama
-    chat = os.environ["TELEGRAM_CHAT_ID"]
+    chat = kumpulan.chat()
     st = json.load(open(STATE)) if os.path.exists(STATE) else {}
     prev = st.get("prev", {})
     hist = st.get("hist")
@@ -1143,6 +1144,10 @@ def main():
         r = album(True)
         print("sample:", r.status_code, r.text[:200])
         return
+    grp = kumpulan.kumpulan()
+    if grp and st.get("chat") != grp:  # laporan dipindah ke kumpulan: guna ID salinan di situ, bukan ID chat bot
+        baru = kumpulan._baca(kumpulan.SF).get("relay", {}).get("pindah", {}).get("laporan") or [None, None]
+        st["msg_id"], st["msg_id2"], st["chat"] = baru[0], baru[-1], grp
     mid, mid2 = st.get("msg_id"), st.get("msg_id2")
     ok = False
     if mid and mid2 and not ganti:  # sunting album sedia ada di tempat (pin kekal)

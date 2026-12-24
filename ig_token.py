@@ -2,6 +2,7 @@
 Token pengguna Facebook hanya sah 60 hari, tetapi token Page yang diterbitkan daripadanya TIDAK luput.
 `python ig_token.py cetak` menukar secret IG_INSIGHTS_TOKEN kepada token Page, menyemak ia kekal (tiada tarikh luput) lalu menyimpannya
 dalam fail ig_page.enc dalam bentuk TERSULIT (repo awam tetap selamat). Modul lain guna get()."""
+import kumpulan  # alert ralat -> kumpulan BOT SHUKRI
 import base64, hashlib, os, sys
 import requests
 

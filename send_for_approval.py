@@ -8,6 +8,7 @@ Guna:  TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=... python send_for_approval.py v
                   + caption siap salin ke DM (Shukri upload sendiri di telefon; tiada Claude terlibat).
 Mesej dihantar oleh bot (bukan Shukri), jadi relay.py tidak menyiarkannya sendiri. Had: video <= 20 MB, caption <= 1024 aksara.
 """
+import kumpulan  # alert ralat -> kumpulan BOT SHUKRI
 import os, sys, json, subprocess, time
 import requests
 import relay

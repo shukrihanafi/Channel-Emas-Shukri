@@ -1,6 +1,7 @@
 """Carousel automatik 12:09 MYT: 5 gambar daripada set ayat Shukri (data/carousel_ayat.json), ikut turutan, pusing semula bila habis.
 Mod:  live = ikut jadual (sebelum MULA_AWAM dihantar ke chat Shukri sahaja).   test = hantar ke chat Shukri sekarang.
 """
+import kumpulan  # alert ralat -> kumpulan BOT SHUKRI
 import html, itertools, os, re, sys, json, time, random, datetime, subprocess, requests
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -30,7 +31,8 @@ def tg(method, files=None, **kw):
 
 def lapor(msg):
     print(msg, flush=True)
-    try: tg("sendMessage", text="Carousel: " + msg)
+    ralat = "⚠️ " if "tidak disiar" in msg else ""
+    try: tg("sendMessage", text=ralat + "Carousel: " + msg)
     except Exception as e: print("lapor gagal", type(e).__name__)
 
 

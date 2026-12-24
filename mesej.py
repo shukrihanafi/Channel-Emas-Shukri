@@ -129,7 +129,8 @@ def pull(): subprocess.run(["git", "pull", "--rebase", "--autostash", "-q", "ori
 
 def lapor(msg):
     print(msg, flush=True)
-    try: C.tg("sendMessage", text="Mesej bergambar: " + msg)
+    ralat = "⚠️ " if "tidak disiar" in msg else ""
+    try: C.tg("sendMessage", text=ralat + "Mesej bergambar: " + msg)
     except Exception as e: print("lapor gagal", type(e).__name__)
 
 

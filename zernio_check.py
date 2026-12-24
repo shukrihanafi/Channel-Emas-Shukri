@@ -1,4 +1,5 @@
 """Semakan sambungan Zernio: senarai akaun TikTok/YouTube dan hantar keputusan ke Telegram."""
+import kumpulan  # alert ralat -> kumpulan BOT SHUKRI
 import os, requests, zernio
 
 

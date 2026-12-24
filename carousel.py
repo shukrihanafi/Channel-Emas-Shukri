@@ -1,10 +1,10 @@
-"""Carousel automatik 12:09 MYT: 5 gambar daripada 5 ayat video overlay PAGI dua hari sebelumnya.
+"""Carousel automatik 12:09 MYT: 5 gambar daripada set ayat Shukri (data/carousel_ayat.json), ikut turutan, pusing semula bila habis.
 Mod:  live = ikut jadual (sebelum MULA_AWAM dihantar ke chat Shukri sahaja).   test = hantar ke chat Shukri sekarang.
 """
-import html, os, re, sys, json, time, random, datetime, subprocess, requests
+import html, itertools, os, re, sys, json, time, random, datetime, subprocess, requests
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-MYT = datetime.timezone(datetime.timedelta(hours=8)); SF = "data/carousel_state.json"
+MYT = datetime.timezone(datetime.timedelta(hours=8)); SF = "data/carousel_state.json"; AYAT = "data/carousel_ayat.json"
 MULA_AWAM = "2026-12-23"  # siaran awam bermula (arahan Shukri 23/12)
 KHAS = {"2026-12-23": datetime.time(19, 9)}  # hari yang masanya lain daripada 12:09
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", ""); CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -66,48 +66,46 @@ def bg():
     im.paste((20, 0, 0, 255), (0, 0), v.filter(ImageFilter.GaussianBlur(160))); return im
 
 
-def perkataan(ayat):
-    """[(PERKATAAN, warna)]. Bahagian *...* berwarna cyan; jika tiada, dua perkataan terakhir."""
-    t = re.sub(r"(,\s*)?shukriee\.com", "", ayat, flags=re.I)
-    t = re.sub(r"[^\w\s*.,!?'’\"%&:;()/+\-…]", "", t).strip()
-    out, on = [], False
-    for w in t.split():
-        a = w.startswith("*"); b = "*" in w[1:]
-        on = on or a
-        c = w.replace("*", "").upper()
-        if c: out.append([c, CY if on else GOLD])
-        if b: on = False
-    if out and not any(c == CY for _, c in out):
-        for x in out[-2:]: x[1] = CY
-    return out
+def bahagi(d, ayat, font, k):
+    """Pecah ayat kepada k baris yang paling seimbang. Pulang (lebar paling panjang, baris)."""
+    ws = ayat.split(); k = min(k, len(ws)); terbaik = None
+    for potong in itertools.combinations(range(1, len(ws)), k - 1):
+        baris = [" ".join(ws[a:b]) for a, b in zip((0,) + potong, potong + (len(ws),))]
+        w = max(d.textlength(x, font=font) for x in baris)
+        nilai = (any(" " not in x for x in baris), w)  # elak baris satu perkataan jika boleh
+        if terbaik is None or nilai < terbaik[0]: terbaik = (nilai, w, baris)
+    return terbaik[1], terbaik[2]
 
 
-def susun(d, ws, maxh, maxw=920):
-    for size in range(112, 59, -4):
-        f = F("anton", size); sp = d.textlength(" ", font=f); lines = [[]]; used = 0
-        for w, c in ws:
-            n = d.textlength(w, font=f)
-            if n > maxw: break
-            if lines[-1] and used + sp + n > maxw: lines.append([]); used = 0
-            used += (sp if lines[-1] else 0) + n; lines[-1].append((w, c, n))
-        else:
-            lh = int(size * 1.28)
-            if lh * len(lines) <= maxh: return f, sp, lines, lh
+def tajuk_besar(d, ayat, skala=1.0):
+    """Tajuk slaid isi: 2 baris (3 atau 4 jika terlalu panjang), saiz paling besar yang muat."""
+    for k, min_saiz in ((2, 88), (3, 80), (4, 56)):
+        for size in range(int(116 * skala), int(min_saiz * min(skala, 1)) - 1, -4):
+            f = F("anton", size); w, baris = bahagi(d, ayat.upper(), f, k)
+            if w <= 920: return f, size, baris
     raise RuntimeError("ayat terlalu panjang untuk dimuatkan")
 
 
-def blok(im, ayat, top, maxh=480):
-    """Kotak gelap berisi ayat + pil shukriee.com. Pulang kedudukan bawah pil."""
-    d = ImageDraw.Draw(im); f, sp, lines, lh = susun(d, perkataan(ayat), maxh); hh = lh * len(lines) + 72
+def blok(im, s, skala=1.0):
+    """Kotak gelap: (AMBOI...), tajuk besar (baris akhir cyan), ayat kecil, butang CTA; kemudian pil shukriee.com."""
+    d = ImageDraw.Draw(im); f, size, baris = tajuk_besar(d, s["kepala"], skala)
+    rows = ([(s["pra"].upper(), GOLD)] if s.get("pra") else []) + [(x, CY if i == len(baris) - 1 else GOLD) for i, x in enumerate(baris)]
+    g = ImageFont.truetype("fonts/rubik-latin-800-normal.woff", 50); sub = []
+    for x in s["sub"]:
+        sub += [x] if d.textlength(x, font=g) <= 920 else bahagi(d, x, g, 2)[1]
+    cta = s.get("cta"); lh = int(size * 1.25); top = 40; hh = lh * len(rows) + 66 * len(sub) + (116 if cta else 0) + 78
     o = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(o).rounded_rectangle([48, top, W - 48, top + hh], 40, fill=(24, 6, 8, 200)); im.alpha_composite(o); d = ImageDraw.Draw(im)
-    y = top + 30
-    for ln in lines:
-        x = (W - sum(n for _, _, n in ln) - sp * (len(ln) - 1)) / 2
-        for w, c, n in ln:
-            d.text((x, y), w, font=f, fill=c, stroke_width=4, stroke_fill=(45, 0, 6)); x += n + sp
-        y += lh
-    py = top + hh + 20; g = F("archivo-black", 46); t = "shukriee.com"; n = d.textlength(t, font=g) + 80
-    d.rounded_rectangle([(W - n) / 2, py, (W + n) / 2, py + 82], 41, fill=(20, 16, 16), outline=GOLD, width=5); d.text((W / 2, py + 42), t, font=g, fill=WH, anchor="mm")
+    y = top + 28
+    for teks, warna in rows:
+        d.text(((W - d.textlength(teks, font=f)) / 2, y), teks, font=f, fill=warna, stroke_width=4, stroke_fill=(45, 0, 6)); y += lh
+    y += 14
+    for x in sub:
+        d.text((W / 2, y), x, font=g, fill=WH, anchor="ma", stroke_width=2, stroke_fill=(45, 0, 6)); y += 66
+    if cta:
+        k = F("anton", 56); n = d.textlength(cta, font=k) + 90
+        d.rounded_rectangle([(W - n) / 2, y + 18, (W + n) / 2, y + 112], 24, fill=(190, 20, 32), outline=GOLD, width=5); d.text((W / 2, y + 65), cta, font=k, fill=WH, anchor="mm")
+    py = top + hh + 18; p = F("archivo-black", 46); t = "shukriee.com"; n = d.textlength(t, font=p) + 80
+    d.rounded_rectangle([(W - n) / 2, py, (W + n) / 2, py + 82], 41, fill=(20, 16, 16), outline=GOLD, width=5); d.text((W / 2, py + 42), t, font=p, fill=WH, anchor="mm")
     return py + 82
 
 
@@ -122,42 +120,46 @@ def pose(im, nama, atas):
     im.alpha_composite(s.crop((max(0, (s.width - W) // 2), 0, min(s.width, (s.width + W) // 2), s.height)), (max(0, (W - s.width) // 2), H - s.height))
 
 
-def slide_pose(ayat, nama):
-    im = bg(); bawah = blok(im, ayat, 44); pose(im, nama, bawah + 34); return im
+def susun_slaid(s, ruang):
+    """Blok teks pada latar; kecilkan sedikit hanya jika ruang gambar tinggal kurang daripada `ruang`."""
+    for skala in (1.0, 0.85, 0.72, 0.62):
+        im = bg(); bawah = blok(im, s, skala)
+        if H - bawah >= ruang: break
+    return im, bawah
 
 
-def slide_gambar(ayat, foto):
-    im = bg(); bawah = blok(im, ayat, 44); top = bawah + 34; h = H - top
+def slide_pose(s, nama):
+    im, bawah = susun_slaid(s, 440); pose(im, nama, bawah + 26); return im
+
+
+def slide_gambar(s, foto, fx=0.5):
+    im, bawah = susun_slaid(s, 500); top = bawah + 30; h = H - top
     p = Image.open(foto).convert("RGB"); k = max(W / p.width, h / p.height); p = p.resize((round(p.width * k) + 1, round(p.height * k) + 1), Image.LANCZOS)
-    x, y = (p.width - W) // 2, int((p.height - h) * 0.5); im.paste(p.crop((x, y, x + W, y + h)), (0, top))
+    x, y = int((p.width - W) * fx), int((p.height - h) * 0.5); im.paste(p.crop((x, y, x + W, y + h)), (0, top))
     ImageDraw.Draw(im).line([(0, top), (W, top)], fill=GOLD, width=6); return im
 
 
-def pecah(ayat):
-    """Ayat pertama -> 2 baris tajuk (maks 18 aksara, saiz tulisan tetap). Tak muat = None."""
-    ws = ayat.split(); d = ImageDraw.Draw(Image.new("RGB", (1, 1))); pilihan = []
-    for i in range(1, len(ws)):
-        a, b = " ".join(ws[:i]), " ".join(ws[i:])
-        if len(a) <= 18 and len(b) <= 18 and d.textlength(a, font=F("anton", 104)) <= 880 and d.textlength(b, font=F("anton", 88)) <= 700:
-            pilihan.append((abs(len(a) - len(b)), a, b))
-    return min(pilihan)[1:] if pilihan else None
-
-
-def tajuk_kulit(hook, tema=None):
-    if tema: return [t.upper() for t in tema]
-    t = re.sub(r"[^\w\s.,!?'-]", "", hook.replace("*", "")); t = re.sub(r"^\s*amboi[.,!\s]*", "", t, flags=re.I).upper()
-    for s in re.findall(r"[^.!?]+[?!]?", t):
-        r = pecah(s.strip())
-        if r: return list(r)
-    return ["JOM TENGOK", "SAMPAI HABIS"]
+def tajuk_kulit(tajuk):
+    """Baris putih (boleh lebih satu) + satu label gold. Saiz tulisan tetap; tajuk panjang tambah baris."""
+    d = ImageDraw.Draw(Image.new("RGB", (1, 1))); ws = tajuk.upper().split(); putih, emas = F("anton", 104), F("anton", 88)
+    for k in (2, 3, 4):
+        calon = []
+        for potong in itertools.combinations(range(1, len(ws)), k - 1):
+            b = [" ".join(ws[i:j]) for i, j in zip((0,) + potong, potong + (len(ws),))]
+            atas = max(d.textlength(x, font=putih) for x in b[:-1]); bawah = d.textlength(b[-1], font=emas)
+            if atas <= 880 and bawah <= 700: calon.append((max(atas, bawah), b))
+        if calon: return min(calon)[1]
+    raise RuntimeError("tajuk terlalu panjang")
 
 
 def kulit(tajuk, nama):
     """Templat thumbnail Shukri: baris putih Anton 104, label gold Anton 88, pil hitam, gambar aksi di bawah."""
-    a, b = tajuk; im = bg(); d = ImageDraw.Draw(im); atas = 72 if H >= 1440 else 56
-    f = F("anton", 104); x0, y0, x1, y1 = d.textbbox((0, 0), a, font=f)
-    xa, ya = (W - (x1 - x0)) / 2 - x0, atas - y0
-    d.text((xa + 3, ya + 5), a, font=f, fill=(40, 0, 0)); d.text((xa, ya), a, font=f, fill=WH)
+    *atasan, b = tajuk; im = bg(); d = ImageDraw.Draw(im); atas = 72 if H >= 1440 else 56
+    f = F("anton", 104)
+    for i, a in enumerate(atasan):
+        x0, y0, x1, y1 = d.textbbox((0, 0), a, font=f)
+        xa, ya = (W - (x1 - x0)) / 2 - x0, atas + i * 128 - y0
+        d.text((xa + 3, ya + 5), a, font=f, fill=(40, 0, 0)); d.text((xa, ya), a, font=f, fill=WH)
     g = F("anton", 88); hx0, hy0, hx1, hy1 = d.textbbox((0, 0), "HG", font=g); lw, lh = int(d.textlength(b, font=g)) + 66, (hy1 - hy0) + 44
     l = Image.new("RGBA", (lw + 24, lh + 24), (0, 0, 0, 0))
     grad = Image.new("RGBA", (lw, lh)); gd = ImageDraw.Draw(grad)
@@ -167,7 +169,7 @@ def kulit(tajuk, nama):
     bayang = Image.new("RGBA", l.size, (0, 0, 0, 0)); bayang.paste((0, 0, 0, 110), (12, 20), m); l.alpha_composite(bayang.filter(ImageFilter.GaussianBlur(5)))
     l.paste(grad, (12, 12), m)
     ImageDraw.Draw(l).text(((l.width - d.textlength(b, font=g)) / 2, 12 + (lh - (hy1 - hy0)) / 2 - hy0), b, font=g, fill=(20, 12, 0))
-    l = l.rotate(2, expand=True, resample=Image.BICUBIC); ly = atas + (y1 - y0) + 20 - 12
+    l = l.rotate(2, expand=True, resample=Image.BICUBIC); ly = atas + (len(atasan) - 1) * 128 + (y1 - y0) + 20 - 12
     im.alpha_composite(l, ((W - l.width) // 2, ly))
     py = ly + l.height - 6 + 6; d = ImageDraw.Draw(im); p = F("archivo-black", 52); t = "shukriee.com"; n = d.textlength(t, font=p) + 90
     d.rounded_rectangle([(W - n) / 2, py, (W + n) / 2, py + 96], 48, fill=(20, 16, 16), outline=GOLD, width=5); d.text((W / 2, py + 49), t, font=p, fill=WH, anchor="mm")
@@ -214,22 +216,37 @@ def gambar(texts, seed, used, out):
     return fotos, aids
 
 
-def bina(texts, seed, used, out="out/car", fotos=None, tema=None):
+def foto_tetap(senarai, out):
+    """Gambar stok yang ditetapkan untuk set tertentu: [id mixkit, saat, kedudukan mendatar]."""
+    import overlay_lib as LB
+    fotos = []
+    for i, (kod, saat, _) in enumerate(senarai):
+        clip, jpg = f"{out}/k{i}.mp4", f"{out}/g{i}.jpg"; LB._mixkit(f"mixkit-{kod}.mp4", clip)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(saat), "-i", clip, "-frames:v", "1", "-q:v", "2", jpg], check=True)
+        fotos.append(jpg)
+    return fotos
+
+
+def bina(set_ayat, seed, used, out="out/car"):
     """Dua set: 3:4 (templat Shukri) dan 4:5 (Instagram tidak menerima 3:4 melalui bot)."""
     global H
-    os.makedirs(out, exist_ok=True); aids = []
-    if fotos is None: fotos, aids = gambar(texts[1:4], seed, used, out)
-    k = datetime.date.fromisoformat(seed).toordinal(); poses = ["12", "04", "03", "11"]; tajuk = tajuk_kulit(texts[0], tema)
-    set_ = []
+    os.makedirs(out, exist_ok=True); isi = set_ayat["isi"]; aids, fx = [], [0.5] * 3
+    if set_ayat.get("foto"):
+        fotos = foto_tetap(set_ayat["foto"], out); fx = [x[2] for x in set_ayat["foto"]]
+    else:
+        fotos, aids = gambar([" ".join([s["kepala"], *s["sub"]]) for s in isi[:3]], seed, used, out)
+    k = datetime.date.fromisoformat(seed).toordinal(); poses = ["12", "04", "03", "11"]
+    p1, p2 = set_ayat.get("pose") or (poses[k % 4], poses[(k + 1) % 4])
+    tajuk = tajuk_kulit(set_ayat["tajuk"]); dua = []
     for tinggi, akhiran in ((1440, ""), (1350, "-ig")):
         H = tinggi
-        slides = [kulit(tajuk, poses[k % 4])] + [slide_gambar(t, f) for t, f in zip(texts[1:4], fotos)] + [slide_pose(texts[4], poses[(k + 1) % 4])]
+        slides = [kulit(tajuk, p1)] + [slide_gambar(s, f, x) for s, f, x in zip(isi[:3], fotos, fx)] + [slide_pose(isi[3], p2)]
         paths = []
         for i, s in enumerate(slides, 1):
             p = f"{out}/carousel-{i}{akhiran}.jpg"; s.convert("RGB").save(p, quality=92); paths.append(p)
-        set_.append(paths)
+        dua.append(paths)
     H = 1440
-    return set_[0], set_[1], aids, " ".join(tajuk)
+    return dua[0], dua[1], aids, set_ayat["tajuk"]
 
 
 # ---------- hantaran ----------
@@ -295,29 +312,24 @@ def sasaran(t):
     return t.replace(hour=j.hour, minute=j.minute, second=0, microsecond=0)
 
 
-def pilih_sumber(t, st, ov):
-    """(tarikh sumber, 5 ayat, tajuk kulit). Ayat video pagi 2 hari lepas; jika tiada atau sudah dipakai,
-    guna tema daripada pustaka overlay (hanya yang tiada "kau"/"aku")."""
-    ayat = ov.get("ayat", {}); today = t.date().isoformat()
-    s = (t.date() - datetime.timedelta(days=2)).isoformat()
-    if today in KHAS and ayat: s = max(ayat)
-    if len(ayat.get(s) or []) >= 5 and s not in st.get("sumber", []):
-        return s, ayat[s][:5], ov.get("tajuk", {}).get(s)
-    lib = [x for x in json.load(open("overlay_lines.json"))[50:]
-           if not re.search(r"(kau\b|\baku\b)", " ".join([x["t1"], x["t2"], x["hook"], *x["pts"], x["close"]]), re.I)]
-    x = lib[t.date().toordinal() % len(lib)]
-    return "tema:" + x["id"], [x["hook"], *x["pts"][:3], x["close"]], [x["t1"], x["t2"]]
+def pilih_set(st):
+    """Set ayat seterusnya ikut turutan; pusing semula bila habis."""
+    semua = json.load(open(AYAT)); return semua[st.get("n", 0) % len(semua)]
 
 
 def main(mode):
+    # "test" atau "test-6" (set nombor 6): hantar ke chat Shukri sahaja. Apa-apa selain ini dan "live" tidak dijalankan.
+    if mode != "live" and mode != "test" and not mode.startswith("test-"): raise SystemExit("mod tidak dikenali")
     t = now(); today = t.date().isoformat(); st = load_state()
     if mode == "live":
         if not (-7200 <= (t - sasaran(t)).total_seconds() <= 10200): print("di luar waktu"); return
         if st.get("done") == today: print("sudah disiar hari ini"); return
     subprocess.run(["git", "pull", "--rebase", "--autostash", "-q", "origin", "main"])
-    sumber, texts, tema = pilih_sumber(t, load_state(), json.load(open("data/overlay_state.json")))
-    print("sumber ayat:", sumber)
-    paths, paths_ig, aids, tajuk = bina(texts, today, st.get("used", []), tema=tema)
+    st = load_state(); ayat = pilih_set(st)
+    if mode.startswith("test-"):
+        with open(AYAT, encoding="utf-8") as f: ayat = next(x for x in json.load(f) if x["no"] == int(mode[5:]))
+    print("set ayat:", ayat["no"])
+    paths, paths_ig, aids, tajuk = bina(ayat, today, st.get("used", []))
     cap = caption_for(today)
     if mode == "live":
         t = now(); sasar = sasaran(t)
@@ -328,9 +340,9 @@ def main(mode):
         subprocess.run(["git", "pull", "--rebase", "--autostash", "-q", "origin", "main"])
         if load_state().get("done") == today: return
         # tanda dahulu supaya tidak sekali-kali berganda
-        if not save_state(lambda s: s.update(done=today, used=(s.get("used", []) + aids)[-60:], sumber=(s.get("sumber", []) + [sumber])[-60:])):
+        if not save_state(lambda s: s.update(done=today, used=(s.get("used", []) + aids)[-60:], n=s.get("n", 0) + 1)):
             lapor("tak dapat simpan keadaan, tidak disiar."); return
-    if mode == "test" or today < MULA_AWAM:
+    if mode != "live" or today < MULA_AWAM:
         tg("sendMessage", text="UJIAN carousel (anda sahaja yang nampak). Di WhatsApp: 5 gambar dahulu, kemudian caption.")
         album_tg(CHAT, paths, cap); return
     n = [0]

@@ -1,0 +1,3355 @@
+[
+ {
+  "no": 1,
+  "tajuk": "GAJI MASUK, DUIT HILANG?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "GAJI BUKAN TAK CUKUP.",
+    "sub": [
+     "Terlalu banyak benda",
+     "kita rasa perlu beli."
+    ]
+   },
+   {
+    "kepala": "DUIT HABIS UNTUK KOMITMEN.",
+    "sub": [
+     "Bil dibayar.",
+     "Ansuran dibayar.",
+     "Simpanan masih tak ada."
+    ]
+   },
+   {
+    "kepala": "JANGAN TUNGGU DUIT LEBIH.",
+    "sub": [
+     "Asingkan simpanan dahulu.",
+     "Mula ikut kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": [
+     "Belajar simpan emas",
+     "ikut bajet anda."
+    ]
+   }
+  ],
+  "pose": [
+   "12",
+   "04"
+  ],
+  "foto": [
+   [
+    "18297",
+    4,
+    0.6
+   ],
+   [
+    "18299",
+    4,
+    0.55
+   ],
+   [
+    "18263",
+    4,
+    0.3
+   ]
+  ]
+ },
+ {
+  "no": 6,
+  "tajuk": "TUNGGU HARGA TURUN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "HARGA TURUN PUN TAK BELI?",
+    "sub": [
+     "Masa harga rendah,",
+     "kita tunggu lebih rendah."
+    ]
+   },
+   {
+    "kepala": "HARGA NAIK BARU MENYESAL.",
+    "sub": [
+     "Dulu rasa mahal.",
+     "Sekarang rasa terlambat."
+    ]
+   },
+   {
+    "kepala": "BERHENTI TUNGGU SEMPURNA.",
+    "sub": [
+     "Belajar strategi menyimpan.",
+     "Mula ikut kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 7,
+  "tajuk": "GAJI BESAR, SIMPANAN KECIL?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "GAJI DAH NAIK.",
+    "sub": [
+     "Tapi gaya hidup pun naik.",
+     "Simpanan masih begitu."
+    ]
+   },
+   {
+    "kepala": "BUKAN SOAL BERAPA GAJI.",
+    "sub": [
+     "Tetapi berapa banyak",
+     "yang berjaya disimpan."
+    ]
+   },
+   {
+    "kepala": "UBAH CARA URUS DUIT.",
+    "sub": [
+     "Asingkan simpanan dahulu.",
+     "Barulah rancang perbelanjaan."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 8,
+  "tajuk": "TELEFON BARU, SIMPANAN LAMA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "TELEFON BOLEH UPGRADE.",
+    "sub": [
+     "Setiap tahun boleh tukar.",
+     "Simpanan masih tak bergerak."
+    ]
+   },
+   {
+    "kepala": "GAYA HIDUP MAKIN MAHAL.",
+    "sub": [
+     "Barang bertambah.",
+     "Simpanan belum tentu bertambah."
+    ]
+   },
+   {
+    "kepala": "SEIMBANGKAN KEUTAMAAN.",
+    "sub": [
+     "Bukan semua duit",
+     "perlu dibelanjakan."
+    ]
+   },
+   {
+    "kepala": "NAK MULA KUMPUL EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 9,
+  "tajuk": "RM100 TAK CUKUP?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "RM100 NAMPAK KECIL.",
+    "sub": [
+     "Tapi kalau konsisten,",
+     "lama-lama boleh terkumpul."
+    ]
+   },
+   {
+    "kepala": "JANGAN PANDANG RENDAH.",
+    "sub": [
+     "Simpanan besar",
+     "bermula dengan langkah kecil."
+    ]
+   },
+   {
+    "kepala": "MULA IKUT KEMAMPUAN.",
+    "sub": [
+     "Tak perlu berlumba.",
+     "Yang penting konsisten."
+    ]
+   },
+   {
+    "kepala": "NAK MULA DENGAN SEDIKIT?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 10,
+  "tajuk": "DUIT LEBIH TAK PERNAH ADA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "TUNGGU DUIT LEBIH?",
+    "sub": [
+     "Duit lebih biasanya",
+     "cepat ada rancangan lain."
+    ]
+   },
+   {
+    "kepala": "SIMPANAN JANGAN TUNGGU BAKI.",
+    "sub": [
+     "Kalau tunggu hujung bulan,",
+     "belum tentu ada yang tinggal."
+    ]
+   },
+   {
+    "kepala": "ASINGKAN DAHULU.",
+    "sub": [
+     "Tetapkan jumlah simpanan.",
+     "Urus baki ikut kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 11,
+  "tajuk": "KAYA GAYA, MISKIN SIMPANAN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "NAMPAK MEWAH TAK SEMESTINYA KAYA.",
+    "sub": [
+     "Barang mahal boleh dimiliki.",
+     "Tapi simpanan belum tentu ada."
+    ]
+   },
+   {
+    "kepala": "JANGAN NILAI DARI LUAR.",
+    "sub": [
+     "Penampilan bukan ukuran",
+     "kedudukan kewangan seseorang."
+    ]
+   },
+   {
+    "kepala": "BINA KEKUATAN SEBENAR.",
+    "sub": [
+     "Utamakan simpanan.",
+     "Bukan sekadar gaya hidup."
+    ]
+   },
+   {
+    "kepala": "NAK BINA SIMPANAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 12,
+  "tajuk": "SIMPAN UNTUK ANAK?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "ANAK MAKIN MEMBESAR.",
+    "sub": [
+     "Masa berjalan.",
+     "Keperluan mereka pun bertambah."
+    ]
+   },
+   {
+    "kepala": "JANGAN TUNGGU NANTI.",
+    "sub": [
+     "Persediaan masa depan",
+     "boleh bermula hari ini."
+    ]
+   },
+   {
+    "kepala": "MULA SEDIKIT DEMI SEDIKIT.",
+    "sub": [
+     "Simpan ikut kemampuan.",
+     "Konsisten dengan perancangan."
+    ]
+   },
+   {
+    "kepala": "NAK MULAKAN SIMPANAN ANAK?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 13,
+  "tajuk": "BELANJA DULU, SIMPAN KEMUDIAN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "DUIT MASUK TERUS BERBELANJA.",
+    "sub": [
+     "Bila nak menyimpan,",
+     "tunggu duit yang tinggal."
+    ]
+   },
+   {
+    "kepala": "AKHIRNYA TAK ADA BAKI.",
+    "sub": [
+     "Kehendak menang.",
+     "Simpanan selalu kalah."
+    ]
+   },
+   {
+    "kepala": "TUKAR URUTAN.",
+    "sub": [
+     "Simpan dahulu.",
+     "Belanja ikut baki."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 14,
+  "tajuk": "SAMPAI BILA NAK BERTANGGUH?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "ASyIK KATA NAK MULA.",
+    "sub": [
+     "Bulan ini tangguh.",
+     "Bulan depan pun sama."
+    ]
+   },
+   {
+    "kepala": "MASA TAK MENUNGGU.",
+    "sub": [
+     "Setahun berlalu.",
+     "Simpanan masih kosong."
+    ]
+   },
+   {
+    "kepala": "MULAKAN HARI INI.",
+    "sub": [
+     "Tak perlu sempurna.",
+     "Cukup mula dengan kemampuan."
+    ]
+   },
+   {
+    "kepala": "JOM MULA SIMPAN EMAS.",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 15,
+  "tajuk": "KOPI RM15, SIMPANAN RM0?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "KOPI TAK BERKIRA.",
+    "sub": [
+     "Tapi nak asingkan RM100,",
+     "banyak pula pertimbangan."
+    ]
+   },
+   {
+    "kepala": "BUKAN SALAH BERBELANJA.",
+    "sub": [
+     "Cuma jangan sampai",
+     "semua duit habis untuk kehendak."
+    ]
+   },
+   {
+    "kepala": "CARI KESEIMBANGAN.",
+    "sub": [
+     "Nikmati hidup.",
+     "Jangan lupa simpan."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 16,
+  "tajuk": "BONUS MASUK, SIMPANAN KE MANA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "BONUS DAH MASUK.",
+    "sub": [
+     "Tapi senarai pembelian",
+     "pun dah menunggu."
+    ]
+   },
+   {
+    "kepala": "BONUS BUKAN DUIT PERCUMA.",
+    "sub": [
+     "Rancang penggunaannya.",
+     "Jangan habiskan semuanya."
+    ]
+   },
+   {
+    "kepala": "ASINGKAN SEBAHAGIAN.",
+    "sub": [
+     "Sediakan ruang untuk simpanan.",
+     "Baki barulah digunakan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 17,
+  "tajuk": "KERETA ADA, EMAS BILA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "KOMITMEN BULANAN BANYAK.",
+    "sub": [
+     "Kereta ada.",
+     "Rumah ada.",
+     "Simpanan aset jangan dilupa."
+    ]
+   },
+   {
+    "kepala": "JANGAN FOKUS BAYAR SAHAJA.",
+    "sub": [
+     "Fikir juga apa",
+     "yang boleh dikumpulkan."
+    ]
+   },
+   {
+    "kepala": "BINA ASET PERLAHAN-LAHAN.",
+    "sub": [
+     "Mulakan dengan kemampuan.",
+     "Jangan ikut orang lain."
+    ]
+   },
+   {
+    "kepala": "NAK MULA KUMPUL EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 18,
+  "tajuk": "TAKUT HARGA EMAS MAHAL?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "HARGA BERUBAH SETIAP HARI.",
+    "sub": [
+     "Semalam rasa mahal.",
+     "Hari ini mungkin lebih tinggi."
+    ]
+   },
+   {
+    "kepala": "JANGAN BELI IKUT EMOSI.",
+    "sub": [
+     "Fahami harga.",
+     "Fahami spread.",
+     "Fahami risikonya."
+    ]
+   },
+   {
+    "kepala": "BELAJAR SEBELUM BERMULA.",
+    "sub": [
+     "Rancang ikut matlamat.",
+     "Bukan ikut FOMO."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 19,
+  "tajuk": "ORANG LAIN DAH ADA 100 GRAM?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "KITA BARU NAK MULA.",
+    "sub": [
+     "Tak perlu malu.",
+     "Semua orang ada permulaan."
+    ]
+   },
+   {
+    "kepala": "JANGAN BANDINGKAN DIRI.",
+    "sub": [
+     "Perjalanan kewangan",
+     "setiap orang berbeza."
+    ]
+   },
+   {
+    "kepala": "FOKUS PADA LANGKAH SENDIRI.",
+    "sub": [
+     "Kumpul sedikit demi sedikit.",
+     "Ikut kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK MULA KUMPUL GRAM PERTAMA?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 20,
+  "tajuk": "DUIT DALAM BANK CUKUP?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "TENGOK BAKI AKAUN RASA TENANG.",
+    "sub": [
+     "Tapi pernah kira",
+     "berapa lama boleh bertahan?"
+    ]
+   },
+   {
+    "kepala": "KECEMASAN TAK BOLEH DIJANGKA.",
+    "sub": [
+     "Sebab itu simpanan tunai",
+     "tetap penting."
+    ]
+   },
+   {
+    "kepala": "PELBAGAIKAN SIMPANAN.",
+    "sub": [
+     "Sediakan tunai untuk kecemasan.",
+     "Pertimbangkan emas untuk jangka panjang."
+    ]
+   },
+   {
+    "kepala": "NAK FAHAM SIMPANAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 21,
+  "tajuk": "UMUR MAKIN MENINGKAT?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "MASA BERJALAN BEGITU CEPAT.",
+    "sub": [
+     "Dulu rasa masih muda.",
+     "Sekarang tanggungjawab bertambah."
+    ]
+   },
+   {
+    "kepala": "JANGAN TUNGGU TERLAMBAT.",
+    "sub": [
+     "Masa depan memerlukan",
+     "perancangan dari sekarang."
+    ]
+   },
+   {
+    "kepala": "BINA TABIAT MENYIMPAN.",
+    "sub": [
+     "Mulakan dengan jumlah kecil.",
+     "Kekalkan secara konsisten."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 22,
+  "tajuk": "GAJI HABIS SEBELUM HUJUNG BULAN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "BARU PERTENGAHAN BULAN.",
+    "sub": [
+     "Duit dah semakin nipis.",
+     "Simpanan pula belum wujud."
+    ]
+   },
+   {
+    "kepala": "KENA SEMAK PERBELANJAAN.",
+    "sub": [
+     "Kenal pasti kebocoran.",
+     "Bezakan perlu dan mahu."
+    ]
+   },
+   {
+    "kepala": "BERI RUANG UNTUK SIMPANAN.",
+    "sub": [
+     "Rancang bajet bulanan.",
+     "Mulakan dengan jumlah mampu."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR URUS SIMPANAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 23,
+  "tajuk": "SIMPANAN ATAU GAYA HIDUP?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "GAYA HIDUP MAKIN NAIK.",
+    "sub": [
+     "Makin banyak yang kita mahu.",
+     "Makin sedikit yang disimpan."
+    ]
+   },
+   {
+    "kepala": "JANGAN TERLALU MENGEJAR.",
+    "sub": [
+     "Apa yang kita miliki",
+     "belum tentu menjamin masa depan."
+    ]
+   },
+   {
+    "kepala": "BINA KEUTAMAAN.",
+    "sub": [
+     "Simpan dahulu.",
+     "Belanja dengan lebih bijak."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 24,
+  "tajuk": "TUNGGU EKONOMI STABIL?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "NAK TUNGGU SEMUA SEMPURNA?",
+    "sub": [
+     "Ekonomi stabil.",
+     "Harga stabil.",
+     "Hidup stabil."
+    ]
+   },
+   {
+    "kepala": "BILA MASA ITU TIBA?",
+    "sub": [
+     "Kita tak mampu kawal semuanya.",
+     "Tetapi kita boleh merancang."
+    ]
+   },
+   {
+    "kepala": "MULAKAN PERSEDIAAN.",
+    "sub": [
+     "Urus kewangan sendiri.",
+     "Simpan mengikut kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 25,
+  "tajuk": "SIMPANAN BUKAN UNTUK ORANG KAYA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "KENA KAYA DULU BARU BOLEH SIMPAN?",
+    "sub": [
+     "Sebenarnya tabiat menyimpan",
+     "boleh dibina dari sekarang."
+    ]
+   },
+   {
+    "kepala": "JANGAN TUNGGU KAYA.",
+    "sub": [
+     "Mulakan dengan jumlah kecil.",
+     "Bina disiplin dahulu."
+    ]
+   },
+   {
+    "kepala": "KONSISTEN LEBIH PENTING.",
+    "sub": [
+     "Tak perlu ikut jumlah orang.",
+     "Ikut kemampuan sendiri."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 26,
+  "tajuk": "BELI BARANG, TAK FIKIR PANJANG?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "NAK BELI TERUS CHECKOUT.",
+    "sub": [
+     "Nak menyimpan,",
+     "berminggu-minggu berfikir."
+    ]
+   },
+   {
+    "kepala": "KITA TAHU APA YANG PENTING.",
+    "sub": [
+     "Cuma kadang-kadang",
+     "keutamaan tersasar."
+    ]
+   },
+   {
+    "kepala": "UBAH SEDIKIT DEMI SEDIKIT.",
+    "sub": [
+     "Kawal perbelanjaan.",
+     "Bina simpanan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 27,
+  "tajuk": "SIMPAN EMAS ATAU IKUT TREND?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "ORANG LAIN BELI, KITA PUN NAK.",
+    "sub": [
+     "Tapi adakah kita",
+     "faham apa yang dibeli?"
+    ]
+   },
+   {
+    "kepala": "JANGAN IKUT MEMBUTA TULI.",
+    "sub": [
+     "Fahami harga.",
+     "Fahami kos.",
+     "Fahami tujuan."
+    ]
+   },
+   {
+    "kepala": "BUAT KEPUTUSAN SENDIRI.",
+    "sub": [
+     "Belajar dahulu.",
+     "Simpan dengan perancangan."
+    ]
+   },
+   {
+    "kepala": "NAK FAHAM CARA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 28,
+  "tajuk": "NAK ADA SIMPANAN 10 GRAM?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "10 GRAM NAMPAK JAUH.",
+    "sub": [
+     "Tapi 1 gram pertama",
+     "pun belum bermula."
+    ]
+   },
+   {
+    "kepala": "SEMUA BERMULA DENGAN SATU.",
+    "sub": [
+     "Jangan terlalu fikir",
+     "tentang jumlah akhir."
+    ]
+   },
+   {
+    "kepala": "FOKUS PADA LANGKAH PERTAMA.",
+    "sub": [
+     "Kumpul ikut kemampuan.",
+     "Bina konsistensi."
+    ]
+   },
+   {
+    "kepala": "JOM MULA GRAM PERTAMA.",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 29,
+  "tajuk": "ANAK DAH BESAR, SIMPANAN BILA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "ANAK MAKIN MEMBESAR.",
+    "sub": [
+     "Kos pendidikan.",
+     "Keperluan harian.",
+     "Tanggungjawab bertambah."
+    ]
+   },
+   {
+    "kepala": "MASA DEPAN PERLU PERSEDIAAN.",
+    "sub": [
+     "Jangan hanya fikir",
+     "tentang perbelanjaan hari ini."
+    ]
+   },
+   {
+    "kepala": "RANCANG DARI SEKARANG.",
+    "sub": [
+     "Bina simpanan keluarga.",
+     "Ikut kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS UNTUK KELUARGA?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 30,
+  "tajuk": "DUIT KECIL, HASIL KECIL?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "JANGAN PANDANG RENDAH RM50.",
+    "sub": [
+     "Jumlah kecil yang konsisten",
+     "boleh membina tabiat baik."
+    ]
+   },
+   {
+    "kepala": "BUKAN SEMUA PERLU BESAR.",
+    "sub": [
+     "Yang penting",
+     "ada perancangan."
+    ]
+   },
+   {
+    "kepala": "MULA DENGAN APA YANG ADA.",
+    "sub": [
+     "Jangan paksa diri.",
+     "Simpan ikut kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 31,
+  "tajuk": "KENAPA SIMPANAN TAK BERTAMBAH?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "SETIAP BULAN DUIT MASUK.",
+    "sub": [
+     "Tapi setiap bulan juga",
+     "duit habis entah ke mana."
+    ]
+   },
+   {
+    "kepala": "CUBA SEMAK SEMULA.",
+    "sub": [
+     "Berapa untuk keperluan?",
+     "Berapa untuk kehendak?",
+     "Berapa untuk simpanan?"
+    ]
+   },
+   {
+    "kepala": "UBAH CARA URUS DUIT.",
+    "sub": [
+     "Tetapkan sasaran.",
+     "Pantau perbelanjaan."
+    ]
+   },
+   {
+    "kepala": "NAK BINA SIMPANAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 32,
+  "tajuk": "EMAS BUKAN JALAN PINTAS KAYA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "JANGAN SALAH FAHAM.",
+    "sub": [
+     "Emas bukan skim cepat kaya.",
+     "Harga pun boleh turun naik."
+    ]
+   },
+   {
+    "kepala": "FAHAMI TUJUAN MENYIMPAN.",
+    "sub": [
+     "Pertimbangkan tempoh.",
+     "Fahami risiko dan kos."
+    ]
+   },
+   {
+    "kepala": "SIMPAN DENGAN ILMU.",
+    "sub": [
+     "Bukan kerana janji keuntungan.",
+     "Bukan kerana ikut orang."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR TENTANG EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 33,
+  "tajuk": "BILA MASA SESUAI NAK MULA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "ASYIK TANYA BILA HARGA TERBAIK.",
+    "sub": [
+     "Sampai terlupa",
+     "nak belajar cara menyimpan."
+    ]
+   },
+   {
+    "kepala": "TIADA SIAPA TAHU HARGA MASA DEPAN.",
+    "sub": [
+     "Jangan bergantung pada ramalan.",
+     "Buat keputusan dengan ilmu."
+    ]
+   },
+   {
+    "kepala": "RANCANG IKUT KEMAMPUAN.",
+    "sub": [
+     "Fokus pada matlamat.",
+     "Fahami turun naik harga."
+    ]
+   },
+   {
+    "kepala": "NAK MULA BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 34,
+  "tajuk": "SIMPANAN UNTUK MASA SUSAH?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "WAKTU SENANG TAK INGAT.",
+    "sub": [
+     "Bila masalah datang,",
+     "baru tercari-cari simpanan."
+    ]
+   },
+   {
+    "kepala": "KECEMASAN BOLEH BERLAKU.",
+    "sub": [
+     "Kehilangan pendapatan.",
+     "Kerosakan kenderaan.",
+     "Perbelanjaan mengejut."
+    ]
+   },
+   {
+    "kepala": "BUAT PERSEDIAAN AWAL.",
+    "sub": [
+     "Utamakan dana kecemasan tunai.",
+     "Rancang simpanan jangka panjang."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 35,
+  "tajuk": "GAJI NAIK, KOMITMEN PUN NAIK?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "PENDAPATAN BERTAMBAH.",
+    "sub": [
+     "Tapi setiap kenaikan",
+     "terus jadi perbelanjaan baharu."
+    ]
+   },
+   {
+    "kepala": "SIMPANAN MASIH SAMA.",
+    "sub": [
+     "Gaya hidup berubah.",
+     "Simpanan belum tentu bertambah."
+    ]
+   },
+   {
+    "kepala": "GUNA KENAIKAN DENGAN BIJAK.",
+    "sub": [
+     "Tambah simpanan.",
+     "Kawal komitmen baharu."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 36,
+  "tajuk": "KENAPA ORANG SIMPAN EMAS?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "BUKAN SEMUA ORANG SAMA TUJUAN.",
+    "sub": [
+     "Ada yang nak kumpul aset.",
+     "Ada yang nak disiplinkan simpanan."
+    ]
+   },
+   {
+    "kepala": "EMAS ADA RISIKONYA.",
+    "sub": [
+     "Harga boleh turun naik.",
+     "Kos jual beli perlu difahami."
+    ]
+   },
+   {
+    "kepala": "KENAL PASTI MATLAMAT.",
+    "sub": [
+     "Jangan ikut orang.",
+     "Pilih berdasarkan keperluan sendiri."
+    ]
+   },
+   {
+    "kepala": "NAK FAHAM SIMPANAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 37,
+  "tajuk": "BILA TENGOK ORANG LAIN DAH MULA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "KITA MASIH BERFIKIR.",
+    "sub": [
+     "Orang lain dah belajar.",
+     "Orang lain dah mula."
+    ]
+   },
+   {
+    "kepala": "JANGAN SEKADAR MEMERHATI.",
+    "sub": [
+     "Ambil masa untuk belajar.",
+     "Jangan biarkan tangguh berpanjangan."
+    ]
+   },
+   {
+    "kepala": "MULAKAN LANGKAH SENDIRI.",
+    "sub": [
+     "Tak perlu berlumba.",
+     "Cukup ada kemajuan."
+    ]
+   },
+   {
+    "kepala": "JOM BELAJAR SIMPAN EMAS.",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 38,
+  "tajuk": "BELI EMAS KENA TUNGGU KAYA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "TAK SEMESTINYA PERLU BANYAK.",
+    "sub": [
+     "Mulakan dengan pilihan",
+     "yang sesuai dengan bajet."
+    ]
+   },
+   {
+    "kepala": "JANGAN PAKSA KEMAMPUAN.",
+    "sub": [
+     "Komitmen utama perlu dijaga.",
+     "Simpanan jangan membebankan."
+    ]
+   },
+   {
+    "kepala": "BINA SECARA BERPERINGKAT.",
+    "sub": [
+     "Belajar dahulu.",
+     "Rancang dengan bijak."
+    ]
+   },
+   {
+    "kepala": "NAK TAHU CARA MULA?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 39,
+  "tajuk": "SIMPANAN ATAU HUTANG BARU?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "BARANG BARU MEMANG MENARIK.",
+    "sub": [
+     "Tapi komitmen baharu",
+     "boleh membebankan."
+    ]
+   },
+   {
+    "kepala": "FIKIR SEBELUM BERBELANJA.",
+    "sub": [
+     "Bukan semua yang mampu dibeli",
+     "perlu dimiliki."
+    ]
+   },
+   {
+    "kepala": "UTAMAKAN KEWANGAN SIHAT.",
+    "sub": [
+     "Kawal hutang.",
+     "Bina simpanan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 40,
+  "tajuk": "KENAPA ORANG KONSISTEN BOLEH MENYIMPAN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "MEREKA BUKAN SENTIASA ADA DUIT LEBIH.",
+    "sub": [
+     "Mereka cuma ada",
+     "tabiat yang dijaga."
+    ]
+   },
+   {
+    "kepala": "DISIPLIN MENGATASI MOOD.",
+    "sub": [
+     "Ada bulan mudah.",
+     "Ada bulan mencabar."
+    ]
+   },
+   {
+    "kepala": "BINA RUTIN SENDIRI.",
+    "sub": [
+     "Tetapkan sasaran realistik.",
+     "Teruskan ikut kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK BINA TABIAT SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 41,
+  "tajuk": "HARGA EMAS TURUN, PANIK?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "BARU HARGA TURUN SEDIKIT.",
+    "sub": [
+     "Terus rasa",
+     "keputusan dulu salah."
+    ]
+   },
+   {
+    "kepala": "HARGA MEMANG BOLEH BERUBAH.",
+    "sub": [
+     "Jangan lupa risiko.",
+     "Jangan buat keputusan terburu-buru."
+    ]
+   },
+   {
+    "kepala": "FAHAMI TEMPOH SIMPANAN.",
+    "sub": [
+     "Semak matlamat.",
+     "Nilai kemampuan sendiri."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR TENTANG EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 42,
+  "tajuk": "HARGA EMAS NAIK, TERUS BELI?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "TAKUT TERTINGGAL TREND?",
+    "sub": [
+     "Jangan sampai",
+     "emosi mengawal keputusan."
+    ]
+   },
+   {
+    "kepala": "FOMO BUKAN STRATEGI.",
+    "sub": [
+     "Fahami harga.",
+     "Fahami kos.",
+     "Fahami risiko."
+    ]
+   },
+   {
+    "kepala": "BUAT PERANCANGAN.",
+    "sub": [
+     "Beli mengikut kemampuan.",
+     "Bukan kerana panik."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 43,
+  "tajuk": "SIMPANAN UNTUK DIRI SENDIRI?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "KITA JAGA SEMUA ORANG.",
+    "sub": [
+     "Keluarga dijaga.",
+     "Anak dijaga.",
+     "Diri sendiri bagaimana?"
+    ]
+   },
+   {
+    "kepala": "MASA DEPAN KITA JUGA PENTING.",
+    "sub": [
+     "Jangan abaikan",
+     "keperluan sendiri."
+    ]
+   },
+   {
+    "kepala": "MULAKAN PERSEDIAAN.",
+    "sub": [
+     "Rancang kewangan.",
+     "Bina simpanan sendiri."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 44,
+  "tajuk": "TAHUN BERGANTI, SIMPANAN SAMA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "DAH MASUK TAHUN BAHARU.",
+    "sub": [
+     "Azam menyimpan",
+     "masih belum bermula."
+    ]
+   },
+   {
+    "kepala": "JANGAN ULANG CERITA SAMA.",
+    "sub": [
+     "Masa terus berjalan.",
+     "Peluang untuk bermula masih ada."
+    ]
+   },
+   {
+    "kepala": "BUAT SATU PERUBAHAN.",
+    "sub": [
+     "Tetapkan sasaran kecil.",
+     "Mulakan hari ini."
+    ]
+   },
+   {
+    "kepala": "JOM MULA SIMPAN EMAS.",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 45,
+  "tajuk": "DUIT BANYAK, TAPI TAK KEKAL?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "PENDAPATAN ADA.",
+    "sub": [
+     "Tapi duit",
+     "tak pernah lama di tangan."
+    ]
+   },
+   {
+    "kepala": "CUBA KENAL PASTI KEBOCORAN.",
+    "sub": [
+     "Perbelanjaan kecil",
+     "boleh terkumpul banyak."
+    ]
+   },
+   {
+    "kepala": "URUS DENGAN LEBIH BAIK.",
+    "sub": [
+     "Catat perbelanjaan.",
+     "Asingkan simpanan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 46,
+  "tajuk": "KUMPUL BARANG ATAU KUMPUL ASET?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "BARANG DALAM RUMAH MAKIN BANYAK.",
+    "sub": [
+     "Simpanan pula",
+     "masih belum nampak."
+    ]
+   },
+   {
+    "kepala": "BELAJAR BEZAKAN.",
+    "sub": [
+     "Barang untuk digunakan.",
+     "Aset untuk dimiliki dengan tujuan tertentu."
+    ]
+   },
+   {
+    "kepala": "SEIMBANGKAN KEUTAMAAN.",
+    "sub": [
+     "Kurangkan pembelian impulsif.",
+     "Tambah perancangan simpanan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR KUMPUL EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 47,
+  "tajuk": "ADA SIMPANAN UNTUK PERSARAAN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "MASIH LAMA NAK BERSARA?",
+    "sub": [
+     "Masa nampak panjang",
+     "sehinggalah ia berlalu."
+    ]
+   },
+   {
+    "kepala": "JANGAN TANGGUH PERSEDIAAN.",
+    "sub": [
+     "Keperluan masa depan",
+     "perlu difikirkan awal."
+    ]
+   },
+   {
+    "kepala": "RANCANG SECARA BERPERINGKAT.",
+    "sub": [
+     "Semak kewangan.",
+     "Bina simpanan jangka panjang."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 48,
+  "tajuk": "KENAPA SUSAH NAK MENYIMPAN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "SETIAP BULAN ADA SAHAJA ALASAN.",
+    "sub": [
+     "Bulan ini banyak komitmen.",
+     "Bulan depan banyak pula rancangan."
+    ]
+   },
+   {
+    "kepala": "HIDUP MEMANG ADA KEHENDAK.",
+    "sub": [
+     "Tapi simpanan",
+     "juga satu keperluan."
+    ]
+   },
+   {
+    "kepala": "MULAKAN DENGAN JUMLAH REALISTIK.",
+    "sub": [
+     "Jangan paksa diri.",
+     "Jangan berhenti mencuba."
+    ]
+   },
+   {
+    "kepala": "JOM MULA SIMPAN EMAS.",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 49,
+  "tajuk": "DUIT UNTUK DIRI, BUKAN UNTUK SIMPANAN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "DIRI SENDIRI MEMANG KENA REWARD.",
+    "sub": [
+     "Tapi masa depan",
+     "jangan dilupakan."
+    ]
+   },
+   {
+    "kepala": "REWARD TAK SALAH.",
+    "sub": [
+     "Yang penting",
+     "jangan sampai berlebihan."
+    ]
+   },
+   {
+    "kepala": "SEIMBANGKAN KEHIDUPAN.",
+    "sub": [
+     "Nikmati hari ini.",
+     "Sediakan untuk esok."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 50,
+  "tajuk": "SATU GRAM PUN BELUM ADA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "MASIH TUNGGU MASA SESUAI?",
+    "sub": [
+     "Satu gram pertama",
+     "pun belum dimulakan."
+    ]
+   },
+   {
+    "kepala": "JANGAN TERLALU BANYAK BERFIKIR.",
+    "sub": [
+     "Belajar dahulu.",
+     "Fahami pilihan yang ada."
+    ]
+   },
+   {
+    "kepala": "AMBIL LANGKAH PERTAMA.",
+    "sub": [
+     "Ikut kemampuan.",
+     "Jangan terburu-buru."
+    ]
+   },
+   {
+    "kepala": "NAK MULA DENGAN GRAM PERTAMA?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 51,
+  "tajuk": "EMAS BOLEH TURUN HARGA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "INGAT HARGA NAIK SAHAJA?",
+    "sub": [
+     "Harga emas",
+     "boleh naik dan turun."
+    ]
+   },
+   {
+    "kepala": "JANGAN ANGGAP TIADA RISIKO.",
+    "sub": [
+     "Harga jual mungkin berbeza.",
+     "Spread dan kos perlu difahami."
+    ]
+   },
+   {
+    "kepala": "SIMPAN DENGAN ILMU.",
+    "sub": [
+     "Ketahui tujuan.",
+     "Rancang tempoh simpanan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR TENTANG EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 52,
+  "tajuk": "JANGAN TUNGGU ORANG AJAK?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "NAK MULA KENA TUNGGU KAWAN?",
+    "sub": [
+     "Masa depan",
+     "tanggungjawab sendiri."
+    ]
+   },
+   {
+    "kepala": "BELAJAR SECARA MANDIRI.",
+    "sub": [
+     "Cari ilmu.",
+     "Fahami pilihan."
+    ]
+   },
+   {
+    "kepala": "BUAT KEPUTUSAN SENDIRI.",
+    "sub": [
+     "Mulakan apabila bersedia.",
+     "Ikut kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 53,
+  "tajuk": "SIMPANAN UNTUK KELUARGA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "KITA NAK YANG TERBAIK UNTUK KELUARGA.",
+    "sub": [
+     "Tapi persediaan kewangan",
+     "jangan dilupakan."
+    ]
+   },
+   {
+    "kepala": "KASIH SAYANG PERLU DISERTAI PERANCANGAN.",
+    "sub": [
+     "Fikir tentang keperluan.",
+     "Bukan sekadar kehendak."
+    ]
+   },
+   {
+    "kepala": "BINA SEDIKIT DEMI SEDIKIT.",
+    "sub": [
+     "Rancang bersama.",
+     "Simpan ikut kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS KELUARGA?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 54,
+  "tajuk": "BERAPA LAMA NAK TUNGGU?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "ESOK KATA NANTI.",
+    "sub": [
+     "Bulan depan pun",
+     "masih kata nanti."
+    ]
+   },
+   {
+    "kepala": "MASA TAK AKAN BERHENTI.",
+    "sub": [
+     "Simpanan tak bertambah",
+     "kalau tiada tindakan."
+    ]
+   },
+   {
+    "kepala": "MULAKAN HARI INI.",
+    "sub": [
+     "Tak perlu tunggu sempurna.",
+     "Buat apa yang mampu."
+    ]
+   },
+   {
+    "kepala": "JOM MULA SIMPAN EMAS.",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 55,
+  "tajuk": "GAJI RM5,000, SIMPAN BERAPA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "SEMUA ORANG ADA KOMITMEN.",
+    "sub": [
+     "Jumlah simpanan",
+     "tak semestinya sama."
+    ]
+   },
+   {
+    "kepala": "JANGAN IKUT BAJET ORANG.",
+    "sub": [
+     "Nilai pendapatan.",
+     "Nilai tanggungan.",
+     "Nilai kemampuan sendiri."
+    ]
+   },
+   {
+    "kepala": "TETAPKAN SASARAN REALISTIK.",
+    "sub": [
+     "Mulakan sedikit.",
+     "Naikkan apabila mampu."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 56,
+  "tajuk": "DUIT KECEMASAN DAH ADA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "HARAP SEMUA BERJALAN LANCAR.",
+    "sub": [
+     "Tapi hidup",
+     "tak selalu ikut rancangan."
+    ]
+   },
+   {
+    "kepala": "KECEMASAN BOLEH DATANG BILA-BILA.",
+    "sub": [
+     "Jangan bergantung",
+     "pada satu sumber sahaja."
+    ]
+   },
+   {
+    "kepala": "SEDIAKAN DANA TUNAI.",
+    "sub": [
+     "Pastikan mudah diakses.",
+     "Rancang simpanan lain berasingan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 57,
+  "tajuk": "BELI EMAS KENA FAHAM SPREAD?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "TENGOK HARGA BELI SAHAJA?",
+    "sub": [
+     "Harga jual balik",
+     "juga perlu difahami."
+    ]
+   },
+   {
+    "kepala": "ADA PERBEZAAN HARGA.",
+    "sub": [
+     "Spread boleh mempengaruhi",
+     "nilai jual beli."
+    ]
+   },
+   {
+    "kepala": "BELAJAR SEBELUM MEMBELI.",
+    "sub": [
+     "Semak harga.",
+     "Fahami terma.",
+     "Rancang tempoh."
+    ]
+   },
+   {
+    "kepala": "NAK FAHAM CARA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 58,
+  "tajuk": "EMAS FIZIKAL ATAU SIMPANAN GAP?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "DUA-DUA ADA KEGUNAAN.",
+    "sub": [
+     "Tetapi cara simpanan",
+     "dan syaratnya berbeza."
+    ]
+   },
+   {
+    "kepala": "FAHAMI PILIHAN ANDA.",
+    "sub": [
+     "Semak kos.",
+     "Semak terma.",
+     "Semak cara pengeluaran."
+    ]
+   },
+   {
+    "kepala": "PILIH IKUT KEPERLUAN.",
+    "sub": [
+     "Jangan ikut orang semata-mata.",
+     "Buat keputusan dengan ilmu."
+    ]
+   },
+   {
+    "kepala": "NAK KENALI SIMPANAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 59,
+  "tajuk": "SIMPAN EMAS SETIAP BULAN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "TAK PERLU TUNGGU ADA DUIT BESAR.",
+    "sub": [
+     "Boleh rancang",
+     "mengikut kemampuan bulanan."
+    ]
+   },
+   {
+    "kepala": "KONSISTENSI PERLU DISIPLIN.",
+    "sub": [
+     "Ada sasaran.",
+     "Ada perancangan.",
+     "Ada pemantauan."
+    ]
+   },
+   {
+    "kepala": "BINA RUTIN SENDIRI.",
+    "sub": [
+     "Jangan membebankan kewangan.",
+     "Utamakan komitmen penting."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR CARA MENYIMPAN?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 60,
+  "tajuk": "EMAS UNTUK JANGKA PENDEK?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "BARU BELI, DAH NAK JUAL?",
+    "sub": [
+     "Emas mungkin tidak sesuai",
+     "untuk semua tempoh."
+    ]
+   },
+   {
+    "kepala": "FIKIRKAN MATLAMAT.",
+    "sub": [
+     "Keperluan jangka pendek",
+     "perlukan perancangan berbeza."
+    ]
+   },
+   {
+    "kepala": "FAHAMI TEMPOH DAN RISIKO.",
+    "sub": [
+     "Jangan gunakan duit kecemasan.",
+     "Rancang sebelum membeli."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 61,
+  "tajuk": "KENAPA PERLU ADA ASET?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "PENDAPATAN SAHAJA TAK CUKUP?",
+    "sub": [
+     "Pendapatan penting.",
+     "Pengurusan aset juga penting."
+    ]
+   },
+   {
+    "kepala": "JANGAN LETAK SEMUA HARAPAN.",
+    "sub": [
+     "Bina beberapa lapisan kewangan.",
+     "Fahami risiko setiap pilihan."
+    ]
+   },
+   {
+    "kepala": "RANCANG KEWANGAN MENYELURUH.",
+    "sub": [
+     "Tunai.",
+     "Simpanan.",
+     "Aset."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR TENTANG EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 62,
+  "tajuk": "SIMPAN EMAS IKUT KEMAMPUAN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "ORANG LAIN BELI BANYAK.",
+    "sub": [
+     "Kita pun rasa",
+     "perlu ikut jumlah sama."
+    ]
+   },
+   {
+    "kepala": "JANGAN PAKSA DIRI.",
+    "sub": [
+     "Kewangan setiap orang",
+     "tidak serupa."
+    ]
+   },
+   {
+    "kepala": "MULAKAN DENGAN BIJAK.",
+    "sub": [
+     "Jaga komitmen.",
+     "Simpan secara berperingkat."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 63,
+  "tajuk": "BELI BARANG SEBAB PROMOSI?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "DISKAUN 50% TERUS TERUJA.",
+    "sub": [
+     "Walaupun barang itu",
+     "belum tentu diperlukan."
+    ]
+   },
+   {
+    "kepala": "DISKAUN BUKAN PENJIMATAN AUTOMATIK.",
+    "sub": [
+     "Kalau tak perlu,",
+     "duit tetap keluar."
+    ]
+   },
+   {
+    "kepala": "FIKIR SEBELUM MEMBELI.",
+    "sub": [
+     "Bezakan keperluan.",
+     "Simpan sebahagian duit."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 64,
+  "tajuk": "SIMPANAN DAH ADA SASARAN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "SIMPAN TANPA TUJUAN?",
+    "sub": [
+     "Lama-lama mungkin",
+     "hilang motivasi."
+    ]
+   },
+   {
+    "kepala": "TETAPKAN MATLAMAT.",
+    "sub": [
+     "Untuk keluarga.",
+     "Untuk masa depan.",
+     "Untuk aset."
+    ]
+   },
+   {
+    "kepala": "PANTAU PERKEMBANGAN.",
+    "sub": [
+     "Semak dari semasa ke semasa.",
+     "Ubah ikut kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK BINA SIMPANAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 65,
+  "tajuk": "NAK TUNGGU HARGA PALING RENDAH?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "SEMUA ORANG NAK BELI MURAH.",
+    "sub": [
+     "Tapi siapa boleh tahu",
+     "harga paling rendah?"
+    ]
+   },
+   {
+    "kepala": "JANGAN BERGANTUNG PADA TEKAAN.",
+    "sub": [
+     "Harga masa depan",
+     "tidak boleh dipastikan."
+    ]
+   },
+   {
+    "kepala": "BELAJAR RANCANG PEMBELIAN.",
+    "sub": [
+     "Fahami turun naik.",
+     "Tetapkan bajet."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 66,
+  "tajuk": "BILA DUIT MASUK, SIAPA DAPAT DULU?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "BIL, ANSURAN DAN BELANJA.",
+    "sub": [
+     "Semua dah ada bahagian.",
+     "Simpanan pula?"
+    ]
+   },
+   {
+    "kepala": "JANGAN LUPA DIRI SENDIRI.",
+    "sub": [
+     "Simpanan juga",
+     "perlu diperuntukkan."
+    ]
+   },
+   {
+    "kepala": "BUAT BAJET BULANAN.",
+    "sub": [
+     "Asingkan mengikut keutamaan.",
+     "Pantau aliran duit."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 67,
+  "tajuk": "BUKAN SEMUA YANG NAK KENA BELI?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "NAMPAK CANTIK TERUS NAK.",
+    "sub": [
+     "Tapi bila sampai rumah,",
+     "belum tentu digunakan."
+    ]
+   },
+   {
+    "kepala": "BELAJAR KAWAL KEHENDAK.",
+    "sub": [
+     "Tidak semua pembelian",
+     "memberi nilai jangka panjang."
+    ]
+   },
+   {
+    "kepala": "PILIH DENGAN BIJAK.",
+    "sub": [
+     "Kurangkan pembelian impulsif.",
+     "Tambah simpanan."
+    ]
+   },
+   {
+    "kepala": "JOM BELAJAR SIMPAN EMAS.",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 68,
+  "tajuk": "SIMPANAN KENA TUNGGU HUJUNG BULAN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "HUJUNG BULAN BARU NAK SIMPAN.",
+    "sub": [
+     "Tapi duit",
+     "dah habis dahulu."
+    ]
+   },
+   {
+    "kepala": "UBAH CARA BERFIKIR.",
+    "sub": [
+     "Simpanan bukan",
+     "duit baki semata-mata."
+    ]
+   },
+   {
+    "kepala": "ASINGKAN SEAWAL MUNGKIN.",
+    "sub": [
+     "Tetapkan jumlah.",
+     "Urus perbelanjaan selebihnya."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 69,
+  "tajuk": "TAKUT DUIT SUSUT NILAI?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "HARGA BARANG MAKIN BERUBAH.",
+    "sub": [
+     "Duit yang sama",
+     "mungkin membeli lebih sedikit."
+    ]
+   },
+   {
+    "kepala": "JANGAN ABAIKAN INFLASI.",
+    "sub": [
+     "Kuasa beli boleh berubah.",
+     "Perancangan kewangan penting."
+    ]
+   },
+   {
+    "kepala": "PELAJARI PILIHAN SIMPANAN.",
+    "sub": [
+     "Tunai untuk kecairan.",
+     "Aset untuk matlamat berbeza."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR TENTANG EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 70,
+  "tajuk": "ADA SIMPANAN UNTUK IBU BAPA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "KITA SELALU FIKIR ANAK.",
+    "sub": [
+     "Ibu bapa",
+     "pun perlukan perhatian."
+    ]
+   },
+   {
+    "kepala": "TANGGUNGJAWAB MAKIN BERTAMBAH.",
+    "sub": [
+     "Perbelanjaan keluarga.",
+     "Kesihatan.",
+     "Keperluan masa depan."
+    ]
+   },
+   {
+    "kepala": "RANCANG SEAWAL MUNGKIN.",
+    "sub": [
+     "Bina simpanan.",
+     "Ikut kemampuan keluarga."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 71,
+  "tajuk": "KERJA KERAS, TAPI DUIT TAK ADA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "PENAT BEKERJA SETIAP BULAN.",
+    "sub": [
+     "Tapi hasilnya",
+     "tak nampak dalam simpanan."
+    ]
+   },
+   {
+    "kepala": "MUNGKIN PERLU SEMAK SEMULA.",
+    "sub": [
+     "Ke mana duit pergi?",
+     "Apa yang boleh dikurangkan?"
+    ]
+   },
+   {
+    "kepala": "JAGA HASIL TITIK PELUH.",
+    "sub": [
+     "Bina tabiat menyimpan.",
+     "Rancang perbelanjaan."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 72,
+  "tajuk": "SIMPAN EMAS PERLU DISIPLIN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "BUKAN BELI SEKALI TERUS SELESAI.",
+    "sub": [
+     "Perlu tahu matlamat.",
+     "Perlu tahu kemampuan."
+    ]
+   },
+   {
+    "kepala": "KONSISTENSI BUKAN MUDAH.",
+    "sub": [
+     "Ada godaan berbelanja.",
+     "Ada komitmen berubah."
+    ]
+   },
+   {
+    "kepala": "BINA TABIAT YANG SIHAT.",
+    "sub": [
+     "Simpan secara terancang.",
+     "Jangan abaikan keperluan lain."
+    ]
+   },
+   {
+    "kepala": "JOM BELAJAR SIMPAN EMAS.",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 73,
+  "tajuk": "NAK TUNGGU KAWAN MULA DULU?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "KAWAN DAH MULA, BARU NAK IKUT?",
+    "sub": [
+     "Jangan jadikan orang lain",
+     "penentu kewangan kita."
+    ]
+   },
+   {
+    "kepala": "SETIAP ORANG ADA MASA SENDIRI.",
+    "sub": [
+     "Belajar daripada orang.",
+     "Tapi buat keputusan sendiri."
+    ]
+   },
+   {
+    "kepala": "MULAKAN APABILA BERSEDIA.",
+    "sub": [
+     "Fahami risiko.",
+     "Ikut kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 74,
+  "tajuk": "KUMPUL EMAS SEDIKIT DEMI SEDIKIT?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "TAK SEMESTINYA TERUS BANYAK.",
+    "sub": [
+     "Boleh bermula",
+     "mengikut kemampuan sendiri."
+    ]
+   },
+   {
+    "kepala": "YANG PENTING ADA PERANCANGAN.",
+    "sub": [
+     "Tetapkan matlamat.",
+     "Pantau jumlah terkumpul."
+    ]
+   },
+   {
+    "kepala": "JANGAN BERHENTI BELAJAR.",
+    "sub": [
+     "Fahami harga.",
+     "Fahami kos.",
+     "Fahami risiko."
+    ]
+   },
+   {
+    "kepala": "NAK MULA KUMPUL EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 75,
+  "tajuk": "NAK NAMPAK KAYA ATAU ADA SIMPANAN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "BARANG MAHAL MEMANG MENARIK.",
+    "sub": [
+     "Tapi simpanan",
+     "lebih penting untuk difikirkan."
+    ]
+   },
+   {
+    "kepala": "PENAMPILAN BUKAN SEGALANYA.",
+    "sub": [
+     "Kewangan sebenar",
+     "tak semestinya kelihatan."
+    ]
+   },
+   {
+    "kepala": "BINA ASAS KEWANGAN.",
+    "sub": [
+     "Jaga simpanan.",
+     "Kawal gaya hidup."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 76,
+  "tajuk": "APA YANG NAK DISIMPAN BULAN INI?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "KITA PANDAI RANCANG BELANJA.",
+    "sub": [
+     "Tapi jarang",
+     "rancang simpanan."
+    ]
+   },
+   {
+    "kepala": "CUBA TUKAR SOALAN.",
+    "sub": [
+     "Bukan hanya apa nak beli.",
+     "Tetapi apa nak kumpul."
+    ]
+   },
+   {
+    "kepala": "BUAT SASARAN BULANAN.",
+    "sub": [
+     "Mulakan kecil.",
+     "Kekalkan konsisten."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 77,
+  "tajuk": "MUDA LAGI, TAK PERLU SIMPAN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "MASA DEPAN MASIH JAUH?",
+    "sub": [
+     "Sebab itulah",
+     "masa untuk mula lebih awal."
+    ]
+   },
+   {
+    "kepala": "TABIAT PERLU DIBINA.",
+    "sub": [
+     "Jangan tunggu",
+     "tanggungjawab makin berat."
+    ]
+   },
+   {
+    "kepala": "MULAKAN SEKARANG.",
+    "sub": [
+     "Simpan ikut kemampuan.",
+     "Belajar urus kewangan."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 78,
+  "tajuk": "BELI EMAS TANPA ILMU?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "ASALKAN ORANG KATA BAGUS?",
+    "sub": [
+     "Jangan terus beli",
+     "tanpa memahami produk."
+    ]
+   },
+   {
+    "kepala": "KENALI PERKARA PENTING.",
+    "sub": [
+     "Harga beli.",
+     "Harga jual.",
+     "Spread.",
+     "Terma."
+    ]
+   },
+   {
+    "kepala": "BUAT KEPUTUSAN BERILMU.",
+    "sub": [
+     "Semak dahulu.",
+     "Jangan terburu-buru."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR TENTANG EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 79,
+  "tajuk": "TAKUT BERMULA DENGAN SEDIKIT?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "MALU SEBAB JUMLAH KECIL?",
+    "sub": [
+     "Tak perlu malu.",
+     "Semua orang bermula berbeza."
+    ]
+   },
+   {
+    "kepala": "JANGAN TUNGGU BANYAK.",
+    "sub": [
+     "Simpanan kecil",
+     "tetap satu permulaan."
+    ]
+   },
+   {
+    "kepala": "FOKUS PADA KONSISTENSI.",
+    "sub": [
+     "Jangan bandingkan.",
+     "Jangan membebankan diri."
+    ]
+   },
+   {
+    "kepala": "JOM MULA SIMPAN EMAS.",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 80,
+  "tajuk": "EMAS NAIK, EMAS TURUN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "HARI INI NAIK, ESOK TURUN?",
+    "sub": [
+     "Harga boleh berubah.",
+     "Jangan mudah panik."
+    ]
+   },
+   {
+    "kepala": "JANGAN BUAT KEPUTUSAN IKUT EMOSI.",
+    "sub": [
+     "Semak matlamat.",
+     "Fahami risiko."
+    ]
+   },
+   {
+    "kepala": "RANCANG SEBELUM MEMBELI.",
+    "sub": [
+     "Bukan ikut khabar angin.",
+     "Bukan ikut FOMO."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 81,
+  "tajuk": "LIMA TAHUN LAGI NAK JADI APA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "MASA DEPAN TAK BOLEH DIRAMAL.",
+    "sub": [
+     "Tapi persediaan",
+     "boleh dibuat hari ini."
+    ]
+   },
+   {
+    "kepala": "JANGAN BIARKAN MASA BERLALU.",
+    "sub": [
+     "Simpanan memerlukan masa.",
+     "Tabiat memerlukan disiplin."
+    ]
+   },
+   {
+    "kepala": "MULAKAN PERANCANGAN.",
+    "sub": [
+     "Tetapkan sasaran.",
+     "Semak kemajuan."
+    ]
+   },
+   {
+    "kepala": "NAK BINA SIMPANAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 82,
+  "tajuk": "GAJI HABIS, HATI PUN RESAH?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "SETIAP BULAN CERITA SAMA.",
+    "sub": [
+     "Duit masuk.",
+     "Duit keluar.",
+     "Ulang semula."
+    ]
+   },
+   {
+    "kepala": "MUNGKIN MASA UNTUK BERUBAH.",
+    "sub": [
+     "Semak perbelanjaan.",
+     "Kurangkan kebocoran."
+    ]
+   },
+   {
+    "kepala": "BINA SISTEM SIMPANAN.",
+    "sub": [
+     "Tetapkan jumlah.",
+     "Jadikan rutin."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 83,
+  "tajuk": "SIMPANAN BUKAN UNTUK TAYANG?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "TAK PERLU KONGSI SEMUA BENDA.",
+    "sub": [
+     "Simpanan bukan",
+     "untuk dapat pujian."
+    ]
+   },
+   {
+    "kepala": "YANG PENTING ADA NILAI.",
+    "sub": [
+     "Bukan jumlah tanda suka.",
+     "Bukan pandangan orang."
+    ]
+   },
+   {
+    "kepala": "BINA UNTUK DIRI SENDIRI.",
+    "sub": [
+     "Rancang masa depan.",
+     "Simpan dengan disiplin."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 84,
+  "tajuk": "LEBIH TAHU HARGA BARANG DARIPADA SIMPANAN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "HARGA PROMOSI KITA INGAT.",
+    "sub": [
+     "Jumlah simpanan sendiri",
+     "kadang-kadang tak tahu."
+    ]
+   },
+   {
+    "kepala": "KENAL DIRI SENDIRI DAHULU.",
+    "sub": [
+     "Berapa simpanan?",
+     "Berapa komitmen?",
+     "Berapa perbelanjaan?"
+    ]
+   },
+   {
+    "kepala": "URUS KEWANGAN DENGAN SEDAR.",
+    "sub": [
+     "Semak setiap bulan.",
+     "Buat perubahan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 85,
+  "tajuk": "NANTI DULU, NANTI DULU?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "NANTI ITU BILA?",
+    "sub": [
+     "Bulan berganti.",
+     "Tahun bertukar."
+    ]
+   },
+   {
+    "kepala": "SIMPANAN MASIH BELUM BERMULA.",
+    "sub": [
+     "Alasan tak habis.",
+     "Masa pula terus berjalan."
+    ]
+   },
+   {
+    "kepala": "UBAH DENGAN TINDAKAN KECIL.",
+    "sub": [
+     "Belajar dahulu.",
+     "Mula apabila bersedia."
+    ]
+   },
+   {
+    "kepala": "JOM MULA SIMPAN EMAS.",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 86,
+  "tajuk": "PELUANG TERBAIK BILA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "ASYIK CARI MASA TERBAIK.",
+    "sub": [
+     "Sampai terlupa",
+     "untuk mula belajar."
+    ]
+   },
+   {
+    "kepala": "JANGAN KEJAR KESEMPURNAAN.",
+    "sub": [
+     "Fokus pada ilmu.",
+     "Fokus pada kemampuan."
+    ]
+   },
+   {
+    "kepala": "BUAT PERANCANGAN SENDIRI.",
+    "sub": [
+     "Kenali risiko.",
+     "Tetapkan matlamat."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 87,
+  "tajuk": "BELUM MAMPU SIMPAN BANYAK?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "TAK MENGAPA MULA KECIL.",
+    "sub": [
+     "Jangan paksa diri",
+     "melebihi kemampuan."
+    ]
+   },
+   {
+    "kepala": "YANG PENTING ADA USAHA.",
+    "sub": [
+     "Bina tabiat.",
+     "Kekalkan disiplin."
+    ]
+   },
+   {
+    "kepala": "BERI MASA UNTUK BERKEMBANG.",
+    "sub": [
+     "Semak bajet.",
+     "Tambah apabila mampu."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 88,
+  "tajuk": "JANGAN BANDINGKAN GRAM ORANG?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "ORANG DAH 100 GRAM.",
+    "sub": [
+     "Kita baru beberapa gram.",
+     "Tak perlu rasa rendah diri."
+    ]
+   },
+   {
+    "kepala": "PERJALANAN BERBEZA.",
+    "sub": [
+     "Pendapatan berbeza.",
+     "Komitmen berbeza.",
+     "Matlamat berbeza."
+    ]
+   },
+   {
+    "kepala": "FOKUS PADA DIRI SENDIRI.",
+    "sub": [
+     "Kumpul ikut kemampuan.",
+     "Teruskan belajar."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 89,
+  "tajuk": "KERETA BARU, SIMPANAN BARU?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "KERETA DAH BERTUKAR.",
+    "sub": [
+     "Jangan lupa",
+     "kewangan pun perlu dijaga."
+    ]
+   },
+   {
+    "kepala": "KOMITMEN BUKAN SETAKAT ANSURAN.",
+    "sub": [
+     "Minyak.",
+     "Servis.",
+     "Insurans.",
+     "Penyelenggaraan."
+    ]
+   },
+   {
+    "kepala": "RANCANG SEBELUM BERBELANJA.",
+    "sub": [
+     "Pastikan simpanan",
+     "tidak terabai."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 90,
+  "tajuk": "HARGA HARI INI BUKAN HARGA ESOK?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "HARGA EMAS SENTIASA BERUBAH.",
+    "sub": [
+     "Jangan anggap",
+     "harga hari ini kekal."
+    ]
+   },
+   {
+    "kepala": "FAHAMI TURUN NAIK.",
+    "sub": [
+     "Tiada jaminan harga naik.",
+     "Risiko tetap ada."
+    ]
+   },
+   {
+    "kepala": "SIMPAN DENGAN PERANCANGAN.",
+    "sub": [
+     "Fahami tujuan.",
+     "Jangan guna duit kecemasan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR TENTANG EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 91,
+  "tajuk": "GAJI HANYA UNTUK BAYAR BIL?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "GAJI MASUK TERUS ADA SENARAI.",
+    "sub": [
+     "Rumah.",
+     "Kereta.",
+     "Bil.",
+     "Komitmen."
+    ]
+   },
+   {
+    "kepala": "DIRI SENDIRI JANGAN DILUPAKAN.",
+    "sub": [
+     "Simpanan juga",
+     "perlu ada tempat."
+    ]
+   },
+   {
+    "kepala": "SEMAK SEMULA BAJET.",
+    "sub": [
+     "Cari ruang yang sesuai.",
+     "Mula secara berperingkat."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 92,
+  "tajuk": "SEMUA ORANG PERLU SIMPAN EMAS?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "JANGAN SALAH FAHAM.",
+    "sub": [
+     "Emas bukan",
+     "satu-satunya pilihan simpanan."
+    ]
+   },
+   {
+    "kepala": "SETIAP ORANG ADA KEPERLUAN.",
+    "sub": [
+     "Ada yang perlukan tunai.",
+     "Ada yang pertimbangkan aset."
+    ]
+   },
+   {
+    "kepala": "FAHAMI PILIHAN SENDIRI.",
+    "sub": [
+     "Pelbagaikan dengan bijak.",
+     "Ikut kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK KENALI SIMPANAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 93,
+  "tajuk": "MASA DEPAN ANAK DAH DIRANCANG?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "ANAK MASIH KECIL.",
+    "sub": [
+     "Tapi masa depan",
+     "mereka sedang menghampiri."
+    ]
+   },
+   {
+    "kepala": "JANGAN TUNGGU BESAR.",
+    "sub": [
+     "Persediaan boleh bermula",
+     "dengan langkah kecil."
+    ]
+   },
+   {
+    "kepala": "RANCANG IKUT KEMAMPUAN.",
+    "sub": [
+     "Jaga keperluan hari ini.",
+     "Bina simpanan masa depan."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS UNTUK ANAK?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 94,
+  "tajuk": "UMUR 30, SIMPANAN MASIH KOSONG?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "MASIH ADA MASA.",
+    "sub": [
+     "Tapi jangan jadikan",
+     "itu alasan untuk bertangguh."
+    ]
+   },
+   {
+    "kepala": "MASA BERJALAN TANPA HENTI.",
+    "sub": [
+     "Tanggungjawab bertambah.",
+     "Keperluan berubah."
+    ]
+   },
+   {
+    "kepala": "BINA TABIAT SEKARANG.",
+    "sub": [
+     "Mulakan dengan bajet.",
+     "Konsisten mengikut kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 95,
+  "tajuk": "KONSISTEN WALAU SEDIKIT?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "BUKAN SETIAP BULAN MUDAH.",
+    "sub": [
+     "Ada bulan banyak komitmen.",
+     "Ada bulan lebih lapang."
+    ]
+   },
+   {
+    "kepala": "DISIPLIN PERLU DIJAGA.",
+    "sub": [
+     "Jangan terlalu ikut emosi.",
+     "Jangan paksa kemampuan."
+    ]
+   },
+   {
+    "kepala": "TERUSKAN PERANCANGAN.",
+    "sub": [
+     "Sesuaikan jumlah.",
+     "Jaga konsistensi."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 96,
+  "tajuk": "ALASAN ATAU TINDAKAN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "ALASAN MEMANG MUDAH DICARI.",
+    "sub": [
+     "Tapi simpanan",
+     "tak terbina dengan alasan."
+    ]
+   },
+   {
+    "kepala": "TINDAKAN LEBIH PENTING.",
+    "sub": [
+     "Mula belajar.",
+     "Mula merancang.",
+     "Mula mengurus duit."
+    ]
+   },
+   {
+    "kepala": "BUAT SATU PERUBAHAN.",
+    "sub": [
+     "Tak perlu besar.",
+     "Asalkan bermula."
+    ]
+   },
+   {
+    "kepala": "JOM MULA SIMPAN EMAS.",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 97,
+  "tajuk": "DUIT UNTUK KEHENDAK SAHAJA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "KEHENDAK MEMANG TAK PERNAH HABIS.",
+    "sub": [
+     "Sentiasa ada",
+     "barang yang kita mahu."
+    ]
+   },
+   {
+    "kepala": "TAPI MASA DEPAN MENUNGGU.",
+    "sub": [
+     "Jangan habiskan semua.",
+     "Beri ruang untuk simpanan."
+    ]
+   },
+   {
+    "kepala": "SEIMBANGKAN PERBELANJAAN.",
+    "sub": [
+     "Bezakan perlu dan mahu.",
+     "Simpan ikut kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 98,
+  "tajuk": "NAK CEPAT KAYA DENGAN EMAS?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "JANGAN SALAH PILIH TUJUAN.",
+    "sub": [
+     "Emas bukan jalan pintas.",
+     "Harga boleh turun naik."
+    ]
+   },
+   {
+    "kepala": "JANGAN PERCAYA JANJI MANIS.",
+    "sub": [
+     "Tiada keuntungan dijamin.",
+     "Fahami risiko dahulu."
+    ]
+   },
+   {
+    "kepala": "SIMPAN DENGAN ILMU.",
+    "sub": [
+     "Tetapkan matlamat.",
+     "Fahami kos.",
+     "Rancang tempoh."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 99,
+  "tajuk": "PERLU TUNGGU ORANG PERCAYA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "ORANG LAIN TAK SEMESTINYA FAHAM.",
+    "sub": [
+     "Tak mengapa.",
+     "Yang penting kita belajar."
+    ]
+   },
+   {
+    "kepala": "JANGAN IKUT TANPA ILMU.",
+    "sub": [
+     "Semak maklumat.",
+     "Fahami pilihan."
+    ]
+   },
+   {
+    "kepala": "BUAT KEPUTUSAN SENDIRI.",
+    "sub": [
+     "Ikut keperluan.",
+     "Ikut kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR TENTANG EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 100,
+  "tajuk": "SETAHUN LAGI MASIH SAMA?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "KALAU TAK MULA HARI INI?",
+    "sub": [
+     "Mungkin setahun lagi",
+     "kita masih beri alasan sama."
+    ]
+   },
+   {
+    "kepala": "MASA TETAP BERJALAN.",
+    "sub": [
+     "Simpanan perlukan tindakan.",
+     "Bukan sekadar niat."
+    ]
+   },
+   {
+    "kepala": "MULAKAN PERUBAHAN.",
+    "sub": [
+     "Tetapkan sasaran.",
+     "Buat secara konsisten."
+    ]
+   },
+   {
+    "kepala": "JOM MULA SIMPAN EMAS.",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 101,
+  "tajuk": "BERAPA BANYAK DUIT BERJAYA DISIMPAN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "PENDAPATAN KITA BOLEH KIRA.",
+    "sub": [
+     "Tapi berapa yang",
+     "berjaya dikekalkan?"
+    ]
+   },
+   {
+    "kepala": "DUIT MASUK BUKAN SEGALANYA.",
+    "sub": [
+     "Cara mengurus",
+     "juga sangat penting."
+    ]
+   },
+   {
+    "kepala": "BINA TABIAT KEWANGAN.",
+    "sub": [
+     "Catat perbelanjaan.",
+     "Asingkan simpanan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR SIMPAN EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 102,
+  "tajuk": "KERJA KERAS TAPI TAK ADA ASET?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "BERTAHUN-TAHUN BEKERJA.",
+    "sub": [
+     "Hasil titik peluh",
+     "perlu diurus dengan baik."
+    ]
+   },
+   {
+    "kepala": "JANGAN HANYA KEJAR GAJI.",
+    "sub": [
+     "Belajar menyimpan.",
+     "Fahami pilihan aset."
+    ]
+   },
+   {
+    "kepala": "BINA SECARA BERPERINGKAT.",
+    "sub": [
+     "Rancang kewangan.",
+     "Jaga kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK BELAJAR KUMPUL EMAS?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 103,
+  "tajuk": "SATU GRAM BOLEH JADI PERMULAAN?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "JANGAN PANDANG KECIL.",
+    "sub": [
+     "Satu gram",
+     "tetap satu langkah."
+    ]
+   },
+   {
+    "kepala": "SEMUA JUMLAH BESAR ADA PERMULAAN.",
+    "sub": [
+     "Jangan bandingkan.",
+     "Jangan bertangguh."
+    ]
+   },
+   {
+    "kepala": "KUMPUL IKUT KEMAMPUAN.",
+    "sub": [
+     "Belajar secara konsisten.",
+     "Rancang dengan bijak."
+    ]
+   },
+   {
+    "kepala": "NAK MULA GRAM PERTAMA?",
+    "cta": "Klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ },
+ {
+  "no": 104,
+  "tajuk": "KALAU BOLEH MULA LEBIH AWAL?",
+  "isi": [
+   {
+    "pra": "AMBOI...",
+    "kepala": "KITA TAK BOLEH UNDUR MASA.",
+    "sub": [
+     "Apa yang lepas",
+     "tak boleh diubah."
+    ]
+   },
+   {
+    "kepala": "TAPI HARI INI MASIH ADA.",
+    "sub": [
+     "Kita masih boleh belajar.",
+     "Kita masih boleh merancang."
+    ]
+   },
+   {
+    "kepala": "JANGAN TUNGGU ESOK.",
+    "sub": [
+     "Buat keputusan dengan ilmu.",
+     "Mulakan ikut kemampuan."
+    ]
+   },
+   {
+    "kepala": "NAK MULA SIMPAN EMAS?",
+    "cta": "Jom klik BIO saya sekarang!",
+    "sub": []
+   }
+  ]
+ }
+]

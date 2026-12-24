@@ -4,6 +4,7 @@ name: Ganti video halaman
 on:
   push:
     branches: ["halaman/**"]
+  workflow_dispatch:  # susun semula video yang dikunci di atas
 
 permissions:
   contents: write
@@ -22,6 +23,7 @@ jobs:
           EMB_KEY: ${{ secrets.EMB_KEY }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: python halaman_ganti.py halaman_job
+        run: python halaman_ganti.py ${{ github.event_name == 'push' && 'halaman_job' || 'susun' }}
       - name: Padam cabang sementara
+        if: github.event_name == 'push'
         run: git push origin --delete "${{ github.ref_name }}" || true

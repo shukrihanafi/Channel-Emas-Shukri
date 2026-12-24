@@ -171,7 +171,7 @@ def main(mode):
             st["tajuk"] = {k: tj[k] for k in sorted(tj)[-10:]}
         except Exception as e: print("ayat tak disimpan", e)
     if not save_state(st): alert("tak dapat simpan keadaan, tidak disiar supaya tak berganda."); return
-    rc = subprocess.run([sys.executable, "send_for_approval.py", v, cap, "--auto"]).returncode
+    rc = subprocess.run([sys.executable, "send_for_approval.py", v, cap, "--auto", "--overlay"]).returncode
     if rc != 0: alert("hantar ke giliran siaran gagal. Sila semak GitHub Actions.")
     else: print("dihantar ke giliran siaran")
 

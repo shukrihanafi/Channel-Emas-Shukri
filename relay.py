@@ -1163,7 +1163,7 @@ def _process_rc7(st, rs, base, token, owner, notify, tag="rc7", hour=ZN_HOUR, ga
             notify(f"⚠️ Ulangan harian video {cur['mid']}: ada yang gagal, bot cuba lagi dalam 10 minit. " + " | ".join(errs))
     else:
         _pl = [(p, n) for p, n in P if p in cur.get("plats", [])]
-        _L = [f"♻️ <b>ULANGAN {hour:02d}:{minute:02d} · VIDEO {cur['mid']} SUDAH DISIAR</b>"] + ([html.escape(str(rec['title']).upper())] if rec.get("title") else []) + ["━━━━━━━━━━━━━━"]
+        _L = [f"♻️ <b>ULANGAN {hour:02d}:{minute:02d} · VIDEO {_vno(rec, rec.get('lmid') or cur['mid'])} SUDAH DISIAR</b>", "🔁 VIDEO ULANGAN" + (" (overlay)" if rec.get("jenis") == "overlay" else "")] + ([html.escape(str(rec['title']).upper())] if rec.get("title") else []) + ["━━━━━━━━━━━━━━"]
         if tag == "rc8":
             import jam_ujian
             _d = _now().astimezone(MYT).date()
@@ -1245,6 +1245,12 @@ def _tg_html(base, chat, text):
     _tg(base, "sendMessage", chat_id=chat, text=text, parse_mode="HTML", disable_web_page_preview="true")
 
 
+def _vno(rec, n):
+    """Nombor video yang boleh ditekan: terus lompat ke video itu dalam kumpulan Telegram."""
+    link = _msg_link(rec.get("chat"), n)
+    return f'<a href="{link}">{n}</a>' if link else str(n)
+
+
 def _rep_text(rs, rec):
     n = rec.get("lmid") or rec.get("mid")
     d = rec.get("rep5") or {}
@@ -1257,7 +1263,8 @@ def _rep_text(rs, rec):
         rows.append((i, "TikTok" if k == "tt" else "YouTube", ic, tx))
     rows.append((8, "Halaman Video", d.get("dom", "off"), d.get("dom_n") or ""))
     icon = {"ok": "✅", "fail": "❌", "redo": "⏳", "wait": "⏳", "off": "➖"}
-    L = [f"✅ <b>VIDEO {n} SUDAH DISIAR</b>"] + ([ttl] if ttl else []) + ["━━━━━━━━━━━━━━"]
+    jenis = "🔁 VIDEO ULANGAN" if rec.get("ulang") else "🎞 VIDEO OVERLAY" if rec.get("jenis") == "overlay" else "🆕 VIDEO BARU"
+    L = [f"✅ <b>VIDEO {_vno(rec, n)} SUDAH DISIAR</b>", jenis] + ([ttl] if ttl else []) + ["━━━━━━━━━━━━━━"]
     for i, nm, st, tx in rows:
         extra = {"redo": "cuba lagi 10 minit", "fail": (tx or "gagal"), "off": (tx or "tidak aktif")}.get(st, tx)
         if i == 8 and st == "ok" and tx:
@@ -2181,6 +2188,9 @@ def _process_pending(st, rs, base, token, tg_channel, notify):
             rec = _vrec(rs, it.get("chat"), it.get("mid"))
             if it.get("vid") and it.get("mid"):  # video: satu laporan kemas (nombor 1-8), ditambah bila TikTok / YouTube siap
                 try:
+                    rec["ulang"] = bool(rec.get("delivered"))  # sudah pernah disiar sebelum ini
+                    if it.get("jenis"):
+                        rec["jenis"] = it["jenis"]
                     rec["rep5"] = _rep5(rs, dest, tg_channel, key)
                     rec["delivered"] = True
                     ok_rep = _rep_push(rs, base, os.getenv("TELEGRAM_CHAT_ID", ""), rec)

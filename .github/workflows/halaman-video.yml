@@ -24,6 +24,11 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: python halaman_ganti.py ${{ github.event_name == 'push' && 'halaman_job' || 'susun' }}
+      - name: Semak halaman sebenar (awam, baca sahaja)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          curl -sL -m 30 -A Mozilla/5.0 https://shukriee.com/videobio/ -o p.html -w "HTTP %{http_code} %{size_download}\n"
+          awk '/<script/,/<\/script>/' p.html | head -150 | cut -c1-300
       - name: Padam cabang sementara
         if: github.event_name == 'push'
         run: git push origin --delete "${{ github.ref_name }}" || true

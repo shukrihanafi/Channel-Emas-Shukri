@@ -3,7 +3,9 @@
   "hari": {
     "tarikh": "2026-12-24",
     "nombor": 0,
-    "siap": [],
+    "siap": [
+      "Facebook"
+    ],
     "cuba": 1
   }
 }

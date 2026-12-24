@@ -175,7 +175,9 @@
     ]
   },
   "alert_n": 74,
-  "slots": {},
+  "slots": {
+    "2026-12-25|07:09": "07:10"
+  },
   "news": {
     "posted": [
       "https://www.kitco.com/news/article/2026-11-06/democrats-midterm-sweep-gives-gold-boost-federal-reserve-still-holds-cards",
@@ -5182,14 +5184,14 @@
       "3913#0"
     ]
   },
-  "sm_n": 49,
+  "sm_n": 50,
   "sm_recent": [
-    3,
     20,
     2,
     12,
     4,
-    17
+    17,
+    10
   ],
   "fz_alert_n": 41,
   "fz_alert_at": "2026-12-21T22:18:08.216336+08:00",
@@ -5209,8 +5211,8 @@
   },
   "wa_usage": {
     "month": "2026-12",
-    "n": 311,
-    "day": "2026-12-24",
+    "n": 312,
+    "day": "2026-12-25",
     "alerts": 0
   },
   "pin_jadual": {

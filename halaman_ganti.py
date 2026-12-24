@@ -17,10 +17,19 @@ def papar(tajuk, items):
 folder = sys.argv[1]
 if folder == "susun":  # susun semula ikut video yang dikunci (domain.PINNED), tiada muat naik
     s3 = domain._s3(); items = domain._load_feed(s3); papar("SEBELUM", items)
+    for i in items:
+        if i.get("id") == "vpilih1": i["id"] = "v179"  # ambil tempat pin nombor 1 di halaman (fail video kekal sama)
     atas = [i for p in domain.PINNED for i in items if i.get("id") == p]
     if len(atas) != len(domain.PINNED): raise SystemExit("video yang dikunci tidak lengkap dalam senarai; tidak diubah")
     simpan(s3, atas + [i for i in items if i.get("id") not in domain.PINNED])
-    papar("SELEPAS", domain._load_feed(s3)); raise SystemExit
+    papar("SELEPAS", domain._load_feed(s3))
+    # semak paparan sebenar: halaman ada senarai pin sendiri
+    import re, time, requests
+    html = requests.get("https://shukriee.com/videobio/", headers={"User-Agent": "Mozilla/5.0"}, timeout=30).text
+    pin = re.findall(r"'([^']+)'", re.search(r"var P=\[([^\]]*)\]", html)[1])
+    awam = requests.get(f"https://videobio.shukriee.com/feed.json?t={int(time.time())}", headers={"User-Agent": "Mozilla/5.0"}, timeout=30).json()["items"]
+    lihat = [x for p in pin for x in awam if x["id"] == p] + [x for x in awam if x["id"] not in pin]
+    papar("PAPARAN", lihat); raise SystemExit
 job = json.load(open(os.path.join(folder, "job.json"), encoding="utf-8"))
 with tempfile.TemporaryDirectory() as d:
     p = os.path.join(d, "v.mp4")

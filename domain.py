@@ -13,7 +13,9 @@ def _ff():
 ACCOUNT = "61707fb4c4c59c16f8acee45ec621a54"
 BUCKET = "video-shukriee"
 MAX = 100
-PINNED = ["vpilih1", "v365", "v345"]  # 3 video teratas tetap (1: Kenapa Pilih Saya Jadi Dealer?, 2: Kepercayaan 100%, 3: RM100); video baru masuk nombor 4
+PINNED = ["v179", "v365", "v345"]  # 3 video teratas tetap; SAMA dengan senarai dalam kod halaman shukriee.com/videobio
+# "v179" kini tempat video "Kenapa Pilih Saya Jadi Dealer?" (ganti "Dealer Bukan Sekadar Penjual", 24 Dis 2026)
+DIGANTI = {"v179"}  # video lama ini jika disiar semula tidak boleh menimpa penggantinya
 
 
 def enabled():
@@ -46,6 +48,7 @@ def _compress(src, out_mp4, out_jpg):
 
 def publish(video_path, title, caption, vid_id, ts=None):
     """Muat naik satu video + senarai terkini. Pulangkan bilangan video dalam senarai."""
+    if vid_id in DIGANTI: return len(_load_feed(_s3()))
     s3 = _s3()
     with tempfile.TemporaryDirectory() as d:
         mp4, jpg = os.path.join(d, "v.mp4"), os.path.join(d, "v.jpg")

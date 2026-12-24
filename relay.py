@@ -579,7 +579,7 @@ def _zn_now(rs, rec, key):
             z = rs.get("zn", {}).get(key)
             if z and k in z["plats"]:
                 z["plats"][k]["at"] = at
-        sc["at"] = at
+        sc["at"] = sc["now_at"] = at
 
 
 def _refresh_after(rs, base, rec):
@@ -628,6 +628,8 @@ def _zn_sync(rs, base, owner, notify):
                 at = pre or _zn_slot(rs, k)
             it["plats"][k] = {"at": at}
             rs.setdefault(ZN_KEYS[k][0], {})[key] = dict({"mid": rec["mid"], "chat": rec["chat"], "title": rec.get("title") or "", "at": at, "sent": False}, **({"fixed": True} if pre else {}))
+            if rec.get("auto") or pend.get(key, {}).get("auto"):
+                rs[ZN_KEYS[k][0]][key]["now_at"] = at  # siar terus: tidak dikira mengisi hari (lihat _zn_compact)
             rec["zn_" + k], rec[k], rec[ZN_KEYS[k][2]] = True, "Done", True
             rec.setdefault("zn_set", []).append(k)
             tm = datetime.fromisoformat(at).astimezone(MYT)
@@ -932,6 +934,8 @@ def _zn_compact(rs, notify):
         waiting = {u["key"] for u in rs.get("zn_upd") or [] if u["k"] == k}
         mov, occ = [], set()
         for key, v in zs.items():
+            if v.get("now_at") == v["at"]:  # siar terus: tidak menolak tarikh video lain yang beratur
+                continue
             t = datetime.fromisoformat(v["at"]).astimezone(MYT)
             if v.get("rc") or v.get("fixed") or (t.hour, t.minute) != (ZN_HOUR, 0) or t < now + timedelta(minutes=30) or key in waiting:
                 occ.add(t.date())

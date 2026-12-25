@@ -190,6 +190,38 @@ def ilmu_image(k, n=None):
 
 
 
+def _cap(path):
+    """Cap gambar (64 bit): gambar yang sama walaupun nama fail / saiz berbeza menghasilkan cap hampir sama."""
+    from PIL import Image, ImageOps
+    g = ImageOps.exif_transpose(Image.open(path)).convert("L").resize((9, 8), Image.LANCZOS).load()
+    return "%016x" % sum(1 << (y * 8 + x) for y in range(8) for x in range(8) if g[x, y] > g[x + 1, y])
+
+
+def _sama(a, b):
+    return bin(int(a, 16) ^ int(b, 16)).count("1") <= 4
+
+
+def ilmu_pilih(k, n, log):
+    """(fail, cap, ulang) untuk siaran ilmu nombor n. log = {nombor: {"fail", "cap", "tarikh"}} gambar yang sudah disiar.
+    Utamakan gambar yang belum pernah disiar; jika semua sudah, ambil yang paling lama tidak disiar (ulang=True)."""
+    for ext in ("jpg", "jpeg", "png"):
+        fs = _imgs("ilmu_img", [f"{k}.{ext}"])
+        if fs:
+            return fs[0], _cap(fs[0]), False
+    unik = []
+    for f in _imgs("ilmu_img", ["*.jpg", "*.jpeg", "*.png"]) + _imgs("news_img", ["bar-*.jpg"]):
+        c = _cap(f)
+        if not any(_sama(c, u) for _, u in unik):
+            unik.append((f, c))
+    if not unik:
+        f = fallback_image()
+        return f, None, False
+    mula = (n - 1) % len(unik)
+    guna = lambda x: max((int(i) for i, r in log.items() if _sama(x[1], r["cap"])), default=0)
+    f, c = min(unik[mula:] + unik[:mula], key=guna)
+    return f, c, guna((f, c)) > 0
+
+
 def _status(cid):
     """Pulangkan (status_code, butiran) bekas media IG."""
     try:

@@ -617,7 +617,14 @@ def mode_ilmu(p, st):
     t = items[(n - 1) % len(items)]            # lepas 365 pusing balik ke entri 1
     st["ilmu_n"] = n
     # skrip sudah ada ayat ajakan sendiri di hujung, jadi tak tambah CLOSING
-    send(f"💡 ILMU #{n} - {t['tajuk']}\n\n{t['isi']}", instagram.ilmu_image((n - 1) % len(items) + 1, n), "ilmu-emas", closing=False)
+    log = st.setdefault("ilmu_gambar", {})  # log gambar yang sudah disiar, supaya tidak berulang
+    img, cap, ulang = instagram.ilmu_pilih((n - 1) % len(items) + 1, n, log)
+    send(f"💡 ILMU #{n} - {t['tajuk']}\n\n{t['isi']}", img, "ilmu-emas", closing=False)
+    if cap:
+        log[str(n)] = {"fail": os.path.relpath(img, os.path.dirname(os.path.abspath(__file__))), "cap": cap, "tarikh": now_my().date().isoformat()}
+    if ulang and not st.get("ilmu_habis"):
+        tg_plain("⚠️ Semua gambar Ilmu Emas sudah pernah disiar. Mulai sekarang gambar paling lama diguna semula. Tambah gambar baru supaya tak berulang.")
+    st["ilmu_habis"] = ulang
 
 
 USE_MALL = False  # PG Mall menyekat GitHub (403). Tukar kepada True jika akses PG Mall sudah ada.

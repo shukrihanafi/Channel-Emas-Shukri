@@ -5866,5 +5866,257 @@
     "gagal": 0,
     "jewel": "sekat",
     "jewel_semak": "2026-12-25"
+  },
+  "ilmu_gambar": {
+    "7": {
+      "fail": "ilmu_img/emas-goldbar-dinar-img-06.jpg",
+      "cap": "3c87172f73332bd0",
+      "tarikh": "2026-11-06"
+    },
+    "8": {
+      "fail": "ilmu_img/photo_2026-05-13_11-54-18.jpg",
+      "cap": "5969696979696969",
+      "tarikh": "2026-11-07"
+    },
+    "9": {
+      "fail": "ilmu_img/photo_2026-05-14_10-34-26.jpg",
+      "cap": "5a6d69696979669d",
+      "tarikh": "2026-11-08"
+    },
+    "10": {
+      "fail": "ilmu_img/photo_2026-05-19_07-28-33.jpg",
+      "cap": "8e1c235b590b8661",
+      "tarikh": "2026-11-09"
+    },
+    "11": {
+      "fail": "ilmu_img/photo_2026-06-13_19-01-17.jpg",
+      "cap": "21020835256d9f1a",
+      "tarikh": "2026-11-10"
+    },
+    "12": {
+      "fail": "ilmu_img/photo_2026-07-21_11-02-09.jpg",
+      "cap": "f88357d38d3f1e44",
+      "tarikh": "2026-11-11"
+    },
+    "13": {
+      "fail": "ilmu_img/screenwriter_temp_1794110795526.jpg",
+      "cap": "51aaa5aa5a5e216b",
+      "tarikh": "2026-11-12"
+    },
+    "14": {
+      "fail": "news_img/bar-bd-img-01.jpg",
+      "cap": "dadceccc5d6b2bac",
+      "tarikh": "2026-11-13"
+    },
+    "15": {
+      "fail": "news_img/bar-bd-img-02.jpg",
+      "cap": "32d272d8707006c4",
+      "tarikh": "2026-11-14"
+    },
+    "16": {
+      "fail": "news_img/bar-bd-img-05.jpg",
+      "cap": "73e222733f31c5f5",
+      "tarikh": "2026-11-15"
+    },
+    "17": {
+      "fail": "news_img/bar-bd-img-06.jpg",
+      "cap": "3c87172f73332bd0",
+      "tarikh": "2026-11-16"
+    },
+    "18": {
+      "fail": "news_img/bar-bd-vid-01.jpg",
+      "cap": "0184e3c0949cd393",
+      "tarikh": "2026-11-17"
+    },
+    "19": {
+      "fail": "news_img/bar-bd-vid-04.jpg",
+      "cap": "c3f61b26f14b4c86",
+      "tarikh": "2026-11-18"
+    },
+    "20": {
+      "fail": "news_img/bar-bd-vid-05.jpg",
+      "cap": "0020cc303232cc32",
+      "tarikh": "2026-11-19"
+    },
+    "21": {
+      "fail": "news_img/bar-bd-vid-06.jpg",
+      "cap": "008030cece3661c2",
+      "tarikh": "2026-11-20"
+    },
+    "22": {
+      "fail": "news_img/bar-bd-vid-07.jpg",
+      "cap": "070f1d137bed46b4",
+      "tarikh": "2026-11-21"
+    },
+    "23": {
+      "fail": "news_img/bar-bd-vid-08.jpg",
+      "cap": "f9cc46e626b18946",
+      "tarikh": "2026-11-22"
+    },
+    "24": {
+      "fail": "news_img/bar-bd-vid-09.jpg",
+      "cap": "636f6464f1783297",
+      "tarikh": "2026-11-23"
+    },
+    "25": {
+      "fail": "news_img/bar-bd-vid-10.jpg",
+      "cap": "febbc34343430611",
+      "tarikh": "2026-11-24"
+    },
+    "26": {
+      "fail": "news_img/bar-bd-vid-11.jpg",
+      "cap": "f2e0237331230370",
+      "tarikh": "2026-11-25"
+    },
+    "27": {
+      "fail": "news_img/bar-bd-vid-12.jpg",
+      "cap": "e383e1383969dbf6",
+      "tarikh": "2026-11-26"
+    },
+    "28": {
+      "fail": "news_img/bar-bd-vid-13.jpg",
+      "cap": "df377199918fcc7e",
+      "tarikh": "2026-11-27"
+    },
+    "29": {
+      "fail": "news_img/bar-bd-vid-12.jpg",
+      "cap": "e383e1383969dbf6",
+      "tarikh": "2026-11-28"
+    },
+    "30": {
+      "fail": "news_img/bar-bd-vid-13.jpg",
+      "cap": "df377199918fcc7e",
+      "tarikh": "2026-11-29"
+    },
+    "31": {
+      "fail": "news_img/bar-bd-vid-14.jpg",
+      "cap": "7c7e692958692dbc",
+      "tarikh": "2026-11-30"
+    },
+    "32": {
+      "fail": "news_img/bar-bd-vid-15.jpg",
+      "cap": "ab6376c7e48fa0f4",
+      "tarikh": "2026-12-01"
+    },
+    "33": {
+      "fail": "news_img/bar-bd-vid-16.jpg",
+      "cap": "1353464ce3f30322",
+      "tarikh": "2026-12-02"
+    },
+    "34": {
+      "fail": "news_img/bar-bd-vid-17.jpg",
+      "cap": "525a42249ece80a4",
+      "tarikh": "2026-12-03"
+    },
+    "35": {
+      "fail": "ilmu_img/6075400543967843046_121.jpg",
+      "cap": "0410928b15b7720b",
+      "tarikh": "2026-12-04"
+    },
+    "36": {
+      "fail": "ilmu_img/IMG_20261128_131926_280.jpg",
+      "cap": "93c5cdc8c999dba5",
+      "tarikh": "2026-12-05"
+    },
+    "37": {
+      "fail": "ilmu_img/emas-10g-shukri-anis-belakang-01.jpg",
+      "cap": "6389ccea6a8cfb5d",
+      "tarikh": "2026-12-06"
+    },
+    "38": {
+      "fail": "ilmu_img/emas-10g-shukri-anis-depan-01.jpg",
+      "cap": "f1e8cc5566cc2a8c",
+      "tarikh": "2026-12-07"
+    },
+    "39": {
+      "fail": "ilmu_img/emas-gap-img-02.jpg",
+      "cap": "45a482808484a6a5",
+      "tarikh": "2026-12-08"
+    },
+    "40": {
+      "fail": "ilmu_img/emas-goldbar-dinar-img-01.jpg",
+      "cap": "dadceccc5d6b2bac",
+      "tarikh": "2026-12-09"
+    },
+    "41": {
+      "fail": "ilmu_img/emas-goldbar-dinar-img-02.jpg",
+      "cap": "32d272f8707006c4",
+      "tarikh": "2026-12-10"
+    },
+    "42": {
+      "fail": "ilmu_img/emas-goldbar-dinar-img-02.jpg",
+      "cap": "32d272f8707006c4",
+      "tarikh": "2026-12-11"
+    },
+    "43": {
+      "fail": "ilmu_img/emas-goldbar-dinar-img-01.jpg",
+      "cap": "dadceccc5d6b2bac",
+      "tarikh": "2026-12-12"
+    },
+    "44": {
+      "fail": "ilmu_img/emas-goldbar-dinar-img-02.jpg",
+      "cap": "32d272f8707006c4",
+      "tarikh": "2026-12-13"
+    },
+    "45": {
+      "fail": "ilmu_img/emas-goldbar-dinar-img-05.jpg",
+      "cap": "73e222733f31c5f5",
+      "tarikh": "2026-12-14"
+    },
+    "46": {
+      "fail": "ilmu_img/emas-goldbar-dinar-img-06.jpg",
+      "cap": "3c87172f73332bd0",
+      "tarikh": "2026-12-15"
+    },
+    "47": {
+      "fail": "ilmu_img/emas-goldbar-dinar-img-15.jpg",
+      "cap": "2caef68aceaca6ce",
+      "tarikh": "2026-12-16"
+    },
+    "48": {
+      "fail": "ilmu_img/emas-goldbar-dinar-img-16.jpg",
+      "cap": "3676f3d3dd612087",
+      "tarikh": "2026-12-17"
+    },
+    "49": {
+      "fail": "ilmu_img/emas-goldbar-dinar-img-17.jpg",
+      "cap": "05666665cf4d2627",
+      "tarikh": "2026-12-18"
+    },
+    "50": {
+      "fail": "ilmu_img/photo_2026-05-13_11-54-18.jpg",
+      "cap": "5969696979696969",
+      "tarikh": "2026-12-19"
+    },
+    "51": {
+      "fail": "ilmu_img/photo_2026-05-14_10-34-26.jpg",
+      "cap": "5a6d69696979669d",
+      "tarikh": "2026-12-20"
+    },
+    "52": {
+      "fail": "ilmu_img/photo_2026-05-19_07-28-33.jpg",
+      "cap": "8e1c235b590b8661",
+      "tarikh": "2026-12-21"
+    },
+    "53": {
+      "fail": "ilmu_img/emas-goldbar-dinar-img-16.jpg",
+      "cap": "3676f3d3dd612087",
+      "tarikh": "2026-12-22"
+    },
+    "54": {
+      "fail": "ilmu_img/emas-goldbar-dinar-img-17.jpg",
+      "cap": "05666665cf4d2627",
+      "tarikh": "2026-12-23"
+    },
+    "55": {
+      "fail": "ilmu_img/emas-goldbar-dinar-img-18.jpg",
+      "cap": "3b0a34ac9e481909",
+      "tarikh": "2026-12-24"
+    },
+    "56": {
+      "fail": "ilmu_img/emas-goldbar-dinar-img-18.jpg",
+      "cap": "3b0a34ac9e481909",
+      "tarikh": "2026-12-25"
+    }
   }
 }

@@ -689,8 +689,8 @@ def mode_item(p, st, source=None):
             source = "jewel"
             text, img_url = items.jewel_item(st)
     except Exception as e:
-        print(f"Item {source} tidak dapat dibaca ({str(e)[:100]}); guna item Gold Bar / Dinar")
-        return item_sandaran(st)
+        print(f"Item {source} tidak dapat dibaca ({str(e)[:100]}); guna barang PG Jewel daripada siaran lama")
+        return jewel_lama_item(st)
     os.makedirs(OUT, exist_ok=True)
     img = _download_jpg(img_url, f"{OUT}/item.jpg") if img_url else None
     send(text, img, f"item-{source}")

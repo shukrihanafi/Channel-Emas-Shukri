@@ -85,10 +85,15 @@ def tiktok_schedule(account_id, url, caption, when_iso, cover_url=None):
     })
 
 
+def _yt_tag(t):
+    from tag import tag
+    return tag(t, "yt")
+
+
 def youtube_schedule(account_id, url, title, description, when_iso, cover_url=None):
     """Jadual YouTube Shorts (awam) pada when_iso (ISO 8601 dengan zon waktu)."""
     return _post({
-        "content": description[:5000],
+        "content": _yt_tag(description)[:5000],
         "mediaItems": [dict({"type": "video", "url": url}, **({"thumbnail": cover_url} if cover_url else {}))],
         "platforms": [{"platform": "youtube", "accountId": account_id,
                        "platformSpecificData": {"title": title[:100], "visibility": "public", "madeForKids": False}}],

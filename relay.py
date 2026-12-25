@@ -348,6 +348,9 @@ def _unreport(base, owner, rec):
         _tg(base, "deleteMessage", chat_id=owner, message_id=mid)
 
 
+from tag import tag as _tag
+
+
 def _deliver(st, rs, key, text, vid, photo, from_channel, notify, base, token, tg_channel, dom=None):
     """Hantar satu posting ke semua platform. vid/photo = objek Telegram (ada file_id) atau None. Pulangkan senarai destinasi.
     key = id unik (update_id atau id kelulusan) untuk bendera elak-hantar-dua-kali apabila diulang."""
@@ -359,9 +362,9 @@ def _deliver(st, rs, key, text, vid, photo, from_channel, notify, base, token, t
     if rs.get("wa_done") != key:  # elak hantar dua kali ke WhatsApp jika langkah kemudian perlu diulang
         try:  # WhatsApp (Whapi) gagal tidak boleh menyekat platform lain
             if vid:
-                whapi.post_channel(text, video_path=path)
+                whapi.post_channel(_tag(text, "wa"), video_path=path)
             else:
-                whapi.post_channel(text, path)
+                whapi.post_channel(_tag(text, "wa"), path)
             rs["wa_done"] = key
             CHECKPOINT()
             parts.append("WhatsApp Channel")
@@ -371,13 +374,13 @@ def _deliver(st, rs, key, text, vid, photo, from_channel, notify, base, token, t
         parts.append("WhatsApp Channel")
     if not from_channel and tg_channel:
         if rs.get("tg_done") != key:
-            _tg_push(base, tg_channel, text, path, bool(vid))
+            _tg_push(base, tg_channel, _tag(text, "tl"), path, bool(vid))
             rs["tg_done"] = key
             CHECKPOINT()
         parts.append(f"Telegram Channel {tg_channel}")
     if fb.enabled():
         if rs.get("fb_done") != key:
-            fb.post(text, video_path=path) if vid else fb.post(text, path)
+            fb.post(_tag(text, "fb"), video_path=path) if vid else fb.post(_tag(text, "fb"), path)
             rs["fb_done"] = key
             CHECKPOINT()
         parts.append("Facebook Page")
@@ -496,7 +499,7 @@ def _flush_albums(st, rs, notify, base, token, tg_channel, wait=4):
 def _post_social(st, name, text, path, is_video):
     import threads, instagram
     if name == "th":
-        tt = threads.summarize(text, 450)
+        tt = _tag(threads.summarize(text, 450), "tr")
         threads.post_video(st, tt, path) if is_video else threads.post(st, tt, path)
     else:
         ic = threads.summarize(text, 1200)

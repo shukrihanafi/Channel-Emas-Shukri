@@ -20,6 +20,8 @@ KEYWORDS = re.compile(r"\b(gold|bullion|precious metals?|emas|dinar|xau)\b", re.
 NEGATIVE = re.compile(r"pingat|medal|olimpik|olympic|sukan|sea games|juara|kejohanan|gold coast|gold cup|golden globe|piala|warga emas|sindiket|scam|ditahan|penipuan|bunuh|samun|rompak", re.I)
 # Berita jenayah/tangkapan/penyeludupan bukan untuk saluran ini (diperiksa pada tajuk, ringkasan dan perenggan awal, semua sumber)
 CRIME = re.compile(r"\b(seludup\w*|menyeludup\w*|smuggl\w*|tangkap\w*|ditangkap|ditahan|tahanan|arrest\w*|detain\w*|curi\w*|dicuri|theft|stolen|burglar\w*|jenayah|crime\w*|criminal\w*|fraud\w*|heist|penjara|dipenjara|jail\w*|rasuah|corrupt\w*|ragut\w*|rompak\w*|samun\w*|bunuh\w*|murder\w*|culik\w*|kidnap\w*|sindiket|syndicate|penipuan|scam\w*|pengubahan wang haram|money laundering|ditahan|didakwa|charged with)\b", re.I)
+# Peraduan / hadiah / promosi bukan berita emas (walaupun tajuk ada perkataan "emas")
+PERADUAN = re.compile(r"\b(peraduan|cabutan|hadiah|pemenang|menang emas|contest|giveaway|lucky draw|sweepstakes?|prizes?|promosi)\b", re.I)
 # Sumber berita, diputar bergilir (satu sumber setiap hari); sumber tanpa berita emas terkini dilangkau
 SOURCES = [
     ("The Edge Malaysia", None),
@@ -126,7 +128,7 @@ def _generic_candidates(pages, posted):
         except Exception:
             continue
         title = _meta(page, "og:title") or _meta(page, "twitter:title")
-        if not KEYWORDS.search(title) or NEGATIVE.search(title):  # mesti tajuk berkaitan emas sahaja
+        if not KEYWORDS.search(title) or NEGATIVE.search(title) or PERADUAN.search(title):  # mesti tajuk berkaitan emas sahaja
             continue
         out.append((_article_date(page), u))
     return out
@@ -190,7 +192,10 @@ def summarise(a):
     prompt = (
         "Anda menulis kandungan berita emas untuk pengguna Malaysia. Berdasarkan HANYA artikel di bawah, tulis dalam Bahasa Melayu mudah. "
         "Jangan reka fakta atau angka yang tiada dalam artikel. Jangan buat ramalan harga atau nasihat pelaburan.\n\n"
-        'Balas JSON sahaja dengan 3 kunci:\n'
+        'TAPIS DAHULU: berita ini hanya layak jika EMAS SEBAGAI LOGAM BERNILAI ialah topik utamanya: harga dan pasaran emas, simpanan atau pelaburan emas, '
+        'pembelian bank pusat, bekalan, permintaan, perlombongan atau dasar berkaitan emas. TIDAK layak: peraduan, cabutan bertuah, hadiah, promosi atau iklan jenama, '
+        'majlis syarikat, sukan, jenayah, atau berita yang hanya menyebut emas sebagai hadiah atau kiasan. Jika tidak layak, balas JSON ini sahaja: {"bukan_emas": true}.\n\n'
+        'Jika layak, balas JSON sahaja dengan 3 kunci:\n'
         '1) "tajuk": tajuk pendek dan jelas dalam HURUF BESAR (contoh: "HARGA EMAS TERUS MENINGKAT!"), maksimum 8 patah perkataan.\n'
         '2) "ringkasan": ringkasan SELURUH artikel (bukan sekadar perenggan pertama) kepada DUA perenggan sangat pendek dipisahkan baris kosong (guna \\n\\n), '
         'jumlah 30 hingga 60 patah perkataan. Ayat pendek, padat, bahasa harian yang layman mudah faham. '
@@ -221,6 +226,8 @@ def summarise(a):
     except ValueError:
         print("JSON AI rosak: %r" % txt[:300])
         raise
+    if j.get("bukan_emas"):
+        raise NotEnough("AI: emas bukan topik utama")
     if j.get("tidak_cukup") or not j.get("tajuk") or not j.get("ringkasan"):
         raise NotEnough("AI: artikel tiada isi")
     if REFUSE.search(j["ringkasan"]) or REFUSE.search(j.get("threads") or ""):
@@ -339,7 +346,7 @@ def run(st, send, dt, out="out", notify=print):
         cands = iter(list(cands))
     tries = 0
     for idx, name, url in cands:
-        if tries >= 5:
+        if tries >= 10:
             break
         tries += 1
         try:
@@ -347,6 +354,10 @@ def run(st, send, dt, out="out", notify=print):
             if not forced and CRIME.search(" ".join([a["title"], a["desc"]] + a["paras"][:2])):
                 print(f"Calon {name} dilangkau (berita jenayah): {a['title'][:80]}")
                 n["posted"].append(url)  # jangan pilih lagi
+                continue
+            if not forced and PERADUAN.search(a["title"] + " " + a["desc"]):
+                print(f"Calon {name} dilangkau (peraduan/promosi): {a['title'][:80]}")
+                n["posted"].append(url)
                 continue
             if len(a["text"]) < MIN_TEXT:
                 print(f"Calon {name} dilangkau (tiada isi artikel, {len(a['text'])} aksara): {a['title'][:80]}")
@@ -398,3 +409,5 @@ def run(st, send, dt, out="out", notify=print):
                 n["rot"] = (idx + 1) % len(SOURCES)
         return
     print("Tiada berita emas baharu untuk dihantar.")
+    if not test:
+        notify("⚠️ Tiada berita emas yang sesuai ditemui, jadi tiada berita disiarkan kali ini.")

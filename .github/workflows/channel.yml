@@ -60,7 +60,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt gdown opencv-python-headless scipy
+      - run: pip install -r requirements.txt
         if: steps.m.outputs.mode != 'skip' && steps.r.outputs.skip != '1'
       - name: Pasang pelayar (berita, atau pengawas jika slot berita terlepas)
         if: steps.m.outputs.mode != 'skip' && steps.r.outputs.skip != '1'
@@ -108,8 +108,6 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           NEWS_URL: ${{ github.event.inputs.url }}
-          BROLL_PERIBADI: ${{ secrets.BROLL_PERIBADI }}
-          BROLL_FOLDER: ${{ secrets.BROLL_FOLDER }}
         run: python post.py ${{ steps.m.outputs.mode }}
       - name: Simpan state
         if: always() && steps.m.outputs.mode != 'skip' && steps.r.outputs.skip != '1'

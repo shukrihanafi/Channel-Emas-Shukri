@@ -1,0 +1,23 @@
+{
+ "posts": {
+  "2026-12-23": {
+   "Facebook": 0,
+   "Instagram": 2,
+   "Threads": 0,
+   "TikTok": 103,
+   "YouTube": 36
+  }
+ },
+ "slots": {
+  "2026-12-23": "10:39"
+ },
+ "umur": {
+  "2026-12-23": {
+   "Facebook": 48.1,
+   "Instagram": 48.0,
+   "Threads": 48.0,
+   "TikTok": 48.1,
+   "YouTube": 48.1
+  }
+ }
+}

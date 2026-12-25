@@ -646,18 +646,18 @@ def _download_jpg(url, dest):
 
 
 def item_sandaran(st):
-    """Bila senarai produk laman tak dapat dibaca: item Gold Bar / Dinar, harga sumber sandaran, gambar broll sendiri."""
+    """Bila senarai produk laman tak dapat dibaca: produk standard Gold Bar / Dinar, harga sumber sandaran."""
     import harga_ganti
-    d = harga_ganti.ambil()
+    senarai = harga_ganti.senarai_item(harga_ganti.ambil())
     ts = fmt_dt(now_my())
     n = int(st.get("item_sandaran_n", 0))
-    senarai = harga_ganti.senarai_item(d)
-    kunci, jenis, nama, berat, harga = senarai[n % len(senarai)]
-    foto = harga_ganti.gambar(n, OUT)
+    it = senarai[n % len(senarai)]
     os.makedirs(OUT, exist_ok=True)
     img = f"{OUT}/pgitem.png"
-    card.item_card(img, foto, {"bar": "GOLD BAR PUBLIC GOLD", "dinar": "DINAR EMAS PUBLIC GOLD"}[jenis], nama, harga, berat, "999.9", ts)
-    send(harga_ganti.teks_item(nama, berat, harga, ts), img if foto else None, f"item-{jenis}")
+    weight, purity = pgitems.specs(it["name"])
+    card.item_card(img, it["img"], {"bar": "GOLD BAR PUBLIC GOLD", "dinar": "DINAR EMAS PUBLIC GOLD"}[it["kind"]],
+                   it["name"], it["price"], weight, purity or "999.9", ts)
+    send(pgitems.pg_text(it, ts), img, f"item-{it['kind']}")
     st["item_sandaran_n"] = n + 1
 
 

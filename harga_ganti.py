@@ -50,34 +50,31 @@ def ambil():
     return parse(pgfetch._to_text(r.text))
 
 
-# ---------------- Item Gold Bar / Dinar (gambar daripada broll-library sendiri) ----------------
+# ---------------- Item Gold Bar / Dinar ----------------
+# Produk standard yang gambarnya diambil semula daripada siaran lama channel sendiri (item_img/<id>.jpg).
+# (kunci harga, id produk, jenis, nama)
+ITEM = [
+    ('bar:10', '8', 'bar', 'Public Gold Bullion Bar 10g (Au 999.9)'),
+    ('dinar:1', '10979', 'dinar', 'Public Gold 1 Dinar 4.25g (Au 999.9) - L'),
+    ('bar:20', '17', 'bar', 'Public Gold Bullion Bar 20g (Au 999.9)'),
+    ('dinar:5', '10988', 'dinar', 'Public Gold 5 Dinar 21.25g (Au 999.9) - L'),
+    ('bar:50', '26', 'bar', 'Public Gold Bullion Bar 50g (Au 999.9)'),
+    ('dinar:10', '10997', 'dinar', 'Public Gold 10 Dinar 42.5g (Au 999.9) - L'),
+    ('bar:250', '13927', 'bar', 'Public Gold Bullion Bar (Au 999.9) Gold 250g - L'),
+    ('wafer:1/2 Dinar', '12014', 'dinar', 'Public Gold 1/2 Dinar 2.125g(Au 999.9) - L'),
+    ('wafer:0.5 gram', '13449', 'bar', 'Public Gold Bullion Bar 0.5g (999.9) - Thank You'),
+    ('wafer:1/4 Dinar', '13918', 'dinar', 'Public Gold 1/4 Dinar 1.0625g (Au 999.9) - L'),
+]
+
+
 def senarai_item(d):
-    out = [(f"bar{w}", "bar", f"Gold Bar {w} gram", f"{w}g", d["bars"][w]["sell"]) for w in ("10", "20", "50", "100") if w in d["bars"]]
-    berat = {"1": "4.25g", "5": "21.25g", "10": "42.5g"}
-    out += [(f"dinar{w}", "dinar", f"Dinar Emas {w} Dinar", berat[w], d["dinar"][w]["sell"]) for w in berat if w in d["dinar"]]
-    kecil = {"0.5 gram": ("Gold Wafer 0.5 gram", "0.5g"), "1 gram": ("Gold Wafer 1 gram", "1g"), "1/4 Dinar": ("Dinar Emas 1/4 Dinar", "1.0625g"), "1/2 Dinar": ("Dinar Emas 1/2 Dinar", "2.125g")}
-    out += [(k.replace(" ", ""), "dinar" if "Dinar" in k else "bar", *kecil[k], v) for k, v in d["wafer"].items() if k in kecil]
+    """Item yang ada harga hari ini, berselang bar dan dinar, dalam bentuk yang sama dengan pgitems."""
+    out = []
+    for kunci, pid, jenis, nama in ITEM:
+        sumber, k = kunci.split(":", 1)
+        v = d[{"bar": "bars", "dinar": "dinar", "wafer": "wafer"}[sumber]].get(k)
+        if v is None:
+            continue
+        out.append({"id": pid, "kind": jenis, "name": nama, "price": v["sell"] if isinstance(v, dict) else v,
+                    "img": os.path.join(os.path.dirname(os.path.abspath(__file__)), "item_img", f"{pid}.jpg")})
     return out
-
-
-def gambar(n, out="out"):
-    """Gambar emas yang sudah diluluskan dalam broll-library (tiada muka). None jika tak dapat dibaca."""
-    try:
-        import gdown, overlay_lib as LB
-        foto = sorted(x for x in LB.senarai() if x[0].startswith("emas-goldbar-dinar-img") and x[1])
-        nama, fid = foto[n % len(foto)]
-        p = os.path.join(out, "item_foto" + os.path.splitext(nama)[1].lower())
-        os.makedirs(out, exist_ok=True)
-        if not gdown.download(id=fid, output=p, quiet=True):
-            return None
-        from PIL import Image
-        im = Image.open(p).convert("RGB"); im.thumbnail((900, 900)); p2 = os.path.join(out, "item_foto.png"); im.save(p2)
-        return p2
-    except Exception as e:
-        print("Gambar item tak dapat:", str(e)[:150])
-        return None
-
-
-def teks_item(nama, berat, harga, ts):
-    return "\n".join(["🌟 PUBLIC GOLD", "", f"Produk : {nama}", "", f"Berat: {berat}", "", "Ketulenan: 999.9", "", f"Harga : RM {harga:,.0f}", "",
-                      "Anda berminat nak dapat kan nya?", "", "WhatsApp saya di shukriee.com", "", "* Gambar sekadar hiasan", "", f"Dikemaskini: {ts}"])

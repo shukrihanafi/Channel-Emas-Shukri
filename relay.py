@@ -216,7 +216,10 @@ def _vlabel(rec, label):
     """Letak nombor video pada butang jadual: '⏰ Dijadual 10/01 11:15' -> '⏰ 97 Dijadual 10/01 11:15' (nombor sama seperti dalam pin)."""
     if rec.get("type", "Video") != "Video" or not rec.get("mid"):
         return label
-    return label.replace("⏰ ", f"⏰ {rec.get('lmid') or rec['mid']} ", 1)
+    no = rec.get("lmid") or rec["mid"]
+    if label.startswith("✅ "):  # sudah / sedang disiar: '✅ V549 · Sudah disiar ke 5 platform'
+        return f"✅ V{no} · {label[2:]}"
+    return label.replace("⏰ ", f"⏰ {no} ", 1)
 
 
 def _after_keyboard(rs, rec, key):
@@ -228,9 +231,9 @@ def _after_keyboard(rs, rec, key):
             t = datetime.fromisoformat(it["due"]).astimezone(MYT)
             rows = [[{"text": _vlabel(rec, f"⏰ Dijadual {t:%d/%m %H:%M}"), "callback_data": "noop"}], [{"text": "❌ Batal jadual", "callback_data": "cx"}, {"text": "‼️ Post sekarang", "callback_data": "pn"}]]
         else:
-            rows = [[{"text": f"✅ Post {7 if rec.get('type', 'Video') == 'Video' else 5} (Now): sedang dihantar", "callback_data": "noop"}]]
+            rows = [[{"text": _vlabel(rec, f"✅ Post {7 if rec.get('type', 'Video') == 'Video' else 5} (Now): sedang dihantar"), "callback_data": "noop"}]]
     else:
-        rows = [[{"text": "✅ Sudah disiar ke 5 platform", "callback_data": "noop"}]]
+        rows = [[{"text": _vlabel(rec, "✅ Sudah disiar ke 5 platform"), "callback_data": "noop"}]]
     if rec.get("type", "Video") == "Video" and any(rec.get(k) for k, *_ in PLATS) and not (it and rec.get("status") == "Schedule"):
         rows += _plat_rows(rec, True)  # selagi masih jadual: butang ringkas sahaja (Dijadual / Batal / Post sekarang)
     return {"inline_keyboard": rows}
@@ -2917,6 +2920,16 @@ def _sync_schedule(rs, base, owner, st=None):
             continue
         v_["kb4"] = True
         n_kb += 1
+        _tg(base, "editMessageReplyMarkup", chat_id=chat, message_id=v_["mid"], reply_markup=json.dumps(_after_keyboard(rs, v_, f"a{v_['mid']}")))
+    n_vno = 0
+    for v_ in sorted((rs.get("vids") or {}).values(), key=lambda x: -int(x.get("mid") or 0)):  # satu kali: nombor video pada butang video lama yang sudah disiar (terbaru dahulu)
+        if n_vno >= 8:
+            break
+        if (v_.get("vno") or not (v_.get("delivered") or v_.get("fixed")) or v_.get("type", "Video") != "Video" or not v_.get("mid")
+                or str(v_.get("chat")) != str(chat) or f"a{v_['mid']}" in (rs.get("pending") or {})):
+            continue
+        v_["vno"] = True
+        n_vno += 1
         _tg(base, "editMessageReplyMarkup", chat_id=chat, message_id=v_["mid"], reply_markup=json.dumps(_after_keyboard(rs, v_, f"a{v_['mid']}")))
     if not rs.get("fix_buang495"):  # satu kali: mesej tersilap "Buang all 495 / All 496 ..." (jadi item post) dipadam, arahan dijalankan dengan betul (496 = status, video baharu ialah 497)
         for pk, pit in list((rs.get("pending") or {}).items()):

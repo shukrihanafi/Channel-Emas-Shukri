@@ -2,15 +2,16 @@
   "live": true,
   "done": {
     "malam": "2026-12-24",
-    "pagi": "2026-12-24"
+    "pagi": "2026-12-25"
   },
-  "theme_n": 5,
+  "theme_n": 6,
   "styles": [
     7,
     1,
     9,
     6,
-    0
+    0,
+    5
   ],
   "used": {
     "AF1QipNGxRMgQsDynwGdtO3Nk4wmmL7dEHcqov12FXI": "2026-12-22",
@@ -37,7 +38,12 @@
     "AF1QipO6QnSyzVw7EB8MRQzqE8dRVIHvrHuh0u8E7Zg": "2026-12-24",
     "lib:emas-goldbar-dinar-img-18.jpg": "2026-12-24",
     "AF1QipMUURJUddi1XXKi_4xeODmmtyeMeeZWNEWvUVw": "2026-12-24",
-    "lib:mixkit-18264.mp4": "2026-12-24"
+    "lib:mixkit-18264.mp4": "2026-12-24",
+    "AF1QipOB59NMM5D1MP391N1cn6f4NyysxUYbZz75jJg": "2026-12-25",
+    "AF1QipNfLv-aJq_oFSxjWN67tWubt31MFzx3DgoSakY": "2026-12-25",
+    "lib:mixkit-18296.mp4": "2026-12-25",
+    "AF1QipPNK0-qNuTqZxqhAqZC3gy-KrFVzk4SRgXO-fs": "2026-12-25",
+    "lib:emas-goldbar-dinar-vid-08.mp4": "2026-12-25"
   },
   "ayat": {
     "2026-12-23": [
@@ -53,12 +59,23 @@
       "Simpan *sikit-sikit* lagi tenang",
       "Fikir jangka panjang, bukan harian",
       "Dah sedia simpan *emas*? Klik bio shukriee.com"
+    ],
+    "2026-12-25": [
+      "Amboi... sibuk fikir sekolah anak, *simpanan mereka* dah fikir? 👨‍👧‍👦",
+      "Emas simpanan yang *tahan lama*",
+      "Makin awal mula, makin panjang masa terkumpul",
+      "Hadiah yang tak pernah lapuk",
+      "Cara simpan *emas* ada di bio, shukriee.com"
     ]
   },
   "tajuk": {
     "2026-12-24": [
       "EMAS TURUN?",
       "JANGAN PANIK"
+    ],
+    "2026-12-25": [
+      "MASA DEPAN ANAK",
+      "MULA SEKARANG"
     ]
   }
 }

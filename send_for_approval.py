@@ -156,10 +156,20 @@ def main():
         sys.exit("Caption melebihi 1024 aksara.")
     markup = {"inline_keyboard": [[{"text": "⚡ Auto-push: 5 platform", "callback_data": "noop"}]] + (relay._plat_rows({}, True) if tt else [])} if auto else relay.approval_keyboard(rs=_relay_state())
     sid = None if auto else relay.send_status(f"https://api.telegram.org/bot{token}", chat)
-    r = requests.post(f"https://api.telegram.org/bot{token}/sendVideo",
-                      data={"chat_id": chat, "caption": caption, **({"reply_to_message_id": sid} if sid else {}), "supports_streaming": "true",
-                            "reply_markup": json.dumps(markup), **_probe(video)},
-                      files={"video": open(video, "rb"), **({"thumbnail": open(th, "rb")} if (th := _thumb(video)) else {})}, timeout=(10, 600))
+    th = _thumb(video)
+    for cubaan in range(3):
+        try:
+            r = requests.post(f"https://api.telegram.org/bot{token}/sendVideo",
+                              data={"chat_id": chat, "caption": caption, **({"reply_to_message_id": sid} if sid else {}), "supports_streaming": "true",
+                                    "reply_markup": json.dumps(markup), **_probe(video)},
+                              files={"video": open(video, "rb"), **({"thumbnail": open(th, "rb")} if th else {})}, timeout=(60, 600))
+            break
+        except requests.ConnectionError as e:
+            # cuba semula HANYA jika muat naik tidak sampai (selamat, tiada video berganda)
+            if cubaan == 2 or not (isinstance(e, requests.ConnectTimeout) or "write operation timed out" in str(e)):
+                raise
+            print("muat naik tersekat, cuba semula", cubaan + 2)
+            time.sleep(15)
     print(r.status_code, r.text[:200])
     r.raise_for_status()
     if not auto:

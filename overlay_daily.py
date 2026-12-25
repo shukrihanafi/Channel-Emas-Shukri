@@ -64,8 +64,15 @@ def pratonton(od, v, key, jam, nota=""):
     texts = json.load(open(f"{od}/teks.json"))
     cap = (f"🎬 Video overlay {nota}akan disiar {jam}.\nTak tekan apa-apa = auto post.\n\n"
            + "\n".join(f"{i}. {t.replace('*', '')}" for i, t in enumerate(texts, 1)) + f"\n\nKod: {key}")[:1024]
-    r = tg("sendVideo", files={"video": open(v, "rb")}, caption=cap, supports_streaming="true", reply_markup=json.dumps(OC.keyboard(key)))
-    if r.status_code != 200: alert("pratonton tak dapat dihantar (video tetap akan disiar).")
+    for i in range(3):  # pratonton gagal TIDAK boleh menghentikan siaran
+        try:
+            with open(v, "rb") as f:
+                r = tg("sendVideo", files={"video": f}, caption=cap, supports_streaming="true", reply_markup=json.dumps(OC.keyboard(key)))
+            if r.status_code == 200: return
+        except requests.RequestException as e:
+            print("pratonton cubaan", i + 1, "gagal:", type(e).__name__, flush=True)
+        time.sleep(10)
+    alert("pratonton tak dapat dihantar (video tetap akan disiar).")
 
 
 def semak(v, cap):

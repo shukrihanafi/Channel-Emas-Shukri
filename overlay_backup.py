@@ -21,7 +21,9 @@ def decide(now, state, runs_slot):
     if not state.get("live"): return False, "belum dihidupkan"
     if not slot: return False, "di luar tetingkap"
     if state.get("done", {}).get(slot) == now.date().isoformat(): return False, "slot sudah disiar"
-    if runs_slot: return False, "sudah ada larian untuk slot ini"
+    gagal = [x for x in runs_slot if x.get("conclusion") in ("failure", "cancelled", "timed_out", "startup_failure")]
+    if len(runs_slot) > len(gagal): return False, "sudah ada larian untuk slot ini"
+    if len(gagal) >= 3: return False, "sudah gagal 3 kali"
     return True, "tiada larian untuk slot " + slot
 
 

@@ -32,6 +32,10 @@ def _pasang():
 
     def request(self, method, url, *a, **kw):
         data = kw.get("data")
+        # Masa sambung (10s) turut mengehadkan MUAT NAIK; rangkaian tersekat sekejap = "write operation timed out".
+        t = kw.get("timeout")
+        if isinstance(t, tuple) and (kw.get("files") or hasattr(data, "read")) and t[0] < 60:
+            kw["timeout"] = (60, t[1])
         if str(url).startswith("https://api.telegram.org/") and str(url).endswith("/sendMessage") and isinstance(data, dict):
             owner, grp = os.environ.get("TELEGRAM_CHAT_ID", ""), kumpulan()
             if grp and owner and str(data.get("chat_id")) == owner and ralat(data):

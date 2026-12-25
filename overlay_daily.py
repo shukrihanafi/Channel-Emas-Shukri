@@ -7,6 +7,7 @@ import overlay_auto as OA
 import overlay_cmd as OC
 
 MYT = datetime.timezone(datetime.timedelta(hours=8)); SF = "data/overlay_state.json"
+AWAL = False  # True semasa pratonton awal (kegagalannya bukan kegagalan siaran)
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", ""); CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")
 
 
@@ -21,7 +22,7 @@ def alert(msg):
     print(msg, flush=True)
     try: tg("sendMessage", text="⚠️ Video overlay harian: " + msg)
     except Exception as e: print("alert gagal", e)
-    if "tetap akan disiar" not in msg:  # tandakan slot ini pernah gagal, supaya kejayaan cubaan semula dimaklumkan
+    if not AWAL and "tetap akan disiar" not in msg:  # tandakan slot ini pernah gagal, supaya kejayaan cubaan semula dimaklumkan
         try:
             t = datetime.datetime.now(MYT); st = load_state()
             st.setdefault("gagal", {})["pagi" if t.hour < 12 else "malam"] = t.date().isoformat(); save_state(st)
@@ -36,7 +37,7 @@ def save_state(st):
     json.dump(st, open(SF, "w"), ensure_ascii=False, indent=2)
     for _ in range(6):
         subprocess.run(["git", "add", SF]); subprocess.run(["git", "-c", "user.name=channel-bot", "-c", "user.email=bot@users.noreply.github.com", "commit", "-q", "-m", "overlay: kemas kini keadaan"])
-        subprocess.run(["git", "pull", "--rebase", "-q", "origin", "main"])
+        subprocess.run(["git", "pull", "--rebase", "--autostash", "-q", "origin", "main"])
         if subprocess.run(["git", "push", "-q", "origin", "HEAD:main"]).returncode == 0: return True
         time.sleep(5)
     return False
@@ -73,11 +74,40 @@ def pratonton(od, v, key, jam, nota=""):
         try:
             with open(v, "rb") as f:
                 r = tg("sendVideo", files={"video": f}, caption=cap, supports_streaming="true", reply_markup=json.dumps(OC.keyboard(key)))
-            if r.status_code == 200: return
+            if r.status_code == 200: return (r.json().get("result", {}).get("video") or {}).get("file_id")
         except requests.RequestException as e:
             print("pratonton cubaan", i + 1, "gagal:", type(e).__name__, flush=True)
         time.sleep(10)
     alert("pratonton tak dapat dihantar (video tetap akan disiar).")
+
+
+def simpan_siap(key, fid, od, cap, teks, aids, theme_i, style, cta_i, seed):
+    """Ingat video yang sudah dipratonton (rujukan fail Telegram), supaya yang disiar SAMA tepat."""
+    if not fid: return False
+    subprocess.run(["git", "pull", "--rebase", "--autostash", "-q", "origin", "main"]); st = load_state()
+    siap = st.get("siap", {})
+    siap[key] = {"fid": fid, "cap": cap, "teks": teks, "aids": aids, "theme_i": theme_i, "style": style, "cta_i": cta_i, "seed": seed,
+                 "baris": json.load(open(f"{od}/teks.json"))}
+    st["siap"] = {k: siap[k] for k in sorted(siap)[-6:]}
+    return save_state(st)
+
+
+def ambil_siap(st, key, dulu):
+    """Muat turun video yang sudah dipratonton. None jika tiada, ayat sudah diubah, atau gagal dimuat turun."""
+    s = st.get("siap", {}).get(key)
+    if not s or s.get("teks") != dulu: return None
+    try:
+        r = requests.get(f"https://api.telegram.org/bot{TOKEN}/getFile", params={"file_id": s["fid"]}, timeout=(10, 60)).json()
+        data = requests.get(f"https://api.telegram.org/file/bot{TOKEN}/{r['result']['file_path']}", timeout=(10, 300))
+        data.raise_for_status()
+        od = "out/d"; os.makedirs(od, exist_ok=True)
+        with open(f"{od}/video.mp4", "wb") as f: f.write(data.content)
+        with open(f"{od}/caption.txt", "w", encoding="utf-8") as f: f.write(s["cap"])
+        with open(f"{od}/teks.json", "w", encoding="utf-8") as f: json.dump(s["baris"], f, ensure_ascii=False)
+        return od, s
+    except Exception as e:
+        print("video pratonton tak dapat dimuat turun:", type(e).__name__)
+        return None
 
 
 def semak(v, cap):
@@ -110,6 +140,8 @@ def bina(st, today, slot, mode):
 
 def pratonton_awal(key):
     """Bina pratonton serta-merta selepas Shukri tulis ayat (tidak menyiar, tidak mengubah keadaan)."""
+    global AWAL
+    AWAL = True
     today, slot = key.rsplit("-", 1)
     (h, m), dahulu = SLOTS[slot][0], {"pagi": "malam", "malam": "pagi"}[slot]
     d0 = datetime.date.fromisoformat(today) - datetime.timedelta(days=slot == "pagi")
@@ -120,12 +152,18 @@ def pratonton_awal(key):
         if st.get("done", {}).get(dahulu) == d0.isoformat() or now() > t0 + datetime.timedelta(minutes=3) or now() < t0 - datetime.timedelta(hours=1): break
         time.sleep(30)
     if st.get("done", {}).get(slot) == today or arahan(key).get("batal"): return
+    ada = st.get("siap", {}).get(key)
+    if ada and ada.get("teks") == (arahan(key).get("teks") or {}): print("pratonton sudah dihantar"); return
     if st.get("done", {}).get(dahulu) != d0.isoformat() and now() < t0: st["theme_n"] = int(st.get("theme_n", 0)) + 1  # video sebelum ini akan guna satu tema dulu
     if not os.path.exists("out/poolraw.json"): alert("senarai analisis album belum ada."); return
     B = bina(st, today, slot, "live")
     if B is None: alert("visual tak cukup untuk pratonton."); return
-    od = B[2]
-    pratonton(od, f"{od}/video.mp4", key, f"{'7:39 pagi' if slot == 'pagi' else '10:09 malam'}, {int(today[8:])}/{int(today[5:7])}", "(pratonton awal) ")
+    aids, dulu, od, theme_i, style, cta_i, seed, _ = B
+    v = f"{od}/video.mp4"; cap = open(f"{od}/caption.txt", encoding="utf-8").read()
+    salah = semak(v, cap)
+    if salah: alert(f"pratonton gagal semakan ({salah})."); return
+    fid = pratonton(od, v, key, f"{'7:39 pagi' if slot == 'pagi' else '10:09 malam'}, {int(today[8:])}/{int(today[5:7])}", "(pratonton awal) ")
+    simpan_siap(key, fid, od, cap, dulu, aids, theme_i, style, cta_i, seed)
 
 
 def main(mode):
@@ -134,10 +172,19 @@ def main(mode):
         if not st.get("live"): print("belum dihidupkan (menunggu persetujuan bingkai/video ujian)"); return
         if not slot: print("di luar waktu slot"); return
         if st.get("done", {}).get(slot) == today: print("slot", slot, "hari ini sudah disiar"); return
-    if not os.path.exists("out/poolraw.json"): alert("senarai analisis album belum ada, hari ini dilangkau."); return
-    B = bina(st, today, slot, mode)
-    if B is None: alert("visual lulus tak cukup, tidak disiar."); return
-    aids, dulu, od, theme_i, style, cta_i, seed, used = B
+    lama = None
+    if mode == "live":
+        lama = ambil_siap(st, f"{today}-{slot}", arahan(f"{today}-{slot}").get("teks") or {})
+    if lama:  # sudah dipratonton: siar video yang SAMA, tak perlu bina atau hantar semula
+        od, s = lama
+        aids, dulu, theme_i, style, cta_i, seed = s["aids"], s["teks"], s["theme_i"], s["style"], s["cta_i"], s["seed"]
+        cut = (datetime.date.fromisoformat(today) - datetime.timedelta(days=21)).isoformat()
+        used = {a: d for a, d in st.get("used", {}).items() if d >= cut}
+    else:
+        if not os.path.exists("out/poolraw.json"): alert("senarai analisis album belum ada, hari ini dilangkau."); return
+        B = bina(st, today, slot, mode)
+        if B is None: alert("visual lulus tak cukup, tidak disiar."); return
+        aids, dulu, od, theme_i, style, cta_i, seed, used = B
     v = f"{od}/video.mp4"; cap = open(f"{od}/caption.txt", encoding="utf-8").read()
     salah = semak(v, cap)
     if salah: alert(f"video gagal semakan ({salah}). Tidak disiar."); return
@@ -146,17 +193,20 @@ def main(mode):
     # tunggu masa siar sambil dengar arahan Telegram; lalai = siar
     h, m = SLOTS[slot][0]; t = now(); target = t.replace(hour=h, minute=m, second=0, microsecond=0)
     key = f"{today}-{slot}"; jam = "07:39" if slot == "pagi" else "22:09"; dipakai = dict(dulu)
-    pratonton(od, v, key, jam)
+    if not lama:
+        simpan_siap(key, pratonton(od, v, key, jam), od, cap, dulu, aids, theme_i, style, cta_i, seed)
     while True:
         c = arahan(key); teks = c.get("teks") or {}
         if teks != dipakai and not c.get("batal"):
             dipakai = dict(teks)
             try:
+                if lama:
+                    OA.prep_pool()
                 baru = OA.compose(seed, theme_i, style, set(), od, excl_aid=set(used), cta_i=cta_i, teks=teks)
                 ncap = open(f"{od}/caption.txt", encoding="utf-8").read(); salah = semak(v, ncap)
                 if salah: raise RuntimeError(salah)
                 aids, cap = baru, ncap
-                pratonton(od, v, key, jam, "(ayat baharu) ")
+                simpan_siap(key, pratonton(od, v, key, jam, "(ayat baharu) "), od, cap, dipakai, aids, theme_i, style, cta_i, seed)
                 target = max(target, now() + datetime.timedelta(minutes=3))
             except (Exception, SystemExit) as e:
                 alert(f"ayat baharu tak dapat dibina ({str(e)[:80]}), video ini TIDAK disiar."); c = {"batal": True}

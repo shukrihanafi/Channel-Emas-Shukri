@@ -174,7 +174,7 @@ def awal(rs, m, base, tg, isi, pilih=None):
     if not simpan(key, {"teks": teks, "batal": False}):
         say("⚠️ Gagal simpan, hantar sekali lagi."); return
     rs.pop("ov_wait", None)
-    say(f"✅ Disimpan untuk video {label}:\n" + "\n".join(f"{k}. {v}" for k, v in sorted(teks.items())) + "\n\n" + nota_pratonton(key) + ("\nGambar pratonton awal mungkin bertukar sikit, ayat kekal." if awal_lagi else "") + "\nTak tekan apa-apa = auto post.")
+    say(f"✅ Disimpan untuk video {label}:\n" + "\n".join(f"{k}. {v}" for k, v in sorted(teks.items())) + "\n\n" + nota_pratonton(key) + "\nTak tekan apa-apa = auto post.")
 
 
 def ubah_caption(rs, m, base, tg, isi, key):

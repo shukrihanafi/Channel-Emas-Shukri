@@ -106,6 +106,24 @@ def teks():
     r = requests.post(url + "/dispatches", headers=H, json={"ref": "main", "inputs": {"mode": "live"}}, timeout=20); print("posting teks:", r.status_code)
 
 
+def awal():
+    """Pratonton video overlay pagi dihantar 11:45 malam sebelumnya (dicuba sehingga 4 pagi jika terlepas)."""
+    now = datetime.datetime.now(MYT); repo = os.environ.get("GITHUB_REPOSITORY", ""); tok = os.environ.get("GITHUB_TOKEN", "")
+    if now.time() >= datetime.time(23, 45): tarikh = (now + datetime.timedelta(days=1)).date().isoformat()
+    elif now.time() < datetime.time(4, 0): tarikh = now.date().isoformat()
+    else: return
+    st = json.load(open("data/overlay_state.json")) if os.path.exists("data/overlay_state.json") else {}
+    key = f"{tarikh}-pagi"
+    if not (repo and tok and st.get("live")) or key in st.get("siap", {}): return
+    H = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}
+    url = f"https://api.github.com/repos/{repo}/actions/workflows/overlay-pratonton.yml"
+    mula = datetime.datetime.fromisoformat(tarikh).replace(tzinfo=MYT) - datetime.timedelta(minutes=15)
+    runs = [x for x in requests.get(url + "/runs?per_page=10", headers=H, timeout=20).json().get("workflow_runs", [])
+            if datetime.datetime.fromisoformat(x["created_at"].replace("Z", "+00:00")) >= mula]
+    if any(x["status"] != "completed" for x in runs) or len(runs) >= 3: return
+    r = requests.post(url + "/dispatches", headers=H, json={"ref": "main", "inputs": {"kod": key}}, timeout=20); print("pratonton awal:", r.status_code)
+
+
 def main():
     now = datetime.datetime.now(MYT); repo = os.environ.get("GITHUB_REPOSITORY", ""); tok = os.environ.get("GITHUB_TOKEN", "")
     st = json.load(open("data/overlay_state.json")) if os.path.exists("data/overlay_state.json") else {}
@@ -131,6 +149,8 @@ if __name__ == "__main__":
     except Exception as e: print("sandaran mesej ralat (diabaikan):", str(e)[:150])
     try: laporan()
     except Exception as e: print("laporan ralat (diabaikan):", str(e)[:150])
+    try: awal()
+    except Exception as e: print("pratonton awal ralat (diabaikan):", str(e)[:150])
     try: teks()
     except Exception as e: print("teks ralat (diabaikan):", str(e)[:150])
     try: alert()

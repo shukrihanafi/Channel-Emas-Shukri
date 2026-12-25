@@ -661,6 +661,24 @@ def item_sandaran(st):
     st["item_sandaran_n"] = n + 1
 
 
+def jewel_lama_item(st):
+    """Barang PG Jewel daripada siaran lama sendiri (bila senarai PG Jewel tak dapat dibaca). Harga tidak ditulis."""
+    senarai = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "jewel_lama.json"), encoding="utf-8"))
+    n = int(st.get("jewel_lama_n", 0))
+    it = senarai[n % len(senarai)]
+    lines = ["💎 BARANG KEMAS PG JEWEL", "", f"Produk : {it['name']}"]
+    if it.get("weight"):
+        lines += ["", f"Berat: {it['weight']}"]
+    lines += ["", "Harga terkini: klik link di bawah", "", f"Link: {items.JEWEL_SITE}/{it['id']}?rpc={items.JEWEL_RPC}", "",
+              "Cantik kan? Klik link di atas atau", "", "WhatsApp saya sekarang di", "https://shukriee.com/pgjewel"]
+    send("\n".join(lines), os.path.join(os.path.dirname(os.path.abspath(__file__)), "item_img", "jewel", f"{it['id']}.jpg"), "item-jewel")
+    st["jewel_lama_n"] = n + 1
+
+
+def mode_jewellama(p, st):
+    jewel_lama_item(st)
+
+
 def mode_item(p, st, source=None):
     source = source or source_for(now_my())
     try:
@@ -1208,7 +1226,7 @@ def mode_igdiag(p, st):
         tg_plain(f"⚠️ Diagnosis gagal: {e}")
 
 
-MODES = {"ig-diag": mode_igdiag, "gapig-test": mode_gapig, "berita-ig": mode_beritaig, "ig-check": mode_igcheck, "gapthreads-test": mode_gapthreads, "berita-threads": mode_beritathreads, "threads-casual-test": mode_threadscasual, "threads-test": mode_threadstest, "threads-check": mode_threadscheck, "fb-check": mode_fbcheck, "relay": mode_relay, "pinjadual": mode_pinjadual, "wa-channels": mode_wa_channels, "wa-offline": mode_wa_offline, "tg-cleanup": mode_tg_cleanup, "tg-simplify": mode_tg_simplify, "tg-frame": mode_tg_frame, "berita": mode_berita, "berita-test": mode_berita, "fizikal": mode_fizikal, "fizikal-test": mode_fizikal, "fizikal-alert-test": mode_fizikal_alert, "semangat": mode_semangat, "semangat-test": mode_semangat, "testimoni": mode_testimoni, "testimoni-test": mode_testimoni, "testimoni-check": mode_testimoni, "gap": mode_gap, "jewel": mode_jewel, "alert": mode_alert, "ilmu": mode_ilmu, "item": mode_item, "pgitem": mode_pgitem, "pgitem-test": mode_pgitem, "pgitem-all": mode_pgitem,
+MODES = {"ig-diag": mode_igdiag, "gapig-test": mode_gapig, "berita-ig": mode_beritaig, "ig-check": mode_igcheck, "gapthreads-test": mode_gapthreads, "berita-threads": mode_beritathreads, "threads-casual-test": mode_threadscasual, "threads-test": mode_threadstest, "threads-check": mode_threadscheck, "fb-check": mode_fbcheck, "relay": mode_relay, "pinjadual": mode_pinjadual, "wa-channels": mode_wa_channels, "wa-offline": mode_wa_offline, "tg-cleanup": mode_tg_cleanup, "tg-simplify": mode_tg_simplify, "tg-frame": mode_tg_frame, "berita": mode_berita, "berita-test": mode_berita, "fizikal": mode_fizikal, "fizikal-test": mode_fizikal, "fizikal-alert-test": mode_fizikal_alert, "semangat": mode_semangat, "semangat-test": mode_semangat, "testimoni": mode_testimoni, "testimoni-test": mode_testimoni, "testimoni-check": mode_testimoni, "gap": mode_gap, "jewel": mode_jewel, "alert": mode_alert, "ilmu": mode_ilmu, "item": mode_item, "pgitem": mode_pgitem, "pgitem-test": mode_pgitem, "jewel-lama-test": mode_jewellama, "pgitem-all": mode_pgitem,
          "item-jewel": lambda p, st: mode_item(p, st, "jewel"),
          "item-mall": lambda p, st: mode_item(p, st, "mall")}
 

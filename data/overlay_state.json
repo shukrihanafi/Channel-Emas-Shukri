@@ -2,9 +2,9 @@
   "live": true,
   "done": {
     "malam": "2026-12-25",
-    "pagi": "2026-12-25"
+    "pagi": "2026-12-26"
   },
-  "theme_n": 7,
+  "theme_n": 8,
   "styles": [
     7,
     1,
@@ -12,7 +12,8 @@
     6,
     0,
     5,
-    6
+    6,
+    7
   ],
   "used": {
     "AF1QipNGxRMgQsDynwGdtO3Nk4wmmL7dEHcqov12FXI": "2026-12-22",
@@ -49,7 +50,12 @@
     "AF1QipMn57KYHZuf23hm7dQFGiveiATjbjC9EHIM9YU": "2026-12-25",
     "lib:emas-goldbar-dinar-img-01.jpg": "2026-12-25",
     "AF1QipMqy82rqL-2mTuJCyZRPeCj7gKLatH4TfY8N3E": "2026-12-25",
-    "lib:pixabay-172889.mp4": "2026-12-25"
+    "lib:pixabay-172889.mp4": "2026-12-25",
+    "AF1QipPgzmEiyA6YT-aHdxfEMzKuTrUyuuReMhO5GbI": "2026-12-26",
+    "AF1QipNyEPmYJ01vcZxm_zst6-dFadDIoJ7GT478ZWE": "2026-12-26",
+    "lib:pixabay-59137.mp4": "2026-12-26",
+    "AF1QipOyDwIKFTa_3bwx2lVQCAR32FygaSLQ376ikYc": "2026-12-26",
+    "lib:emas-goldbar-dinar-img-13.jpg": "2026-12-26"
   },
   "ayat": {
     "2026-12-23": [
@@ -72,6 +78,13 @@
       "Makin awal mula, makin panjang masa terkumpul",
       "Hadiah yang tak pernah lapuk",
       "Cara simpan *emas* ada di bio, shukriee.com"
+    ],
+    "2026-12-26": [
+      "Amboi... tunggu bonus baru nak mula simpan? *Jangan* 🛑",
+      "Bonus datang, belanja pun datang",
+      "Mula *kecil* dari sekarang",
+      "Bonus tu jadi tambahan, bukan permulaan",
+      "Mula kecil dulu, *klik bio* shukriee.com"
     ]
   },
   "tajuk": {
@@ -82,6 +95,10 @@
     "2026-12-25": [
       "MASA DEPAN ANAK",
       "MULA SEKARANG"
+    ],
+    "2026-12-26": [
+      "TUNGGU BONUS?",
+      "JANGAN LAH"
     ]
   },
   "siap": {

@@ -1,12 +1,9 @@
 import re, requests, html
 S = requests.Session(); S.headers["User-Agent"] = "Mozilla/5.0 (compatible; PGChannelBot/1.0)"
-r = S.get("https://pg2u.my/syarifjamil", timeout=30)
-raw = r.text
-t = re.sub(r"<(script|style).*?</\1>", " ", raw, flags=re.S)
-t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t)))
-t = re.sub(r"\S+@\S+|\+?6?01[\d\- ]{7,}", "[x]", t)
-print("W|", r.status_code, len(raw))
-i = t.find("Harga Emas"); print("W|", t[i if i>0 else 0:][:2500])
-print("W| RM:", re.findall(r"RM\s*[\d,]{3,}", t)[:30])
-print("W| frame:", re.findall(r'<i?frame[^>]*src="([^"]+)"', raw)[:5])
-print("W| url:", sorted(set(u.split("?")[0] for u in re.findall(r'(?:fetch|axios\.get|url\s*:)\s*\(?\s*[\'"]([^\'"]+)', raw)))[:10])
+t = S.get("https://t.me/s/kenaliemas", timeout=30).text
+for blk in t.split('tgme_widget_message_wrap')[1:]:
+    d = re.search(r'datetime="([\d-]+T\d\d:\d\d)', blk); i = re.search(r'data-post="kenaliemas/(\d+)"', blk)
+    if not d or d.group(1) < "2026-12-25T03:00": continue
+    b = re.search(r'tgme_widget_message_text[^>]*>(.*?)</div>', blk, re.S)
+    txt = html.unescape(re.sub(r"<[^>]+>", " ", b.group(1) if b else ""))
+    print("P|", i.group(1), d.group(1)[11:], "video" if "message_video" in blk else "foto" if "photo_wrap" in blk else "teks", "|", txt[:60])

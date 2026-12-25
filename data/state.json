@@ -5327,5 +5327,11 @@
   },
   "laman_err": "2026-12-25",
   "item_sandaran_n": 4,
-  "jewel_lama_n": 2
+  "jewel_lama_n": 2,
+  "sumber": {
+    "pg": "sandaran",
+    "gagal": 0,
+    "jewel": "sekat",
+    "jewel_semak": "2026-12-25"
+  }
 }

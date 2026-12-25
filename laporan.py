@@ -617,8 +617,29 @@ TOPIK = [("Scam & skim pelaburan", ("scam", "penipuan", "skim", "janji", "pulang
          ("Simpan emas (umum)", ("simpan emas", "akaun gap", "gap", "dealer", "dinar", "emas"))]
 
 
+# Video bukan emas: tiada satu pun perkataan emas/duit dalam tajuk. Dilabel automatik, dan dijejak berasingan
+# (tidak masuk cadangan tema emas). Tambah kategori baharu di sini bila ada video bukan emas jenis lain.
+EMAS_ISYARAT = ("emas", "gap", "dinar", "simpan", "duit", "wang", "gaji", "rm", "ringgit", "bank", "asb", "dividen", "harga", "scam",
+                "skim", "labur", "pelaburan", "untung", "rugi", "dealer", "public gold", "gadai", "tebus", "kaya", "saham", "kewangan",
+                "shukriee", "publicgold", "gold", "pg", "pg1m", "jewel", "keperluan", "bijak", "masa depan")
+BUKAN_EMAS = [("Bukan emas: keluarga & bercuti", ("cuti", "percutian", "melancong", "travel", "holiday", "trip", "family", "keluarga",
+                                                   "genting", "salji", "hotel", "pantai", "jalan-jalan", "europe", "tersayang", "hari kedua",
+                                                   "hari pertama", "hari ketiga")),
+              ("Bukan emas: makanan", ("makan", "makanan", "resepi", "sedap", "kopi", "restoran")),
+              ("Bukan emas: motivasi & agama", ("doa", "solat", "syukur", "motivasi", "sabar", "rezeki", "jumaat", "ustaz"))]
+
+
+def adakah_bukan_emas(nm):
+    return (nm or "").startswith("Bukan emas")
+
+
 def topik_of(title):
     t = (title or "").lower()
+    # bukan emas: tiada satu pun isyarat emas/duit DAN ada kata kunci jelas. Selainnya ikut tema emas, atau kekal "Lain".
+    if t.strip() and not any(re.search(r"\b" + re.escape(k), t) for k in EMAS_ISYARAT):
+        for nm, ks in BUKAN_EMAS:
+            if any(re.search(r"\b" + re.escape(k), t) for k in ks):
+                return nm
     for nm, ks in TOPIK:
         if any(re.search(r"\b" + re.escape(k), t) for k in ks):
             return nm
@@ -646,12 +667,16 @@ def topik_top(tp):
     for pl in ("TikTok", "Instagram", "Threads", "YouTube"):
         items = [v for k, v in tp.items() if k.startswith(pl + "|")]
         g, ex_hi, ex_lo, vids = {}, {}, {}, {}
+        bukan = {}
         for it in items:
             nm, views, w, title = it[0], it[1], it[2], it[3]
             url = it[4] if len(it) > 4 else ""
             if any(x in url for x in KECUALI):
                 continue
             if nm == "Lain" or not title or "tanpa tajuk" in title:
+                continue
+            if adakah_bukan_emas(nm):
+                bukan.setdefault(nm, []).append(views)
                 continue
             g.setdefault(nm, []).append(views)
             vids.setdefault(nm, []).append((title, views, url))
@@ -672,7 +697,8 @@ def topik_top(tp):
             ok_ = [x for x in vl if x[1] <= max(10 * m, 1)]
             ex[nm] = max(ok_, key=lambda x: x[1]) if ok_ else max(vl, key=lambda x: x[1])
         out[pl] = {"med": med, "ex": ex, "temas": allr[:2], "semua": allr, "best": (best[3], best[1], best[0]) if best else None, "n": len(items),
-                   "hi": ex_hi, "lo": ex_lo, "avg": avg}
+                   "hi": ex_hi, "lo": ex_lo, "avg": avg,
+                   "bukan": {k: (sum(v) / len(v), len(v)) for k, v in bukan.items()}}
     return out
 
 

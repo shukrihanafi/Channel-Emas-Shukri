@@ -63,18 +63,25 @@ def parse(text: str) -> dict:
     return d
 
 
+SUMBER = None  # "rasmi" / "sandaran" / "tiada" selepas get_prices
+
+
 def get_prices() -> dict:
+    global SUMBER
     try:
         r = requests.get(URL, headers=UA, timeout=30)
         r.raise_for_status()
-        return parse(_to_text(r.text))
+        d = parse(_to_text(r.text)); SUMBER = "rasmi"
+        return d
     except Exception as e:  # laman rasmi menolak/berubah: guna sumber sandaran
         try:
             import harga_ganti
             d = harga_ganti.ambil()
         except Exception as e2:
             print("Sumber sandaran gagal:", str(e2)[:150])
+            SUMBER = "tiada"
             raise e
+        SUMBER = "sandaran"
         print("Guna harga sandaran. Laman rasmi:", str(e)[:100])
         return d
 

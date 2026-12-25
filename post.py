@@ -1057,6 +1057,42 @@ def lapor(msg):
         print("Laporan gagal tidak dapat dihantar:", e)
 
 
+def semak_sumber(st):
+    """Alert ke BOT SHUKRI bila sumber harga bertukar: website Public Gold boleh dibaca semula, atau website dealer (sandaran) rosak."""
+    sb = st.setdefault("sumber", {"pg": "sandaran", "gagal": 0, "jewel": "sekat"})
+
+    def maklum(teks):  # berita pulih: ikut peraturan "berjaya selepas gagal"
+        kumpulan.PULIH = True
+        try: tg_plain(teks)
+        finally: kumpulan.PULIH = False
+
+    now = pgfetch.SUMBER
+    if now == "tiada":
+        sb["gagal"] = sb.get("gagal", 0) + 1
+        if sb["gagal"] == 2:  # dua semakan berturut-turut (40 minit), elak amaran palsu
+            tg_plain("⚠️ Harga tak dapat dibaca: website Public Gold disekat DAN website dealer (sandaran) pun gagal. Siaran harga mungkin tidak keluar.")
+    elif now:
+        if sb.get("gagal", 0) >= 2:
+            maklum("✅ Harga berjaya selepas dicuba semula. Siaran harga berjalan seperti biasa.")
+        sb["gagal"] = 0
+        if now == "rasmi" and sb.get("pg") != "rasmi":
+            maklum("✅ Website Public Gold berjaya selepas dicuba semula. Harga sekarang diambil terus dari website rasmi.")
+        elif now == "sandaran" and sb.get("pg") == "rasmi":
+            tg_plain("⚠️ Website Public Gold tak dapat dibaca lagi. Harga sekarang diambil dari website dealer (sandaran).")
+        sb["pg"] = now
+
+    hari = now_my().strftime("%Y-%m-%d")
+    if sb.get("jewel") != "ok" and sb.get("jewel_semak") != hari:  # PG Jewel: semak sekali sehari
+        sb["jewel_semak"] = hari
+        try:
+            items.jewel_item(json.loads(json.dumps(st)))
+        except Exception as e:
+            print("PG Jewel masih tak boleh dibaca:", str(e)[:100])
+        else:
+            sb["jewel"] = "ok"
+            maklum("✅ PG Jewel berjaya selepas dicuba semula. Siaran barang kemas kembali dengan maklumat penuh.")
+
+
 def watchdog(p, st):
     global CURRENT_MODE
     dt = now_my()
@@ -1265,6 +1301,10 @@ if __name__ == "__main__":
         save(STATE, st)
         raise
     if mode == "alert":
+        try:
+            semak_sumber(st)
+        except Exception as e:
+            print("Semak sumber gagal:", str(e)[:150])
         watchdog(prices, st)
         if threads.enabled():
             try:

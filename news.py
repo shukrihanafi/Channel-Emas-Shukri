@@ -19,7 +19,7 @@ KEYWORDS = re.compile(r"\b(gold|bullion|precious metals?|emas|dinar|xau)\b", re.
 # Fokus emas sahaja: buang berita sukan (pingat emas, dll.) dan sebutan "emas" yang bukan berkaitan logam
 NEGATIVE = re.compile(r"pingat|medal|olimpik|olympic|sukan|sea games|juara|kejohanan|gold coast|gold cup|golden globe|piala|warga emas|sindiket|scam|ditahan|penipuan|bunuh|samun|rompak", re.I)
 # Berita jenayah/tangkapan/penyeludupan bukan untuk saluran ini (diperiksa pada tajuk, ringkasan dan perenggan awal, semua sumber)
-CRIME = re.compile(r"\b(seludup\w*|menyeludup\w*|smuggl\w*|tangkap\w*|ditangkap|ditahan|tahanan|arrest\w*|detain\w*|curi\w*|dicuri|theft|stolen|burglar\w*|jenayah|crime\w*|criminal\w*|fraud\w*|heist|penjara|dipenjara|jail\w*|rasuah|corrupt\w*|ragut\w*|rompak\w*|samun\w*|bunuh\w*|murder\w*|culik\w*|kidnap\w*|sindiket|syndicate|penipuan|scam\w*|pengubahan wang haram|money laundering|ditahan|didakwa|charged with)\b", re.I)
+CRIME = re.compile(r"\b(seludup\w*|menyeludup\w*|smuggl\w*|tangkap\w*|ditangkap|ditahan|tahanan|arrest\w*|detain\w*|curi\w*|dicuri|theft|stolen|burglar\w*|jenayah|crime\w*|criminal\w*|fraud\w*|heist|penjara|dipenjara|jail\w*|rasuah|corrupt\w*|ragut\w*|rompak\w*|samun\w*|bunuh\w*|murder\w*|culik\w*|kidnap\w*|sindiket|syndicate|penipuan|scam\w*|pengubahan wang haram|money laundering|ditahan|didakwa|charged with|terroris\w*|pengganas\w*|keganasan|militants?|militan|cartels?|kartel|armed (group|gang)\w*|insurgen\w*)\b", re.I)
 # Peraduan / hadiah / promosi bukan berita emas (walaupun tajuk ada perkataan "emas")
 PERADUAN = re.compile(r"\b(peraduan|cabutan|hadiah|pemenang|menang emas|contest|giveaway|lucky draw|sweepstakes?|prizes?|promosi)\b", re.I)
 # Sumber berita, diputar bergilir (satu sumber setiap hari); sumber tanpa berita emas terkini dilangkau
@@ -194,7 +194,7 @@ def summarise(a):
         "Jangan reka fakta atau angka yang tiada dalam artikel. Jangan buat ramalan harga atau nasihat pelaburan.\n\n"
         'TAPIS DAHULU: berita ini hanya layak jika EMAS SEBAGAI LOGAM BERNILAI ialah topik utamanya: harga dan pasaran emas, simpanan atau pelaburan emas, '
         'pembelian bank pusat, bekalan, permintaan, perlombongan atau dasar berkaitan emas. TIDAK layak: peraduan, cabutan bertuah, hadiah, promosi atau iklan jenama, '
-        'majlis syarikat, sukan, jenayah, atau berita yang hanya menyebut emas sebagai hadiah atau kiasan. Jika tidak layak, balas JSON ini sahaja: {"bukan_emas": true}.\n\n'
+        'majlis syarikat, sukan, jenayah, keganasan, konflik kumpulan bersenjata, atau berita yang hanya menyebut emas sebagai hadiah atau kiasan. Jika tidak layak, balas JSON ini sahaja: {"bukan_emas": true}.\n\n'
         'Jika layak, balas JSON sahaja dengan 3 kunci:\n'
         '1) "tajuk": tajuk pendek dan jelas dalam HURUF BESAR (contoh: "HARGA EMAS TERUS MENINGKAT!"), maksimum 8 patah perkataan.\n'
         '2) "ringkasan": ringkasan SELURUH artikel (bukan sekadar perenggan pertama) kepada DUA perenggan sangat pendek dipisahkan baris kosong (guna \\n\\n), '

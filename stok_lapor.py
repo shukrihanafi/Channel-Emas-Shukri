@@ -41,7 +41,7 @@ def main():
     tambah = f" (+{broll - sebelum})" if sebelum is not None and broll > sebelum else ""
     baris.append(f"Fail tambahan dalam folder B-roll: {broll}{tambah}")
     baris.append(f"Jumlah stok album yang boleh dipakai: {sum(boleh(r) for r in raw.values())}")
-    baris.append("\nDitapis = muka anda tak jelas, ada orang lain dekat, gelap/kabur atau ada tulisan. Stok boleh dipakai akan digilirkan mulai pratonton seterusnya (11:45 malam).")
+    baris.append("\nDitapis = muka anda tak jelas, ada orang lain dekat, gelap/kabur atau ada tulisan. Stok boleh dipakai akan digilirkan mulai pratonton seterusnya (sekitar 9:05 malam atau 11:45 malam).")
     r = requests.post(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage",
                       data={"chat_id": kumpulan.chat(), "text": "\n".join(baris)}, timeout=60)
     print("laporan stok dihantar:", r.status_code)

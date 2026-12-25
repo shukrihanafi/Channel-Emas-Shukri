@@ -77,5 +77,30 @@
       "MASA DEPAN ANAK",
       "MULA SEKARANG"
     ]
+  },
+  "siap": {
+    "2026-12-25-malam": {
+      "fid": "BAACAgUAAxkDAAIJ9msuat2yPzUVHHmGKPMnXdMP_iwbAAJSJgACuxh4VR57pjmclJOcPQQ",
+      "cap": "Amboi... duit tidur lena dalam akaun, tuan dia pula tak tidur malam? 😅\n\nPecahkan sikit untuk simpan emas. Jangan letak semua dalam satu tempat.\n\nSenang je mula.\n\nshukriee.com",
+      "teks": {},
+      "aids": [
+        "AF1QipPLa1w09VIoYdCYhqTGoaSFyjYsKCKeSiH_Yik",
+        "AF1QipMn57KYHZuf23hm7dQFGiveiATjbjC9EHIM9YU",
+        "lib:emas-goldbar-dinar-img-01.jpg",
+        "AF1QipMqy82rqL-2mTuJCyZRPeCj7gKLatH4TfY8N3E",
+        "lib:pixabay-172889.mp4"
+      ],
+      "theme_i": 6,
+      "style": 6,
+      "cta_i": 6,
+      "seed": "2026-12-25-malam",
+      "baris": [
+        "Amboi... duit tidur lena dalam akaun, *tuan dia* pula tak lena? 😴",
+        "Pecahkan sikit untuk simpan emas",
+        "Jangan letak semua telur satu bakul",
+        "Pelbagaikan simpanan anda",
+        "Nak tahu cara? *Klik bio* shukriee.com"
+      ]
+    }
   }
 }

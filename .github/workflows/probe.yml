@@ -6,9 +6,21 @@ jobs:
   p:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt
       - run: |
-          for u in https://pg2u.me/hariati/harga-emas-hari-ini https://pg2u.me/robots.txt; do
-            echo "== $u"; curl -s -m 30 -A "Mozilla/5.0 (compatible; PGChannelBot/1.0)" -o p.html -w "%{http_code} %{size_download}\n" $u
-            head -c 0 p.html; case $u in *robots*) head -c 400 p.html;; *) cp p.html page.html;; esac
-          done
-          grep -c gg- page.html; grep -nE "[0-9]{3}(\.[0-9]+)? *, *[0-9]{3}|data-(v|price|points|series)|<title>[0-9]{1,2} [A-Z]|2026-1[12]|[0-9]{1,2} (Nov|Dec)[^<]{0,12}(RM)? ?5[0-9]{2}" page.html | cut -c1-900 | head -30
+          cat > /tmp/p.py <<'P'
+          import requests, re, sys
+          sys.path.insert(0, ".")
+          import pgfetch, fizikal
+          r = requests.get("https://sifugold.com/robots.txt", headers=pgfetch.UA, timeout=30); print("robots", r.status_code, r.text[:300] if "<html" not in r.text[:500].lower() else "(tiada)")
+          r = requests.get("https://sifugold.com/en/public-gold-price/", headers=pgfetch.UA, timeout=30); print("page", r.status_code, len(r.text))
+          t = pgfetch._to_text(r.text)
+          i = max(0, t.find("Updated Date")); print("TEKS", t[i:i+2500])
+          for n, f in (("harga", pgfetch.parse), ("fizikal", fizikal.parse)):
+              try: print(n, f(t))
+              except Exception as e: print(n, "GAGAL", e)
+          P
+          python /tmp/p.py

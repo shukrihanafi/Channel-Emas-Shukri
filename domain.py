@@ -46,6 +46,10 @@ def _compress(src, out_mp4, out_jpg):
                     "-q:v", "4", out_jpg], check=True, timeout=60)
 
 
+class TanpaThumbnail(Exception):
+    pass
+
+
 def _has_thumb(jpg):
     """Bingkai pertama mesti thumbnail papan merah-emas (tepi bingkai dominan merah). Tiada Pillow = tidak disemak."""
     try:
@@ -72,7 +76,7 @@ def publish(video_path, title, caption, vid_id, ts=None):
         mp4, jpg = os.path.join(d, "v.mp4"), os.path.join(d, "v.jpg")
         _compress(video_path, mp4, jpg)
         if not _has_thumb(jpg):
-            raise ValueError("bingkai pertama video bukan thumbnail kemas (papan merah-emas); tidak dimasukkan ke halaman")
+            raise TanpaThumbnail("tiada thumbnail kemas di bingkai pertama")
         s3.upload_file(mp4, BUCKET, f"videos/{vid_id}.mp4", ExtraArgs={"ContentType": "video/mp4", "CacheControl": "public, max-age=31536000"})
         s3.upload_file(jpg, BUCKET, f"videos/{vid_id}.jpg", ExtraArgs={"ContentType": "image/jpeg", "CacheControl": "public, max-age=31536000"})
     items = [i for i in _load_feed(s3) if i.get("id") != vid_id]

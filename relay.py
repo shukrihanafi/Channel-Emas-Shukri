@@ -412,7 +412,7 @@ def _deliver(st, rs, key, text, vid, photo, from_channel, notify, base, token, t
         except Exception as e:
             rs["dom_done"] = key
             try:
-                notify(f"⚠️ Video tidak masuk halaman shukriee.com/videobio: {str(e)[:200]}\nPlatform lain tidak terjejas.")
+                notify(f"⚠️ Tak masuk halaman Video Emas\nVideo: {str(dom.get('title') or '')[:80]}\n• Sebab: {str(e)[:150]}\n• Platform lain: sudah dihantar")
             except Exception:
                 pass
     elif vid and dom and rs.get("dom_ok") == key:

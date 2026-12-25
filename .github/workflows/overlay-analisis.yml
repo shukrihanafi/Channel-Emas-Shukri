@@ -24,7 +24,7 @@ jobs:
         run: |
           if [ "$GITHUB_EVENT_NAME" = "schedule" ] && ! git ls-remote --exit-code --heads origin overlay-data >/dev/null 2>&1; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
       - if: steps.g.outputs.skip != '1'
-        run: pip install requests numpy opencv-python-headless pillow scipy imageio-ffmpeg -q
+        run: pip install requests numpy opencv-python-headless pillow scipy imageio-ffmpeg gdown -q
       - if: steps.g.outputs.skip != '1'
         run: sudo apt-get install -y ffmpeg -qq >/dev/null
       - if: steps.g.outputs.skip != '1'
@@ -39,12 +39,23 @@ jobs:
             git show origin/overlay-data:poolraw.enc > /tmp/p.enc
             openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in /tmp/p.enc -pass env:EMB_KEY | gunzip > out/poolraw.json
           fi
+          python -c "import json,os; json.dump(list(json.load(open('out/poolraw.json'))) if os.path.exists('out/poolraw.json') else [], open('/tmp/lama.json','w'))"
+          git show origin/overlay-data:stok.json > /tmp/stok.json 2>/dev/null || true
       - if: steps.g.outputs.skip != '1'
         run: python overlay_auto.py poolraw 1,2,6,7,8,12
         env:
           ALBUM_URL: ${{ secrets.ALBUM_URL }}
           EVENT_MIN: "10"
           BUDGET_MIN: "320"
+      - name: lapor stok baharu ke Bot Shukri
+        if: always() && steps.g.outputs.skip != '1'
+        continue-on-error: true
+        env:
+          ALBUM_URL: ${{ secrets.ALBUM_URL }}
+          BROLL_FOLDER: ${{ secrets.BROLL_FOLDER }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python stok_lapor.py
       - name: simpan (disulitkan)
         if: always() && steps.g.outputs.skip != '1'
         env:
@@ -54,5 +65,6 @@ jobs:
           rm -rf /tmp/od && mkdir /tmp/od && cd /tmp/od && git init -q -b overlay-data
           gzip -c "$GITHUB_WORKSPACE/out/poolraw.json" | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:EMB_KEY -out poolraw.enc
           git config user.name channel-bot && git config user.email bot@users.noreply.github.com
-          git add poolraw.enc && git commit -qm "data analisis (disulitkan)"
+          cp "$GITHUB_WORKSPACE/out/stok.json" . 2>/dev/null || cp /tmp/stok.json . 2>/dev/null || true
+          git add . && git commit -qm "data analisis (disulitkan)"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" overlay-data

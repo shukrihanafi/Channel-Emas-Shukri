@@ -534,6 +534,8 @@ def mode_alert(p, st):
         wa_presence_reset(st)
     except Exception as e:
         print("Reset presence gagal:", e)
+    if not p:  # harga tidak dapat dibaca: langkau alert harga, pengawas tetap jalan
+        return
     price = p["gap_rm_per_gram"]
     thr = float(os.getenv("ALERT_THRESHOLD", "3"))
     update_range(st, price, dt.strftime("%Y-%m-%d"))
@@ -997,6 +999,24 @@ def mark_slot(st, mode, dt):
             return
 
 
+NAMA_SLOT = {"semangat": "Kata Semangat", "gap": "Harga GAP", "fizikal": "Harga Emas Fizikal", "pgitem": "Item PG", "berita": "Berita Emas",
+             "testimoni": "Testimoni", "jewel": "Harga PG Jewel", "item": "Item", "ilmu": "Ilmu Emas"}
+
+
+def sebab_gagal(e):
+    t = str(e)
+    if "403" in t and "publicgold.com.my" in t:
+        return "laman Public Gold menolak akses bot."
+    return t[:200]
+
+
+def lapor(msg):
+    try:
+        tg_plain(msg)
+    except Exception as e:
+        print("Laporan gagal tidak dapat dihantar:", e)
+
+
 def watchdog(p, st):
     global CURRENT_MODE
     dt = now_my()
@@ -1006,20 +1026,18 @@ def watchdog(p, st):
         if f"{today}|{slot}" in done or not (12 <= _since(slot, dt) <= 150):
             continue
         print(f"Pengawas: slot {slot} ({m}) belum dijalankan, jalankan sekarang")
-        try:
-            tg_plain(f"⚠️ Auto push {slot} ({m}) tidak berjalan pada masanya. Pengawas menjalankannya semula sekarang secara automatik.")
-        except Exception:
-            pass
+        nama = NAMA_SLOT.get(m, m)
+        if st.get("gagal_slot", {}).get(m) != today:  # sudah dilaporkan gagal: tak perlu mesej kedua sebelum cuba semula
+            lapor(f"⚠️ Auto push {nama} ({slot}) tidak berjalan pada masanya. Dicuba semula sekarang.")
         done[f"{today}|{slot}"] = dt.strftime("%H:%M") + " (pengawas)"
         CURRENT_MODE = m
         try:
+            if m in ("gap", "jewel") and not p:
+                p = pgfetch.get_prices()
             MODES[m](p, st)
         except Exception as e:
             print(f"Pengawas: {m} gagal: {e}")
-            try:
-                tg_plain(f"❌ Pengawas gagal menjalankan semula {slot} ({m}): {str(e)[:200]}")
-            except Exception:
-                pass
+            lapor(f"❌ {nama} ({slot}) TIDAK DIHANTAR. Sebab: {sebab_gagal(e)}")
         finally:
             CURRENT_MODE = "alert"
 
@@ -1181,8 +1199,24 @@ if __name__ == "__main__":
     seed_history(st)
     CURRENT_MODE = mode
     _ST = st
-    prices = pgfetch.get_prices() if mode in ("gap", "jewel", "alert", "gapthreads-test", "gapig-test") else {}
-    MODES[mode](prices, st)
+    try:
+        try:
+            prices = pgfetch.get_prices() if mode in ("gap", "jewel", "alert", "gapthreads-test", "gapig-test") else {}
+        except Exception as e:
+            if mode != "alert":
+                raise
+            prices = {}
+            hari = now_my().strftime("%Y-%m-%d")
+            if st.get("laman_err") != hari:  # sekali sehari sahaja (semakan ini berjalan setiap 20 minit)
+                st["laman_err"] = hari
+                lapor(f"⚠️ Alert harga tergendala hari ini. Sebab: {sebab_gagal(e)}")
+        MODES[mode](prices, st)
+    except Exception as e:
+        if mode in NAMA_SLOT:
+            st.setdefault("gagal_slot", {})[mode] = now_my().strftime("%Y-%m-%d")
+            lapor(f"❌ {NAMA_SLOT[mode]} ({now_my():%H:%M}) TIDAK DIHANTAR. Sebab: {sebab_gagal(e)}\nAkan dicuba semula sekali lagi.")
+        save(STATE, st)
+        raise
     if mode == "alert":
         watchdog(prices, st)
         if threads.enabled():

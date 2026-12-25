@@ -1,11 +1,14 @@
 """Kumpulan Telegram "BOT SHUKRI" (didaftar dengan /bot di dalam kumpulan): laporan sosmed, alert komen,
-jadual auto push dan semua alert ralat. Laporan siaran yang berjaya juga ke sini. Arahan dan pratonton kekal di chat bot."""
+jadual auto push dan semua alert ralat. Berjaya hanya ke sini jika pernah gagal. Arahan dan pratonton kekal di chat bot."""
 import json, os, re
 import requests
 
 SF = "data/state.json"
 GAGAL = re.compile(r"(\A\s*(<b>)?\s*(⚠️|❌))|(^\s*(\d+\.\s*)?❌ )", re.M)
-BERJAYA = re.compile(r"\A\s*(✅|♻️)[^\n]*(SUDAH DISIAR|sudah disiar|lulus disiar)")  # laporan selesai juga ke kumpulan
+# Berjaya masuk kumpulan HANYA jika sebelum itu gagal (PULIH = sedang cuba semula selepas alert gagal)
+PULIH = False
+BERJAYA = re.compile(r"\A\s*✅[^\n]*berjaya selepas dicuba semula")
+SIAP = re.compile(r"\A\s*(✅|♻️)[^\n]*(SUDAH DISIAR|sudah disiar|Sudah dihantar)")
 
 
 def kumpulan():
@@ -25,7 +28,7 @@ def ralat(data):
     """Benar jika mesej ini alert ralat (bukan balasan arahan atau mesej berbutang)."""
     if data.get("reply_to_message_id") or data.get("reply_markup"): return False
     teks = str(data.get("text") or "")
-    return bool(GAGAL.search(teks) or BERJAYA.search(teks))
+    return bool(GAGAL.search(teks) or BERJAYA.search(teks) or (PULIH and SIAP.search(teks)))
 
 
 def _pasang():

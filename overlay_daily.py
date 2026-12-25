@@ -21,6 +21,11 @@ def alert(msg):
     print(msg, flush=True)
     try: tg("sendMessage", text="⚠️ Video overlay harian: " + msg)
     except Exception as e: print("alert gagal", e)
+    if "tetap akan disiar" not in msg:  # tandakan slot ini pernah gagal, supaya kejayaan cubaan semula dimaklumkan
+        try:
+            t = datetime.datetime.now(MYT); st = load_state()
+            st.setdefault("gagal", {})["pagi" if t.hour < 12 else "malam"] = t.date().isoformat(); save_state(st)
+        except Exception as e: print("tanda gagal tak disimpan", type(e).__name__)
 
 
 def load_state():
@@ -180,7 +185,10 @@ def main(mode):
     if not save_state(st): alert("tak dapat simpan keadaan, tidak disiar supaya tak berganda."); return
     rc = subprocess.run([sys.executable, "send_for_approval.py", v, cap, "--auto", "--overlay"]).returncode
     if rc != 0: alert("hantar ke giliran siaran gagal. Sila semak GitHub Actions.")
-    else: print("dihantar ke giliran siaran")
+    else:
+        print("dihantar ke giliran siaran")
+        if st.get("gagal", {}).get(slot) == today:
+            tg("sendMessage", text=f"✅ Video overlay {jam} berjaya selepas dicuba semula. Disiar pada jamnya.")
 
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@ def carousel():
     now = datetime.datetime.now(MYT); repo = os.environ.get("GITHUB_REPOSITORY", ""); tok = os.environ.get("GITHUB_TOKEN", "")
     jam = {"2026-12-23": (19, 9)}.get(now.date().isoformat(), (12, 9))  # sama dengan KHAS dalam carousel.py
     sasar = now.replace(hour=jam[0], minute=jam[1], second=0, microsecond=0)
-    if not (repo and tok and -1740 <= (now - sasar).total_seconds() <= 6660): return
+    if not (repo and tok and -5400 <= (now - sasar).total_seconds() <= 6660): return
     st = json.load(open("data/carousel_state.json")) if os.path.exists("data/carousel_state.json") else {}
     if st.get("done") == now.date().isoformat(): return
     H = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}
@@ -48,7 +48,7 @@ def mesej():
     now = datetime.datetime.now(MYT); repo = os.environ.get("GITHUB_REPOSITORY", ""); tok = os.environ.get("GITHUB_TOKEN", "")
     jam = {"2026-12-23": (23, 30)}.get(now.date().isoformat(), (17, 9))  # sama dengan KHAS dalam mesej.py
     sasar = now.replace(hour=jam[0], minute=jam[1], second=0, microsecond=0)
-    if not (repo and tok and -1740 <= (now - sasar).total_seconds() <= 6660): return
+    if not (repo and tok and -5400 <= (now - sasar).total_seconds() <= 6660): return
     st = json.load(open("data/mesej_state.json")) if os.path.exists("data/mesej_state.json") else {}
     if st.get("done") == now.date().isoformat(): return
     H = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}

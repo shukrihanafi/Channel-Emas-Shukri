@@ -130,6 +130,9 @@ def pull(): subprocess.run(["git", "pull", "--rebase", "--autostash", "-q", "ori
 def lapor(msg):
     print(msg, flush=True)
     ralat = "⚠️ " if "tidak disiar" in msg else ""
+    if ralat:
+        try: C.save_state(lambda s: s.update(gagal=C.now().date().isoformat()))
+        except Exception as e: print("tanda gagal tak disimpan", type(e).__name__)
     try: C.tg("sendMessage", text=ralat + "Mesej bergambar: " + msg)
     except Exception as e: print("lapor gagal", type(e).__name__)
 

@@ -32,6 +32,9 @@ def tg(method, files=None, **kw):
 def lapor(msg):
     print(msg, flush=True)
     ralat = "⚠️ " if "tidak disiar" in msg else ""
+    if ralat:
+        try: save_state(lambda s: s.update(gagal=now().date().isoformat()))
+        except Exception as e: print("tanda gagal tak disimpan", type(e).__name__)
     try: tg("sendMessage", text=ralat + "Carousel: " + msg)
     except Exception as e: print("lapor gagal", type(e).__name__)
 
@@ -47,8 +50,12 @@ def lapor_siar(jenis, ok, gagal):
         L.append(f"{i}. ❌ {nama[k]} · gagal: {html.escape(sebab[k])}" if k in sebab else f"{i}. ✅ {nama[k]}")
     L += ["━━━━━━━━━━━━━━", f"📊 {len(ok)} / {len(senarai)} siap" + (f" · {len(sebab)} gagal" if sebab else "")]
     teks = "\n".join(L); print(teks, flush=True)
+    today = now().date().isoformat()
+    kumpulan.PULIH = not gagal and load_state().get("gagal") == today  # pernah gagal hari ini, sekarang berjaya
     try: tg("sendMessage", text=teks, parse_mode="HTML")
     except Exception as e: print("lapor gagal", type(e).__name__)
+    finally: kumpulan.PULIH = False
+    if gagal: save_state(lambda s: s.update(gagal=today))
 
 
 def caption_for(seed):

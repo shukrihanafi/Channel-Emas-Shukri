@@ -1071,6 +1071,7 @@ def watchdog(p, st):
             lapor(f"⚠️ Auto push {nama} ({slot}) tidak berjalan pada masanya. Dicuba semula sekarang.")
         done[f"{today}|{slot}"] = dt.strftime("%H:%M") + " (pengawas)"
         CURRENT_MODE = m
+        kumpulan.PULIH = True  # slot ini sudah dilaporkan gagal / lewat: kejayaan pun dimaklumkan ke BOT SHUKRI
         try:
             if m in ("gap", "jewel") and not p:
                 p = pgfetch.get_prices()
@@ -1078,6 +1079,8 @@ def watchdog(p, st):
         except Exception as e:
             print(f"Pengawas: {m} gagal: {e}")
             lapor(f"❌ {nama} ({slot}) TIDAK DIHANTAR. Sebab: {sebab_gagal(e)}")
+        finally:
+            kumpulan.PULIH = False
         finally:
             CURRENT_MODE = "alert"
 
@@ -1250,7 +1253,12 @@ if __name__ == "__main__":
             if st.get("laman_err") != hari:  # sekali sehari sahaja (semakan ini berjalan setiap 20 minit)
                 st["laman_err"] = hari
                 lapor(f"⚠️ Alert harga tergendala hari ini. Sebab: {sebab_gagal(e)}")
-        MODES[mode](prices, st)
+        kumpulan.PULIH = st.get("gagal_slot", {}).get(mode) == now_my().strftime("%Y-%m-%d")
+        try:
+            MODES[mode](prices, st)
+        finally:
+            kumpulan.PULIH = False
+        st.get("gagal_slot", {}).pop(mode, None)
     except Exception as e:
         if mode in NAMA_SLOT:
             st.setdefault("gagal_slot", {})[mode] = now_my().strftime("%Y-%m-%d")

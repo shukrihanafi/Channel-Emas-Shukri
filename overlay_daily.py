@@ -74,11 +74,23 @@ def pratonton(od, v, key, jam, nota=""):
         try:
             with open(v, "rb") as f:
                 r = tg("sendVideo", files={"video": f}, caption=cap, supports_streaming="true", reply_markup=json.dumps(OC.keyboard(key)))
-            if r.status_code == 200: return (r.json().get("result", {}).get("video") or {}).get("file_id")
+            if r.status_code == 200:
+                res = r.json().get("result", {}); tunjuk_caption(od, key, jam, res.get("message_id"))
+                return (res.get("video") or {}).get("file_id")
         except requests.RequestException as e:
             print("pratonton cubaan", i + 1, "gagal:", type(e).__name__, flush=True)
         time.sleep(10)
     alert("pratonton tak dapat dihantar (video tetap akan disiar).")
+
+
+def tunjuk_caption(od, key, jam, mid):
+    """Caption siaran penuh di bawah video pratonton (balas mesej ini untuk menukarnya)."""
+    try:
+        cap = arahan(key).get("caption") or open(f"{od}/caption.txt", encoding="utf-8").read()
+        tg("sendMessage", reply_to_message_id=mid,
+           text=f"📝 CAPTION VIDEO OVERLAY ({jam}), akan disiar begini:\n\n{cap}\n\nNak tukar? REPLY mesej ini dengan caption baru.\nKod: {key}")
+    except Exception as e:
+        print("caption pratonton tak dapat dihantar:", type(e).__name__)
 
 
 def simpan_siap(key, fid, od, cap, teks, aids, theme_i, style, cta_i, seed):

@@ -194,7 +194,8 @@ def mesej(rs, m, base, tg):
     text = (m.get("text") or m.get("caption") or "").strip()
     rep = m.get("reply_to_message") or {}
     rtext = rep.get("text") or rep.get("caption") or ""
-    if not m.get("photo") and not m.get("video") and (CAP.match(text) or "CAPTION VIDEO OVERLAY" in rtext):
+    ayat = text.lower() == "batal" or parse(text) or MULA.match(text)  # balasan pada mesej caption yang bukan caption
+    if not m.get("photo") and not m.get("video") and (CAP.match(text) or ("CAPTION VIDEO OVERLAY" in rtext and not ayat)):
         k = KOD.search(rtext)
         ubah_caption(rs, m, base, tg, CAP.sub("", text, count=1), k[1] if k else seterusnya()[0]); return True
     if not m.get("photo") and not m.get("video") and MULA.match(text):
@@ -202,7 +203,7 @@ def mesej(rs, m, base, tg):
     wait = rs.get("ov_wait") or {}
     tunggu = bool(wait) and datetime.datetime.now(MYT) < datetime.datetime.fromisoformat(wait["till"])
     key = None
-    if ("UBAH VIDEO OVERLAY" in rtext or "Video overlay" in rtext) and KOD.search(rtext): key = KOD.search(rtext)[1]
+    if any(x in rtext for x in ("UBAH VIDEO OVERLAY", "CAPTION VIDEO OVERLAY", "Video overlay")) and KOD.search(rtext): key = KOD.search(rtext)[1]
     elif tunggu and text and len(text) <= 300 and not m.get("photo") and not m.get("video"): key = wait["key"]  # selepas tekan Ubah, teks pendek tak pernah disiar ke channel
     if not key: return False
     say = lambda t: tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=t)

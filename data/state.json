@@ -185,8 +185,6 @@
   },
   "news": {
     "posted": [
-      "https://goldseek.com/article/gold-stocks-across-board-buys",
-      "https://theedgemalaysia.com/node/825102",
       "https://www.kitco.com/news/article/2026-11-10/gold-silver-plunge-hotter-us-inflation-raises-prospect-larger-fed-rate-hike",
       "https://www.astroawani.com/berita-dunia/singapura-lancar-kemudahan-penyimpanan-rizab-emas-berkapasiti-500-tan",
       "https://goldseek.com/article/gold-silver-resume-explosion-higher-when-happens",
@@ -245,7 +243,8 @@
       "https://theedgemalaysia.com/node/830782",
       "https://www.kitco.com/news/article/2026-12-23/gold-will-rally-currency-debasement-silver-set-outperform-pgm-prices-could",
       "https://www.astroawani.com/berita-malaysia/minum-susu-menang-emas-16-peserta-raih-hadiah-farm-fresh",
-      "https://goldseek.com/article/report-terrorist-control-venezuelan-gold-mines-hampering-us-investment"
+      "https://goldseek.com/article/report-terrorist-control-venezuelan-gold-mines-hampering-us-investment",
+      "https://goldseek.com/article/november-chinese-wholesale-gold-demand-highest-5-years"
     ],
     "rot": 4,
     "imgs": [
@@ -5316,7 +5315,7 @@
   },
   "wa_usage": {
     "month": "2026-12",
-    "n": 315,
+    "n": 316,
     "day": "2026-12-25",
     "alerts": 2
   },

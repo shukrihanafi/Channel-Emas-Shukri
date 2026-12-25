@@ -1,0 +1,15 @@
+name: probe
+on:
+  push:
+    branches: ["probe/**"]
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in https://pg2u.me/hariati/harga-emas-hari-ini https://pg2u.me/robots.txt; do
+            echo "== $u"; curl -s -m 30 -A "Mozilla/5.0 (compatible; PGChannelBot/1.0)" -o p.html -w "%{http_code} %{size_download}\n" $u
+            head -c 0 p.html; case $u in *robots*) head -c 400 p.html;; *) cp p.html page.html;; esac
+          done
+          echo "== data"; grep -oE "labels *: *\[[^]]{0,900}|data *: *\[[^]]{0,500}|categories[^]]{0,500}" page.html | head -20
+          echo "== text"; sed -e 's/<script[^<]*<\/script>//g' -e 's/<[^>]*>/ /g' page.html | tr -s ' \n\t' ' ' | head -c 3500

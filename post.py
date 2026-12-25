@@ -662,13 +662,11 @@ def item_sandaran(st):
 
 
 def jewel_lama_item(st):
-    """Barang PG Jewel daripada siaran lama sendiri (bila senarai PG Jewel tak dapat dibaca). Harga tidak ditulis."""
+    """Barang PG Jewel daripada siaran lama sendiri (bila senarai PG Jewel tak dapat dibaca). Harga dan berat tidak ditulis (tidak dapat disahkan)."""
     senarai = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "jewel_lama.json"), encoding="utf-8"))
     n = int(st.get("jewel_lama_n", 0))
     it = senarai[n % len(senarai)]
     lines = ["💎 BARANG KEMAS PG JEWEL", "", f"Produk : {it['name']}"]
-    if it.get("weight"):
-        lines += ["", f"Berat: {it['weight']}"]
     lines += ["", "Harga terkini: klik link di bawah", "", f"Link: {items.JEWEL_SITE}/{it['id']}?rpc={items.JEWEL_RPC}", "",
               "Cantik kan? Klik link di atas atau", "", "WhatsApp saya sekarang di", "https://shukriee.com/pgjewel"]
     send("\n".join(lines), os.path.join(os.path.dirname(os.path.abspath(__file__)), "item_img", "jewel", f"{it['id']}.jpg"), "item-jewel")

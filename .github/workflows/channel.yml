@@ -60,7 +60,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt gdown
+      - run: pip install -r requirements.txt gdown opencv-python-headless scipy
         if: steps.m.outputs.mode != 'skip' && steps.r.outputs.skip != '1'
       - name: Pasang pelayar (berita, atau pengawas jika slot berita terlepas)
         if: steps.m.outputs.mode != 'skip' && steps.r.outputs.skip != '1'

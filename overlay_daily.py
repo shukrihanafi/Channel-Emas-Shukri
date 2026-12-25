@@ -86,11 +86,11 @@ def bina(st, today, slot, mode):
     n = OA.prep_pool(); lines = json.load(open("overlay_lines.json")); print("item album bersama analisis:", n)
     day = datetime.date.fromisoformat(today).toordinal(); rnd = random.Random(day * 2 + (slot == "malam"))
     theme_i = int(st.get("theme_n", 0)) % len(lines)
-    recent = st.get("styles", [])[-6:]; style = rnd.choice([s for s in range(len(OA.R.STYLES)) if s not in recent] or list(range(len(OA.R.STYLES))))
     od = "out/d"; os.makedirs(od, exist_ok=True)
     cta_i = int(st.get("theme_n", 0)); seed = f"{today}-{slot}"
     if mode == "test":  # setiap ujian: tema, visual dan CTA lain
         k = int(os.environ.get("GITHUB_RUN_NUMBER", "1")); theme_i = (theme_i + k) % len(lines); cta_i = k; seed = f"{today}-{k}"
+    style = theme_i % len(OA.R.STYLES)  # 10 gaya font dipusing ikut turutan (satu video satu font)
     aids = None
     dulu = (arahan(f"{today}-{slot}").get("teks") or {}) if mode == "live" else {}  # ayat yang ditulis awal di Telegram
     for days in (21, 14, 10, 6, 3, 1, -1):  # Shukri: boleh ulang selepas 3 minggu; longgarkan jika visual tak cukup

@@ -108,56 +108,109 @@ def endcard(theme, out_png):
     im.crop((x, y, x + W, y + H)).save(out_png, quality=95)
 
 
-STYLES = [  # (fail font, saiz, gaya kata penting, warna kata penting, warna teks kata penting, sudut)  - semua tulisan statik, hanya fade masuk/keluar
-    ("baloo-2-latin-800-normal.woff", 108, "box", (255, 200, 40), (20, 10, 10), -2.5),
-    ("lilita-one-latin-400-normal.woff", 102, "color", (255, 214, 64), None, 2.0),
-    ("bowlby-one-latin-400-normal.woff", 80, "box", (220, 30, 40), (255, 255, 255), -2.0),
-    ("fredoka-latin-700-normal.woff", 104, "box", (60, 200, 255), (10, 20, 40), 2.5),
-    ("paytone-one-latin-400-normal.woff", 98, "color", (120, 255, 150), None, -2.0),
-    ("luckiest-guy-latin-400-normal.woff", 96, "box", (255, 120, 30), (255, 255, 255), 2.0),
-    ("rubik-latin-800-normal.woff", 96, "color", (255, 90, 120), None, -2.5),
-    ("bangers-latin-400-normal.woff", 112, "box", (255, 214, 64), (20, 10, 10), 2.0),
-    ("titan-one-latin-400-normal.woff", 96, "color", (255, 140, 60), None, -2.0),
-    ("chewy-latin-400-normal.woff", 112, "box", (150, 90, 255), (255, 255, 255), 2.5),
+_GOLD, _CREAM, _WHITE, _INK, _RED = (255, 200, 53), (255, 244, 214), (255, 255, 255), (20, 14, 10), (190, 22, 34)
+# 10 gaya profesional pilihan Shukri (25 Dis 2026), dipusing ikut turutan.
+# (fail font, saiz, HURUF BESAR, gaya kata penting, warna teks, warna kata penting, fail font kata penting)
+STYLES = [
+    ("montserrat-latin-800-normal.woff", 90, False, "gold", _WHITE, _GOLD, None),
+    ("playfair-display-latin-800-normal.woff", 94, False, "italic", _CREAM, _GOLD, "playfair-display-latin-800-italic.woff"),
+    ("bebas-neue-latin-400-normal.woff", 132, True, "bar", _WHITE, _INK, None),
+    ("oswald-latin-700-normal.woff", 104, True, "redbox", _WHITE, _WHITE, None),
+    ("dm-serif-display-latin-400-normal.woff", 98, False, "under", _CREAM, _GOLD, None),
+    ("plus-jakarta-sans-latin-800-normal.woff", 84, False, "panel", _WHITE, _GOLD, None),
+    ("league-spartan-latin-800-normal.woff", 102, True, "thick", _WHITE, _WHITE, None),
+    ("cinzel-latin-800-normal.woff", 82, True, "luxe", _WHITE, _GOLD, None),
+    ("barlow-condensed-latin-800-italic.woff", 124, True, "slant", _WHITE, _INK, None),
+    ("../Poppins-Bold.ttf", 80, False, "whitebox", _INK, _RED, None),
 ]
 
 
+def _gradtext(img, xy, w, font):
+    mask = Image.new("L", (W, H), 0); ImageDraw.Draw(mask).text(xy, w, font=font, fill=255)
+    bb = mask.getbbox()
+    if not bb: return
+    col = np.zeros((H, W, 4), np.uint8)
+    for y in range(bb[1], bb[3]):
+        t = (y - bb[1]) / max(1, bb[3] - bb[1]); col[y, :] = (int(255 - 45 * t), int(232 - 92 * t), int(150 - 120 * t), 255)
+    img.paste(Image.fromarray(col), (0, 0), mask)
+
+
+def _wrap(words, width, maxw):
+    lines, cur = [[]], 0
+    for i, (w, hi) in enumerate(words):
+        ww = width(w, hi)
+        if lines[-1] and cur + ww > maxw: lines.append([]); cur = 0
+        lines[-1].append((w, hi)); cur += ww
+    return lines
+
+
 def text_card(text, out_png, y_center=720, style=0):
-    fn, size, mode, hc, htc, ang = STYLES[style % len(STYLES)]
+    fn, size, up, mode, tc, hc, hfn = STYLES[style % len(STYLES)]
     text = EMO.sub("", text).strip()
-    parts = re.split(r"(\*[^*]+\*)", text)
     words = []
-    for p in parts:
+    for p in re.split(r"(\*[^*]+\*)", text):
         hi = p.startswith("*") and p.endswith("*")
         for w in (p[1:-1] if hi else p).split():
-            words.append((w, hi))
-    merged = []
-    for w, hi in words:  # tanda baca di hujung kata disambung rapat (elak ruang janggal)
-        if merged and re.fullmatch(r"[,.!?;:]+.*", w) and not w[0].isalnum(): merged[-1] = (merged[-1][0] + w, merged[-1][1])
-        else: merged.append((w, hi))
-    words = merged
-    f = F(os.path.join(HERE, "fonts", fn), size); img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
-    maxw = 880; lines = [[]]; cur = 0
-    for w, hi in words:
-        ww = d.textlength(w + " ", font=f)
-        if cur + ww > maxw and lines[-1]: lines.append([]); cur = 0
-        lines[-1].append((w, hi)); cur += ww
-    lh = int(size * 1.3); y = max(200, y_center - len(lines) * lh // 2)
-    for ln in lines:
-        tw = sum(d.textlength(w + " ", font=f) for w, _ in ln) - d.textlength(" ", font=f)
-        x = (W - tw) / 2
-        for w, hi in ln:
-            ww = d.textlength(w, font=f)
-            if hi and mode == "box":
-                d.rounded_rectangle((x - 16, y + 8, x + ww + 16, y + lh - 8), 22, fill=hc + (255,), outline=(20, 10, 10, 255), width=6)
-                d.text((x, y), w, font=f, fill=htc + (255,))
-            else:
-                col = hc + (255,) if hi else (255, 255, 255, 255)
-                d.text((x + 4, y + 7), w, font=f, fill=(0, 0, 0, 170), stroke_width=11, stroke_fill=(0, 0, 0, 170))
-                d.text((x, y), w, font=f, fill=col, stroke_width=10, stroke_fill=(20, 8, 8, 255))
-            x += d.textlength(w + " ", font=f)
-        y += lh
-    img = img.rotate(ang, resample=Image.BICUBIC, center=(W / 2, y_center))
+            w = w.upper() if up else w
+            if words and re.fullmatch(r"[,.!?;:]+", w): words[-1] = (words[-1][0] + w, words[-1][1])  # tanda baca disambung rapat
+            else: words.append((w, hi))
+    d0 = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+    while True:  # kecilkan jika perkataan terlalu panjang
+        f = F(os.path.join(HERE, "fonts", fn), size); hf = F(os.path.join(HERE, "fonts", hfn), size) if hfn else f
+        width = lambda w, hi: d0.textlength(w + " ", font=hf if hi else f)
+        if size <= 60 or max(width(w, hi) for w, hi in words) <= 880: break
+        size -= 4
+    maxw = 900; lines = _wrap(words, width, maxw)
+    while len(lines) > 4 and size > 68:  # ayat panjang: kecilkan sedikit supaya paling banyak 4 baris
+        size -= 4; f = F(os.path.join(HERE, "fonts", fn), size); hf = F(os.path.join(HERE, "fonts", hfn), size) if hfn else f
+        lines = _wrap(words, width, maxw)
+    while maxw > 420:  # seimbangkan baris (elak satu perkataan tergantung) tanpa menambah bilangan baris
+        cuba = _wrap(words, width, maxw - 20)
+        if len(cuba) > len(lines): break
+        maxw -= 20; lines = cuba
+    lh = int(size * (1.22 if up else 1.32)); y = max(200, y_center - len(lines) * lh // 2); y0 = y
+    tw_of = lambda l: sum(width(w, hi) for w, hi in l) - d0.textlength(" ", font=hf if l[-1][1] else f)
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    if mode == "panel":
+        mw = max(tw_of(l) for l in lines)
+        ImageDraw.Draw(img).rounded_rectangle(((W - mw) / 2 - 46, y - 34, (W + mw) / 2 + 46, y + len(lines) * lh + 34), 34, fill=(16, 12, 10, 205), outline=_GOLD + (255,), width=3)
+    if mode == "luxe":
+        d = ImageDraw.Draw(img)
+        for yy in (y0 - 40, y0 + len(lines) * lh + 34):
+            d.line((250, yy, 500, yy), fill=_GOLD, width=4); d.line((580, yy, 830, yy), fill=_GOLD, width=4)
+            d.polygon([(540, yy - 13), (553, yy), (540, yy + 13), (527, yy)], fill=_GOLD)
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ds = ImageDraw.Draw(sh)
+    top = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(top)
+    boxed = mode in ("bar", "slant", "redbox")
+    for l in lines:
+        tw = tw_of(l); x0 = (W - tw) / 2
+        cap = f.getbbox("A"); ct, cb = y + cap[1], y + cap[3]
+        x, runs = x0, []
+        for w, hi in l:  # julat kata penting yang bersambung
+            ww = d0.textlength(w, font=hf if hi else f)
+            if hi:
+                if runs and runs[-1][2]: runs[-1][1] = x + ww
+                else: runs.append([x, x + ww, True])
+            elif runs: runs[-1][2] = False
+            x += width(w, hi)
+        for sx, ex, _ in runs:
+            if mode == "bar": d.rectangle((sx - 14, ct - 14, ex + 14, cb + 14), fill=_GOLD)
+            if mode == "redbox": d.rounded_rectangle((sx - 14, ct - 16, ex + 14, cb + 18), 10, fill=_RED)
+            if mode == "slant": d.polygon([(sx - 6, ct - 14), (ex + 30, ct - 14), (ex + 8, cb + 14), (sx - 28, cb + 14)], fill=_GOLD)
+            if mode == "under": d.rounded_rectangle((sx, cb + 26, ex, cb + 35), 4, fill=_GOLD)
+            if mode == "thick": d.rectangle((sx - 8, cb - 24, ex + 8, cb + 16), fill=_GOLD + (215,))
+        if mode == "whitebox": d.rounded_rectangle((x0 - 28, ct - 24, x0 + tw + 28, cb + 34), 16, fill=(255, 255, 255, 245))
+        x = x0
+        for w, hi in l:
+            ft = hf if hi else f; col = hc if hi else tc
+            if mode != "whitebox" and mode != "panel" and not (hi and boxed):
+                ds.text((x, y + 6), w, font=ft, fill=(0, 0, 0, 255), stroke_width=6, stroke_fill=(0, 0, 0, 255))
+            if mode == "luxe" and hi: _gradtext(top, (x, y), w, ft)
+            else: d.text((x, y), w, font=ft, fill=col + (255,))
+            x += width(w, hi)
+        y += lh + (14 if mode == "whitebox" else 0)
+    soft = sh.filter(ImageFilter.GaussianBlur(10))  # bayang lembut dua lapis supaya terbaca atas latar cerah
+    img.alpha_composite(soft); img.alpha_composite(soft); img.alpha_composite(top)
     img.save(out_png)
 
 

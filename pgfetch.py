@@ -64,9 +64,19 @@ def parse(text: str) -> dict:
 
 
 def get_prices() -> dict:
-    r = requests.get(URL, headers=UA, timeout=30)
-    r.raise_for_status()
-    return parse(_to_text(r.text))
+    try:
+        r = requests.get(URL, headers=UA, timeout=30)
+        r.raise_for_status()
+        return parse(_to_text(r.text))
+    except Exception as e:  # laman rasmi menolak/berubah: guna sumber sandaran
+        try:
+            import harga_ganti
+            d = harga_ganti.ambil()
+        except Exception as e2:
+            print("Sumber sandaran gagal:", str(e2)[:150])
+            raise e
+        print("Guna harga sandaran. Laman rasmi:", str(e)[:100])
+        return d
 
 
 if __name__ == "__main__":

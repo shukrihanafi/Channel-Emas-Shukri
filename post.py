@@ -645,16 +645,36 @@ def _download_jpg(url, dest):
         return None
 
 
+def item_sandaran(st):
+    """Bila senarai produk laman tak dapat dibaca: item Gold Bar / Dinar, harga sumber sandaran, gambar broll sendiri."""
+    import harga_ganti
+    d = harga_ganti.ambil()
+    ts = fmt_dt(now_my())
+    n = int(st.get("item_sandaran_n", 0))
+    senarai = harga_ganti.senarai_item(d)
+    kunci, jenis, nama, berat, harga = senarai[n % len(senarai)]
+    foto = harga_ganti.gambar(n, OUT)
+    os.makedirs(OUT, exist_ok=True)
+    img = f"{OUT}/pgitem.png"
+    card.item_card(img, foto, {"bar": "GOLD BAR PUBLIC GOLD", "dinar": "DINAR EMAS PUBLIC GOLD"}[jenis], nama, harga, berat, "999.9", ts)
+    send(harga_ganti.teks_item(nama, berat, harga, ts), img if foto else None, f"item-{jenis}")
+    st["item_sandaran_n"] = n + 1
+
+
 def mode_item(p, st, source=None):
     source = source or source_for(now_my())
     try:
-        text, img_url = (items.jewel_item if source == "jewel" else items.mall_item)(st)
+        try:
+            text, img_url = (items.jewel_item if source == "jewel" else items.mall_item)(st)
+        except Exception as e:
+            if source != "mall":
+                raise
+            print(f"PG Mall tidak dapat dicapai ({e}); guna item PG Jewel sebagai ganti")
+            source = "jewel"
+            text, img_url = items.jewel_item(st)
     except Exception as e:
-        if source != "mall":
-            raise
-        print(f"PG Mall tidak dapat dicapai ({e}); guna item PG Jewel sebagai ganti")
-        source = "jewel"
-        text, img_url = items.jewel_item(st)
+        print(f"Item {source} tidak dapat dibaca ({str(e)[:100]}); guna item Gold Bar / Dinar")
+        return item_sandaran(st)
     os.makedirs(OUT, exist_ok=True)
     img = _download_jpg(img_url, f"{OUT}/item.jpg") if img_url else None
     send(text, img, f"item-{source}")
@@ -663,7 +683,11 @@ def mode_item(p, st, source=None):
 def mode_pgitem(p, st):
     """Item Gold Bar / Dinar / Perak daripada website Public Gold (putar kategori, elak ulang)."""
     ts = fmt_dt(now_my())
-    catalog = pgitems.fetch_catalog()
+    try:
+        catalog = pgitems.fetch_catalog()
+    except Exception as e:
+        print("Senarai produk tak dapat dibaca:", str(e)[:100])
+        return item_sandaran(st)
     it = pgitems.pick(st, catalog)
     text = pgitems.pg_text(it, ts)
     os.makedirs(OUT, exist_ok=True)

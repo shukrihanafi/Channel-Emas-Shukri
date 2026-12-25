@@ -34,14 +34,23 @@ def parse(text, gap=None):
 
 
 def get_prices():
-    r = requests.get(pgfetch.URL, headers=pgfetch.UA, timeout=30)
-    r.raise_for_status()
-    text = pgfetch._to_text(r.text)
     try:
-        gap = pgfetch.parse(text)["gap_rm_per_gram"]
-    except Exception:
-        gap = None
-    return parse(text, gap)
+        r = requests.get(pgfetch.URL, headers=pgfetch.UA, timeout=30)
+        r.raise_for_status()
+        text = pgfetch._to_text(r.text)
+        try:
+            gap = pgfetch.parse(text)["gap_rm_per_gram"]
+        except Exception:
+            gap = None
+        return parse(text, gap)
+    except Exception as e:  # laman rasmi menolak/berubah: guna sumber sandaran (tiada baris 5 gram di sana)
+        try:
+            import harga_ganti
+            d = harga_ganti.ambil()
+        except Exception as e2:
+            print("Sumber sandaran gagal:", str(e2)[:150])
+            raise e
+        return {"bars": {w: d["bars"][w] for w in BARS if w in d["bars"]}, "dinar": {w: d["dinar"][w] for w in DINAR}}
 
 
 def _fmt(v):
@@ -81,7 +90,7 @@ def make_card(path, data, ts):
         for n in range(len(rows) + 1):
             d.line([(X0, yr + n * RH), (X1, yr + n * RH)], fill=GOLD, width=2)
         return yend
-    y = table(118, "GOLD BAR (24K)", "Weight", [(k, data["bars"][k]) for k in BARS], "gram")
+    y = table(118, "GOLD BAR (24K)", "Weight", [(k, data["bars"][k]) for k in BARS if k in data["bars"]], "gram")
     y = table(y + 22, "GOLD WAFER - DINAR (24K)", "Dinar", [(k, data["dinar"][k]) for k in DINAR], "Dinar")
     ny = y + 22
     d.text((X0, ny), "Nota :", font=f(B, 24), fill=GOLD)

@@ -1081,7 +1081,6 @@ def watchdog(p, st):
             lapor(f"❌ {nama} ({slot}) TIDAK DIHANTAR. Sebab: {sebab_gagal(e)}")
         finally:
             kumpulan.PULIH = False
-        finally:
             CURRENT_MODE = "alert"
 
 

@@ -2772,13 +2772,29 @@ def _giliran_text(rs):
     for key, nm, tag in (("tt", "TikTok", "#TikTok_Belum"), ("yt", "YouTube", "#YouTube_Belum"), ("fb", "⭐️ FB Personal (post sendiri)", "#FB_Belum")):
         items = _PIN.get(key, [])
         if items:
-            L += ["━━━━━━━━━━━━━━", f"<b>{nm} belum dalam jadual ({len(items)})</b> {tag}", " · ".join(lk(v) for v in items[:40]) + (f" ... +{len(items) - 40}" if len(items) > 40 else "")]
+            L += ["━━━━━━━━━━━━━━", f"<b>{nm} belum dalam jadual ({len(items)})</b> {tag}", " · ".join(lk(v) for v in items[:20]) + (f" ... + {len(items) - 20} lagi" if len(items) > 20 else "")]
     L += ["━━━━━━━━━━━━━━", f"🙋🏻‍♂️ Testimoni auto push: {_PIN.get('testi', 0)}"]
     L += ["━━━━━━━━━━━━━━", "<b>🙋 PERLU KAU BUAT</b>",
           f"⭐️ FB Personal belum post: {len(_PIN.get('fb', []))}",
           f"⏳ Menunggu kelulusan: {len(pend)}",
           "━━━━━━━━━━━━━━", f"Giliran: {ck['due']} video · Ulangan sedia: {ck['n7']} · Arahan: taip bantuan"]
-    return "\n".join(L)
+    return _had_pautan("\n".join(L))
+
+
+def _had_pautan(s, maks=95):
+    """Telegram hanya paparkan ~100 format/pautan setiap mesej. Simpan pautan senarai 'belum dalam jadual' dahulu;
+    pautan jadual yang berlebihan (paling jauh tarikhnya) jadi nombor biasa."""
+    mula = s.find("belum dalam jadual")
+    mula = len(s) if mula < 0 else mula
+    atas, bawah = s[:mula], s[mula:]
+    baki = max(maks - len(re.findall(r"<b>|<i>|(?<!\w)#\w+", s)) - bawah.count("<a href="), 0)
+    n = [0]
+
+    def satu(m):
+        n[0] += 1
+        return m[0] if n[0] <= baki else m[1]
+
+    return re.sub(r'<a href="[^"]*">([^<]*)</a>', satu, atas) + bawah
 
 
 def _sync_schedule(rs, base, owner, st=None):

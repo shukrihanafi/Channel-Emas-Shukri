@@ -2,10 +2,15 @@ name: probe
 on:
   push:
     branches: ["probe/**"]
+permissions:
+  contents: write
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests pillow
+      - run: python .github/workflows/ambil_gambar.py
       - run: |
-          for u in "https://api.pgjewel.my/api/category/1565?limit=2&page=1" "https://api.pgjewel.my/api/category/1562?limit=2&page=1"; do
-            curl -s -m 30 -A "Mozilla/5.0 (compatible; PGChannelBot/1.0)" -H "Accept: application/json, text/html" -o /dev/null -w "pgjewel %{http_code}\n" "$u"; done
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add pg_img && git commit -qm "gambar item daripada siaran channel sendiri" && git push -q

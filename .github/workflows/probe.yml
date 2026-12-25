@@ -6,21 +6,6 @@ jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install -q -r requirements.txt
       - run: |
-          cat > /tmp/p.py <<'P'
-          import requests, re, sys
-          sys.path.insert(0, ".")
-          import pgfetch, fizikal
-          r = requests.get("https://sifugold.com/robots.txt", headers=pgfetch.UA, timeout=30); print("robots", r.status_code, r.text[:300] if "<html" not in r.text[:500].lower() else "(tiada)")
-          r = requests.get("https://sifugold.com/en/public-gold-price/", headers=pgfetch.UA, timeout=30); print("page", r.status_code, len(r.text))
-          t = pgfetch._to_text(r.text)
-          i = max(0, t.find("Updated Date")); print("TEKS", t[i:i+2500])
-          for n, f in (("harga", pgfetch.parse), ("fizikal", fizikal.parse)):
-              try: print(n, f(t))
-              except Exception as e: print(n, "GAGAL", e)
-          P
-          python /tmp/p.py
+          for u in "https://api.pgjewel.my/api/category/1565?limit=2&page=1" "https://api.pgjewel.my/api/category/1562?limit=2&page=1"; do
+            curl -s -m 30 -A "Mozilla/5.0 (compatible; PGChannelBot/1.0)" -H "Accept: application/json, text/html" -o /dev/null -w "pgjewel %{http_code}\n" "$u"; done

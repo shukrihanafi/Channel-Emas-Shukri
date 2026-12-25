@@ -1,17 +1,18 @@
 {
   "live": true,
   "done": {
-    "malam": "2026-12-24",
+    "malam": "2026-12-25",
     "pagi": "2026-12-25"
   },
-  "theme_n": 6,
+  "theme_n": 7,
   "styles": [
     7,
     1,
     9,
     6,
     0,
-    5
+    5,
+    6
   ],
   "used": {
     "AF1QipNGxRMgQsDynwGdtO3Nk4wmmL7dEHcqov12FXI": "2026-12-22",
@@ -43,7 +44,12 @@
     "AF1QipNfLv-aJq_oFSxjWN67tWubt31MFzx3DgoSakY": "2026-12-25",
     "lib:mixkit-18296.mp4": "2026-12-25",
     "AF1QipPNK0-qNuTqZxqhAqZC3gy-KrFVzk4SRgXO-fs": "2026-12-25",
-    "lib:emas-goldbar-dinar-vid-08.mp4": "2026-12-25"
+    "lib:emas-goldbar-dinar-vid-08.mp4": "2026-12-25",
+    "AF1QipPLa1w09VIoYdCYhqTGoaSFyjYsKCKeSiH_Yik": "2026-12-25",
+    "AF1QipMn57KYHZuf23hm7dQFGiveiATjbjC9EHIM9YU": "2026-12-25",
+    "lib:emas-goldbar-dinar-img-01.jpg": "2026-12-25",
+    "AF1QipMqy82rqL-2mTuJCyZRPeCj7gKLatH4TfY8N3E": "2026-12-25",
+    "lib:pixabay-172889.mp4": "2026-12-25"
   },
   "ayat": {
     "2026-12-23": [

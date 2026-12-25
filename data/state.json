@@ -176,7 +176,9 @@
     ]
   },
   "alert_n": 75,
-  "slots": {},
+  "slots": {
+    "2026-12-26|07:09": "07:10"
+  },
   "news": {
     "posted": [
       "https://www.kitco.com/news/article/2026-11-10/gold-silver-plunge-hotter-us-inflation-raises-prospect-larger-fed-rate-hike",
@@ -5931,14 +5933,14 @@
       "3913#0"
     ]
   },
-  "sm_n": 50,
+  "sm_n": 51,
   "sm_recent": [
-    20,
     2,
     12,
     4,
     17,
-    10
+    10,
+    7
   ],
   "fz_alert_n": 42,
   "fz_alert_at": "2026-12-25T11:11:40.009846+08:00",
@@ -5958,9 +5960,9 @@
   },
   "wa_usage": {
     "month": "2026-12",
-    "n": 322,
-    "day": "2026-12-25",
-    "alerts": 2
+    "n": 323,
+    "day": "2026-12-26",
+    "alerts": 0
   },
   "pin_jadual": {
     "mid": 4,

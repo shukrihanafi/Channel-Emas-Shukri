@@ -229,14 +229,14 @@ def foto_tetap(senarai, out):
     return fotos
 
 
-def bina(set_ayat, seed, used, out="out/car"):
+def bina(set_ayat, seed, used, out="out/car", g=0):
     """Dua set: 3:4 (templat Shukri) dan 4:5 (Instagram tidak menerima 3:4 melalui bot)."""
     global H
     os.makedirs(out, exist_ok=True); isi = set_ayat["isi"]; aids, fx = [], [0.5] * 3
-    if set_ayat.get("foto"):
+    if set_ayat.get("foto") and not g:
         fotos = foto_tetap(set_ayat["foto"], out); fx = [x[2] for x in set_ayat["foto"]]
     else:
-        fotos, aids = gambar([" ".join([s["kepala"], *s["sub"]]) for s in isi[:3]], seed, used, out)
+        fotos, aids = gambar([" ".join([s["kepala"], *s["sub"]]) for s in isi[:3]], f"{seed}-{g}" if g else seed, used, out)
     k = datetime.date.fromisoformat(seed).toordinal(); poses = ["12", "04", "03", "11"]
     p1, p2 = set_ayat.get("pose") or (poses[k % 4], poses[(k + 1) % 4])
     tajuk = tajuk_kulit(set_ayat["tajuk"]); dua = []
@@ -293,6 +293,17 @@ def siar(paths, paths_ig, cap, tajuk, kira_wa):
     return ok, gagal
 
 
+def ikut_arahan(set_ayat, u):
+    """Set ayat dengan perubahan yang Shukri minta pada pratonton (untuk hari ini sahaja)."""
+    s = json.loads(json.dumps(set_ayat))
+    if u.get("tajuk"): s["tajuk"] = u["tajuk"]
+    for no, baris in (u.get("ayat") or {}).items():
+        i = int(no) - 2
+        if 0 <= i < len(s["isi"]) and baris:
+            s["isi"][i].update(kepala=baris[0], sub=baris[1:]); s["isi"][i].pop("pra", None); s.pop("foto", None)
+    return s
+
+
 # ---------- keadaan ----------
 def load_state():
     return json.load(open(SF)) if os.path.exists(SF) else {}
@@ -331,22 +342,27 @@ def main(mode):
     if mode.startswith("test-"):
         with open(AYAT, encoding="utf-8") as f: ayat = next(x for x in json.load(f) if x["no"] == int(mode[5:]))
     print("set ayat:", ayat["no"])
-    paths, paths_ig, aids, tajuk = bina(ayat, today, st.get("used", []))
-    cap = caption_for(today)
     if mode == "live":
-        t = now(); sasar = sasaran(t)
-        if t < sasar:
-            lapor(f"5 gambar sudah siap, akan disiar pukul {sasar:%H:%M}.")
-            if today in KHAS: album_tg(CHAT, paths, cap)  # hari pertama: salinan untuk Shukri lihat dahulu
-            time.sleep((sasar - now()).total_seconds())
+        import pratonton
+        def buat(u):
+            paths, paths_ig, aids, tajuk = bina(ikut_arahan(ayat, u), today, st.get("used", []), g=u.get("g", 0))
+            return paths, paths_ig, aids, tajuk, u.get("caption") or caption_for(today)
+        hasil, batal = pratonton.tunggu("car", sasaran(t), buat, lambda h: album_tg(CHAT, h[0], h[4]), lapor)
+        paths, paths_ig, aids, tajuk, cap = hasil
         subprocess.run(["git", "pull", "--rebase", "--autostash", "-q", "origin", "main"])
         if load_state().get("done") == today: return
+        if batal:
+            save_state(lambda s: s.update(done=today)); lapor("dibatalkan untuk hari ini. Set ini digunakan esok."); return
         # tanda dahulu supaya tidak sekali-kali berganda
         if not save_state(lambda s: s.update(done=today, used=(s.get("used", []) + aids)[-60:], n=s.get("n", 0) + 1)):
             lapor("tak dapat simpan keadaan, tidak disiar."); return
+    else:
+        paths, paths_ig, aids, tajuk = bina(ayat, today, st.get("used", []))
+        cap = caption_for(today)
     if mode != "live" or today < MULA_AWAM:
         tg("sendMessage", text="UJIAN carousel (anda sahaja yang nampak). Di WhatsApp: 5 gambar dahulu, kemudian caption.")
-        album_tg(CHAT, paths, cap); return
+        import pratonton
+        album_tg(CHAT, paths, cap); pratonton.panel("car", today, sasaran(t)); return
     n = [0]
     def kira(): n[0] += 1
     ok, gagal = siar(paths, paths_ig, cap, tajuk, kira)

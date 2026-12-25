@@ -382,7 +382,10 @@ def _deliver(st, rs, key, text, vid, photo, from_channel, notify, base, token, t
     # Kegagalan di sini tidak mengulang langkah lain; platform yang gagal dimasukkan ke giliran cuba-semula (rs["redo"]).
     import threads, instagram
     for name, mod in (("th", threads), ("ig", instagram)):
-        if not mod.enabled() or rs.get(f"{name}_done") == key:
+        if not mod.enabled():
+            continue
+        if rs.get(f"{name}_done") == key:  # sudah dihantar oleh larian terdahulu: kira berjaya, bukan gagal
+            parts.append("Threads" if name == "th" else "Instagram")
             continue
         try:
             _post_social(st, name, text, path, bool(vid))
@@ -402,7 +405,8 @@ def _deliver(st, rs, key, text, vid, photo, from_channel, notify, base, token, t
             import domain
             if domain.enabled():
                 n = domain.publish(path, dom["title"], text, dom["id"])
-                rs["dom_done"] = key
+                rs["dom_done"] = rs["dom_ok"] = key
+                rs["dom_n"] = n
                 CHECKPOINT()
                 parts.append(f"Halaman Video ({n}/{domain.MAX})")
         except Exception as e:
@@ -411,6 +415,9 @@ def _deliver(st, rs, key, text, vid, photo, from_channel, notify, base, token, t
                 notify(f"⚠️ Video tidak masuk halaman shukriee.com/videobio: {str(e)[:200]}\nPlatform lain tidak terjejas.")
             except Exception:
                 pass
+    elif vid and dom and rs.get("dom_ok") == key:
+        import domain
+        parts.append(f"Halaman Video ({rs.get('dom_n')}/{domain.MAX})")
     return " + ".join(parts) or "(tiada platform berjaya)"
 
 
@@ -1294,7 +1301,8 @@ def _rep_push(rs, base, chat, rec):
             return True
     r = _tg(base, "sendMessage", chat_id=chat, text=text, parse_mode="HTML", disable_web_page_preview="true")
     try:
-        reg[k] = {"chat": chat, "mid": r.json()["result"]["message_id"]}
+        res = r.json()["result"]  # laporan boleh dialih ke kumpulan BOT SHUKRI: simpan chat sebenar supaya boleh diubah
+        reg[k] = {"chat": (res.get("chat") or {}).get("id", chat), "mid": res["message_id"]}
         return True
     except Exception:
         return False
@@ -1967,6 +1975,9 @@ def _handle_callback(rs, cb, owner, base, notify):
     if str(cb.get("from", {}).get("id")) != owner:
         _tg(base, "answerCallbackQuery", callback_query_id=cb["id"], text="Tidak dibenarkan.")
         return
+    if cb.get("data", "").startswith("pv:"):  # pratonton carousel / mesej bergambar
+        import pratonton
+        return pratonton.tekan(rs, cb, base, _tg)
     if cb.get("data", "").startswith("ov"):  # video overlay: batal / ubah ayat
         import overlay_cmd
         return overlay_cmd.butang(rs, cb, base, _tg)
@@ -2194,6 +2205,7 @@ def _process_pending(st, rs, base, token, tg_channel, notify):
                     rec["rep5"] = _rep5(rs, dest, tg_channel, key)
                     rec["delivered"] = True
                     ok_rep = _rep_push(rs, base, os.getenv("TELEGRAM_CHAT_ID", ""), rec)
+                    CHECKPOINT()  # simpan segera: larian yang terputus tidak mengulang laporan
                 except Exception as e:
                     print("Laporan video gagal:", e)
                     ok_rep = False
@@ -2840,6 +2852,17 @@ def _sync_schedule(rs, base, owner, st=None):
             print("Laporan lama ditukar:", hit)
         except Exception as e:
             print("Betulkan laporan lama gagal:", e)
+    if base and not rs.get("fix_rep430"):  # satu kali: laporan video 430 silap tunjuk 3 gagal (sebenarnya sudah dihantar)
+        rs["fix_rep430"] = True
+        try:
+            r430 = (rs.get("vids") or {}).get("222")
+            cur = rs.get("rep", {}).get("222")
+            if r430 and r430.get("rep5") and cur and rs.get("bot_group"):
+                r430["rep5"].update(th="ok", ig="ok", dom="ok", dom_n="41/100")
+                cur["chat"] = rs["bot_group"]
+                _rep_push(rs, base, owner, r430)
+        except Exception as e:
+            print("Betulkan laporan 430 gagal:", e)
     if not rs.get("fix_rep522b"):  # satu kali: laporan video 522 yang terbaru dibetulkan ikut templat satu-mesej
         rs["fix_rep522b"] = True
         try:
@@ -3609,8 +3632,8 @@ def run(st, notify=print, poll=0):
             continue
         if not from_channel:  # balasan "ubah ayat" video overlay: jangan sesekali disiarkan
             try:
-                import overlay_cmd
-                if overlay_cmd.mesej(rs, m, base, _tg):
+                import overlay_cmd, pratonton
+                if pratonton.mesej(rs, m, base, _tg) or overlay_cmd.mesej(rs, m, base, _tg) or pratonton.lain(rs, m, base, _tg):
                     rs["offset"] = uid + 1
                     continue
             except Exception as e:

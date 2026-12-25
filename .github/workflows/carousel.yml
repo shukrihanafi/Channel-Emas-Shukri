@@ -3,7 +3,7 @@ name: Carousel harian
 # 12:09 MYT. Jadual GitHub boleh lewat; relay menjadi sandaran (overlay_backup.py).
 on:
   schedule:
-    - cron: "23 3 * * *"
+    - cron: "13 2 * * *"
   workflow_dispatch:
     inputs:
       mode:

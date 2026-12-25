@@ -144,22 +144,28 @@ def main(mode):
     n = C.load_state().get("n", 0)  # siaran ke berapa (0 = ayat nombor 1)
     w1, w2, cap, aksi = pilih(n)
     print("ayat nombor", n % 100 + 1)
-    foto = latar(n)
     p = lego(aksi)
     path, path_ig = "out/mesej/mesej.jpg", "out/mesej/mesej-45.jpg"
-    lukis(foto, w1, w2, p).save(path, quality=92); lukis(foto, w1, w2, p, 1350).save(path_ig, quality=92)
 
-    def pratonton(nota):
-        C.tg("sendMessage", text=nota); r = C.tg("sendPhoto", files={"photo": open(path, "rb")}, caption=cap)
+    def buat(u):
+        a1 = "Amboi... " + u["ayat"].removeprefix("Amboi...").strip() if u.get("ayat") else w1
+        a2, c = u.get("soalan") or w2, u.get("caption") or cap
+        foto = latar(n + 7 * u.get("g", 0))
+        lukis(foto, a1, a2, p).save(path, quality=92); lukis(foto, a1, a2, p, 1350).save(path_ig, quality=92)
+        return c
+
+    def hantar(c):
+        r = C.tg("sendPhoto", files={"photo": open(path, "rb")}, caption=c)
         if r.status_code != 200: raise RuntimeError(f"Telegram {r.status_code}: {r.text[:200]}")
 
+    import pratonton
     if mode != "live":
-        pratonton("UJIAN mesej bergambar (anda sahaja yang nampak)."); return
-    if C.now() < sasar:
-        if today in KHAS: pratonton(f"Mesej bergambar sudah siap, akan disiar pukul {sasar:%H:%M}. Ini salinannya.")
-        time.sleep(max(0, (sasar - C.now()).total_seconds()))
+        hantar(buat({})); pratonton.panel("mesej", today, sasar); return
+    cap, batal = pratonton.tunggu("mesej", sasar, buat, hantar, lapor)
     pull()
     if C.load_state().get("done") == today or C.load_state().get("tahan"): return
+    if batal:
+        C.save_state(lambda s: s.update(done=today)); lapor("dibatalkan untuk hari ini. Ayat ini digunakan esok."); return
     # tanda dahulu supaya tidak sekali-kali berganda
     if not C.save_state(lambda s: s.update(done=today, n=n + 1)):
         lapor("tak dapat simpan keadaan, tidak disiar."); return

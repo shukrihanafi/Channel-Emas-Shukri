@@ -3,7 +3,7 @@ name: Mesej bergambar harian
 # 17:09 MYT. Jadual GitHub boleh lewat; relay menjadi sandaran (overlay_backup.py).
 on:
   schedule:
-    - cron: "37 8 * * *"
+    - cron: "13 7 * * *"
   workflow_dispatch:
     inputs:
       mode:

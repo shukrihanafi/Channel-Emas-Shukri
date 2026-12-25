@@ -2,9 +2,12 @@ name: Overlay analisis album
 
 # Analisis tambahan album Google Photos (gambar/video baharu sahaja). Hasil disulitkan di cabang overlay-data.
 on:
-  schedule:
-    - cron: "0 19 * * *"
+  # Dicetuskan 8:00 malam oleh relay (overlay_backup.py); jadual GitHub selalu lewat berjam-jam.
   workflow_dispatch:
+    inputs:
+      auto:
+        description: "1 = semakan harian (lapor hanya jika ada stok baharu)"
+        default: ""
 
 permissions:
   contents: write
@@ -53,6 +56,7 @@ jobs:
         env:
           ALBUM_URL: ${{ secrets.ALBUM_URL }}
           BROLL_FOLDER: ${{ secrets.BROLL_FOLDER }}
+          SEMAKAN_AUTO: ${{ github.event.inputs.auto }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python stok_lapor.py

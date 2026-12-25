@@ -30,7 +30,7 @@ def main():
     if not broll and sebelum:  # folder tak dapat dibaca kali ini: kekalkan kiraan lama
         broll = sebelum
     json.dump({"broll": broll}, open("out/stok.json", "w"))
-    manual = os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch"
+    manual = os.getenv("SEMAKAN_AUTO") != "1"
     if not (baru or manual or (sebelum is not None and broll != sebelum)):
         return
     baris = ["📸 STOK VIDEO OVERLAY"]

@@ -31,6 +31,15 @@ if folder == "susun":  # susun semula ikut video yang dikunci (domain.PINNED), t
     lihat = [x for p in pin for x in awam if x["id"] == p] + [x for x in awam if x["id"] not in pin]
     papar("PAPARAN", lihat); raise SystemExit
 job = json.load(open(os.path.join(folder, "job.json"), encoding="utf-8"))
+if job.get("buang"):  # buang video (ikut tajuk) daripada senarai dan padam failnya; mesti tepat satu padanan
+    s3 = domain._s3(); items = domain._load_feed(s3); papar("SEBELUM", items)
+    kena = [i for i in items if any(k.lower() in str(i.get("title", "")).lower() for k in job["buang"])]
+    print("PADANAN:", [(i.get("id"), i.get("title")) for i in kena])
+    if len(kena) != 1 or kena[0].get("id") in domain.PINNED: raise SystemExit("padanan bukan tepat satu / video dikunci; tiada apa diubah")
+    simpan(s3, [i for i in items if i is not kena[0]])
+    for k in (kena[0].get("video"), kena[0].get("poster")):
+        if k: s3.delete_object(Bucket=domain.BUCKET, Key=k)
+    papar("SELEPAS", domain._load_feed(s3)); raise SystemExit
 with tempfile.TemporaryDirectory() as d:
     p = os.path.join(d, "v.mp4")
     with open(p, "wb") as f: f.write(kunci.buka(open(os.path.join(folder, "video.enc"), "rb").read()))

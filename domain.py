@@ -46,6 +46,24 @@ def _compress(src, out_mp4, out_jpg):
                     "-q:v", "4", out_jpg], check=True, timeout=60)
 
 
+def _has_thumb(jpg):
+    """Bingkai pertama mesti thumbnail papan merah-emas (tepi bingkai dominan merah). Tiada Pillow = tidak disemak."""
+    try:
+        from PIL import Image
+    except Exception:
+        return True
+    im = Image.open(jpg).convert("RGB").resize((54, 96))
+    px, w, h = im.load(), 54, 96
+    cnt = tot = 0
+    for y in range(h):
+        for x in range(w):
+            if y < 10 or y > h - 8 or x < 4 or x > w - 5:
+                r, g, b = px[x, y]
+                tot += 1
+                cnt += (r > 70 and r > 1.6 * g and r > 1.6 * b)
+    return cnt / tot >= 0.6
+
+
 def publish(video_path, title, caption, vid_id, ts=None):
     """Muat naik satu video + senarai terkini. Pulangkan bilangan video dalam senarai."""
     if vid_id in DIGANTI: return len(_load_feed(_s3()))
@@ -53,6 +71,8 @@ def publish(video_path, title, caption, vid_id, ts=None):
     with tempfile.TemporaryDirectory() as d:
         mp4, jpg = os.path.join(d, "v.mp4"), os.path.join(d, "v.jpg")
         _compress(video_path, mp4, jpg)
+        if not _has_thumb(jpg):
+            raise ValueError("bingkai pertama video bukan thumbnail kemas (papan merah-emas); tidak dimasukkan ke halaman")
         s3.upload_file(mp4, BUCKET, f"videos/{vid_id}.mp4", ExtraArgs={"ContentType": "video/mp4", "CacheControl": "public, max-age=31536000"})
         s3.upload_file(jpg, BUCKET, f"videos/{vid_id}.jpg", ExtraArgs={"ContentType": "image/jpeg", "CacheControl": "public, max-age=31536000"})
     items = [i for i in _load_feed(s3) if i.get("id") != vid_id]

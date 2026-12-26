@@ -260,6 +260,8 @@ def bina(set_ayat, seed, used, out="out/car", g=0):
 
 # ---------- hantaran ----------
 def album_tg(chat, paths, cap):
+    from tag import tag
+    cap = tag(cap, "tl")  # hujung pautan ikut platform: Telegram
     media = [{"type": "photo", "media": f"attach://p{i}", **({"caption": cap} if i == 0 else {})} for i in range(len(paths))]
     r = requests.post(f"https://api.telegram.org/bot{TOKEN}/sendMediaGroup", data={"chat_id": chat, "media": json.dumps(media)},
                       files={f"p{i}": open(p, "rb") for i, p in enumerate(paths)}, timeout=(10, 300))

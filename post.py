@@ -237,17 +237,19 @@ def send(text, image=None, label="post", closing=True):
             wa_note = f"⚠️ Gagal hantar ke WhatsApp Channel: {e}\nSila hantar manual."
             wa_fail_alert(e)
     def push(target):
+        from tag import tag as _tg_tag
+        text_ = text if str(target) == str(chat) else _tg_tag(text, "tl")  # Telegram Channel: hujung pautan ikut platform
         # Gambar + caption dalam SATU mesej (supaya IFTTT -> FB Page bawa ayat sekali). Had caption Telegram 1024 aksara.
-        if image and len(text) <= 1024:
+        if image and len(text_) <= 1024:
             with open(image, "rb") as f:
-                r = requests.post(f"{base}/sendPhoto", data={"chat_id": target, "caption": text}, files={"photo": f}, timeout=60)
+                r = requests.post(f"{base}/sendPhoto", data={"chat_id": target, "caption": text_}, files={"photo": f}, timeout=60)
             r.raise_for_status()
             return
         if image:
             with open(image, "rb") as f:
                 r = requests.post(f"{base}/sendPhoto", data={"chat_id": target}, files={"photo": f}, timeout=60)
             r.raise_for_status()
-        r = requests.post(f"{base}/sendMessage", data={"chat_id": target, "text": text}, timeout=60)
+        r = requests.post(f"{base}/sendMessage", data={"chat_id": target, "text": text_}, timeout=60)
         r.raise_for_status()
 
     try:

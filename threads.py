@@ -3,6 +3,7 @@ Token Threads sah 60 hari; bot menyambungnya (refresh) sendiri setiap 7 hari. To
 dalam data/state.json dalam bentuk TERSULIT (kunci diterbitkan daripada secret peribadi), jadi repo awam tetap selamat.
 Gambar: diunggah sebagai foto Facebook Page yang TIDAK diterbitkan, untuk mendapat URL awam yang Threads boleh muat turun."""
 import base64, hashlib, os, re, time
+from tag import tag as _tag
 from datetime import datetime, timezone
 import requests
 
@@ -13,7 +14,7 @@ PRESET = ""  # teks Threads siap (dijana bersama ringkasan berita); jika ada, ti
 
 def fmt(body):
     """Susun teks Threads: perenggan kemas, ringkas jika melebihi 500 aksara (buang perenggan hujung), dan sentiasa tamat dengan shukriee.com."""
-    tail = "\n\nshukriee.com"
+    tail = "\n\nshukriee.com/tr"  # hujung ikut platform: Threads
     room = MAX - len(tail)
     lines = [l.rstrip() for l in (body or "").replace("\r", "").split("\n") if "shukriee.com" not in l.lower()]
     ps = [p.strip() for p in re.split(r"\n\s*\n", "\n".join(lines).strip()) if p.strip()]
@@ -266,6 +267,7 @@ def video_hosts(path):
 
 def post_video(st, text, video_path):
     """Post video ke Threads. Cuba URL dihos FB Page; jika Threads menolak (ERROR), cuba URL GitHub."""
+    text = _tag(text, "tr")
     tok = token(st)
     h = {"Authorization": f"Bearer {tok}"}
     uid = me(tok)["id"]
@@ -304,6 +306,7 @@ def post_video(st, text, video_path):
 
 def post_album(st, text, image_paths):
     """Carousel Threads (2-20 gambar) dengan satu teks."""
+    text = _tag(text, "tr")
     tok = token(st)
     h = {"Authorization": f"Bearer {tok}"}
     uid = me(tok)["id"]

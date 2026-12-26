@@ -1,4 +1,5 @@
 """Hantar post ke WhatsApp Channel melalui Whapi.cloud (perkhidmatan pihak ketiga, bukan API rasmi Meta)."""
+from tag import tag as _tag
 import base64, mimetypes, os
 import requests
 
@@ -24,6 +25,7 @@ def list_channels():
 
 def post_channel(text, image_path=None, video_path=None):
     """Satu post ke Channel: video/gambar + caption, atau teks sahaja."""
+    text = _tag(text, "wa")  # pautan shukriee.com di hujung ikut platform
     cid = os.environ["WA_CHANNEL_ID"]
     if video_path and os.path.exists(video_path):
         mime = mimetypes.guess_type(video_path)[0] or "video/mp4"

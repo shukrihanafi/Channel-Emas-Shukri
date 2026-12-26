@@ -2,7 +2,8 @@ import re
 
 
 def tag(text, code):
-    """Tukar 'shukriee.com' di hujung teks (baris terakhir sahaja) kepada 'shukriee.com/<kod>' supaya laman tahu sumber. Teks lain tidak diubah."""
+    """Tukar 'shukriee.com' kosong (tanpa laluan) dalam teks kepada 'shukriee.com/<kod>' supaya laman tahu sumber platform.
+    Pautan berlaluan seperti shukriee.com/beliemas dan yang sudah bertanda tidak diubah."""
     if not text or not code:
         return text
-    return re.sub(r"(?<![/\w.])shukriee\.com(\s*)$", rf"shukriee.com/{code}\1", text)
+    return re.sub(r"(?<![\w.@-])((?:https?://(?:www\.)?)?shukriee\.com)(?![/\w.\-?@])", rf"\1/{code}", text, flags=re.I)

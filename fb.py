@@ -1,6 +1,7 @@
 """Post terus ke Facebook Page melalui Graph API (ganti IFTTT). Aktif hanya jika FB_PAGE_TOKEN dan FB_PAGE_ID ditetapkan."""
 import json, os
 import requests
+from tag import tag as _tag
 
 GRAPH = "https://graph.facebook.com/v21.0"
 TOKEN_EXPIRES = ""  # token System User tidak tamat; isi tarikh YYYY-MM-DD jika guna token bertarikh tamat (peringatan bermula 14 hari sebelum)
@@ -31,6 +32,7 @@ def enabled() -> bool:
 
 def post(text, image_path=None, video_path=None):
     """Video / gambar + caption (atau teks sahaja) ke Page. Token dihantar dalam badan permintaan, bukan URL."""
+    text = _tag(text, "fb")  # pautan shukriee.com di hujung ikut platform
     pid = os.environ["FB_PAGE_ID"]
     tok = page_token(pid, os.environ["FB_PAGE_TOKEN"])
     if video_path and os.path.exists(video_path):
@@ -89,6 +91,7 @@ def check():
 
 def post_album(text, image_paths):
     """Beberapa gambar dalam SATU hantaran Page dengan satu caption."""
+    text = _tag(text, "fb")
     pid = os.environ["FB_PAGE_ID"]
     tok = page_token(pid, os.environ["FB_PAGE_TOKEN"])
     ids = []

@@ -1,12 +1,15 @@
 {
-  "done": "2026-12-25",
+  "done": "2026-12-26",
   "used": [
     "lib:mixkit-241.mp4",
     "lib:mixkit-4915.mp4",
     "lib:mixkit-18263.mp4",
     "lib:p-37d0da087e",
     "lib:emas-goldbar-dinar-vid-16.mp4",
-    "lib:mixkit-2862.mp4"
+    "lib:mixkit-2862.mp4",
+    "lib:mixkit-18304.mp4",
+    "lib:mixkit-18299.mp4",
+    "lib:emas-goldbar-dinar-img-10.jpg"
   ],
   "sumber": [
     "2026-12-23",
@@ -15,5 +18,5 @@
   "wa": {
     "2026-12": 18
   },
-  "n": 1
+  "n": 2
 }

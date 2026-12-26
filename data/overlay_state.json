@@ -2,9 +2,9 @@
   "live": true,
   "done": {
     "malam": "2026-12-26",
-    "pagi": "2026-12-26"
+    "pagi": "2026-12-27"
   },
-  "theme_n": 9,
+  "theme_n": 10,
   "styles": [
     7,
     1,
@@ -14,7 +14,8 @@
     5,
     6,
     7,
-    8
+    8,
+    9
   ],
   "used": {
     "AF1QipNGxRMgQsDynwGdtO3Nk4wmmL7dEHcqov12FXI": "2026-12-22",
@@ -61,7 +62,12 @@
     "AF1QipPJGbSmnCtTOIoiQQ1dgdrmCbCQiDPqE6YAt9c": "2026-12-26",
     "lib:emas-goldbar-dinar-vid-06.mp4": "2026-12-26",
     "AF1QipMAw55lQyg0QRamFPnYtPMP7I0Qlk3MnHHBdcc": "2026-12-26",
-    "lib:mixkit-18299.mp4": "2026-12-26"
+    "lib:mixkit-18299.mp4": "2026-12-26",
+    "AF1QipOSxMOyRnVUdywLGZ0DbSg1bHXCQwBLfgOXYFI": "2026-12-27",
+    "AF1QipN69zEg1D2qkc44ejuHGViU1Gg2v-_ga0P4mTU": "2026-12-27",
+    "lib:pixabay-167631.mp4": "2026-12-27",
+    "AF1QipOexRSQCfxMd7wroay8lMlyl5np_GTuiiFdglg": "2026-12-27",
+    "lib:emas-goldbar-dinar-vid-14.mp4": "2026-12-27"
   },
   "ayat": {
     "2026-12-23": [
@@ -91,6 +97,13 @@
       "Mula *kecil* dari sekarang",
       "Bonus tu jadi tambahan, bukan permulaan",
       "Mula kecil dulu, *klik bio* shukriee.com"
+    ],
+    "2026-12-27": [
+      "Amboi... ramai tak tahu, simpan *sikit* pun berbaloi 🤫",
+      "Bukan jumlah yang penting",
+      "Tapi *tabiat* yang kita bina",
+      "Sikit hari ni, tenang esok",
+      "Tekan *bio* saya, jom simpan emas! shukriee.com"
     ]
   },
   "tajuk": {
@@ -105,6 +118,10 @@
     "2026-12-26": [
       "TUNGGU BONUS?",
       "JANGAN LAH"
+    ],
+    "2026-12-27": [
+      "RAMAI TAK TAHU",
+      "SIMPAN SIKIT"
     ]
   },
   "siap": {

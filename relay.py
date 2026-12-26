@@ -2758,7 +2758,7 @@ def _giliran_text(rs):
             if row:
                 L.append("    ".join(row))
                 row.clear()
-        for t, x in lst:
+        for t, x in lst[:20]:  # hanya 20 terawal dipaparkan (semua boleh diklik)
             if (t.year, t.month) != cur:
                 flush()
                 cur = (t.year, t.month)
@@ -2769,7 +2769,10 @@ def _giliran_text(rs):
             if len(row) == 3:
                 flush()
         flush()
-        L.append(f"⏳ Cukup sampai {ck['yt' if nm == 'YOUTUBE' else 'tt']} · lepas video baru guna ulangan")
+        if len(lst) > 20:
+            L.append(f"... + {len(lst) - 20} lagi video")
+        d, hari = ck['yt' if nm == 'YOUTUBE' else 'tt'].split(" ", 1)
+        L.append(f"⏳ Cukup sampai {int(d[:2])} {BULAN_MY[int(d[3:5]) - 1].title()} {hari}")
     pend = _PIN.get("pend", [])
     if pend:
         L += ["━━━━━━━━━━━━━━", f"<b>⏳ MENUNGGU KELULUSAN ({len(pend)})</b>"] + [f"#BelumPost {html.escape(_clean_title(v.get('title')) or v.get('type', 'Video'))[:30]} · {lk(v)}" for v in pend[:8]]
@@ -2790,8 +2793,8 @@ def _giliran_text(rs):
 def _had_pautan(s, maks=95):
     """Telegram hanya paparkan ~100 format/pautan setiap mesej. Simpan pautan senarai 'belum dalam jadual' dahulu;
     pautan jadual yang berlebihan (paling jauh tarikhnya) jadi nombor biasa."""
-    mula = s.find("belum dalam jadual")
-    mula = len(s) if mula < 0 else mula
+    cari = [i for i in (s.find("YOUTUBE ·"), s.find("belum dalam jadual")) if i >= 0]  # YouTube, TikTok dan senarai belum diutamakan
+    mula = min(cari) if cari else len(s)
     atas, bawah = s[:mula], s[mula:]
     baki = max(maks - len(re.findall(r"<b>|<i>|(?<!\w)#\w+", s)) - bawah.count("<a href="), 0)
     n = [0]

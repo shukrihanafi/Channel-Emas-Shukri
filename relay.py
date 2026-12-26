@@ -2735,7 +2735,7 @@ def _giliran_text(rs):
     sh = _sh
     L = ["<b>📋 GILIRAN POSTING</b>", SEP, f"<b>📲 5 PLATFORM · {len(sc)} video</b>", f"<i>{P5}</i>", SEP]
     cur = None
-    for v in sc:
+    for v in sc[:20]:  # hanya 20 teratas dipaparkan
         t = _vline(v)[0]
         if (t.year, t.month) != cur:
             cur = (t.year, t.month)
@@ -2745,7 +2745,15 @@ def _giliran_text(rs):
     if not sc:
         L.append("Tiada posting dijadualkan.")
     ck = _cukup(rs)
-    L += ["", f"⏳ Telegram · WhatsApp cukup sampai {ck['5']}", f"⏳ FB · Threads · IG cukup sampai {ck['fb']}"]
+    if len(sc) > 20:
+        L += ["", f"... + {len(sc) - 20} lagi video"]
+
+    def tarikh(x):  # "09/02 (46 hari)" -> "9 Februari (46 hari)"
+        d, hari = x.split(" ", 1)
+        return f"{int(d[:2])} {BULAN_MY[int(d[3:5]) - 1].title()} {hari}"
+    ULANG = "♻️ Video ulangan sambung bila video baru habis."
+    L += ["", f"⏳ Telegram · WhatsApp cukup sampai {tarikh(ck['5'])}",
+          "⏳ FB · Threads · IG", f"      📅 cukup sampai {tarikh(ck['fb'])}", f"      {ULANG}"]
     ytf = [(t, x) for t, x in yt if t.date() >= today]
     ttf = [(t, x) for t, x in tt if t.date() >= today]
     for ic, nm, lst in (("▶️", "YOUTUBE", ytf), ("🎵", "TIKTOK", ttf)):
@@ -2771,8 +2779,7 @@ def _giliran_text(rs):
         flush()
         if len(lst) > 20:
             L.append(f"... + {len(lst) - 20} lagi video")
-        d, hari = ck['yt' if nm == 'YOUTUBE' else 'tt'].split(" ", 1)
-        L.append(f"⏳ Cukup sampai {int(d[:2])} {BULAN_MY[int(d[3:5]) - 1].title()} {hari}")
+        L += [f"⏳ Cukup sampai {tarikh(ck['yt' if nm == 'YOUTUBE' else 'tt'])}", f"{ULANG} Posting tak berhenti."]
     pend = _PIN.get("pend", [])
     if pend:
         L += ["━━━━━━━━━━━━━━", f"<b>⏳ MENUNGGU KELULUSAN ({len(pend)})</b>"] + [f"#BelumPost {html.escape(_clean_title(v.get('title')) or v.get('type', 'Video'))[:30]} · {lk(v)}" for v in pend[:8]]

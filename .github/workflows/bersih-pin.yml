@@ -23,4 +23,4 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
-        run: python ${{ github.event.inputs.mod == 'buang' && 'bersih_pin.py buang' || 'lihat_pin.py' }}
+        run: python ${{ github.event.inputs.mod == 'cari' && 'cari_lama.py' || github.event.inputs.mod == 'padam' && 'cari_lama.py buang' || github.event.inputs.mod == 'buang' && 'bersih_pin.py buang' || 'lihat_pin.py' }}

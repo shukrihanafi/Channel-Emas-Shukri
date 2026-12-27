@@ -823,6 +823,20 @@
         "tt": true,
         "chat": "-1004451110392",
         "sid": 611
+      },
+      "a617": {
+        "vid": {
+          "file_id": "BAACAgUAAyEGAAMBCU6N-AACAmlrMRvFxJT5LpK8cdTFVvd9tdyL_AACBCkAAg1LiVXFidT5-ZqR9D0E",
+          "file_size": 8384534
+        },
+        "text": "Amboi... kopi hari-hari mampu, simpan emas tak mampu?\n\nBukan suruh berhenti minum kopi. Cuma asingkan sikit untuk diri sendiri.\n\nBerani cuba sebulan?\n\nshukriee.com",
+        "due": "2026-12-27T14:08:06.575120+00:00",
+        "tries": 0,
+        "mid": 617,
+        "tt": true,
+        "chat": "-1004451110392",
+        "auto": true,
+        "jenis": "overlay"
       }
     },
     "cbdone": [

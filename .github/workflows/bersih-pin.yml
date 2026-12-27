@@ -1,0 +1,25 @@
+name: Bersih pin laporan lama
+on:
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: "semak = lihat sahaja (laporan semasa dipin semula); buang = padam laporan lama"
+        required: false
+        default: "semak"
+concurrency:
+  group: laporan-mingguan
+  cancel-in-progress: false
+jobs:
+  bersih:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Bersih
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python bersih_pin.py ${{ github.event.inputs.mod == 'buang' && 'buang' || 'semak' }}

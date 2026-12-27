@@ -1191,12 +1191,16 @@ def main():
         new1, new2 = res[0]["message_id"], res[1]["message_id"]
         pr = tg("pinChatMessage", data={"chat_id": chat, "message_id": new1, "disable_notification": "true"})
         print("pin:", pr.status_code, pr.text[:150])
+        st["msg_id"], st["msg_id2"] = new1, new2
+        json.dump(st, open(STATE, "w"), indent=1)  # simpan ID baharu serta-merta: jika langkah buang gagal, larian ulang tak hantar laporan ganda
         for old in (mid, mid2):  # buang laporan lama (gambar tunggal lama atau album lama)
             if old:
-                tg("unpinChatMessage", data={"chat_id": chat, "message_id": old})
-                dl = tg("deleteMessage", data={"chat_id": chat, "message_id": old})
-                print("buang lama:", old, dl.status_code, dl.text[:60])
-        st["msg_id"], st["msg_id2"] = new1, new2
+                try:
+                    tg("unpinChatMessage", data={"chat_id": chat, "message_id": old})
+                    dl = tg("deleteMessage", data={"chat_id": chat, "message_id": old})
+                    print("buang lama:", old, dl.status_code, dl.text[:60])
+                except Exception as e:  # sambungan terputus: jangan gagalkan laporan
+                    print("buang lama gagal:", old, str(e)[:80])
     hist = list(hist) + [{"date": NOW.isoformat(), "f": {k: v for k, v in fol.items() if v is not None}}]
     st["hist"] = hist[-16:]
     st["prev"] = {"followers": {k: v for k, v in fol.items() if v is not None}, "views": {k: v for k, v in totals.items() if v is not None}, "date": NOW.isoformat()}

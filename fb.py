@@ -48,7 +48,7 @@ def _tukar(path):
 
 def post(text, image_path=None, video_path=None):
     """Video / gambar + caption (atau teks sahaja) ke Page. Token dihantar dalam badan permintaan, bukan URL."""
-    text = _tag(text, "fb")  # pautan shukriee.com di hujung ikut platform
+    text = _tag(text, "fbp")  # pautan shukriee.com di hujung ikut platform
     pid = os.environ["FB_PAGE_ID"]
     tok = page_token(pid, os.environ["FB_PAGE_TOKEN"])
     if video_path and os.path.exists(video_path):
@@ -107,7 +107,7 @@ def check():
 
 def post_album(text, image_paths):
     """Beberapa gambar dalam SATU hantaran Page dengan satu caption."""
-    text = _tag(text, "fb")
+    text = _tag(text, "fbp")
     pid = os.environ["FB_PAGE_ID"]
     tok = page_token(pid, os.environ["FB_PAGE_TOKEN"])
     ids = []

@@ -261,7 +261,7 @@ def bina(set_ayat, seed, used, out="out/car", g=0):
 # ---------- hantaran ----------
 def album_tg(chat, paths, cap):
     from tag import tag
-    cap = tag(cap, "fb")  # Telegram: shukriee.com/fb supaya boleh disalin ke FB peribadi
+    cap = tag(cap, "fbs")  # Telegram: shukriee.com/fbs supaya boleh disalin ke FB peribadi
     media = [{"type": "photo", "media": f"attach://p{i}", **({"caption": cap} if i == 0 else {})} for i in range(len(paths))]
     r = requests.post(f"https://api.telegram.org/bot{TOKEN}/sendMediaGroup", data={"chat_id": chat, "media": json.dumps(media)},
                       files={f"p{i}": open(p, "rb") for i, p in enumerate(paths)}, timeout=(10, 300))
@@ -288,7 +288,7 @@ def tiktok(paths, cap, tajuk):
 def siar(paths, paths_ig, cap, tajuk, kira_wa):
     import fb, instagram, threads
     state = json.load(open("data/state.json"))
-    kerja = [("Telegram", lambda: (album_tg(os.environ.get("TELEGRAM_CHANNEL", "@kenaliemas"), paths, cap), __import__("salin_fb").salin(cap, paths))),
+    kerja = [("Telegram", lambda: album_tg(os.environ.get("TELEGRAM_CHANNEL", "@kenaliemas"), paths, cap)),
              ("WhatsApp", lambda: wa(paths, cap, kira_wa)),
              ("Facebook", lambda: fb.post_album(cap, paths)),
              ("Instagram", lambda: instagram.post_album(cap, paths_ig)),

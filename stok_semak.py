@@ -18,7 +18,7 @@ def _baca(f, lalai):
 
 def lulus():
     buang = set(_baca(B, []))
-    return {x["aid"] for n, x in _baca(F, {}).get("item", {}).items() if n not in buang and time.time() - x["t"] >= TEMPOH}
+    return {x["aid"] for n, x in _baca(F, {}).get("item", {}).items() if n not in buang and not x.get("tapis") and time.time() - x["t"] >= TEMPOH}
 
 
 def dibuang():

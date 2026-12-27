@@ -4,6 +4,7 @@ import json, os, time, requests, cv2, numpy as np
 import overlay_auto as OA, overlay_lib as LB, kumpulan, stok_semak as SS
 
 LEBAR, TINGGI, LAJUR, BARIS, MAKS_HELAI = 270, 360, 4, 4, 10
+MULA = 1797955200000  # 23 Dis 2026: item dimasukkan ke album sebelum ini sudah disemak Shukri
 
 
 def tg(method, data, files=None):
@@ -65,7 +66,7 @@ def petak(img, label):
 
 
 def helaian(belum, nombor):
-    """Bina helaian bernombor. Pulang [(jpg, [(nombor, aid)])]; item tidak dipotong antara dua helaian."""
+    """Bina helaian bernombor. Pulang [(jpg, [(nombor, aid, ditapis)])]; item tidak dipotong antara dua helaian."""
     muat, hasil, tiles, ahli = LAJUR * BARIS, [], [], []
 
     def tutup():
@@ -78,6 +79,8 @@ def helaian(belum, nombor):
 
     for x in belum:
         try:
+            if x.get("tapis"):  # ditapis: satu gambar kecil sahaja
+                x = dict(x, kind="p", video=x["kind"] == "v")
             fr = [f for f in bingkai(x) if f is not None]
             if not fr:
                 raise ValueError
@@ -88,9 +91,9 @@ def helaian(belum, nombor):
             tutup()
             if len(hasil) >= MAKS_HELAI:
                 return hasil
-        label = str(nombor) + (" video" if x["kind"] == "v" else "")
+        label = str(nombor) + (" video" if x["kind"] == "v" or x.get("video") else "") + (" X" if x.get("tapis") else "")
         tiles += [petak(f, label) for f in fr]
-        ahli.append((str(nombor), x["aid"]))
+        ahli.append((str(nombor), x["aid"], bool(x.get("tapis"))))
         nombor += 1
     if tiles:
         tutup()
@@ -111,38 +114,40 @@ def main():
     json.dump({"broll": broll}, open("out/stok.json", "w"))
 
     rekod = json.load(open(SS.F)) if os.path.exists(SS.F) else {"item": {}}
-    apr = set(json.load(open("data/approved.json"))) if os.path.exists("data/approved.json") else set()
     dipapar = {x["aid"] for x in rekod["item"].values()}
     layak = calon()
-    belum = sorted([x for x in layak if x["aid"] not in apr and x["aid"] not in dipapar], key=lambda x: -x["ts"])
+    ikut = {x["aid"]: x for x in layak}
+    belum = []  # hanya yang dimasukkan ke album selepas semakan terakhir Shukri; yang lama sudah disahkan
+    for i in sorted(OA.album_items(), key=lambda i: -i["add"]):
+        if i["add"] < MULA or i["id"] in dipapar:
+            continue
+        belum.append(ikut.get(i["id"]) or {"aid": i["id"], "url": i["url"], "kind": "v" if i["video"] else "p", "tapis": True})
+    belum.sort(key=lambda x: bool(x.get("tapis")))  # yang boleh guna dahulu
 
     manual = os.getenv("SEMAKAN_AUTO") != "1"
-    if not (baru or belum or manual or (sebelum is not None and broll != sebelum)):
+    if not (belum or manual or (sebelum is not None and broll != sebelum)):
         return
-    lembar = helaian(belum, max([int(n) for n in rekod["item"]] or [0]) + 1)
-    n_papar = sum(len(a) for _, a in lembar)
-    lulus_semua = (apr | SS.lulus()) - SS.dibuang()
-    boleh_baru = sum(x["aid"] in set(baru) for x in layak)
+    lembar = helaian(belum, max([int(n) for n in rekod["item"]] + [100]) + 1)
+    papar = [a for _, ahli in lembar for a in ahli]
+    n_tapis = sum(a[2] for a in papar)
     baris = ["📸 STOK VIDEO OVERLAY",
-             f"Baharu dari album: {len(baru)} (boleh guna {boleh_baru}, ditapis {len(baru) - boleh_baru})",
-             f"Sudah disemak dan boleh guna: {sum(x['aid'] in lulus_semua for x in layak)}",
-             f"Folder B-roll (fail tambahan): {broll}",
-             f"Perlu anda semak: {n_papar}" + (f" (baki {len(belum) - n_papar} dihantar kemudian)" if len(belum) > n_papar else "")]
-    if n_papar:
-        baris.append("\nTak perlu balas jika OK (dipakai selepas 24 jam).\nNak buang, taip di sini: buang 3 7")
+             f"Baharu dari album: {len(papar)} (boleh guna {len(papar) - n_tapis}, ditapis {n_tapis})"]
+    if len(belum) > len(papar):
+        baris.append(f"Tak dapat dipapar kali ini: {len(belum) - len(papar)}")
+    baris.append(f"Folder B-roll (fail tambahan): {broll}")
+    if papar:
+        baris.append("\nTanda X = ditapis, tak dipakai.\nYang lain: tak perlu balas jika OK (dipakai selepas 24 jam).\nNak buang, taip di sini: buang 101 105")
+    else:
+        baris.append("Tiada gambar baharu untuk disemak.")
     tg("sendMessage", {"text": "\n".join(baris)})
     for i, (jpg, ahli) in enumerate(lembar, 1):
         cap = f"Semakan {i}/{len(lembar)} · nombor {ahli[0][0]}–{ahli[-1][0]}"
         if tg("sendPhoto", {"caption": cap}, {"photo": ("stok.jpg", jpg, "image/jpeg")}):
-            for n, aid in ahli:
-                rekod["item"][n] = {"aid": aid, "t": int(time.time())}
+            for n, aid, tapis in ahli:
+                rekod["item"][n] = {"aid": aid, "t": int(time.time()), **({"tapis": 1} if tapis else {})}
         time.sleep(3)
     json.dump(rekod, open(SS.F, "w"), separators=(",", ":"))
-    print("dipapar", n_papar, "belum", len(belum))
-    me = requests.get(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/getChatMember",
-                      params={"chat_id": kumpulan.chat(), "user_id": os.environ["TELEGRAM_BOT_TOKEN"].split(":")[0]}, timeout=30).json()
-    info = requests.get(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/getMe", timeout=30).json()
-    print("bot boleh baca kumpulan:", info.get("result", {}).get("can_read_all_group_messages"), "peranan:", me.get("result", {}).get("status"))
+    print("dipapar", len(papar), "ditapis", n_tapis, "belum", len(belum))
 
 
 try:

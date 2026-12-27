@@ -1984,6 +1984,9 @@ def _handle_callback(rs, cb, owner, base, notify):
     if cb.get("data", "").startswith("pv:"):  # pratonton carousel / mesej bergambar
         import pratonton
         return pratonton.tekan(rs, cb, base, _tg)
+    if cb.get("data", "").startswith("em:"):  # peringatan semak email individu: tekan 'Dah semak'
+        import emel_semak
+        return emel_semak.tekan(rs, cb, base, _tg)
     if cb.get("data", "").startswith("ov"):  # video overlay: batal / ubah ayat
         import overlay_cmd
         return overlay_cmd.butang(rs, cb, base, _tg)

@@ -4,6 +4,8 @@ atau selepas 14 hari."""
 import datetime, json, os, sys
 import requests
 
+import kumpulan
+
 MYT = datetime.timezone(datetime.timedelta(hours=8))
 MULA = datetime.date(2026, 12, 27)
 HAD_HARI = 14
@@ -25,7 +27,7 @@ def teks():
     return ("PERINGATAN: semak email ujian\n\n"
             "Email ujian hantar seorang-seorang dah ada di peti shukripublicgold@gmail.com. "
             "Cari email yang bermula [UJIAN] INDIVIDU.\n\n"
-            "Semak: pautan di hujung email nampak \"shukriee.com\" sahaja, dan bila ditekan laman terbuka.\n\n"
+            "Semak: ada \"Hi Shukri\" di atas, tekan \"Klik sini untuk WhatsApp saya\", dan pautan hujung email nampak \"shukriee.com\" sahaja.\n\n"
             "Lepas semak, beritahu Claude \"ok\" atau apa yang tak kena. "
             "Tekan butang di bawah supaya peringatan ini berhenti.")
 
@@ -43,7 +45,7 @@ def hantar():
         print("Had peringatan tamat.")
         return
     r = requests.post(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage",
-                      data={"chat_id": os.environ["TELEGRAM_CHAT_ID"], "text": teks(),
+                      data={"chat_id": kumpulan.chat(), "text": teks(),
                             "reply_markup": json.dumps(butang())}, timeout=30)
     print("Peringatan dihantar:", r.status_code)
     if r.status_code != 200:

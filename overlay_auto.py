@@ -64,9 +64,11 @@ def models():
 def download(v, p):
     """Muat turun video; semak status, saiz penuh dan boleh dibuka. Cuba semula dengan jeda."""
     last = None
-    for i in range(5):
+    saiz = ["=m37", "=m22", "=m18"]  # 1080p, 720p, 360p: ada video tiada 1080p atau terlalu besar
+    k = i = 0
+    while i < 5:
         try:
-            with requests.get(v["url"] + "=m37", headers=H, stream=True, timeout=180) as s:
+            with requests.get(v["url"] + saiz[k], headers=H, stream=True, timeout=180) as s:
                 if s.status_code != 200: raise IOError(f"status {s.status_code}")
                 cl = int(s.headers.get("content-length", 0))
                 if cl > 120 << 20: raise RuntimeError("terlalu besar")
@@ -77,8 +79,13 @@ def download(v, p):
             cap = cv2.VideoCapture(p); okv = cap.isOpened() and cap.get(7) > 0; cap.release()
             if not okv: raise IOError("fail video rosak")
             return
-        except RuntimeError: raise
-        except Exception as e: last = e; time.sleep(3 * (i + 1))
+        except Exception as e:
+            last = e
+            if k < len(saiz) - 1 and (isinstance(e, RuntimeError) or str(e) == "status 404"):
+                k += 1
+                continue
+            if isinstance(e, RuntimeError): raise
+            i += 1; time.sleep(3 * i)
     raise last
 
 

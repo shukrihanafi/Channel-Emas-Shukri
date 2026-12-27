@@ -8,7 +8,7 @@ F = "data/stok_semak.json"   # ditulis oleh larian analisis: {"item": {nombor: {
 B = "data/stok_buang.json"   # ditulis oleh relay: [nombor]
 G = "data/stok_guna.json"    # ditulis oleh relay: [nombor] yang Shukri mahu pakai walaupun ditapis
 TEMPOH = 24 * 3600
-ARAHAN = re.compile(r"^\s*/?(buang|pulih|guna)(?:@\w+)?[\s:,]+([\d\s,]+?)\s*$", re.I)
+ARAHAN = re.compile(r"^\s*/?(buang|pulih|guna)(?:@\w+)?[\s:,]+([\d\s,\-–]+?)\s*$", re.I)
 
 
 def _baca(f, lalai):
@@ -89,7 +89,9 @@ def arahan(teks):
         return None
     apa = m[1].lower()
     item = _item()
-    minta = [str(int(n)) for n in re.findall(r"\d+", m[2])]
+    minta = []
+    for a, z in re.findall(r"(\d+)(?:\s*[-–]\s*(\d+))?", m[2]):
+        minta += [str(n) for n in range(int(a), min(int(z or a), int(a) + 100) + 1)]
     ada, tiada = [n for n in minta if n in item], [n for n in minta if n not in item]
     gagal = [n for n in ada if apa == "guna" and item[n].get("gagal")]
     ada = [n for n in ada if n not in gagal]

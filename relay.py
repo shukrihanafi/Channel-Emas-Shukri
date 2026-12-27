@@ -2189,6 +2189,16 @@ def _handle_callback(rs, cb, owner, base, notify):
                              + (" Peringatan TikTok akan dihantar selepas itu." if tt else ""))
 
 
+def _ralat_siar(it, e, tindakan):
+    """Alert ralat ringkas: nombor video/posting dan pautan yang boleh ditekan."""
+    mid, s = it.get("mid"), str(e)
+    jenis = "Video V" if it.get("vid") else "Posting "
+    plat = "Facebook" if s.startswith("Facebook") else "platform"
+    sebab = "format video tidak diterima" if "1363024" in s else s[:150]
+    link = _msg_link(it.get("chat"), mid) if mid else None
+    return f"⚠️ {jenis}{mid or ''} gagal disiar ke {plat}\nSebab: {sebab}\n{tindakan}" + (f"\nTengok: {link}" if link else "")
+
+
 def _process_pending(st, rs, base, token, tg_channel, notify):
     n = 0
     pend = rs.setdefault("pending", {})
@@ -2235,10 +2245,9 @@ def _process_pending(st, rs, base, token, tg_channel, notify):
             it["tries"] = it.get("tries", 0) + 1
             if it["tries"] >= 5:
                 del pend[key]
-                notify(f"⚠️ Video lulus gagal disiar selepas 5 percubaan, dibuang daripada giliran: {e}")
-            else:
-                if it["tries"] == 1:
-                    notify(f"⚠️ Gagal siar video lulus (akan dicuba lagi): {e}")
+                notify(_ralat_siar(it, e, "Sudah cuba 5 kali dan gagal. Sila beritahu Claude."))
+            elif it["tries"] == 1:
+                notify(_ralat_siar(it, e, "Bot akan cuba lagi sendiri. Anda tak perlu buat apa-apa."))
             break
     return n
 

@@ -30,15 +30,31 @@ def enabled() -> bool:
     return bool(os.getenv("FB_PAGE_TOKEN") and os.getenv("FB_PAGE_ID") and os.getenv("FB_AUTO", "1") == "1")
 
 
+def _video(pid, tok, text, path):
+    with open(path, "rb") as f:
+        return requests.post(f"{GRAPH}/{pid}/videos", data={"description": text, "access_token": tok, "published": "true"},
+                             files={"source": f}, timeout=(10, 600))
+
+
+def _tukar(path):
+    """Tukar video kepada MP4 biasa (H.264 + AAC, 30 bingkai sesaat) yang diterima Facebook."""
+    import subprocess, bgmusic
+    out = path + ".fb.mp4"
+    subprocess.run([bgmusic._ff(), "-v", "error", "-y", "-i", path, "-map", "0:v:0", "-map", "0:a:0?",
+                    "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2,fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+                    "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-movflags", "+faststart", out], check=True, timeout=600)
+    return out
+
+
 def post(text, image_path=None, video_path=None):
     """Video / gambar + caption (atau teks sahaja) ke Page. Token dihantar dalam badan permintaan, bukan URL."""
     text = _tag(text, "fb")  # pautan shukriee.com di hujung ikut platform
     pid = os.environ["FB_PAGE_ID"]
     tok = page_token(pid, os.environ["FB_PAGE_TOKEN"])
     if video_path and os.path.exists(video_path):
-        with open(video_path, "rb") as f:
-            r = requests.post(f"{GRAPH}/{pid}/videos", data={"description": text, "access_token": tok, "published": "true"},
-                              files={"source": f}, timeout=(10, 600))
+        r = _video(pid, tok, text, video_path)
+        if r.status_code >= 300 and "1363024" in r.text:  # format tidak disokong: tukar ke format biasa, cuba sekali lagi
+            r = _video(pid, tok, text, _tukar(video_path))
     elif image_path and os.path.exists(image_path):
         with open(image_path, "rb") as f:
             r = requests.post(f"{GRAPH}/{pid}/photos", data={"caption": text, "access_token": tok, "published": "true"},

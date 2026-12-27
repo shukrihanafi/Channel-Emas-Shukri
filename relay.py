@@ -2189,22 +2189,34 @@ def _handle_callback(rs, cb, owner, base, notify):
                              + (" Peringatan TikTok akan dihantar selepas itu." if tt else ""))
 
 
+def _nombor(it):
+    """Nombor video/posting yang boleh ditekan (HTML), terus ke mesej dalam kumpulan."""
+    mid = it.get("mid")
+    link = _msg_link(it.get("chat"), mid) if mid else None
+    label = f"{'V' if it.get('vid') else ''}{mid or ''}"
+    return ("Video " if it.get("vid") else "Posting ") + (f'<a href="{link}">{label}</a>' if link else label)
+
+
 def _ralat_siar(it, e, tindakan):
-    """Alert ralat ringkas: nombor video/posting dan pautan yang boleh ditekan."""
-    mid, s = it.get("mid"), str(e)
-    jenis = "Video V" if it.get("vid") else "Posting "
+    """Alert ralat ringkas: nombor video/posting yang boleh ditekan."""
+    s = str(e)
     plat = "Facebook" if s.startswith("Facebook") else "platform"
     sebab = "format video tidak diterima" if "1363024" in s else s[:150]
-    link = _msg_link(it.get("chat"), mid) if mid else None
-    return f"⚠️ {jenis}{mid or ''} gagal disiar ke {plat}\nSebab: {sebab}\n{tindakan}" + (f"\nTengok: {link}" if link else "")
+    return f"⚠️ {_nombor(it)} gagal disiar ke {plat}\nSebab: {html.escape(sebab)}\n{tindakan}"
 
 
 def _siar_pulih(it, dest):
-    """Laporan selepas posting yang pernah gagal akhirnya berjaya (masuk BOT SHUKRI)."""
-    mid = it.get("mid")
-    link = _msg_link(it.get("chat"), mid) if mid else None
-    return (f"✅ {'Video V' if it.get('vid') else 'Posting '}{mid or ''} berjaya selepas dicuba semula\nDah disiar: {dest}\nMasalah selesai. Anda tak perlu buat apa-apa."
-            + (f"\nTengok: {link}" if link else ""))
+    """Laporan selepas posting yang pernah gagal akhirnya berjaya."""
+    return f"✅ {_nombor(it)} berjaya selepas dicuba semula\nDah disiar: {html.escape(dest)}\nMasalah selesai. Anda tak perlu buat apa-apa."
+
+
+def _ke_bot(base, rs, teks):
+    """Hantar laporan berformat ke BOT SHUKRI (chat bot jika kumpulan tiada / gagal)."""
+    for chat in (rs.get("bot_group"), os.getenv("TELEGRAM_CHAT_ID", "")):
+        if chat:
+            r = _tg(base, "sendMessage", chat_id=chat, text=teks, parse_mode="HTML", disable_web_page_preview=True)
+            if r is not None and r.status_code < 300:
+                return
 
 
 def _process_pending(st, rs, base, token, tg_channel, notify):
@@ -2221,7 +2233,7 @@ def _process_pending(st, rs, base, token, tg_channel, notify):
             del pend[key]
             n += 1
             if it.get("tries"):
-                notify(_siar_pulih(it, dest))
+                _ke_bot(base, rs, _siar_pulih(it, dest))
             rec = _vrec(rs, it.get("chat"), it.get("mid"))
             if it.get("vid") and it.get("mid"):  # video: satu laporan kemas (nombor 1-8), ditambah bila TikTok / YouTube siap
                 try:
@@ -2255,9 +2267,9 @@ def _process_pending(st, rs, base, token, tg_channel, notify):
             it["tries"] = it.get("tries", 0) + 1
             if it["tries"] >= 5:
                 del pend[key]
-                notify(_ralat_siar(it, e, "Sudah cuba 5 kali dan gagal. Sila beritahu Claude."))
+                _ke_bot(base, rs, _ralat_siar(it, e, "Sudah cuba 5 kali dan gagal. Sila beritahu Claude."))
             elif it["tries"] == 1:
-                notify(_ralat_siar(it, e, "Bot akan cuba lagi sendiri. Anda tak perlu buat apa-apa."))
+                _ke_bot(base, rs, _ralat_siar(it, e, "Bot akan cuba lagi sendiri. Anda tak perlu buat apa-apa."))
             break
     return n
 
@@ -2903,10 +2915,6 @@ def _sync_schedule(rs, base, owner, st=None):
             print("Laporan lama ditukar:", hit)
         except Exception as e:
             print("Betulkan laporan lama gagal:", e)
-    if base and not rs.get("fix_pulih232") and rs.get("bot_group"):  # satu kali: maklumkan alert video 232 sudah selesai
-        if (_tg(base, "sendMessage", chat_id=rs["bot_group"], text=_siar_pulih({"mid": 232, "vid": True, "chat": rs.get("video_chat")},
-                "WhatsApp + Telegram + Facebook + Threads + Instagram")) is not None):
-            rs["fix_pulih232"] = True
     if base and not rs.get("fix_rep430"):  # satu kali: laporan video 430 silap tunjuk 3 gagal (sebenarnya sudah dihantar)
         rs["fix_rep430"] = True
         try:

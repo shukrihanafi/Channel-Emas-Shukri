@@ -2,9 +2,9 @@
   "live": true,
   "done": {
     "malam": "2026-12-27",
-    "pagi": "2026-12-27"
+    "pagi": "2026-12-28"
   },
-  "theme_n": 11,
+  "theme_n": 12,
   "styles": [
     7,
     1,
@@ -16,7 +16,8 @@
     7,
     8,
     9,
-    0
+    0,
+    1
   ],
   "used": {
     "AF1QipNGxRMgQsDynwGdtO3Nk4wmmL7dEHcqov12FXI": "2026-12-22",
@@ -73,7 +74,12 @@
     "AF1QipNXl2K9do_aJ3At4cSXb3IiBTY6VN0czmwBAv8": "2026-12-27",
     "lib:emas-goldbar-dinar-vid-22.mp4": "2026-12-27",
     "AF1QipO7wrYZlg29xYcHPOK20RVkc_EG7X2UlZUHE3I": "2026-12-27",
-    "lib:pixabay-172891.mp4": "2026-12-27"
+    "lib:pixabay-172891.mp4": "2026-12-27",
+    "AF1QipMbg-k3cky18fEED_iSXdEBVtOr-9VUS5N8U7c": "2026-12-28",
+    "AF1QipOIG_tfWXZ2hCCWHVZk8aRrKSeQgds3KKKvpjQ": "2026-12-28",
+    "lib:mixkit-18307.mp4": "2026-12-28",
+    "AF1QipPorIWkU3qSwzgV-uloDVAuAwBG3M3fiUj9n1k": "2026-12-28",
+    "lib:emas-goldbar-dinar-img-06.jpg": "2026-12-28"
   },
   "ayat": {
     "2026-12-23": [
@@ -110,6 +116,13 @@
       "Tapi *tabiat* yang kita bina",
       "Sikit hari ni, tenang esok",
       "Tekan *bio* saya, jom simpan emas! shukriee.com"
+    ],
+    "2026-12-28": [
+      "Amboi... asyik kata *esok* nak mula, esok tu bila? 🤨",
+      "Esok jadi minggu depan",
+      "Minggu depan jadi *tahun depan*",
+      "Mula kecil, tapi mula *hari ini*",
+      "Langkah pertama: *klik bio* shukriee.com"
     ]
   },
   "tajuk": {
@@ -128,6 +141,10 @@
     "2026-12-27": [
       "RAMAI TAK TAHU",
       "SIMPAN SIKIT"
+    ],
+    "2026-12-28": [
+      "ESOK LAH",
+      "BILA ESOK TU?"
     ]
   },
   "siap": {

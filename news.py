@@ -32,6 +32,7 @@ SOURCES = [
     ("Sinar Harian", ["https://www.sinarharian.com.my/carian?query=harga+emas", "https://www.sinarharian.com.my/"]),
 ]
 MAX_AGE_H = 48
+MAX_LAMA_H = 96  # bila tiada berita 48 jam yang sesuai: berita sehingga 4 hari yang belum disiar
 
 
 def _parse_dt(s):
@@ -137,6 +138,7 @@ def _generic_candidates(pages, posted):
 def discover(posted, rot=0):
     """Putar sumber bergilir bermula dari `rot`; hasilkan (indeks, nama, url) bagi berita emas terkini (<48j), yang paling baharu dahulu."""
     from datetime import datetime, timezone
+    lama = []  # berita 48j hingga 4 hari: hanya dipakai jika tiada yang baharu
     for i in range(len(SOURCES)):
         idx = (rot + i) % len(SOURCES)
         name, pages = SOURCES[idx]
@@ -150,6 +152,10 @@ def discover(posted, rot=0):
         print(f"Sumber {name}: {len(got)} calon, terkini (<{MAX_AGE_H}j): {len(fresh)}")
         for d, u in fresh[:2]:
             yield idx, name, u
+        lama += [(d, idx, name, u) for d, u in got if d and MAX_AGE_H * 3600 < (now - d).total_seconds() <= MAX_LAMA_H * 3600]
+    print(f"Sandaran berita lama (<{MAX_LAMA_H}j): {len(lama)}")
+    for d, idx, name, u in sorted(lama, reverse=True):
+        yield idx, name, u
 
 
 def _meta(page, prop):

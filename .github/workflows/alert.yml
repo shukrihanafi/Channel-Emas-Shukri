@@ -3,6 +3,10 @@ name: Alert komen
 # Dihidupkan oleh relay setiap kira-kira 10 minit (overlay_backup.py).
 on:
   workflow_dispatch:
+    inputs:
+      uji:
+        description: "1 = uji kesan balasan (kiraan sahaja)"
+        required: false
 
 permissions:
   contents: write
@@ -33,7 +37,9 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
-        run: python alert.py
+          UJI: ${{ github.event.inputs.uji }}
+        run: |
+          if [ "$UJI" = "1" ]; then python alert.py uji; else python alert.py; fi
       - name: simpan
         run: |
           git config user.name channel-bot && git config user.email bot@users.noreply.github.com

@@ -12,6 +12,7 @@ import kumpulan  # alert ralat -> kumpulan BOT SHUKRI
 import os, sys, json, subprocess, time
 import requests
 import relay
+from tag import kapsyen_fb
 
 
 def _ffmpeg():
@@ -160,7 +161,7 @@ def main():
     for cubaan in range(3):
         try:
             r = requests.post(f"https://api.telegram.org/bot{token}/sendVideo",
-                              data={"chat_id": chat, "caption": caption, **({"reply_to_message_id": sid} if sid else {}), "supports_streaming": "true",
+                              data={"chat_id": chat, "caption": kapsyen_fb(caption), **({"reply_to_message_id": sid} if sid else {}), "supports_streaming": "true",
                                     "reply_markup": json.dumps(markup), **_probe(video)},
                               files={"video": open(video, "rb"), **({"thumbnail": open(th, "rb")} if th else {})}, timeout=(60, 600))
             break

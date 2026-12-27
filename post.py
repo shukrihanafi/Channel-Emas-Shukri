@@ -238,7 +238,7 @@ def send(text, image=None, label="post", closing=True):
             wa_fail_alert(e)
     def push(target):
         from tag import tag as _tg_tag
-        text_ = text if str(target) == str(chat) else _tg_tag(text, "tl")  # Telegram Channel: hujung pautan ikut platform
+        text_ = text if str(target) == str(chat) else _tg_tag(text, "fb")  # Telegram Channel: shukriee.com/fb supaya boleh disalin ke FB peribadi
         # Gambar + caption dalam SATU mesej (supaya IFTTT -> FB Page bawa ayat sekali). Had caption Telegram 1024 aksara.
         if image and len(text_) <= 1024:
             with open(image, "rb") as f:

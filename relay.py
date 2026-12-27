@@ -348,7 +348,7 @@ def _unreport(base, owner, rec):
         _tg(base, "deleteMessage", chat_id=owner, message_id=mid)
 
 
-from tag import tag as _tag
+from tag import tag as _tag, bare as _bare, kapsyen_fb
 
 
 def _deliver(st, rs, key, text, vid, photo, from_channel, notify, base, token, tg_channel, dom=None):
@@ -374,7 +374,7 @@ def _deliver(st, rs, key, text, vid, photo, from_channel, notify, base, token, t
         parts.append("WhatsApp Channel")
     if not from_channel and tg_channel:
         if rs.get("tg_done") != key:
-            _tg_push(base, tg_channel, _tag(text, "tl"), path, bool(vid))
+            _tg_push(base, tg_channel, _tag(text, "fb"), path, bool(vid))
             rs["tg_done"] = key
             CHECKPOINT()
         parts.append(f"Telegram Channel {tg_channel}")
@@ -444,7 +444,7 @@ def _deliver_album(st, rs, key, text, file_ids, from_channel, notify, base, toke
         parts.append("WhatsApp Channel")
     if not from_channel and tg_channel and rs.get("tg_done") != key:
         try:
-            media = [{"type": "photo", "media": f"attach://p{i}", **({"caption": _tag(text, "tl")[:1024]} if i == 0 else {})} for i in range(len(paths))]
+            media = [{"type": "photo", "media": f"attach://p{i}", **({"caption": _tag(text, "fb")[:1024]} if i == 0 else {})} for i in range(len(paths))]
             files = {f"p{i}": open(p, "rb") for i, p in enumerate(paths)}
             _retry(lambda: requests.post(f"{base}/sendMediaGroup", data={"chat_id": tg_channel, "media": json.dumps(media)}, files=files, timeout=(10, 300))).raise_for_status()
             rs["tg_done"] = key
@@ -544,7 +544,7 @@ def _msg_media(rs, base, owner, rec):
     vd = m.get("video") or {}
     if not vd.get("file_id"):
         return None
-    rec["fid"], rec["capf"], rec["fsize"] = vd["file_id"], (m.get("caption") or "")[:1024], vd.get("file_size") or 0
+    rec["fid"], rec["capf"], rec["fsize"] = vd["file_id"], _bare(m.get("caption") or "")[:1024], vd.get("file_size") or 0
     return rec["fid"], strip_tag(rec["capf"]), rec["fsize"]
 
 
@@ -1814,7 +1814,7 @@ def _video_to_approval(rs, m, base, notify):
         return
     is_video = bool(m.get("video"))
     method, field = ("sendVideo", "video") if is_video else ("sendDocument", "document")
-    data = {"chat_id": chat, field: v["file_id"], "caption": caption, "reply_markup": json.dumps(approval_keyboard(rs=rs))}
+    data = {"chat_id": chat, field: v["file_id"], "caption": kapsyen_fb(caption), "reply_markup": json.dumps(approval_keyboard(rs=rs))}
     sid = send_status(base, chat)
     if sid:
         data["reply_to_message_id"] = sid
@@ -1949,10 +1949,10 @@ def _media_to_approval(rs, m, base, notify):
     photo, text = m.get("photo"), (m.get("text") or "").strip()
     if photo:
         method, typ = "sendPhoto", "Image"
-        data = {"photo": photo[-1]["file_id"], "caption": (m.get("caption") or "").strip()[:1024]}
+        data = {"photo": photo[-1]["file_id"], "caption": kapsyen_fb((m.get("caption") or "").strip()[:1024])}
     elif text and not text.startswith("/"):
         method, typ = "sendMessage", "Ayat"
-        data = {"text": text[:4096], "disable_web_page_preview": "true"}
+        data = {"text": kapsyen_fb(text[:4096], 4096), "disable_web_page_preview": "true"}
     else:
         return
     data.update(chat_id=chat, reply_markup=json.dumps(approval_keyboard("main", "other", rs=rs)))
@@ -3644,6 +3644,10 @@ def run(st, notify=print, poll=0):
     tg_channel = os.getenv("TELEGRAM_CHANNEL", "").strip()
     for u in r.json().get("result", []):
         uid = u["update_id"]
+        for x in (u.get("message"), u.get("channel_post"), (u.get("callback_query") or {}).get("message")):
+            for k in ("caption", "text"):
+                if x and x.get(k):
+                    x[k] = _bare(x[k])
         if "callback_query" in u:  # butang kelulusan video
             clicked = True
             try:

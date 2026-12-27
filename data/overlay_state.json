@@ -245,6 +245,29 @@
         "Sikit hari ni, tenang esok",
         "Tekan *bio* saya, jom simpan emas! shukriee.com"
       ]
+    },
+    "2026-12-28-pagi": {
+      "fid": "BAACAgUAAxkDAAIKxWsxM6P7FBYey-JWyVt8ogjbSUShAAIZJgACRk6IVSVSdIZT5ZrrPQQ",
+      "cap": "Amboi... asyik kata esok nak mula, esok tu bila?\n\nNiat yang baik jangan disimpan lama sangat.\n\nHari ini pun boleh mula.\n\nshukriee.com",
+      "teks": {},
+      "aids": [
+        "AF1QipMbg-k3cky18fEED_iSXdEBVtOr-9VUS5N8U7c",
+        "AF1QipOIG_tfWXZ2hCCWHVZk8aRrKSeQgds3KKKvpjQ",
+        "lib:mixkit-18307.mp4",
+        "AF1QipPorIWkU3qSwzgV-uloDVAuAwBG3M3fiUj9n1k",
+        "lib:emas-goldbar-dinar-img-06.jpg"
+      ],
+      "theme_i": 11,
+      "style": 1,
+      "cta_i": 11,
+      "seed": "2026-12-28-pagi",
+      "baris": [
+        "Amboi... asyik kata *esok* nak mula, esok tu bila? 🤨",
+        "Esok jadi minggu depan",
+        "Minggu depan jadi *tahun depan*",
+        "Mula kecil, tapi mula *hari ini*",
+        "Langkah pertama: *klik bio* shukriee.com"
+      ]
     }
   }
 }

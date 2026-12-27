@@ -83,6 +83,14 @@ def _tulis(fail, nombor, tambah):
 
 
 def arahan(teks):
+    """Satu mesej boleh ada beberapa baris arahan ('buang 19-22' baris baru 'guna 128 129'). None jika bukan arahan stok."""
+    baris = [b for b in (teks or "").splitlines() if b.strip()]
+    if not baris or not all(ARAHAN.match(b) for b in baris):
+        return None
+    return "\n".join(_satu_arahan(b) for b in baris)
+
+
+def _satu_arahan(teks):
     """Balasan untuk 'buang 101 105' / 'pulih 101' / 'guna 103'; None jika mesej bukan arahan stok."""
     m = ARAHAN.match(teks or "")
     if not m:

@@ -178,7 +178,9 @@
     ]
   },
   "alert_n": 75,
-  "slots": {},
+  "slots": {
+    "2026-12-28|07:09": "07:10"
+  },
   "news": {
     "posted": [
       "https://goldseek.com/article/gold-silver-resume-explosion-higher-when-happens",
@@ -6142,14 +6144,14 @@
       "3913#0"
     ]
   },
-  "sm_n": 52,
+  "sm_n": 53,
   "sm_recent": [
-    12,
     4,
     17,
     10,
     7,
-    19
+    19,
+    1
   ],
   "fz_alert_n": 42,
   "fz_alert_at": "2026-12-25T11:11:40.009846+08:00",
@@ -6169,8 +6171,8 @@
   },
   "wa_usage": {
     "month": "2026-12",
-    "n": 343,
-    "day": "2026-12-27",
+    "n": 344,
+    "day": "2026-12-28",
     "alerts": 0
   },
   "pin_jadual": {

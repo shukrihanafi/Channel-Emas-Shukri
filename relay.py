@@ -3666,6 +3666,13 @@ def run(st, notify=print, poll=0):
             rs["offset"] = uid + 1
             kumpulan.daftar(st, rs, m["chat"]["id"], base, owner)
             continue
+        if not from_channel and m["chat"]["id"] == rs.get("bot_group") and str(m.get("from", {}).get("id")) == owner:
+            import stok_semak  # BOT SHUKRI: 'buang 3 7' / 'pulih 3' untuk gambar stok overlay
+            balas = stok_semak.arahan(m.get("text"))
+            if balas:
+                rs["offset"] = uid + 1
+                _tg(base, "sendMessage", chat_id=m["chat"]["id"], reply_to_message_id=m["message_id"], text=balas)
+                continue
         if not from_channel and (m.get("text") or "").strip().lower().split("@")[0] in ("/video", "/video_chat") \
                 and str(m.get("from", {}).get("id")) == owner and str(m["chat"]["id"]) != owner:
             rs["video_chat"] = m["chat"]["id"]

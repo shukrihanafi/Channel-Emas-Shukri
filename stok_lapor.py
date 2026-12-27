@@ -1,27 +1,106 @@
-"""Laporan stok selepas analisis album: berapa gambar/video baharu masuk dan boleh dipakai dalam video overlay.
-Hanya JUMLAH dihantar/dicetak (log GitHub terbuka): tiada nama fail, pautan atau gambar."""
-import json, os, requests
-import overlay_auto as OA, overlay_lib as LB, kumpulan
+"""Laporan stok selepas analisis album: ringkasan + gambar bernombor untuk Shukri semak (BOT SHUKRI).
+Log GitHub terbuka: hanya kiraan dicetak; tiada nama fail, pautan atau gambar."""
+import json, os, time, requests, cv2, numpy as np
+import overlay_auto as OA, overlay_lib as LB, kumpulan, stok_semak as SS
+
+LEBAR, TINGGI, LAJUR, BARIS, MAKS_HELAI = 270, 360, 4, 4, 10
 
 
-def boleh(r):
-    """Ada babak muka pemilik tanpa orang lain dekat (video: sekurang-kurangnya 2.5 saat berterusan)."""
-    n, shu = 0, False
-    for f in r["tl"]:
-        d = OA._rule(f)
-        if d["bad"]:
-            n, shu = 0, False
+def tg(method, data, files=None):
+    r = requests.post(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/{method}",
+                      data={"chat_id": kumpulan.chat(), **data}, files=files, timeout=120)
+    print(method, r.status_code)
+    return r.status_code == 200
+
+
+def calon():
+    """Item album yang layak dipakai dalam video (peraturan sama seperti compose)."""
+    out = []
+    buang = set(json.load(open("data/exclude.json"))) if os.path.exists("data/exclude.json") else set()
+    for x in json.load(open("out/pool.json")):
+        if x["aid"] in buang:
             continue
-        n, shu = n + 1, shu or d["shu"]
-        if shu and (r["kind"] == "p" or n >= 5):
-            return True
-    return False
+        if x["kind"] == "p":
+            if x["ok"] and (x["shu"] or x["nf"] == 0):
+                out.append(x)
+        else:
+            segs = [s for s in x["segs"] if s["b"] - s["a"] >= 3.5 and (x["nfaces"] == 0 or s["shu"] >= 0.6)]
+            if segs:
+                out.append(dict(x, segs=segs))
+    return out
+
+
+def bingkai(x):
+    """Gambar: satu bingkai. Video: sehingga 3 bingkai daripada bahagian yang akan dipakai."""
+    if x["kind"] == "p":
+        r = requests.get(x["url"] + "=w540", headers=OA.H, timeout=60)
+        return [cv2.imdecode(np.frombuffer(r.content, np.uint8), cv2.IMREAD_COLOR)]
+    os.makedirs("w", exist_ok=True)
+    OA.download(x, "w/s.mp4")
+    masa = [s["a"] + (s["b"] - s["a"]) * f for s in x["segs"] for f in (0.15, 0.5, 0.85)]
+    masa = [masa[i] for i in sorted({0, len(masa) // 2, len(masa) - 1})]
+    cap = cv2.VideoCapture("w/s.mp4")
+    out = []
+    for t in masa:
+        cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
+        ok, fr = cap.read()
+        if ok:
+            out.append(fr)
+    cap.release()
+    os.remove("w/s.mp4")
+    return out
+
+
+def petak(img, label):
+    s = min(LEBAR / img.shape[1], TINGGI / img.shape[0])
+    t = cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+    can = np.full((TINGGI, LEBAR, 3), 24, np.uint8)
+    y, x = (TINGGI - t.shape[0]) // 2, (LEBAR - t.shape[1]) // 2
+    can[y:y + t.shape[0], x:x + t.shape[1]] = t
+    (w, _), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 1.1, 3)
+    cv2.rectangle(can, (0, 0), (w + 14, 44), (0, 0, 0), -1)
+    cv2.putText(can, label, (7, 34), cv2.FONT_HERSHEY_SIMPLEX, 1.1, (0, 255, 255), 3, cv2.LINE_AA)
+    cv2.rectangle(can, (0, 0), (LEBAR - 1, TINGGI - 1), (0, 200, 255), 2)
+    return can
+
+
+def helaian(belum, nombor):
+    """Bina helaian bernombor. Pulang [(jpg, [(nombor, aid)])]; item tidak dipotong antara dua helaian."""
+    muat, hasil, tiles, ahli = LAJUR * BARIS, [], [], []
+
+    def tutup():
+        while len(tiles) % LAJUR:
+            tiles.append(np.full((TINGGI, LEBAR, 3), 24, np.uint8))
+        img = np.vstack([np.hstack(tiles[i:i + LAJUR]) for i in range(0, len(tiles), LAJUR)])
+        hasil.append((cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 88])[1].tobytes(), list(ahli)))
+        tiles.clear()
+        ahli.clear()
+
+    for x in belum:
+        try:
+            fr = [f for f in bingkai(x) if f is not None]
+            if not fr:
+                raise ValueError
+        except Exception as e:
+            print("bingkai gagal", type(e).__name__)
+            continue
+        if len(tiles) + len(fr) > muat:
+            tutup()
+            if len(hasil) >= MAKS_HELAI:
+                return hasil
+        label = str(nombor) + (" video" if x["kind"] == "v" else "")
+        tiles += [petak(f, label) for f in fr]
+        ahli.append((str(nombor), x["aid"]))
+        nombor += 1
+    if tiles:
+        tutup()
+    return hasil
 
 
 def main():
     lama = set(json.load(open("/tmp/lama.json")))
     raw = json.load(open("out/poolraw.json")) if os.path.exists("out/poolraw.json") else {}
-    baru = [r for k, r in raw.items() if k not in lama]
+    baru = [k for k in raw if k not in lama]
     try:
         sebelum = json.load(open("/tmp/stok.json"))["broll"]
     except Exception:
@@ -30,21 +109,45 @@ def main():
     if not broll and sebelum:  # folder tak dapat dibaca kali ini: kekalkan kiraan lama
         broll = sebelum
     json.dump({"broll": broll}, open("out/stok.json", "w"))
+
+    rekod = json.load(open(SS.F)) if os.path.exists(SS.F) else {"item": {}}
+    apr = set(json.load(open("data/approved.json"))) if os.path.exists("data/approved.json") else set()
+    dipapar = {x["aid"] for x in rekod["item"].values()}
+    layak = calon()
+    belum = sorted([x for x in layak if x["aid"] not in apr and x["aid"] not in dipapar], key=lambda x: -x["ts"])
+
     manual = os.getenv("SEMAKAN_AUTO") != "1"
-    if not (baru or manual or (sebelum is not None and broll != sebelum)):
+    if not (baru or belum or manual or (sebelum is not None and broll != sebelum)):
         return
-    baris = ["📸 STOK VIDEO OVERLAY"]
-    for kind, nama in (("p", "Gambar"), ("v", "Video")):
-        b = [r for r in baru if r["kind"] == kind]
-        ok = sum(boleh(r) for r in b)
-        baris.append(f"{nama} baharu dari album: {len(b)} (boleh dipakai {ok}, ditapis {len(b) - ok})")
-    tambah = f" (+{broll - sebelum})" if sebelum is not None and broll > sebelum else ""
-    baris.append(f"Fail tambahan dalam folder B-roll: {broll}{tambah}")
-    baris.append(f"Jumlah stok album yang boleh dipakai: {sum(boleh(r) for r in raw.values())}")
-    baris.append("\nDitapis = muka anda tak jelas, ada orang lain dekat, gelap/kabur atau ada tulisan. Stok boleh dipakai akan digilirkan mulai pratonton seterusnya (sekitar 9:05 malam atau 11:45 malam).")
-    r = requests.post(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage",
-                      data={"chat_id": kumpulan.chat(), "text": "\n".join(baris)}, timeout=60)
-    print("laporan stok dihantar:", r.status_code)
+    lembar = helaian(belum, max([int(n) for n in rekod["item"]] or [0]) + 1)
+    n_papar = sum(len(a) for _, a in lembar)
+    lulus_semua = (apr | SS.lulus()) - SS.dibuang()
+    boleh_baru = sum(x["aid"] in set(baru) for x in layak)
+    baris = ["📸 STOK VIDEO OVERLAY",
+             f"Baharu dari album: {len(baru)} (boleh guna {boleh_baru}, ditapis {len(baru) - boleh_baru})",
+             f"Sudah disemak dan boleh guna: {sum(x['aid'] in lulus_semua for x in layak)}",
+             f"Folder B-roll (fail tambahan): {broll}",
+             f"Perlu anda semak: {n_papar}" + (f" (baki {len(belum) - n_papar} dihantar kemudian)" if len(belum) > n_papar else "")]
+    if n_papar:
+        baris.append("\nTak perlu balas jika OK (dipakai selepas 24 jam).\nNak buang, taip di sini: buang 3 7")
+    tg("sendMessage", {"text": "\n".join(baris)})
+    for i, (jpg, ahli) in enumerate(lembar, 1):
+        cap = f"Semakan {i}/{len(lembar)} · nombor {ahli[0][0]}–{ahli[-1][0]}"
+        if tg("sendPhoto", {"caption": cap}, {"photo": ("stok.jpg", jpg, "image/jpeg")}):
+            for n, aid in ahli:
+                rekod["item"][n] = {"aid": aid, "t": int(time.time())}
+        time.sleep(3)
+    json.dump(rekod, open(SS.F, "w"), separators=(",", ":"))
+    print("dipapar", n_papar, "belum", len(belum))
+    me = requests.get(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/getChatMember",
+                      params={"chat_id": kumpulan.chat(), "user_id": os.environ["TELEGRAM_BOT_TOKEN"].split(":")[0]}, timeout=30).json()
+    info = requests.get(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/getMe", timeout=30).json()
+    print("bot boleh baca kumpulan:", info.get("result", {}).get("can_read_all_group_messages"), "peranan:", me.get("result", {}).get("status"))
 
 
-main()
+try:
+    main()
+except Exception as e:  # jangan cetak butiran: ralat boleh mengandungi pautan gambar
+    import traceback
+    print("laporan stok gagal:", type(e).__name__, "baris", traceback.extract_tb(e.__traceback__)[-1].lineno)
+    raise SystemExit(1)

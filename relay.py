@@ -2199,6 +2199,14 @@ def _ralat_siar(it, e, tindakan):
     return f"⚠️ {jenis}{mid or ''} gagal disiar ke {plat}\nSebab: {sebab}\n{tindakan}" + (f"\nTengok: {link}" if link else "")
 
 
+def _siar_pulih(it, dest):
+    """Laporan selepas posting yang pernah gagal akhirnya berjaya (masuk BOT SHUKRI)."""
+    mid = it.get("mid")
+    link = _msg_link(it.get("chat"), mid) if mid else None
+    return (f"✅ {'Video V' if it.get('vid') else 'Posting '}{mid or ''} berjaya selepas dicuba semula\nDah disiar: {dest}\nMasalah selesai. Anda tak perlu buat apa-apa."
+            + (f"\nTengok: {link}" if link else ""))
+
+
 def _process_pending(st, rs, base, token, tg_channel, notify):
     n = 0
     pend = rs.setdefault("pending", {})
@@ -2212,6 +2220,8 @@ def _process_pending(st, rs, base, token, tg_channel, notify):
             dest = _deliver(st, rs, key, it["text"], it.get("vid"), it.get("photo"), False, notify, base, token, tg_channel, dom=_dom)
             del pend[key]
             n += 1
+            if it.get("tries"):
+                notify(_siar_pulih(it, dest))
             rec = _vrec(rs, it.get("chat"), it.get("mid"))
             if it.get("vid") and it.get("mid"):  # video: satu laporan kemas (nombor 1-8), ditambah bila TikTok / YouTube siap
                 try:
@@ -2893,6 +2903,10 @@ def _sync_schedule(rs, base, owner, st=None):
             print("Laporan lama ditukar:", hit)
         except Exception as e:
             print("Betulkan laporan lama gagal:", e)
+    if base and not rs.get("fix_pulih232") and rs.get("bot_group"):  # satu kali: maklumkan alert video 232 sudah selesai
+        if (_tg(base, "sendMessage", chat_id=rs["bot_group"], text=_siar_pulih({"mid": 232, "vid": True, "chat": rs.get("video_chat")},
+                "WhatsApp + Telegram + Facebook + Threads + Instagram")) is not None):
+            rs["fix_pulih232"] = True
     if base and not rs.get("fix_rep430"):  # satu kali: laporan video 430 silap tunjuk 3 gagal (sebenarnya sudah dihantar)
         rs["fix_rep430"] = True
         try:

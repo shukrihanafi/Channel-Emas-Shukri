@@ -20,7 +20,7 @@ def album_items():
     def walk(x):
         if isinstance(x, list):
             if len(x) > 2 and isinstance(x[0], str) and x[0].startswith("AF1Qip") and isinstance(x[1], list) and x[1] and isinstance(x[1][0], str) and x[1][0].startswith("https://lh3"):
-                items.append(dict(id=x[0], url=x[1][0], w=x[1][1], h=x[1][2], ts=x[2], video="76647426" in json.dumps(x[-1])))
+                items.append(dict(id=x[0], url=x[1][0], w=x[1][1], h=x[1][2], ts=x[2], add=(x[5] if len(x) > 5 and isinstance(x[5], int) and x[5] > 10**12 else 0), video="76647426" in json.dumps(x[-1])))
             for y in x: walk(y)
         elif isinstance(x, dict):
             for y in x.values(): walk(y)

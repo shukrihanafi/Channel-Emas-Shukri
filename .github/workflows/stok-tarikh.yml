@@ -1,0 +1,15 @@
+name: Stok tarikh (kiraan)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kira:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests numpy opencv-python-headless pillow scipy imageio-ffmpeg -q
+      - env:
+          ALBUM_URL: ${{ secrets.ALBUM_URL }}
+        run: python stok_tarikh.py

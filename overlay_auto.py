@@ -424,6 +424,7 @@ def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=(), ct
     import time; T0 = time.time()
     import stok_semak as SS
     exa = (set(json.load(open("data/exclude.json"))) if os.path.exists("data/exclude.json") else set()) | SS.dibuang(); P = [x for x in json.load(open("out/pool.json")) if x["id"] not in excl and x["aid"] not in exa and x["aid"] not in excl_aid]
+    disahkan = SS.guna_dalam_pool(P)
     rnd = random.Random(date_seed); lines = json.load(open("overlay_lines.json")); th = dict(lines[theme_i]); ctas = json.load(open("data/cta.json")); th["pts"] = th["pts"] + [ctas[cta_i % len(ctas)]]; texts = [th["hook"]] + th["pts"]; os.makedirs("w", exist_ok=True)
     for k, v in (teks or {}).items():  # ayat yang Shukri ubah melalui Telegram
         if 0 < int(k) <= len(texts): texts[int(k) - 1] = v
@@ -432,7 +433,7 @@ def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=(), ct
     json.dump(texts, open(f"{outdir}/teks.json", "w"), ensure_ascii=False)
     segs = [(x, s) for x in P if x["kind"] == "v" for s in x["segs"] if s["b"] - s["a"] >= 3.5]
     apr = set(json.load(open("data/approved.json"))) if os.path.exists("data/approved.json") else set()
-    apr |= SS.lulus()  # dipapar dalam BOT SHUKRI dan tidak dibuang dalam 24 jam
+    apr |= disahkan  # disemak Shukri dalam BOT SHUKRI
     STRICT = len(apr) >= 40  # bila cukup visual yang Shukri dah lulus, visual ada muka dia HANYA daripada senarai lulus (pakaian dijamin); pemandangan tanpa orang bebas
     V1 = [(x, s) for x, s in segs if s["shu"] >= 0.6 and (x["aid"] in apr or not STRICT)]; V2 = [(x, s) for x, s in segs if x["aid"] in apr or x["nfaces"] == 0 or (s["shu"] >= 0.6 and not STRICT)]; P1 = [x for x in P if x["kind"] == "p" and x["ok"] and x["shu"] and (x["aid"] in apr or not STRICT)]; P2 = [x for x in P if x["kind"] == "p" and x["ok"] and x["nf"] == 0]
     F1 = [(x, s) for x, s in V1 if s["first"]]
@@ -447,7 +448,7 @@ def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=(), ct
         for x in L:
             if x["id"] not in used and x["id"] != last[0]: return ("p", x, None)
     # Shukri (22 Dis): babak album SEMUA mesti muka dia (3 babak); 2 babak library ditukar di bawah
-    order = [lambda: take_v(F1) or take_p(P1) or take_v(V1), lambda: take_p(P1) or take_v(V1), lambda: take_v(V1) or take_p(P1), lambda: take_p(P1) or take_v(V1), lambda: take_v(V1) or take_p(P1)]
+    order = [lambda: take_v(F1) or take_p([p for p in P1 if p.get("nf", 1)]) or take_v([t for t in V1 if t[0].get("nfaces", 1)]), lambda: take_p(P1) or take_v(V1), lambda: take_v(V1) or take_p(P1), lambda: take_p(P1) or take_v(V1), lambda: take_v(V1) or take_p(P1)]
     for i in range(len(texts)):
         if i in (2, 4): plan.append(("lib", None, None)); continue  # babak library, bukan gambar album
         pick = order[i]()

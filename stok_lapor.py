@@ -38,9 +38,11 @@ def bingkai(x):
         return [cv2.imdecode(np.frombuffer(r.content, np.uint8), cv2.IMREAD_COLOR)]
     os.makedirs("w", exist_ok=True)
     OA.download(x, "w/s.mp4")
-    masa = [s["a"] + (s["b"] - s["a"]) * f for s in x["segs"] for f in (0.15, 0.5, 0.85)]
-    masa = [masa[i] for i in sorted({0, len(masa) // 2, len(masa) - 1})]
+    masa = [s["a"] + (s["b"] - s["a"]) * f for s in x.get("segs", []) for f in (0.15, 0.5, 0.85)]
+    masa = [masa[i] for i in sorted({0, len(masa) // 2, len(masa) - 1})] if masa else []
     cap = cv2.VideoCapture("w/s.mp4")
+    if x.get("tapis"):  # video ditapis: tunjuk 4 saat pertama sahaja (itu yang dipakai jika 'guna')
+        masa = [0.3, 2.0, 3.8]
     out = []
     for t in masa:
         cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
@@ -79,9 +81,15 @@ def helaian(belum, nombor):
 
     for x in belum:
         try:
-            if x.get("tapis"):  # ditapis: satu gambar kecil sahaja
-                x = dict(x, kind="p", video=x["kind"] == "v")
-            fr = [f for f in bingkai(x) if f is not None]
+            try:
+                fr = [f for f in bingkai(x) if f is not None]
+                if not fr:
+                    raise ValueError
+            except Exception:
+                if x["kind"] != "v":
+                    raise
+                x = dict(x, gagal=True)  # video tak dapat dibuka: tunjuk gambar kecil sahaja
+                fr = [f for f in bingkai(dict(x, kind="p")) if f is not None]
             if not fr:
                 raise ValueError
         except Exception as e:
@@ -91,10 +99,11 @@ def helaian(belum, nombor):
             tutup()
             if len(hasil) >= MAKS_HELAI:
                 return hasil
-        label = str(nombor) + (" video" if x["kind"] == "v" or x.get("video") else "") + (" X" if x.get("tapis") else "")
+        no = x.get("no") or nombor
+        label = str(no) + (" video" if x["kind"] == "v" else "") + (" X" if x.get("tapis") else "")
         tiles += [petak(f, label) for f in fr]
-        ahli.append((str(nombor), x["aid"], bool(x.get("tapis"))))
-        nombor += 1
+        ahli.append((str(no), x["aid"], {k: 1 for k in ("tapis", "gagal") if x.get(k)}))
+        nombor += not x.get("no")
     if tiles:
         tutup()
     return hasil
@@ -114,14 +123,19 @@ def main():
     json.dump({"broll": broll}, open("out/stok.json", "w"))
 
     rekod = json.load(open(SS.F)) if os.path.exists(SS.F) else {"item": {}}
-    dipapar = {x["aid"] for x in rekod["item"].values()}
+    # entri lama tanpa "v2" (dihantar sebelum arahan 'guna' wujud) dipapar semula sekali dengan nombor yang sama
+    nombor_lama = {x["aid"]: n for n, x in rekod["item"].items() if not x.get("v2")}
+    dipapar = {x["aid"] for x in rekod["item"].values() if x.get("v2")}
+    dianalisis = {k for k, r in raw.items() if r["kind"] == "p" or r.get("dur", 0) >= 3.5}
     layak = calon()
     ikut = {x["aid"]: x for x in layak}
     belum = []  # hanya yang dimasukkan ke album selepas semakan terakhir Shukri; yang lama sudah disahkan
     for i in sorted(OA.album_items(), key=lambda i: -i["add"]):
         if i["add"] < MULA or i["id"] in dipapar:
             continue
-        belum.append(ikut.get(i["id"]) or {"aid": i["id"], "url": i["url"], "kind": "v" if i["video"] else "p", "tapis": True})
+        x = ikut.get(i["id"]) or {"aid": i["id"], "url": i["url"], "kind": "v" if i["video"] else "p", "tapis": True,
+                                  **({} if i["id"] in dianalisis else {"gagal": True})}
+        belum.append(dict(x, no=int(nombor_lama[i["id"]])) if i["id"] in nombor_lama else x)
     belum.sort(key=lambda x: bool(x.get("tapis")))  # yang boleh guna dahulu
 
     manual = os.getenv("SEMAKAN_AUTO") != "1"
@@ -129,22 +143,24 @@ def main():
         return
     lembar = helaian(belum, max([int(n) for n in rekod["item"]] + [100]) + 1)
     papar = [a for _, ahli in lembar for a in ahli]
-    n_tapis = sum(a[2] for a in papar)
+    n_tapis = sum("tapis" in a[2] for a in papar)
     baris = ["📸 STOK VIDEO OVERLAY",
              f"Baharu dari album: {len(papar)} (boleh guna {len(papar) - n_tapis}, ditapis {n_tapis})"]
     if len(belum) > len(papar):
         baris.append(f"Tak dapat dipapar kali ini: {len(belum) - len(papar)}")
     baris.append(f"Folder B-roll (fail tambahan): {broll}")
     if papar:
-        baris.append("\nTanda X = ditapis, tak dipakai.\nYang lain: tak perlu balas jika OK (dipakai selepas 24 jam).\nNak buang, taip di sini: buang 101 105")
+        baris.append("\nTanpa X = lulus tapisan. Tak perlu balas jika OK (dipakai selepas 24 jam). Nak buang: buang 101 105"
+                     "\nX = ditapis, tak dipakai. Nak masukkan semula: guna 103 107"
+                     "\nVideo X: hanya 4 saat pertama (bingkai yang ditunjukkan) akan dipakai.")
     else:
         baris.append("Tiada gambar baharu untuk disemak.")
     tg("sendMessage", {"text": "\n".join(baris)})
     for i, (jpg, ahli) in enumerate(lembar, 1):
         cap = f"Semakan {i}/{len(lembar)} · nombor {ahli[0][0]}–{ahli[-1][0]}"
         if tg("sendPhoto", {"caption": cap}, {"photo": ("stok.jpg", jpg, "image/jpeg")}):
-            for n, aid, tapis in ahli:
-                rekod["item"][n] = {"aid": aid, "t": int(time.time()), **({"tapis": 1} if tapis else {})}
+            for n, aid, tanda in ahli:
+                rekod["item"][n] = {"aid": aid, "t": int(time.time()), "v2": 1, **tanda}
         time.sleep(3)
     json.dump(rekod, open(SS.F, "w"), separators=(",", ":"))
     print("dipapar", len(papar), "ditapis", n_tapis, "belum", len(belum))

@@ -1,5 +1,5 @@
 """Cari album laporan sosmed lama (selain laporan semasa) dalam kumpulan. Baca dahulu melalui salinan sementara ke chat peribadi (dipadam serta-merta). 'buang' = padam yang dijumpai."""
-import json, os, sys
+import json, os, sys, time
 import requests
 import kumpulan
 
@@ -9,7 +9,13 @@ tulen = len(sys.argv) > 1 and sys.argv[1] == "buang"
 
 
 def tg(m, **d):
-    return requests.post(f"https://api.telegram.org/bot{T}/{m}", data=d, timeout=60).json()
+    for k in range(4):
+        try:
+            return requests.post(f"https://api.telegram.org/bot{T}/{m}", data=d, timeout=60).json()
+        except requests.exceptions.RequestException as e:
+            print("cuba semula", m, k + 1, str(e)[:60])
+            time.sleep(2)
+    return {"ok": False}
 
 
 chat = kumpulan.chat()

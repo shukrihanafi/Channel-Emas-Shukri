@@ -1,0 +1,29 @@
+name: Terima video siri
+
+# Claude push cabang outbox-siri/<nama> berisi outbox/job.json + video. Workflow ini daftar jadual, kemudian padam cabang.
+on:
+  push:
+    branches: ["outbox-siri/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  terima:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt imageio-ffmpeg pillow numpy
+      - name: Terima
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          cp -r outbox /tmp/siri
+          python siri_masuk.py /tmp/siri
+      - name: Padam cabang
+        if: success()
+        run: git push origin --delete "${{ github.ref_name }}"

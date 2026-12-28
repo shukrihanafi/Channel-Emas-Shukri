@@ -3788,6 +3788,11 @@ def run(st, notify=print, poll=0):
     except Exception as e:
         notify(f"⚠️ Ulangan 19:39 gagal: {str(e)[:200]}")
     try:
+        import siri  # siri video berjadual 20:45 (data/siri.json)
+        siri.run(st, rs, base, token, owner, notify)
+    except Exception as e:
+        notify(f"⚠️ Siri video gagal: {str(e)[:200]}")
+    try:
         _sweep_deleted(rs, base, owner, notify, st)
     except Exception as e:
         print("Sweep padam gagal:", e)

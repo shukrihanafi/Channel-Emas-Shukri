@@ -895,6 +895,8 @@ def _recycle_caption(rs, text, title=""):
     """Caption ulangan: caption penuh bermula "Amboi..." tanpa ayat "tengok lagi" (Shukri 23 Dis)."""
     n = rs.get("rc_n", 0)
     rs["rc_n"] = n + 1
+    if re.match(r"Episod \d+\s*\n", (text or "").strip()):  # video siri: caption asal (Episod N + Amboi...) kekal
+        return text.strip()
     t = _safe_caption((text or "").strip(), title).strip()
     if not t or "Tengok video ini sampai habis" in t:
         tajuk = (title or "").strip().capitalize()

@@ -81,14 +81,17 @@ def tekan(rs, cb, rec, base):
         msg = "Ditanda: sudah post ✅" if done else "Tanda dibuang"
     elif not rec.get("delivered") and data == "cx":
         rec["status"], msg = "Batal", "Jadual dibatalkan."
+        rec["norecycle"] = True
         rec.pop("sekarang", None)
     elif not rec.get("delivered") and data == "sn":
         if datetime.fromisoformat(rec["due"]) > relay._now():
             rec["status"], msg = "Schedule", "Dijadualkan semula."
+            rec.pop("norecycle", None)
         else:
             msg = "Masa itu sudah lalu. Tekan Post sekarang."
     elif not rec.get("delivered") and data == "pn":
         rec["status"], rec["sekarang"], msg = "Schedule", True, "Akan dihantar sekarang."
+        rec.pop("norecycle", None)
     relay._tg(base, "answerCallbackQuery", callback_query_id=cb["id"], text=msg)
     relay._tg(base, "editMessageReplyMarkup", chat_id=rec["chat"], message_id=rec["mid"], reply_markup=json.dumps(papan(rec)))
     relay.CHECKPOINT()
@@ -106,7 +109,7 @@ def _daftar(rs, base, items, cur_all):
                "due": _due(x).astimezone(timezone.utc).isoformat(), "title": x["title"].upper(), "title_v": 4,
                "fid": x["file_id"], "capf": x["caption"], "siri": x["ep"], "fb": "Belum", "tt": None, "yt": None,
                # kekang automasi lain supaya tidak post kali kedua
-               "tt_skip": True, "yt_skip": True, "zn_tt": "siri", "zn_yt": "siri", "noauto": True, "norecycle": True, "fixed": True}
+               "tt_skip": True, "yt_skip": True, "zn_tt": "siri", "zn_yt": "siri", "noauto": True, "fixed": True}
         relay._tg(base, "editMessageText", chat_id=chat, message_id=x["sid"], text="#Schedule")
         r = relay._tg(base, "editMessageCaption", chat_id=chat, message_id=x["mid"], caption=cap, reply_markup=json.dumps(papan(rec)))
         if r is not None and r.status_code == 200:
@@ -121,6 +124,12 @@ def run(st, rs, base, token, owner, notify):
     items = json.load(open(FAIL, encoding="utf-8"))
     cur_all = rs.setdefault("siri", {})
     _daftar(rs, base, items, cur_all)
+    for x in items:  # Shukri 29 Dis: semua episod masuk kitaran ulangan (rekod lama sekali sahaja)
+        rec, cur = rs.get("vids", {}).get(str(x.get("mid"))), cur_all.get(str(x["ep"]), {})
+        if rec and rec.get("siri") and not cur.get("rc"):
+            if rec.get("status") != "Batal":
+                rec.pop("norecycle", None)
+            cur["rc"] = True
     for item in items:
         _satu(st, rs, base, token, owner, notify, item, cur_all.setdefault(str(item["ep"]), {"done": [], "tries": 0}))
 

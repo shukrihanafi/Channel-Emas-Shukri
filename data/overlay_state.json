@@ -2,11 +2,10 @@
   "live": true,
   "done": {
     "malam": "2026-12-28",
-    "pagi": "2026-12-28"
+    "pagi": "2026-12-29"
   },
-  "theme_n": 13,
+  "theme_n": 14,
   "styles": [
-    1,
     9,
     6,
     0,
@@ -17,7 +16,8 @@
     9,
     0,
     1,
-    2
+    2,
+    3
   ],
   "used": {
     "AF1QipNGxRMgQsDynwGdtO3Nk4wmmL7dEHcqov12FXI": "2026-12-22",
@@ -84,7 +84,12 @@
     "AF1QipODgFZSJRl0eCShEYLGfmAG4YfsjA8pcBptulc": "2026-12-28",
     "lib:emas-goldbar-dinar-vid-16.mp4": "2026-12-28",
     "AF1QipMNq1xBjybrVpGmWBptp73YIHMQh-009o5d76A": "2026-12-28",
-    "lib:mixkit-18304.mp4": "2026-12-28"
+    "lib:mixkit-18304.mp4": "2026-12-28",
+    "AF1QipO7KNtwrPutQ_-gTKL6PjkGHwYwsCsPyg2pNbs": "2026-12-29",
+    "AF1QipMhG9pV4drb1KQ8UiOzB4e6tcHCm_wBywin_ew": "2026-12-29",
+    "lib:mixkit-18302.mp4": "2026-12-29",
+    "AF1QipPaUtiHMPBWn8z4ImEycLWxe-b6CqeptsZJgHE": "2026-12-29",
+    "lib:emas-goldbar-dinar-img-09.jpg": "2026-12-29"
   },
   "ayat": {
     "2026-12-23": [
@@ -128,6 +133,13 @@
       "Minggu depan jadi *tahun depan*",
       "Mula kecil, tapi mula *hari ini*",
       "Langkah pertama: *klik bio* shukriee.com"
+    ],
+    "2026-12-29": [
+      "Amboi... kereta rosak, baru sibuk *cari duit*? 🔧",
+      "Kecemasan datang tanpa *notis*",
+      "Sediakan simpanan sikit-sikit",
+      "Emas salah satu pilihan *simpanan*",
+      "Jom simpan *emas*, klik bio saya shukriee.com"
     ]
   },
   "tajuk": {
@@ -150,6 +162,10 @@
     "2026-12-28": [
       "ESOK LAH",
       "BILA ESOK TU?"
+    ],
+    "2026-12-29": [
+      "DUIT KECEMASAN",
+      "DAH ADA BELUM?"
     ]
   },
   "siap": {

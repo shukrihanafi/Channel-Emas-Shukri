@@ -148,29 +148,6 @@
     ]
   },
   "siap": {
-    "2026-12-25-malam": {
-      "fid": "BAACAgUAAxkDAAIJ9msuat2yPzUVHHmGKPMnXdMP_iwbAAJSJgACuxh4VR57pjmclJOcPQQ",
-      "cap": "Amboi... duit tidur lena dalam akaun, tuan dia pula tak tidur malam? 😅\n\nPecahkan sikit untuk simpan emas. Jangan letak semua dalam satu tempat.\n\nSenang je mula.\n\nshukriee.com",
-      "teks": {},
-      "aids": [
-        "AF1QipPLa1w09VIoYdCYhqTGoaSFyjYsKCKeSiH_Yik",
-        "AF1QipMn57KYHZuf23hm7dQFGiveiATjbjC9EHIM9YU",
-        "lib:emas-goldbar-dinar-img-01.jpg",
-        "AF1QipMqy82rqL-2mTuJCyZRPeCj7gKLatH4TfY8N3E",
-        "lib:pixabay-172889.mp4"
-      ],
-      "theme_i": 6,
-      "style": 6,
-      "cta_i": 6,
-      "seed": "2026-12-25-malam",
-      "baris": [
-        "Amboi... duit tidur lena dalam akaun, *tuan dia* pula tak lena? 😴",
-        "Pecahkan sikit untuk simpan emas",
-        "Jangan letak semua telur satu bakul",
-        "Pelbagaikan simpanan anda",
-        "Nak tahu cara? *Klik bio* shukriee.com"
-      ]
-    },
     "2026-12-26-malam": {
       "fid": "BAACAgUAAxkDAAIKI2svvEZsNnT1bMrvVNNgnUV0kU3eAAKvJQACuxiAVbdGuq6CltXVPQQ",
       "cap": "Amboi... RM100 je pun boleh mula simpan emas, masih nak tunggu? 😏\n\nDah mula tu, baru boleh bina tabiat simpan.\n\nCara mula ada dalam bio.\n\nshukriee.com",
@@ -261,6 +238,29 @@
         "Tapi *tabiat* yang kita bina",
         "Sikit hari ni, tenang esok",
         "Tekan *bio* saya, jom simpan emas! shukriee.com"
+      ]
+    },
+    "2026-12-28-malam": {
+      "fid": "BAACAgUAAxkDAAIK72syXt9NAbnLQVSUHeNmJ_LgiT6iAALeKQACXyyRVfDkb05al_uiPQQ",
+      "cap": "Amboi... tengok sale laju tangan, nak simpan lambat pula?\n\nShopping tak salah. Yang penting simpanan didahulukan.\n\nTroli boleh tunggu, masa depan jangan.\n\nshukriee.com",
+      "teks": {},
+      "aids": [
+        "AF1QipNqjf-64X-GRDCCGepkB9MoWGKCoUvd91hTfZc",
+        "AF1QipODgFZSJRl0eCShEYLGfmAG4YfsjA8pcBptulc",
+        "lib:emas-goldbar-dinar-vid-16.mp4",
+        "AF1QipMNq1xBjybrVpGmWBptp73YIHMQh-009o5d76A",
+        "lib:mixkit-18304.mp4"
+      ],
+      "theme_i": 12,
+      "style": 2,
+      "cta_i": 12,
+      "seed": "2026-12-28-malam",
+      "baris": [
+        "Amboi... tengok *sale* laju tangan, nak simpan lambat pula? 🛒",
+        "Barang murah pun tetap *keluar duit*",
+        "Tanya dulu, perlu ke tak?",
+        "Asingkan simpanan *sebelum* shopping",
+        "Nak simpan *emas*? *Klik bio*, shukriee.com"
       ]
     },
     "2026-12-28-pagi": {

@@ -224,6 +224,9 @@ def _vlabel(rec, label):
 
 def _after_keyboard(rs, rec, key):
     """Papan butang pada mesej media selepas Post 5 / Schedule: status di atas + 3 butang platform manual (video sahaja)."""
+    if rec.get("siri"):
+        import siri
+        return siri.papan(rec)
     pend = rs.get("pending", {})
     it = pend.get(key)
     if it:
@@ -1990,6 +1993,10 @@ def _handle_callback(rs, cb, owner, base, notify):
     if cb.get("data", "").startswith("ov"):  # video overlay: batal / ubah ayat
         import overlay_cmd
         return overlay_cmd.butang(rs, cb, base, _tg)
+    sr = rs.get("vids", {}).get(str((cb.get("message") or {}).get("message_id")))
+    if sr and sr.get("siri") and sr.get("chat") == (cb.get("message") or {}).get("chat", {}).get("id"):  # video siri berjadual
+        import siri
+        return siri.tekan(rs, cb, sr, base)
     m = cb.get("message") or {}
     vid, data = _vid_obj(m), cb.get("data", "")
     photo = m.get("photo")

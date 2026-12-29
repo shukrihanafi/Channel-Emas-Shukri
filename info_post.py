@@ -14,7 +14,7 @@ KOD = {"wa": "wa", "tg": "tl", "salin": "fbs", "fb": "fbp", "threads": "tr"}
 def caption(p, platform):
     if platform == "ig":  # link dalam caption IG tak boleh diklik
         return f"{p['ayat']}\n\n{p['cta'].replace('di bawah', 'di bio')}"
-    return f"{p['ayat']}\n\n{p['cta']}\n\nshukriee.com/{p['topik']}/{KOD[platform]}"
+    return f"{p['ayat']}\n\n{p['cta']}\n\nshukriee.com/{p.get('laluan') or p['topik']}/{KOD[platform]}"
 
 
 def gambar(p, out="out"):
@@ -39,6 +39,9 @@ def gambar(p, out="out"):
     return path
 
 
-def pilih(st):
-    posts = json.load(open(DATA, encoding="utf-8"))
+def pilih(st, no=None):
+    semua = json.load(open(DATA, encoding="utf-8"))
+    if no:  # ujian nombor tertentu
+        return next(p for p in semua if p["no"] == no)
+    posts = [p for p in semua if not p.get("tahan")]  # posting ditahan disimpan tetapi tidak disiar
     return posts[st.get("info_n", 0) % len(posts)]

@@ -1,7 +1,7 @@
 import re
 
 
-LALUAN = "beliemas|pgjewel|channel|buyback"  # link post yang juga diberi hujung platform
+LALUAN = "beliemas|pgjewel|channel|buyback|incomedealer"  # link post yang juga diberi hujung platform
 
 
 def bare(text):

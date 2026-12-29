@@ -755,7 +755,8 @@ def mode_info(p, st):
     if not test and st.get("info_hari") == today:
         print("Post info hari ini sudah dihantar.")
         return
-    post_ = info_post.pilih(st)
+    nombor = os.getenv("NEWS_URL", "").strip() if test else ""  # ujian: nombor posting dalam medan url
+    post_ = info_post.pilih(st, int(nombor) if nombor.isdigit() else None)
     token, chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
     if os.getenv("DRY_RUN") or not (token and chat):
         print(info_post.caption(post_, "wa"))

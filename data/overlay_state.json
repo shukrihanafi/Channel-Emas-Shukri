@@ -169,29 +169,6 @@
     ]
   },
   "siap": {
-    "2026-12-26-pagi": {
-      "fid": "BAACAgUAAxkDAAIJ_2sukMAspCZZTM2oR1FZ3ryJmtGmAAKiJgACuxh4VZDZOCsCk7YePQQ",
-      "cap": "Amboi... tunggu bonus baru nak mula simpan? Bonus sampai, ada je benda nak dibeli 😂\n\nMula kecil dari sekarang. Bonus jadi tambahan.\n\nSiapa setuju? 🙋\n\nshukriee.com",
-      "teks": {},
-      "aids": [
-        "AF1QipPgzmEiyA6YT-aHdxfEMzKuTrUyuuReMhO5GbI",
-        "AF1QipNyEPmYJ01vcZxm_zst6-dFadDIoJ7GT478ZWE",
-        "lib:pixabay-59137.mp4",
-        "AF1QipOyDwIKFTa_3bwx2lVQCAR32FygaSLQ376ikYc",
-        "lib:emas-goldbar-dinar-img-13.jpg"
-      ],
-      "theme_i": 7,
-      "style": 7,
-      "cta_i": 7,
-      "seed": "2026-12-26-pagi",
-      "baris": [
-        "Amboi... tunggu bonus baru nak mula simpan? *Jangan* 🛑",
-        "Bonus datang, belanja pun datang",
-        "Mula *kecil* dari sekarang",
-        "Bonus tu jadi tambahan, bukan permulaan",
-        "Mula kecil dulu, *klik bio* shukriee.com"
-      ]
-    },
     "2026-12-27-malam": {
       "fid": "BAACAgUAAxkDAAIKU2sxDI2sCIQPxs6kUco1vZveTsxeAAKYJQACRk6IVY7Ze9fI-nH8PQQ",
       "cap": "Amboi... kopi hari-hari mampu, simpan emas tak mampu?\n\nBukan suruh berhenti minum kopi. Cuma asingkan sikit untuk diri sendiri.\n\nBerani cuba sebulan?\n\nshukriee.com",
@@ -282,6 +259,29 @@
         "Minggu depan jadi *tahun depan*",
         "Mula kecil, tapi mula *hari ini*",
         "Langkah pertama: *klik bio* shukriee.com"
+      ]
+    },
+    "2026-12-29-malam": {
+      "fid": "BAACAgUAAxkDAAILY2szsLtNAyozwAyLC7K7pKCtscxOAAIfJQACXyyhVV6Ib2fWWchxPQQ",
+      "cap": "Amboi... bonus masuk pagi, petang dah tinggal cerita?\n\nBonus bukan selalu datang. Simpan sebahagian sebelum ia lesap.\n\nJangan biar tinggal resit sahaja.\n\nshukriee.com",
+      "teks": {},
+      "aids": [
+        "AF1QipND__jSxG2Hjzw5Bby3FHAgSOQIVYfEYcsAu1s",
+        "AF1QipMaovH8ZaLwMi7PyPV7Ksvy1ZgGUCNukZsuL84",
+        "lib:emas-goldbar-dinar-vid-13.mp4",
+        "AF1QipO3YEzRdEAjLI8mCq1LGMmKqoxLHIy3N0GyTBY",
+        "lib:pixabay-174007.mp4"
+      ],
+      "theme_i": 14,
+      "style": 4,
+      "cta_i": 14,
+      "seed": "2026-12-29-malam",
+      "baris": [
+        "Amboi... bonus masuk pagi, petang dah *tinggal cerita*? 💸",
+        "Asingkan bahagian simpanan *dulu*",
+        "Baru raikan dengan baki",
+        "Setahun lagi anda akan *berterima kasih*",
+        "*Klik bio* saya, shukriee.com, simpan emas"
       ]
     },
     "2026-12-29-pagi": {

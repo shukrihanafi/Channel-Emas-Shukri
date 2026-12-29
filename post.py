@@ -851,8 +851,16 @@ def mode_pinjadual(p, st):
     base = f"https://api.telegram.org/bot{token}"
     rec = st.setdefault("pin_jadual", {})
     mid = rec.get("mid")
-    if rec.get("gambar"):  # Shukri ganti pin teks dengan gambar jadual (22 Dis 2026): jangan timpa
-        print("Pin jadual ialah gambar; tidak diubah.")
+    if rec.get("gambar"):  # pin ialah gambar (data/jadual_1.png, jadual_2.png): ganti gambar pada mesej yang sama supaya kekal dipin
+        grp = st.get("relay", {}).get("bot_group") or chat
+        for n, m in enumerate((rec.get("mid"), rec.get("mid2")), 1):
+            media = {"type": "photo", "media": "attach://p", "caption": f"📌 JADUAL AUTO PUSH {n}/2"}
+            with open(f"data/jadual_{n}.png", "rb") as fh:
+                r = requests.post(f"{base}/editMessageMedia", data={"chat_id": grp, "message_id": m, "media": json.dumps(media)}, files={"p": fh}, timeout=90)
+            if r.status_code >= 300 and "not modified" not in r.text:
+                raise RuntimeError(f"Gambar jadual {n} gagal: {r.status_code} {r.json().get('description', '')[:120]}")
+            q = requests.post(f"{base}/pinChatMessage", data={"chat_id": grp, "message_id": m, "disable_notification": "true"}, timeout=30)
+            print(f"Gambar jadual {n} diganti, pin: {q.status_code}")
         return
     if mid:
         r = requests.post(f"{base}/editMessageText", data={"chat_id": chat, "message_id": mid, "text": JADUAL_TEXT}, timeout=30)

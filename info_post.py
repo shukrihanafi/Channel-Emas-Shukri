@@ -13,7 +13,7 @@ KOD = {"wa": "wa", "tg": "tl", "salin": "fbs", "fb": "fbp", "threads": "tr"}
 
 def caption(p, platform):
     if platform == "ig":  # link dalam caption IG tak boleh diklik
-        return f"{p['ayat']}\n\n{p['cta'].replace('di bawah', 'di bio')}"
+        return f"{p['ayat']}\n\n{p['cta'].replace('link di bawah', 'link di bio').replace('link bawah', 'link di bio')}"
     return f"{p['ayat']}\n\n{p['cta']}\n\nshukriee.com/{p.get('laluan') or p['topik']}/{KOD[platform]}"
 
 

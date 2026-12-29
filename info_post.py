@@ -14,7 +14,7 @@ KOD = {"wa": "wa", "tg": "tl", "salin": "fbs", "fb": "fbp", "threads": "tr"}
 def caption(p, platform):
     if platform == "ig":  # link dalam caption IG tak boleh diklik
         return f"{p['ayat']}\n\n{p['cta'].replace('di bawah', 'di bio')}"
-    return f"{p['ayat']}\n\n{p['cta']}\nshukriee.com/{p['topik']}/{KOD[platform]}"
+    return f"{p['ayat']}\n\n{p['cta']}\n\nshukriee.com/{p['topik']}/{KOD[platform]}"
 
 
 def gambar(p, out="out"):

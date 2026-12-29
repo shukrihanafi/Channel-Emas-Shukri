@@ -174,29 +174,6 @@
     ]
   },
   "siap": {
-    "2026-12-27-malam": {
-      "fid": "BAACAgUAAxkDAAIKU2sxDI2sCIQPxs6kUco1vZveTsxeAAKYJQACRk6IVY7Ze9fI-nH8PQQ",
-      "cap": "Amboi... kopi hari-hari mampu, simpan emas tak mampu?\n\nBukan suruh berhenti minum kopi. Cuma asingkan sikit untuk diri sendiri.\n\nBerani cuba sebulan?\n\nshukriee.com",
-      "teks": {},
-      "aids": [
-        "AF1QipPgp4Than0x0cKP_QWuBa4JounkKyCvcIMpbGI",
-        "AF1QipNXl2K9do_aJ3At4cSXb3IiBTY6VN0czmwBAv8",
-        "lib:emas-goldbar-dinar-vid-22.mp4",
-        "AF1QipO7wrYZlg29xYcHPOK20RVkc_EG7X2UlZUHE3I",
-        "lib:pixabay-172891.mp4"
-      ],
-      "theme_i": 10,
-      "style": 0,
-      "cta_i": 10,
-      "seed": "2026-12-27-malam",
-      "baris": [
-        "Amboi... kopi hari-hari mampu, simpan emas *tak mampu*? ☕",
-        "Cuba kira belanja kopi sebulan",
-        "Ketepikan *sikit* daripadanya",
-        "Kopi habis, emas *tinggal*",
-        "Nak mula? *Klik bio* saya, shukriee.com"
-      ]
-    },
     "2026-12-27-pagi": {
       "fid": "BAACAgUAAxkDAAIKLWsv4b56OoCXc4xfV_YI_cPyN1qbAAIHJgACuxiAVRn-ZPVyxTDuPQQ",
       "cap": "Amboi... ramai ingat simpan emas kena banyak dulu 🤫\n\nHakikatnya tabiat yang penting, bukan jumlah.\n\nMula sikit-sikit, tenang kemudian.\n\nshukriee.com",
@@ -310,6 +287,29 @@
         "Sediakan simpanan sikit-sikit",
         "Emas salah satu pilihan *simpanan*",
         "Jom simpan *emas*, klik bio saya shukriee.com"
+      ]
+    },
+    "2026-12-30-pagi": {
+      "fid": "BAACAgUAAxkDAAILbGsz1iWYQolfO6zY0ab7jyPMMy7dAAJWJQACXyyhVeEF4OgglR_qPQQ",
+      "cap": "Amboi... duit raya budak-budak, hilang ke mana ye?\n\nAjar anak menyimpan bermula daripada contoh mak ayah.\n\nDuit raya pun boleh jadi permulaan.\n\nshukriee.com",
+      "teks": {},
+      "aids": [
+        "AF1QipMDyU1TJj2H4Z4RFFB9VLfhz61sao2IFpsgcQY",
+        "AF1QipP9Fbbj79j8-mOaQPEEhsTuEptk60HnWAQvMnE",
+        "lib:pixabay-138315.mp4",
+        "AF1QipMkWGkAYWAR-kQSYLhocL4DhAgwrCxAmCS17cU",
+        "lib:emas-goldbar-dinar-vid-11.mp4"
+      ],
+      "theme_i": 15,
+      "style": 5,
+      "cta_i": 15,
+      "seed": "2026-12-30-pagi",
+      "baris": [
+        "Amboi... duit raya budak-budak, *hilang ke mana* ye? 🧧",
+        "Simpan atas *nama anak* pun boleh",
+        "Public Gold ada akaun *junior*",
+        "Kecil-kecil dah kenal menyimpan",
+        "Dah sedia simpan *emas*? Klik bio shukriee.com"
       ]
     }
   }

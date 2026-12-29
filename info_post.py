@@ -8,7 +8,7 @@ from PIL import Image
 
 DATA = "data/info_posts.json"
 ASAS = "https://shukriee.com/p/i/"
-KOD = {"wa": "wa", "tg": "fbs", "fb": "fbp", "threads": "tr"}
+KOD = {"wa": "wa", "tg": "tl", "salin": "fbs", "fb": "fbp", "threads": "tr"}
 
 
 def caption(p, platform):

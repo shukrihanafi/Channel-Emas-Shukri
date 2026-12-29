@@ -762,12 +762,12 @@ def mode_info(p, st):
         return
     img = info_post.gambar(post_, OUT)
 
-    def tg(target):
+    def tg(target, platform="tg"):
         for cuba in range(3):
             try:
                 with open(img, "rb") as f:
                     r = requests.post(f"https://api.telegram.org/bot{token}/sendPhoto",
-                                      data={"chat_id": target, "caption": info_post.caption(post_, "tg")}, files={"photo": f}, timeout=60)
+                                      data={"chat_id": target, "caption": info_post.caption(post_, platform)}, files={"photo": f}, timeout=60)
                 r.raise_for_status()
                 return
             except requests.exceptions.ConnectionError:
@@ -776,7 +776,7 @@ def mode_info(p, st):
                 time.sleep(4)
 
     try:
-        tg(chat)
+        tg(chat, "salin")  # salinan untuk disalin ke FB peribadi
     except Exception as e:
         print("Salinan semakan gagal:", str(e)[:120])
         if test:

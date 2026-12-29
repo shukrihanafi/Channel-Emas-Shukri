@@ -122,11 +122,12 @@ def _recent_same(h, uid, text, minutes=30):
     return False
 
 
-def post(st, text, image_path=None):
+def post(st, text, image_path=None, siap=False):
     tok = token(st)
     h = {"Authorization": f"Bearer {tok}"}
     uid = me(tok)["id"]
-    text = fmt(text)
+    if not siap:  # siap=True: teks sudah ada link sendiri (post info)
+        text = fmt(text)
     if _recent_same(h, uid, text):
         print("Threads: post sama sudah ada, dilangkau.")
         return {"skipped": True}

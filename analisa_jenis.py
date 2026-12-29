@@ -9,7 +9,7 @@ SINCE = L.NOW - timedelta(days=DAYS)
 MYT = L.MYT
 
 PIC = [(7, 9, "Kata Semangat"), (8, 9, "Harga GAP"), (8, 39, "Harga Emas Fizikal"), (10, 9, "Item PG"), (13, 9, "Berita Emas"),
-       (15, 9, "Testimoni"), (16, 9, "Harga PG Jewel"), (18, 9, "Item PG Jewel"), (20, 9, "Harga GAP"), (21, 9, "Ilmu Emas"), (22, 39, "Item PG")]
+       (15, 9, "Testimoni"), (16, 9, "Harga PG Jewel"), (18, 9, "Item PG Jewel"), (20, 9, "Post Info"), (21, 9, "Ilmu Emas"), (22, 39, "Item PG")]
 VID = [(7, 39, "Video overlay"), (22, 9, "Video overlay"), (11, 15, "Video baru"), (23, 15, "Video baru"),
        (13, 0, "Video ulangan"), (19, 39, "Video ulangan")]
 

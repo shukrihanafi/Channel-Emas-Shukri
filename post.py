@@ -742,6 +742,83 @@ def mode_pgitem(p, st):
     send(text, img, f"item-{it['kind']}")
 
 
+# Slot 8:09 malam: post info. Harga GAP malam ditahan (tidak dibuang); tukar ke False untuk hidupkan semula.
+INFO_MALAM = True
+
+
+def mode_info(p, st):
+    """Post info (shukriee.com/p) ke 5 platform, link ikut platform. 'info-test' = chat peribadi sahaja."""
+    import time
+    import info_post
+    test = CURRENT_MODE.endswith("-test")
+    today = now_my().strftime("%Y-%m-%d")
+    if not test and st.get("info_hari") == today:
+        print("Post info hari ini sudah dihantar.")
+        return
+    post_ = info_post.pilih(st)
+    token, chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
+    if os.getenv("DRY_RUN") or not (token and chat):
+        print(info_post.caption(post_, "wa"))
+        return
+    img = info_post.gambar(post_, OUT)
+
+    def tg(target):
+        for cuba in range(3):
+            try:
+                with open(img, "rb") as f:
+                    r = requests.post(f"https://api.telegram.org/bot{token}/sendPhoto",
+                                      data={"chat_id": target, "caption": info_post.caption(post_, "tg")}, files={"photo": f}, timeout=60)
+                r.raise_for_status()
+                return
+            except requests.exceptions.ConnectionError:
+                if cuba == 2:
+                    raise
+                time.sleep(4)
+
+    try:
+        tg(chat)
+    except Exception as e:
+        print("Salinan semakan gagal:", str(e)[:120])
+        if test:
+            raise
+    if test:
+        return
+    note, ok = [], []
+
+    def hantar(nama, fn):
+        try:
+            fn()
+            ok.append(nama)
+            note.append(f"✅ Sudah dihantar ke {nama} (auto).")
+        except Exception as e:
+            note.append(f"⚠️ Gagal hantar ke {nama}: {str(e)[:150]}")
+
+    channel = os.getenv("TELEGRAM_CHANNEL", "").strip()
+    if channel and os.getenv("TG_CHANNEL_ENABLED", "1") == "1":
+        hantar("Telegram Channel", lambda: tg(channel))
+    if os.getenv("WA_ENABLED") == "1" and whapi.enabled():
+        boleh, sebab = wa_budget("info")
+        if boleh:
+            def wa():
+                whapi.post_channel(info_post.caption(post_, "wa"), img)
+                wa_count("info")
+            hantar("WhatsApp Channel", wa)
+        else:
+            note.append(f"ℹ️ WhatsApp Channel dilangkau ({sebab}).")
+    if fb.enabled():
+        hantar("Facebook Page", lambda: fb.post(info_post.caption(post_, "fb"), img))
+    if threads.enabled():
+        hantar("Threads", lambda: threads.post(st, info_post.caption(post_, "threads"), img, siap=True))
+    if instagram.enabled():
+        hantar("Instagram", lambda: instagram.post(info_post.caption(post_, "ig"), img))
+    if note:
+        tg_plain(_report_tpl("info", "\n".join(note)))
+    if not ok:
+        raise RuntimeError("Post info gagal di semua platform")
+    st["info_hari"] = today
+    st["info_n"] = st.get("info_n", 0) + 1
+
+
 JADUAL_TEXT = """📌 JADUAL AUTO PUSH (waktu Malaysia, setiap hari)
 
 🌅 PAGI
@@ -757,7 +834,7 @@ JADUAL_TEXT = """📌 JADUAL AUTO PUSH (waktu Malaysia, setiap hari)
 18:09  Item PG Jewel
 
 🌙 MALAM
-20:09  Harga GAP
+20:09  Post Info (shukriee.com/p)
 21:09  Ilmu Emas
 22:39  Item PG (Bar/Dinar/Perak)
 
@@ -1029,7 +1106,7 @@ def mode_testimoni(p, st):
 # Jadual tetap (waktu Malaysia). Alert 20-minit juga menjadi "pengawas": jika hantaran tertinggal (run tersekat di GitHub),
 # ia dijalankan semula sendiri dalam tempoh 150 minit selepas masa asal.
 SLOTS = [("07:09", "semangat"), ("08:09", "gap"), ("08:39", "fizikal"), ("10:09", "pgitem"), ("13:09", "berita"), ("15:09", "testimoni"), ("16:09", "jewel"),
-         ("18:09", "item"), ("20:09", "gap"), ("21:09", "ilmu"), ("22:39", "pgitem")]
+         ("18:09", "item"), ("20:09", "info"), ("21:09", "ilmu"), ("22:39", "pgitem")]
 
 
 def _since(slot, dt):
@@ -1049,7 +1126,7 @@ def mark_slot(st, mode, dt):
 
 
 NAMA_SLOT = {"semangat": "Kata Semangat", "gap": "Harga GAP", "fizikal": "Harga Emas Fizikal", "pgitem": "Item PG", "berita": "Berita Emas",
-             "testimoni": "Testimoni", "jewel": "Harga PG Jewel", "item": "Item", "ilmu": "Ilmu Emas"}
+             "testimoni": "Testimoni", "info": "Post Info", "jewel": "Harga PG Jewel", "item": "Item", "ilmu": "Ilmu Emas"}
 
 
 def sebab_gagal(e):
@@ -1271,12 +1348,15 @@ def mode_igdiag(p, st):
         tg_plain(f"⚠️ Diagnosis gagal: {e}")
 
 
-MODES = {"ig-diag": mode_igdiag, "gapig-test": mode_gapig, "berita-ig": mode_beritaig, "ig-check": mode_igcheck, "gapthreads-test": mode_gapthreads, "berita-threads": mode_beritathreads, "threads-casual-test": mode_threadscasual, "threads-test": mode_threadstest, "threads-check": mode_threadscheck, "fb-check": mode_fbcheck, "relay": mode_relay, "pinjadual": mode_pinjadual, "wa-channels": mode_wa_channels, "wa-offline": mode_wa_offline, "tg-cleanup": mode_tg_cleanup, "tg-simplify": mode_tg_simplify, "tg-frame": mode_tg_frame, "berita": mode_berita, "berita-test": mode_berita, "fizikal": mode_fizikal, "fizikal-test": mode_fizikal, "fizikal-alert-test": mode_fizikal_alert, "semangat": mode_semangat, "semangat-test": mode_semangat, "testimoni": mode_testimoni, "testimoni-test": mode_testimoni, "testimoni-check": mode_testimoni, "gap": mode_gap, "jewel": mode_jewel, "alert": mode_alert, "ilmu": mode_ilmu, "item": mode_item, "pgitem": mode_pgitem, "pgitem-test": mode_pgitem, "jewel-lama-test": mode_jewellama, "pgitem-all": mode_pgitem,
+MODES = {"info": mode_info, "info-test": mode_info, "ig-diag": mode_igdiag, "gapig-test": mode_gapig, "berita-ig": mode_beritaig, "ig-check": mode_igcheck, "gapthreads-test": mode_gapthreads, "berita-threads": mode_beritathreads, "threads-casual-test": mode_threadscasual, "threads-test": mode_threadstest, "threads-check": mode_threadscheck, "fb-check": mode_fbcheck, "relay": mode_relay, "pinjadual": mode_pinjadual, "wa-channels": mode_wa_channels, "wa-offline": mode_wa_offline, "tg-cleanup": mode_tg_cleanup, "tg-simplify": mode_tg_simplify, "tg-frame": mode_tg_frame, "berita": mode_berita, "berita-test": mode_berita, "fizikal": mode_fizikal, "fizikal-test": mode_fizikal, "fizikal-alert-test": mode_fizikal_alert, "semangat": mode_semangat, "semangat-test": mode_semangat, "testimoni": mode_testimoni, "testimoni-test": mode_testimoni, "testimoni-check": mode_testimoni, "gap": mode_gap, "jewel": mode_jewel, "alert": mode_alert, "ilmu": mode_ilmu, "item": mode_item, "pgitem": mode_pgitem, "pgitem-test": mode_pgitem, "jewel-lama-test": mode_jewellama, "pgitem-all": mode_pgitem,
          "item-jewel": lambda p, st: mode_item(p, st, "jewel"),
          "item-mall": lambda p, st: mode_item(p, st, "mall")}
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
+    # cron luar masih memanggil "gap" pada 8:09 malam: alihkan ke post info
+    if mode == "gap" and INFO_MALAM and now_my().hour == 20 and now_my().minute < 40:
+        mode = "info"
     if mode not in MODES:
         sys.exit(f"Mod mesti salah satu: {', '.join(MODES)}")
     st = load(STATE, {})

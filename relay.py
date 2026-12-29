@@ -377,7 +377,7 @@ def _deliver(st, rs, key, text, vid, photo, from_channel, notify, base, token, t
         parts.append("WhatsApp Channel")
     if not from_channel and tg_channel:
         if rs.get("tg_done") != key:
-            _tg_push(base, tg_channel, _tag(text, "fbs"), path, bool(vid))
+            _tg_push(base, tg_channel, _tag(text, "tl"), path, bool(vid))
             rs["tg_done"] = key
             CHECKPOINT()
         parts.append(f"Telegram Channel {tg_channel}")
@@ -447,7 +447,7 @@ def _deliver_album(st, rs, key, text, file_ids, from_channel, notify, base, toke
         parts.append("WhatsApp Channel")
     if not from_channel and tg_channel and rs.get("tg_done") != key:
         try:
-            media = [{"type": "photo", "media": f"attach://p{i}", **({"caption": _tag(text, "fbs")[:1024]} if i == 0 else {})} for i in range(len(paths))]
+            media = [{"type": "photo", "media": f"attach://p{i}", **({"caption": _tag(text, "tl")[:1024]} if i == 0 else {})} for i in range(len(paths))]
             files = {f"p{i}": open(p, "rb") for i, p in enumerate(paths)}
             _retry(lambda: requests.post(f"{base}/sendMediaGroup", data={"chat_id": tg_channel, "media": json.dumps(media)}, files=files, timeout=(10, 300))).raise_for_status()
             rs["tg_done"] = key

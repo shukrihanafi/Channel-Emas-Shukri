@@ -110,7 +110,7 @@ def siar(path, path_ig, cap, kira):
 
     def telegram():
         from tag import tag
-        r = requests.post(f"https://api.telegram.org/bot{C.TOKEN}/sendPhoto", data={"chat_id": os.environ.get("TELEGRAM_CHANNEL", "@kenaliemas"), "caption": tag(cap, "fbs")},
+        r = requests.post(f"https://api.telegram.org/bot{C.TOKEN}/sendPhoto", data={"chat_id": os.environ.get("TELEGRAM_CHANNEL", "@kenaliemas"), "caption": tag(cap, "tl")},
                           files={"photo": open(path, "rb")}, timeout=(10, 300))
         if r.status_code != 200: raise RuntimeError(f"Telegram {r.status_code}: {r.text[:200]}")
 

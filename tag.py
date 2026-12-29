@@ -5,7 +5,7 @@ def bare(text):
     """'shukriee.com/fbs' atau '/fbp' (juga '/fb' lama) kembali jadi 'shukriee.com' supaya platform lain dapat kod sendiri."""
     if not text:
         return text
-    return re.sub(r"(?i)(shukriee\.com)/fb[sp]?(?![/\w\-?])", r"\1", text)
+    return re.sub(r"(?i)(shukriee\.com)/(?:fb[sp]?|tl)(?![/\w\-?])", r"\1", text)
 
 
 def kapsyen_fb(text, had=1024):

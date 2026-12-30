@@ -2012,6 +2012,9 @@ def _handle_callback(rs, cb, owner, base, notify):
     if cb.get("data", "").startswith("em:"):  # peringatan semak email individu: tekan 'Dah semak'
         import emel_semak
         return emel_semak.tekan(rs, cb, base, _tg)
+    if cb.get("data", "").startswith("jn|"):  # butang jenis video (muka / VO / overlay ...)
+        import jenis_tanya
+        return jenis_tanya.tekan(rs, cb, base, _tg)
     if cb.get("data", "").startswith("ov"):  # video overlay: batal / ubah ayat
         import overlay_cmd
         return overlay_cmd.butang(rs, cb, base, _tg)
@@ -3851,6 +3854,11 @@ def run(st, notify=print, poll=0):
         _fix_after_rows(rs, base)
         _fill_titles(rs, base, token, owner)
         _yt_copy(rs, base, owner)
+        try:
+            import jenis_tanya
+            jenis_tanya.tanya(rs, base, _tg)
+        except Exception as e:
+            notify(f"⚠️ Soalan jenis video gagal: {str(e)[:150]}")
     except Exception as e:
         print("Kemas kini butang gagal:", e)
     try:

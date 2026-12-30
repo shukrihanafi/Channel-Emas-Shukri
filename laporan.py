@@ -555,7 +555,15 @@ def jenis_log_map():
         rows = json.load(open(JENIS_LOG, encoding="utf-8"))
     except Exception:
         return {}
-    return {re.sub(r"\W+", "", r["caption"].lower())[:28]: (r.get("jenis") or "").strip().lower() for r in rows if r.get("caption")}
+    m = {re.sub(r"\W+", "", r["caption"].lower())[:28]: (r.get("jenis") or "").strip().lower() for r in rows if r.get("caption")}
+    try:  # jenis yang ditekan pada butang di MEDIA APPROVAL (disimpan pada rekod video)
+        for v in json.load(open("data/state.json", encoding="utf-8")).get("relay", {}).get("vids", {}).values():
+            c = v.get("capf") or v.get("cap") or ""
+            if v.get("jenis") and c:
+                m.setdefault(re.sub(r"\W+", "", c.lower())[:28], v["jenis"].strip().lower())
+    except Exception:
+        pass
+    return m
 
 
 def style_of(p, lm):

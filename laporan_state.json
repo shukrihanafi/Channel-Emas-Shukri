@@ -1,22 +1,22 @@
 {
- "msg_id": 89,
+ "msg_id": 92,
  "prev": {
   "followers": {
    "Facebook": 272,
    "Instagram": 1122,
    "Threads": 222,
-   "TikTok": 27280,
+   "TikTok": 27281,
    "YouTube": 193,
    "Telegram": 1507
   },
   "views": {
-   "Facebook": 26,
-   "Instagram": 1459,
-   "Threads": 916,
-   "TikTok": 4014,
-   "YouTube": 3230
+   "Facebook": 25,
+   "Instagram": 1474,
+   "Threads": 924,
+   "TikTok": 3954,
+   "YouTube": 3019
   },
-  "date": "2026-12-30T12:17:24.309599+00:00"
+  "date": "2026-12-30T14:31:37.691755+00:00"
  },
  "hist": [
   {
@@ -150,9 +150,20 @@
     "YouTube": 193,
     "Telegram": 1507
    }
+  },
+  {
+   "date": "2026-12-30T14:31:37.691755+00:00",
+   "f": {
+    "Facebook": 272,
+    "Instagram": 1122,
+    "Threads": 222,
+    "TikTok": 27281,
+    "YouTube": 193,
+    "Telegram": 1507
+   }
   }
  ],
- "msg_id2": 90,
+ "msg_id2": 93,
  "wide_done": true,
  "pool": {
   "Instagram|2026-12-21T14:40:31+00:00": [
@@ -4554,6 +4565,36 @@
    "Video overlay",
    384,
    "2026-12-25T14:16:37+00:00"
+  ],
+  "Instagram|2026-12-28T14:12:25+00:00": [
+   "Video overlay",
+   8,
+   "2026-12-28T14:12:25+00:00"
+  ],
+  "Instagram|2026-12-28T13:10:10+00:00": [
+   "Gambar Ilmu Emas",
+   8,
+   "2026-12-28T13:10:10+00:00"
+  ],
+  "Threads|2026-12-28T14:11:49+00:00": [
+   "Video overlay",
+   0,
+   "2026-12-28T14:11:49+00:00"
+  ],
+  "Threads|2026-12-28T13:09:53+00:00": [
+   "Gambar Ilmu Emas",
+   10,
+   "2026-12-28T13:09:53+00:00"
+  ],
+  "TikTok|2026-12-28T14:16:42+00:00": [
+   "Video overlay",
+   85,
+   "2026-12-28T14:16:42+00:00"
+  ],
+  "YouTube|2026-12-28T14:15:21+00:00": [
+   "Video overlay",
+   162,
+   "2026-12-28T14:15:21+00:00"
   ]
  },
  "tpool": {
@@ -8007,7 +8048,36 @@
    "2026-12-25T14:16:37+00:00",
    "duit tidur lena dalam akaun, tuan dia pula tak tidur malam? #Shorts",
    "https://www.youtube.com/watch?v=w5lfELlDerw"
+  ],
+  "Instagram|2026-12-28T14:12:25+00:00": [
+   "Lain",
+   8,
+   "2026-12-28T14:12:25+00:00",
+   "tengok sale laju tangan, nak simpan lambat pula?",
+   "https://www.instagram.com/reel/DhfsCUjBQTO/"
+  ],
+  "Threads|2026-12-28T14:11:49+00:00": [
+   "Lain",
+   0,
+   "2026-12-28T14:11:49+00:00",
+   "tengok sale laju tangan, nak simpan lambat pula?",
+   "https://www.threads.com/@shukrieepg/post/Dhfr-SDB0SL"
+  ],
+  "TikTok|2026-12-28T14:16:42+00:00": [
+   "Lain",
+   85,
+   "2026-12-28T14:16:42+00:00",
+   "tengok sale laju tangan, nak simpan lambat pula? Shopping tak salah. Yang penting simpanan",
+   "https://www.tiktok.com/@shukrieepg/video/7724358618551782663?utm_campaign=tt4d_open_api&utm_source=7608030276714774544"
+  ],
+  "YouTube|2026-12-28T14:15:21+00:00": [
+   "Lain",
+   162,
+   "2026-12-28T14:15:21+00:00",
+   "tengok sale laju tangan, nak simpan lambat pula? Shopping tak salah. #Shorts",
+   "https://www.youtube.com/watch?v=jn6kdUprs_s"
   ]
  },
- "chat": -1005836521875
+ "chat": -1005836521875,
+ "msg_id3": 94
 }

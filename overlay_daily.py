@@ -18,6 +18,16 @@ def tg(method, files=None, **kw):
     return requests.post(f"https://api.telegram.org/bot{TOKEN}/{method}", data={"chat_id": CHAT, **kw}, files=files, timeout=(10, 300))
 
 
+def chat_video():
+    """Pratonton, caption dan notis overlay ke kumpulan MEDIA APPROVAL (Shukri 31/12); chat bot jika belum didaftar."""
+    try:
+        subprocess.run(["git", "fetch", "-q", "origin", "main"])
+        r = subprocess.run(["git", "show", "origin/main:data/state.json"], capture_output=True, text=True)
+        return str(json.loads(r.stdout).get("relay", {}).get("video_chat") or CHAT)
+    except Exception:
+        return CHAT
+
+
 def alert(msg):
     print(msg, flush=True)
     try: tg("sendMessage", text="⚠️ Video overlay harian: " + msg)
@@ -68,26 +78,28 @@ def arahan(key):
 
 def pratonton(od, v, key, jam, nota=""):
     texts = json.load(open(f"{od}/teks.json"))
-    cap = (f"🎬 Video overlay {nota}akan disiar {jam}.\nTak tekan apa-apa = auto post.\n\n"
+    cap = (f"🎬 Video overlay (AUTO POST) {nota}akan disiar {jam}.\nTak tekan apa-apa = auto post.\n\n"
            + "\n".join(f"{i}. {t.replace('*', '')}" for i, t in enumerate(texts, 1)) + f"\n\nKod: {key}")[:1024]
+    chat = chat_video()
     for i in range(3):  # pratonton gagal TIDAK boleh menghentikan siaran
         try:
             with open(v, "rb") as f:
-                r = tg("sendVideo", files={"video": f}, caption=cap, supports_streaming="true", reply_markup=json.dumps(OC.keyboard(key)))
+                r = tg("sendVideo", files={"video": f}, chat_id=chat, caption=cap, supports_streaming="true", reply_markup=json.dumps(OC.keyboard(key)))
             if r.status_code == 200:
-                res = r.json().get("result", {}); tunjuk_caption(od, key, jam, res.get("message_id"))
+                res = r.json().get("result", {}); tunjuk_caption(od, key, jam, res.get("message_id"), chat)
                 return (res.get("video") or {}).get("file_id")
+            if 400 <= r.status_code < 500: chat = CHAT  # kumpulan ditolak Telegram: jatuh balik ke chat bot
         except requests.RequestException as e:
             print("pratonton cubaan", i + 1, "gagal:", type(e).__name__, flush=True)
         time.sleep(10)
     alert("pratonton tak dapat dihantar (video tetap akan disiar).")
 
 
-def tunjuk_caption(od, key, jam, mid):
+def tunjuk_caption(od, key, jam, mid, chat):
     """Caption siaran penuh di bawah video pratonton (balas mesej ini untuk menukarnya)."""
     try:
         cap = arahan(key).get("caption") or open(f"{od}/caption.txt", encoding="utf-8").read()
-        tg("sendMessage", reply_to_message_id=mid,
+        tg("sendMessage", chat_id=chat, reply_to_message_id=mid,
            text=f"📝 CAPTION VIDEO OVERLAY ({jam}), akan disiar begini:\n\n{cap}\n\nNak tukar? REPLY mesej ini dengan caption baru.\nKod: {key}")
     except Exception as e:
         print("caption pratonton tak dapat dihantar:", type(e).__name__)
@@ -230,7 +242,7 @@ def main(mode):
     if c.get("batal"):
         subprocess.run(["git", "pull", "--rebase", "-q", "origin", "main"]); st = load_state()
         st.setdefault("done", {})[slot] = today; st["theme_n"] = int(st.get("theme_n", 0)) + 1; save_state(st)
-        tg("sendMessage", text=f"❌ Video overlay {jam} dibatalkan, tidak disiar."); return
+        tg("sendMessage", chat_id=chat_video(), text=f"❌ Video overlay {jam} dibatalkan, tidak disiar."); return
     subprocess.run(["git", "pull", "--rebase", "-q", "origin", "main"]); st = load_state()
     if not st.get("live") or st.get("done", {}).get(slot) == today: print("dimatikan atau sudah disiar"); return
     st.setdefault("done", {})[slot] = today; st["theme_n"] = int(st.get("theme_n", 0)) + 1; st["styles"] = (st.get("styles", []) + [style])[-12:]

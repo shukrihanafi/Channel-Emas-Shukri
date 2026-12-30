@@ -1946,6 +1946,26 @@ def _rc_intake(rs, m, base, notify):
     _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=mid, text=f"✅ Masuk ulangan: nombor {mid}{(' · ' + title) if title else ''}\n{mt}")
 
 
+def _ov_terus(m):
+    """Mesej dalam MEDIA APPROVAL yang jelas untuk video overlay: balas mesej overlay, atau bermula 'overlay'."""
+    import overlay_cmd
+    rep = m.get("reply_to_message") or {}
+    rtext = rep.get("text") or rep.get("caption") or ""
+    return ("Kod: " in rtext and "overlay" in rtext.lower()) or bool(overlay_cmd.MULA.match((m.get("text") or "").strip()))
+
+
+def _ov_mesej(rs, m, base, notify):
+    """True jika diambil oleh video overlay (JANGAN jadikan posting). Balasan kepada mesej lain tidak disentuh."""
+    if m.get("photo") or m.get("video") or not m.get("text"): return False
+    try:
+        import overlay_cmd
+        if m.get("reply_to_message") and not _ov_terus(m): return False
+        return overlay_cmd.mesej(rs, m, base, _tg)
+    except Exception as e:
+        notify(f"⚠️ Gagal proses ubah video overlay: {str(e)[:150]}")
+        return True
+
+
 def _media_to_approval(rs, m, base, notify):
     """Mesej Shukri dalam kumpulan MEDIA APPROVAL: video, gambar atau ayat. Bot hantar semula dengan butang kelulusan."""
     if _vid_obj(m):
@@ -3708,10 +3728,14 @@ def run(st, notify=print, poll=0):
                     _rc_intake(rs, m, base, notify)
                 except Exception as e:
                     notify(f"⚠️ Gagal masukkan video ke ulangan: {str(e)[:200]}")
+            elif str(m.get("from", {}).get("id")) == owner and _ov_terus(m) and _ov_mesej(rs, m, base, notify):
+                pass
             elif str(m.get("from", {}).get("id")) == owner and _multi_cmd(rs, m, base, owner):
                 pass
             elif str(m.get("from", {}).get("id")) == owner and (_alias_nums(rs, m) or True) and (_buang_cmd(rs, m, base, owner) or _pin_cmd(rs, m, base) or _zn_cmd(rs, m, base) or _rc_cmd(rs, m, base, owner)):
                 pass  # arahan kemas kini pin (cth "buang 150 tiktok")
+            elif str(m.get("from", {}).get("id")) == owner and _ov_mesej(rs, m, base, notify):
+                pass  # ayat ringkas selepas tekan "Ubah ayat" overlay
             elif str(m.get("from", {}).get("id")) == owner:
                 try:
                     _media_to_approval(rs, m, base, notify)

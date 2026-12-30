@@ -1,6 +1,6 @@
 """Ambil 6 frame setiap video dalam jadual yang belum ada jenis, untuk dinilai. Hasil: frames/<mid>.jpg dan frames/index.json.
 Hanya baca video daripada Telegram (had 20 MB); tiada perubahan pada data siaran."""
-import json, os, re, subprocess
+import json, os, re, subprocess, time
 import requests
 
 T = os.environ["TELEGRAM_BOT_TOKEN"]
@@ -15,13 +15,21 @@ for mid, v in st["vids"].items():
         continue
     if key(v.get("capf") or v.get("cap")) in ada:
         continue
-    if (v.get("fsize") or 0) > 19_000_000:
+    if (v.get("fsize") or 0) > 20_900_000:
         idx[mid] = {"title": v.get("title"), "capf": (v.get("capf") or "")[:60], "ralat": "terlalu besar"}
         continue
     try:
-        r = requests.get(f"https://api.telegram.org/bot{T}/getFile", params={"file_id": v["fid"]}, timeout=60).json()
-        path = r["result"]["file_path"]
-        data = requests.get(f"https://api.telegram.org/file/bot{T}/{path}", timeout=180).content
+        for _ in range(4):  # Telegram kadang putus sambungan
+            try:
+                r = requests.get(f"https://api.telegram.org/bot{T}/getFile", params={"file_id": v["fid"]}, timeout=60).json()
+                path = r["result"]["file_path"]
+                data = requests.get(f"https://api.telegram.org/file/bot{T}/{path}", timeout=180).content
+                break
+            except Exception as e:
+                err = e
+                time.sleep(3)
+        else:
+            raise err
         open("v.mp4", "wb").write(data)
         dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", "v.mp4"]).decode().strip() or 10)
         fps = 6 / max(dur, 1)

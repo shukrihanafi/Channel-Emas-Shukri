@@ -26,7 +26,8 @@ def baris(n, v):
 if __name__ == "__main__":
     mod = sys.argv[1] if len(sys.argv) > 1 else "bina"
     st, peta = bina() if mod == "bina" else (json.load(open("laporan_state.json")), json.load(open(PETA)))
-    ls = [baris(n, st["tpool"][k]) for n, k in peta.items() if k in st["tpool"]]
+    N = int(sys.argv[2]) if len(sys.argv) > 2 else len(peta)
+    ls = [baris(n, st["tpool"][k]) for n, k in list(peta.items())[-N:] if k in st["tpool"]]
     print(len(ls), "video")
     if mod != "hantar":
         sys.exit()
@@ -42,7 +43,7 @@ if __name__ == "__main__":
     kepala = ("🏷 <b>SEMAK JENIS VIDEO TIKTOK</b>\nLihat setiap video guna pautan, kemudian balas di chat Claude dengan nombor dan kod, "
               "contoh: <code>1 v</code>, <code>2 m</code>, <code>3 o</code>\n"
               "v = voice over · m = muka · o = overlay · 3 = 3D · k = kartun · c = carousel\n"
-              "Biar kosong kalau tak pasti. Nombor tetap (tertua dahulu), video terbaru di hujung.")
+              f"Biar kosong kalau tak pasti. Cukup {len(ls)} video terbaru ini sahaja (nombor {list(peta)[-len(ls)]} hingga {list(peta)[-1]}). Senarai panjang tadi boleh diabaikan.")
     for i, m in enumerate([kepala] + msgs):
         r = requests.post(f"https://api.telegram.org/bot{T}/sendMessage",
                           data={"chat_id": cid, "text": m, "parse_mode": "HTML", "disable_web_page_preview": "true"}, timeout=60)

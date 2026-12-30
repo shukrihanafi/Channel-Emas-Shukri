@@ -1,6 +1,6 @@
 """Hantar senarai video TikTok yang belum ada jenis ke kumpulan MEDIA APPROVAL (nombor tetap, tertua dahulu, ada pautan).
 python hantar_senarai.py bina   -> hanya bina data/senarai_tiktok.json (tiada hantaran)
-python hantar_senarai.py hantar -> hantar mesej ke kumpulan video"""
+python hantar_senarai.py hantar [N] -> hantar mesej ke kumpulan video (N terbaru sahaja, nombor kekal sama)"""
 import html, json, os, sys
 import requests
 

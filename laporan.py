@@ -593,13 +593,20 @@ def pool_kemas(st, posts):
     return pool
 
 
+def _med(v):
+    """Views video yang biasa (median): satu video viral tak menarik angka naik."""
+    v = sorted(v)
+    m = len(v) // 2
+    return v[m] if len(v) % 2 else (v[m - 1] + v[m]) / 2
+
+
 def jenis_top(pool):
     g = {}
     for k, (nm, v, w) in pool.items():
         g.setdefault(k.split("|")[0], {}).setdefault(nm, []).append(v)
     out = {p: [] for p in ('TikTok', 'Instagram', 'Threads', 'YouTube')}
     for pl, d in g.items():
-        rows = [(nm, sum(v) / len(v), len(v)) for nm, v in d.items() if len(v) >= 2 and not nm.startswith("Video (jenis")]
+        rows = [(nm, _med(v), len(v)) for nm, v in d.items() if len(v) >= 2 and not nm.startswith("Video (jenis")]
         rows.sort(key=lambda r: -r[1])
         out[pl] = rows[:3]
     return out
@@ -684,7 +691,7 @@ def topik_top(tp):
                 ex_hi[nm] = (title, views, url)
             if nm not in ex_lo or views < ex_lo[nm][1]:
                 ex_lo[nm] = (title, views, url)
-        allr = sorted(((nm, sum(v) / len(v), len(v)) for nm, v in g.items() if len(v) >= 2), key=lambda r: -r[1])
+        allr = sorted(((nm, _med(v), len(v)) for nm, v in g.items() if len(v) >= 2), key=lambda r: -r[1])
         items = [it for it in items if not any(x in (it[4] if len(it) > 4 else "") for x in KECUALI)]
         tit = [it for it in items if it[3] and "tanpa tajuk" not in it[3]]
         best = max(tit, key=lambda v: v[1]) if tit else None
@@ -985,7 +992,7 @@ def gabung_besar(im, d, y, jenis, topik, fol=None):
         else:
             d.text((70, y + 266), "belum ada video", font=font(23, False), fill=(150, 130, 120), anchor="lm")
         y += ch + gap
-    d.text((48, y + 2), "Angka = purata views setiap siaran.  * = kurang 5 siaran, belum pasti.", font=font(20, False), fill=GREY)
+    d.text((48, y + 2), "Angka = views siaran yang biasa (median).  * = kurang 5 siaran, belum pasti.", font=font(20, False), fill=GREY)
     d.text((48, y + 30), "CUKUP = 5 siaran ke atas.  AWAL = baru sikit, jangan ubah jadual lagi.  Facebook tak dimasukkan.", font=font(20, False), fill=GREY)
     return y + 60
 
@@ -1076,62 +1083,59 @@ def tarikh_penuh():
     return f"{hari}, {n.day} {bulan} {n.year}"
 
 
-def caption(ranked, totals, best, fol, prev, agg=None, jenis=None, topik=None):
+def caption(ranked, totals, best, fol, prev, agg=None, jenis=None, topik=None, ins=None):
+    """Caption = tindakan sahaja (apa nak buat + pautan contoh). Angka dan senarai ada dalam gambar 2 dan 3, jadi tak diulang di sini."""
     import re
     e = html.escape
-    jenis, topik = jenis or {}, topik or {}
+    jenis, topik, ins = jenis or {}, topik or {}, ins or {}
     tn = lambda t: t.replace(" & ", " dan ").lower()
-    short = lambda t, n=44: e(_cut(t, n))
+    short = lambda t, n=36: e(_cut(t, n))
     link = lambda u: f' <a href="{e(u)}">(klik sini)</a>' if u else ""
+    nama = lambda x: {"Voice over": "voice over", "Video overlay": "overlay", "Video muka": "video muka", "Video 3D": "3D", "Video kartun": "kartun", "Video carousel": "carousel"}.get(x, x.lower())
     lines = [f"<b>📊 LAPORAN SOSIAL MEDIA</b>\n<i>{tarikh_penuh()}</i>\n"]
-    # CADANGAN: hanya yang datanya cukup (5 siaran ke atas) disuruh buat
-    vl = lambda t: lines.append(t)
-    ok, lock = [], []
-    for pl in ("Instagram", "Threads", "TikTok", "YouTube"):
-        parts = []
-        if pl in ("Instagram", "Threads"):
-            gr = [r for r in (jenis.get(pl) or []) if r[0].startswith("Gambar") and r[2] >= 5]
-            gr = sorted(gr, key=lambda r: -r[1])[: (1 if pl == "Instagram" else 2)]
+
+    def jenis_teks(pl):  # jenis video: pemenang jelas, atau dua teratas yang sama kuat
+        r = (ins.get("jenis") or {}).get(pl)
+        if not r:
+            return "bebas (data jenis masih sikit)"
+        if r[0][1] >= 50 and r[0][1] >= 1.25 * r[1][1]:
+            return nama(r[0][0])
+        return f"{nama(r[0][0])} atau {nama(r[1][0])} (sama sahaja, pilih mana-mana)"
+
+    buat, uji = [], []
+    susun = sorted(("Instagram", "Threads", "TikTok", "YouTube"), key=lambda p: -((fol or {}).get(p) or 0))  # pengikut paling ramai di atas
+    for pl in susun:
+        t = topik.get(pl) or {}
+        if pl == "Threads":
+            gr = sorted([r for r in (jenis.get(pl) or []) if r[0].startswith("Gambar") and r[2] >= 5], key=lambda r: -r[1])[:2]
             if gr:
-                parts.append("gambar " + " dan ".join(e(r[0][7:]) for r in gr))
-        t = topik.get(pl) or {}
+                buat.append(f"<b>{pl}</b>\n• Tema: " + " dan ".join(e(r[0][7:]) for r in gr) + "\n• Jenis: gambar")
+            continue
         cuk = [x for x in (t.get("semua") or []) if x[2] >= 5]
-        eg = ""
-        if cuk and pl != "Threads":
-            th = cuk[0][0]
-            parts.append(f"video {tn(th)}")
-            ti, vw, url = (t.get("ex") or t["hi"])[th]
-            eg = f'\nContoh: "{short(ti, 48)}"{link(url)}, {fmt(vw)} views'
-        if parts:
-            ok.append(f"<b>{pl}:</b> " + ", ".join(parts) + "." + eg)
-    # tema yang belum cukup: yang views paling tinggi tetapi kurang 5 video
-    cand = []
-    for pl in ("TikTok", "Instagram", "YouTube", "Threads"):
-        t = topik.get(pl) or {}
-        for nm, v, n in (t.get("semua") or []):
-            if n < 5:
-                cand.append((v, nm, pl))
-    if cand:
-        v, nm, pl = max(cand)
-        ti, vw, url = topik[pl]["hi"][nm]
-        lock.append(f"<b>Tema {tn(nm)}:</b> uji 1 video sahaja dahulu.\nContoh: \"{short(ti, 48)}\"{link(url)}, {fmt(vw)} views di {pl}")
-    lock.append(f"<b>Style video:</b> data cukup {jenis_tarikh()}")
+        if not cuk:
+            continue
+        th = cuk[0][0]
+        ti, vw, url = (t.get("ex") or t["hi"])[th]
+        buat.append(f"<b>{pl}</b>\n• Tema: {tn(th)}\n• Jenis: {jenis_teks(pl)}\n• Contoh: \"{short(ti)}\"{link(url)}")
+    for pl in susun:  # uji bukan emas hanya di platform yang pernah nampak views jauh lebih tinggi daripada biasa
+        bk = (topik.get(pl) or {}).get("bukan") or {}
+        rujuk = max([r[1] for r in (jenis.get(pl) or []) if r[2] >= 5] or [0])
+        for nm, (avg, c) in bk.items():
+            if avg >= max(2 * rujuk, 50):
+                uji.append(f"<b>{pl}</b>\n• Tema: bukan emas ({nm.split(': ')[1].replace(' & ', ' dan ')})\n• Jenis: video overlay, 2 video\n• Tujuan: tengok sama ada views tinggi berulang")
+                break
     n = 0
     blocks = []
-    for title, items in (("✅ <b>Boleh buat sekarang</b>", ok or ["Belum ada yang cukup data."]), ("🔒 <b>Belum boleh buat lagi</b>", lock)):
+    for title, items in (("🎯 <b>Buat minggu ini</b>", buat or ["Belum ada yang cukup data."]), ("🧪 <b>Uji</b>", uji)):
+        if not items:
+            continue
         ls = []
         for it in items:
             n += 1
             ls.append(f"<b>{n}.</b> {it}")
         blocks.append(title + "\n\n" + "\n\n".join(ls))
-    lines.append("<b>💡 CADANGAN</b>\n\n" + "\n\n".join(blocks) + "\n")
-    lines.append("➡️ Leret ke sebelah untuk lihat setiap platform")
-    weak = None
-    vis = lambda x: len(re.sub(r"<[^>]+>", "", html.unescape(x)))
-    c = "\n".join(lines)
-    if vis(c) > 1010:
-        c = c.replace("\n\n• ", "\n• ")
-    return c
+    lines.append("\n\n".join(blocks) + "\n")
+    return "\n".join(lines).rstrip()
 
 
 def main():
@@ -1154,17 +1158,20 @@ def main():
     agg = ujian(posts, st)
     jenis = jenis_top(pool_kemas(st, raw_posts))
     topik = topik_top(topik_kemas(st, raw_posts))
-    cap = caption(ranked, totals, best, fol, prev, agg, jenis, topik)
+    import insight
+    ins = insight.bina(sys.modules[__name__], st, jenis)
+    cap = caption(ranked, totals, best, fol, prev, agg, jenis, topik, ins)
     png = render(fol, totals, ranked, hours, prev, best, hist)
     png2 = render_platform(fol, jenis, topik)
+    png3 = insight.render(sys.modules[__name__], ins)
     print(cap)
     print('jenis:', {k: [(a, round(b), c) for a, b, c in v] for k, v in jenis.items()})
     def album(silent):
-        media = json.dumps([{"type": "photo", "media": "attach://p1", "caption": cap, "parse_mode": "HTML"}, {"type": "photo", "media": "attach://p2"}])
+        media = json.dumps([{"type": "photo", "media": "attach://p1", "caption": cap, "parse_mode": "HTML"}, {"type": "photo", "media": "attach://p2"}, {"type": "photo", "media": "attach://p3"}])
         data = {"chat_id": chat, "media": media}
         if silent:
             data["disable_notification"] = "true"
-        return tg("sendMediaGroup", data=data, files={"p1": ("laporan1.png", png), "p2": ("laporan2.png", png2)})
+        return tg("sendMediaGroup", data=data, files={"p1": ("laporan1.png", png), "p2": ("laporan2.png", png2), "p3": ("laporan3.png", png3)})
 
     if sample:
         r = album(True)
@@ -1173,27 +1180,28 @@ def main():
     grp = kumpulan.kumpulan()
     if grp and st.get("chat") != grp:  # laporan dipindah ke kumpulan: guna ID salinan di situ, bukan ID chat bot
         baru = kumpulan._baca(kumpulan.SF).get("relay", {}).get("pindah", {}).get("laporan") or [None, None]
-        st["msg_id"], st["msg_id2"], st["chat"] = baru[0], baru[-1], grp
-    mid, mid2 = st.get("msg_id"), st.get("msg_id2")
+        st["msg_id"], st["msg_id2"], st["chat"], st["msg_id3"] = baru[0], baru[-1], grp, None
+    mid, mid2, mid3 = st.get("msg_id"), st.get("msg_id2"), st.get("msg_id3")
     ok = False
-    if mid and mid2 and not ganti:  # sunting album sedia ada di tempat (pin kekal)
+    if mid and mid2 and mid3 and not ganti:  # sunting album sedia ada di tempat (pin kekal)
         m1 = json.dumps({"type": "photo", "media": "attach://p", "caption": cap, "parse_mode": "HTML"})
         r1 = tg("editMessageMedia", data={"chat_id": chat, "message_id": mid, "media": m1}, files={"p": ("laporan1.png", png)})
         m2 = json.dumps({"type": "photo", "media": "attach://p"})
         r2 = tg("editMessageMedia", data={"chat_id": chat, "message_id": mid2, "media": m2}, files={"p": ("laporan2.png", png2)})
-        ok = all(r.status_code == 200 or "not modified" in r.text for r in (r1, r2))
-        print("edit:", r1.status_code, r2.status_code, r1.text[:120])
+        r3 = tg("editMessageMedia", data={"chat_id": chat, "message_id": mid3, "media": m2}, files={"p": ("laporan3.png", png3)})
+        ok = all(r.status_code == 200 or "not modified" in r.text for r in (r1, r2, r3))
+        print("edit:", r1.status_code, r2.status_code, r3.status_code, r1.text[:120])
     if not ok:
         r = album(False)
         res = r.json().get("result") or []
-        if len(res) < 2:
+        if len(res) < 3:
             raise RuntimeError(f"album gagal: {r.status_code} {r.text[:200]}")
-        new1, new2 = res[0]["message_id"], res[1]["message_id"]
+        new1, new2, new3 = res[0]["message_id"], res[1]["message_id"], res[2]["message_id"]
         pr = tg("pinChatMessage", data={"chat_id": chat, "message_id": new1, "disable_notification": "true"})
         print("pin:", pr.status_code, pr.text[:150])
-        st["msg_id"], st["msg_id2"] = new1, new2
+        st["msg_id"], st["msg_id2"], st["msg_id3"] = new1, new2, new3
         json.dump(st, open(STATE, "w"), indent=1)  # simpan ID baharu serta-merta: jika langkah buang gagal, larian ulang tak hantar laporan ganda
-        for old in (mid, mid2):  # buang laporan lama (gambar tunggal lama atau album lama)
+        for old in (mid, mid2, mid3):  # buang laporan lama (gambar tunggal lama atau album lama)
             if old:
                 try:
                     tg("unpinChatMessage", data={"chat_id": chat, "message_id": old})

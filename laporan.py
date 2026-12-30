@@ -1148,6 +1148,7 @@ def caption(ranked, totals, best, fol, prev, agg=None, jenis=None, topik=None, i
 
 def main():
     sample = len(sys.argv) > 1 and sys.argv[1] == "sample"
+    kemas = len(sys.argv) > 1 and sys.argv[1] == "kemas"  # kemas kini data (pool) sahaja, tanpa hantar apa-apa
     ganti = len(sys.argv) > 1 and sys.argv[1] == "ganti"  # hantar baharu + pin, buang mesej lama
     chat = kumpulan.chat()
     st = json.load(open(STATE)) if os.path.exists(STATE) else {}
@@ -1167,6 +1168,10 @@ def main():
     jenis = jenis_top(pool_kemas(st, raw_posts))
     topik = topik_top(topik_kemas(st, raw_posts))
     import insight
+    if kemas:  # simpan pool/tpool yang baru dikemas kini; prev, hist dan ID mesej tak disentuh
+        json.dump(st, open(STATE, "w"), indent=1)
+        print("kemas: pool", {p: len([1 for k in st.get("pool", {}) if k.startswith(p + "|")]) for p in ("TikTok", "Instagram", "Threads", "YouTube")})
+        return
     ins = insight.bina(sys.modules[__name__], st, jenis)
     cap = caption(ranked, totals, best, fol, prev, agg, jenis, topik, ins)
     png = render(fol, totals, ranked, hours, prev, best, hist)

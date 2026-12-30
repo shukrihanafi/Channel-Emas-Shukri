@@ -1,0 +1,19 @@
+name: Senarai TikTok untuk semak jenis
+on:
+  workflow_dispatch:
+concurrency:
+  group: senarai-tiktok
+  cancel-in-progress: false
+jobs:
+  hantar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Hantar senarai
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python hantar_senarai.py hantar

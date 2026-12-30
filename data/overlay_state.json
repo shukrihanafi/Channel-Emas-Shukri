@@ -2,11 +2,10 @@
   "live": true,
   "done": {
     "malam": "2026-12-30",
-    "pagi": "2026-12-30"
+    "pagi": "2026-12-31"
   },
-  "theme_n": 17,
+  "theme_n": 18,
   "styles": [
-    5,
     6,
     7,
     8,
@@ -17,7 +16,8 @@
     3,
     4,
     5,
-    6
+    6,
+    7
   ],
   "used": {
     "AF1QipNGxRMgQsDynwGdtO3Nk4wmmL7dEHcqov12FXI": "2026-12-22",
@@ -104,7 +104,12 @@
     "AF1QipMIhM2vkU1l6kpZCGIv47gvNkjiZ98cJ7V_hpE": "2026-12-30",
     "lib:emas-goldbar-dinar-vid-05.mp4": "2026-12-30",
     "AF1QipP-d2jlm_j8JaffspOVrz9RR_tdpL3vgfDH6DM": "2026-12-30",
-    "lib:mixkit-18248.mp4": "2026-12-30"
+    "lib:mixkit-18248.mp4": "2026-12-30",
+    "AF1QipNzD7QeLZ-bGn5ONPXc1VO-xpceR9KpMR5l7X0": "2026-12-31",
+    "AF1QipOpj8jMR3D59r-HHk0hH4adJNtyhFdmNOG8CWw": "2026-12-31",
+    "lib:pixabay-277099.mp4": "2026-12-31",
+    "AF1QipPUG371ftHSL-5X1ZrJQyNcBnJR6hk1-LOqbyA": "2026-12-31",
+    "lib:emas-goldbar-dinar-img-16.jpg": "2026-12-31"
   },
   "ayat": {
     "2026-12-23": [
@@ -162,6 +167,13 @@
       "Public Gold ada akaun *junior*",
       "Kecil-kecil dah kenal menyimpan",
       "Dah sedia simpan *emas*? Klik bio shukriee.com"
+    ],
+    "2026-12-31": [
+      "Amboi... tarikh 25 tunggu gaji macam tunggu *jodoh*? 😂",
+      "Catat ke mana duit *pergi*",
+      "Potong satu belanja tak penting",
+      "Alih terus ke *simpanan*",
+      "Cara simpan *emas* ada di bio, shukriee.com"
     ]
   },
   "tajuk": {
@@ -192,6 +204,10 @@
     "2026-12-30": [
       "DUIT RAYA",
       "BOLEH SIMPAN"
+    ],
+    "2026-12-31": [
+      "AKAUN KOSONG",
+      "HUJUNG BULAN"
     ]
   },
   "siap": {

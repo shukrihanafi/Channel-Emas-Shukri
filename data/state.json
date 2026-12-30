@@ -181,7 +181,9 @@
     ]
   },
   "alert_n": 79,
-  "slots": {},
+  "slots": {
+    "2026-12-31|07:09": "07:10"
+  },
   "news": {
     "posted": [
       "https://www.kitco.com/news/article/2026-11-18/gold-plunges-below-3750-silver-tumbles-hawkish-fed-minutes-pressure-metals",
@@ -7323,14 +7325,14 @@
       "3913#0"
     ]
   },
-  "sm_n": 55,
+  "sm_n": 56,
   "sm_recent": [
-    10,
     7,
     19,
     1,
     20,
-    2
+    2,
+    12
   ],
   "fz_alert_n": 45,
   "fz_alert_at": "2026-12-30T09:37:53.914458+08:00",
@@ -7350,9 +7352,9 @@
   },
   "wa_usage": {
     "month": "2026-12",
-    "n": 384,
-    "day": "2026-12-30",
-    "alerts": 4
+    "n": 385,
+    "day": "2026-12-31",
+    "alerts": 0
   },
   "pin_jadual": {
     "mid": 4,

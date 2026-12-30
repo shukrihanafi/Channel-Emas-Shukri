@@ -845,6 +845,20 @@
         "tt": true,
         "chat": "-1004451110392",
         "sid": 652
+      },
+      "a674": {
+        "vid": {
+          "file_id": "BAACAgUAAyEGAAMBCU6N-AACAqJrNZYhIDWuhzSGe1jf2GpSqBI_OwACSCIAAgZlsFVabv8tWQp5VT0E",
+          "file_size": 7030995
+        },
+        "text": "Amboi... tarikh 25 tunggu gaji macam tunggu jodoh?\n\nRamai tak sedar duit bocor sikit-sikit.\n\nCari bocor tu, tampal dengan simpanan.\n\nshukriee.com",
+        "due": "2026-12-30T23:39:14.812757+00:00",
+        "tries": 0,
+        "mid": 674,
+        "tt": true,
+        "chat": "-1004451110392",
+        "auto": true,
+        "jenis": "overlay"
       }
     },
     "cbdone": [

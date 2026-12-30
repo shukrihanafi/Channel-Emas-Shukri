@@ -185,14 +185,11 @@
     "2026-12-30|07:09": "07:10",
     "2026-12-30|08:09": "08:10",
     "2026-12-30|08:39": "08:39",
-    "2026-12-30|10:09": "10:09"
+    "2026-12-30|10:09": "10:09",
+    "2026-12-30|13:09": "13:11"
   },
   "news": {
     "posted": [
-      "https://www.bernama.com/bm/pasaran/news.php?id=2634152",
-      "https://goldseek.com/article/gold-snowed-buck-behold",
-      "https://theedgemalaysia.com/node/826044",
-      "https://www.bernama.com/bm/pasaran/news.php?id=2635732",
       "https://www.kitco.com/news/article/2026-11-18/gold-plunges-below-3750-silver-tumbles-hawkish-fed-minutes-pressure-metals",
       "https://goldseek.com/article/strong-dollar-tighter-fed-policy-bets-leave-gold-languish-14-month-low",
       "https://theedgemalaysia.com/node/826612",
@@ -248,9 +245,13 @@
       "https://goldseek.com/article/lbma-restores-access-precious-metals-data-portal-after-probe-suspicious-emails-claiming-be",
       "https://goldseek.com/article/gold-silver-great-buy-window",
       "https://theedgemalaysia.com/node/831088",
-      "https://www.kitco.com/news/article/2026-12-28/gold-could-fall-3300-rallying-5000-2027-silver-could-hit-80-mks-pamp"
+      "https://www.kitco.com/news/article/2026-12-28/gold-could-fall-3300-rallying-5000-2027-silver-could-hit-80-mks-pamp",
+      "https://www.astroawani.com/berita-malaysia/kes-pelaburan-emas-sri-semantan-polis-kelantan-tahan-dua-pengurus-terima-12-laporan",
+      "https://goldseek.com/article/weak-stocks-and-higher-bond-yields-boost-dollar-and-weigh-gold",
+      "https://goldseek.com/article/jp-morgan-wealth-management-strategists-forecast-price-gold-will-reach-about-4600-ounce-end",
+      "https://theedgemalaysia.com/node/831380"
     ],
-    "rot": 3,
+    "rot": 1,
     "imgs": [
       "bar-bd-img-06.jpg",
       "bar-bd-vid-01.jpg",
@@ -7171,7 +7172,7 @@
   },
   "wa_usage": {
     "month": "2026-12",
-    "n": 375,
+    "n": 376,
     "day": "2026-12-30",
     "alerts": 2
   },

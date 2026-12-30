@@ -1098,7 +1098,7 @@ def caption(ranked, totals, best, fol, prev, agg=None, jenis=None, topik=None, i
         r = (ins.get("jenis") or {}).get(pl)
         if not r:
             return "bebas (data jenis masih sikit)"
-        if r[0][1] >= 50 and r[0][1] >= 1.25 * r[1][1]:
+        if r[0][1] >= 50 and r[0][1] >= 1.25 * r[1][1] and r[0][2] >= 5 and r[1][2] >= 5:
             return nama(r[0][0])
         return f"{nama(r[0][0])} atau {nama(r[1][0])} (sama sahaja, pilih mana-mana)"
 
@@ -1162,16 +1162,15 @@ def main():
     ins = insight.bina(sys.modules[__name__], st, jenis)
     cap = caption(ranked, totals, best, fol, prev, agg, jenis, topik, ins)
     png = render(fol, totals, ranked, hours, prev, best, hist)
-    png2 = render_platform(fol, jenis, topik)
-    png3 = insight.render(sys.modules[__name__], ins)
+    png2 = insight.render_satu(sys.modules[__name__], fol, st, ins, topik)  # satu gambar: jenis, tema, arah 7 hari, video terbaik (satu sumber data)
     print(cap)
     print('jenis:', {k: [(a, round(b), c) for a, b, c in v] for k, v in jenis.items()})
     def album(silent):
-        media = json.dumps([{"type": "photo", "media": "attach://p1", "caption": cap, "parse_mode": "HTML"}, {"type": "photo", "media": "attach://p2"}, {"type": "photo", "media": "attach://p3"}])
+        media = json.dumps([{"type": "photo", "media": "attach://p1", "caption": cap, "parse_mode": "HTML"}, {"type": "photo", "media": "attach://p2"}])
         data = {"chat_id": chat, "media": media}
         if silent:
             data["disable_notification"] = "true"
-        return tg("sendMediaGroup", data=data, files={"p1": ("laporan1.png", png), "p2": ("laporan2.png", png2), "p3": ("laporan3.png", png3)})
+        return tg("sendMediaGroup", data=data, files={"p1": ("laporan1.png", png), "p2": ("laporan2.png", png2)})
 
     if sample:
         r = album(True)
@@ -1183,20 +1182,19 @@ def main():
         st["msg_id"], st["msg_id2"], st["chat"], st["msg_id3"] = baru[0], baru[-1], grp, None
     mid, mid2, mid3 = st.get("msg_id"), st.get("msg_id2"), st.get("msg_id3")
     ok = False
-    if mid and mid2 and mid3 and not ganti:  # sunting album sedia ada di tempat (pin kekal)
+    if mid and mid2 and not mid3 and not ganti:  # sunting album sedia ada di tempat (pin kekal)
         m1 = json.dumps({"type": "photo", "media": "attach://p", "caption": cap, "parse_mode": "HTML"})
         r1 = tg("editMessageMedia", data={"chat_id": chat, "message_id": mid, "media": m1}, files={"p": ("laporan1.png", png)})
         m2 = json.dumps({"type": "photo", "media": "attach://p"})
         r2 = tg("editMessageMedia", data={"chat_id": chat, "message_id": mid2, "media": m2}, files={"p": ("laporan2.png", png2)})
-        r3 = tg("editMessageMedia", data={"chat_id": chat, "message_id": mid3, "media": m2}, files={"p": ("laporan3.png", png3)})
-        ok = all(r.status_code == 200 or "not modified" in r.text for r in (r1, r2, r3))
-        print("edit:", r1.status_code, r2.status_code, r3.status_code, r1.text[:120])
+        ok = all(r.status_code == 200 or "not modified" in r.text for r in (r1, r2))
+        print("edit:", r1.status_code, r2.status_code, r1.text[:120])
     if not ok:
         r = album(False)
         res = r.json().get("result") or []
-        if len(res) < 3:
+        if len(res) < 2:
             raise RuntimeError(f"album gagal: {r.status_code} {r.text[:200]}")
-        new1, new2, new3 = res[0]["message_id"], res[1]["message_id"], res[2]["message_id"]
+        new1, new2, new3 = res[0]["message_id"], res[1]["message_id"], None
         pr = tg("pinChatMessage", data={"chat_id": chat, "message_id": new1, "disable_notification": "true"})
         print("pin:", pr.status_code, pr.text[:150])
         st["msg_id"], st["msg_id2"], st["msg_id3"] = new1, new2, new3

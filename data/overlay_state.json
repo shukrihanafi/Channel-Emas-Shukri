@@ -195,29 +195,6 @@
     ]
   },
   "siap": {
-    "2026-12-28-malam": {
-      "fid": "BAACAgUAAxkDAAIK72syXt9NAbnLQVSUHeNmJ_LgiT6iAALeKQACXyyRVfDkb05al_uiPQQ",
-      "cap": "Amboi... tengok sale laju tangan, nak simpan lambat pula?\n\nShopping tak salah. Yang penting simpanan didahulukan.\n\nTroli boleh tunggu, masa depan jangan.\n\nshukriee.com",
-      "teks": {},
-      "aids": [
-        "AF1QipNqjf-64X-GRDCCGepkB9MoWGKCoUvd91hTfZc",
-        "AF1QipODgFZSJRl0eCShEYLGfmAG4YfsjA8pcBptulc",
-        "lib:emas-goldbar-dinar-vid-16.mp4",
-        "AF1QipMNq1xBjybrVpGmWBptp73YIHMQh-009o5d76A",
-        "lib:mixkit-18304.mp4"
-      ],
-      "theme_i": 12,
-      "style": 2,
-      "cta_i": 12,
-      "seed": "2026-12-28-malam",
-      "baris": [
-        "Amboi... tengok *sale* laju tangan, nak simpan lambat pula? 🛒",
-        "Barang murah pun tetap *keluar duit*",
-        "Tanya dulu, perlu ke tak?",
-        "Asingkan simpanan *sebelum* shopping",
-        "Nak simpan *emas*? *Klik bio*, shukriee.com"
-      ]
-    },
     "2026-12-28-pagi": {
       "fid": "BAACAgUAAxkDAAIKxWsxM6P7FBYey-JWyVt8ogjbSUShAAIZJgACRk6IVSVSdIZT5ZrrPQQ",
       "cap": "Amboi... asyik kata esok nak mula, esok tu bila?\n\nNiat yang baik jangan disimpan lama sangat.\n\nHari ini pun boleh mula.\n\nshukriee.com",
@@ -331,6 +308,29 @@
         "Public Gold ada akaun *junior*",
         "Kecil-kecil dah kenal menyimpan",
         "Dah sedia simpan *emas*? Klik bio shukriee.com"
+      ]
+    },
+    "2026-12-31-pagi": {
+      "fid": "BAACAgUAAxkDAAILqGs1J9rLI-_LYJaCwpToiIeGWKblAAK9KAACXZ2oVTrnuWl05ETBPQQ",
+      "cap": "Amboi... tarikh 25 tunggu gaji macam tunggu jodoh?\n\nRamai tak sedar duit bocor sikit-sikit.\n\nCari bocor tu, tampal dengan simpanan.\n\nshukriee.com",
+      "teks": {},
+      "aids": [
+        "AF1QipNzD7QeLZ-bGn5ONPXc1VO-xpceR9KpMR5l7X0",
+        "AF1QipOpj8jMR3D59r-HHk0hH4adJNtyhFdmNOG8CWw",
+        "lib:pixabay-277099.mp4",
+        "AF1QipPUG371ftHSL-5X1ZrJQyNcBnJR6hk1-LOqbyA",
+        "lib:emas-goldbar-dinar-img-16.jpg"
+      ],
+      "theme_i": 17,
+      "style": 7,
+      "cta_i": 17,
+      "seed": "2026-12-31-pagi",
+      "baris": [
+        "Amboi... tarikh 25 tunggu gaji macam tunggu *jodoh*? 😂",
+        "Catat ke mana duit *pergi*",
+        "Potong satu belanja tak penting",
+        "Alih terus ke *simpanan*",
+        "Cara simpan *emas* ada di bio, shukriee.com"
       ]
     }
   }

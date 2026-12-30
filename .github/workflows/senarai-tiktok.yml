@@ -2,11 +2,6 @@ name: Senarai TikTok untuk semak jenis
 on:
   workflow_dispatch:
     inputs:
-      bilangan:
-        description: "berapa video terbaru"
-        required: false
-        default: "30"
-    inputs:
       n:
         description: "bilangan video terbaru"
         required: false
@@ -26,4 +21,4 @@ jobs:
       - name: Hantar senarai
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-        run: python hantar_senarai.py hantar ${{ github.event.inputs.bilangan }} ${{ github.event.inputs.n || '30' }}
+        run: python hantar_senarai.py hantar ${{ github.event.inputs.n || '30' }}

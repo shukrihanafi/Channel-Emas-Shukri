@@ -29,9 +29,9 @@ def bina(lp, st, jenis):
             out["jenis"][pl] = sorted(rows, key=lambda r: -r[1])[:2]
         it = [v for k, v in tp.items() if k.startswith(pl + "|") and not any(x in (v[4] if len(v) > 4 else "") for x in lp.KECUALI)]
         w = lambda v: now - datetime.fromisoformat(v[2])
-        a = _avg([v[1] for v in it if w(v) <= timedelta(days=7)])
-        b = _avg([v[1] for v in it if timedelta(days=7) < w(v) <= timedelta(days=14)])
-        if a and b and a[1] >= 3 and b[1] >= 3 and max(a[0], b[0]) >= 10:
+        a = _avg([v[1] for v in it if w(v) <= timedelta(days=14)])
+        b = _avg([v[1] for v in it if timedelta(days=14) < w(v) <= timedelta(days=28)])
+        if a and b and a[1] >= 5 and b[1] >= 5 and max(a[0], b[0]) >= 10:
             out["trend"][pl] = (a, b)
         rec = [v for v in it if w(v) <= timedelta(days=10) and v[3] and "tanpa tajuk" not in v[3]]
         if rec:
@@ -227,9 +227,9 @@ def render_satu(lp, fol, st, ins, topik):
             pc = round((a - b) / b * 100) if b else 0
             warna = OK if pc > 0 else BAD
             d.text((1010, y + 17), f"{'▲' if pc > 0 else '▼'} {abs(pc)}%", font=lp.font(24), fill=warna, anchor="ra")
-            d.text((905, y + 17), f"7 hari lepas → ini: {lp.fmt(round(b))} → {lp.fmt(round(a))}", font=lp.font(20, False), fill=SOFT, anchor="ra")
+            d.text((905, y + 17), f"14 hari lepas → ini: {lp.fmt(round(b))} → {lp.fmt(round(a))}", font=lp.font(20, False), fill=SOFT, anchor="ra")
         else:
-            d.text((1010, y + 19), "arah 7 hari: belum cukup data", font=lp.font(19, False), fill=GREYc, anchor="ra")
+            d.text((1010, y + 19), "arah 14 hari: belum cukup data", font=lp.font(19, False), fill=GREYc, anchor="ra")
         y0 = y + 62
         d.text((68, y0), "JENIS SIARAN", font=lp.font(14), fill=GREYc)
         d.text((552, y0), "TEMA", font=lp.font(14), fill=GREYc)

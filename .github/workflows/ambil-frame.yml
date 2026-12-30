@@ -1,0 +1,29 @@
+name: Ambil frame video jadual
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ambil-frame
+  cancel-in-progress: false
+jobs:
+  frame:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Ambil frame
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python ambil_frame.py
+      - name: Simpan ke cabang frame-jenis
+        run: |
+          git config user.name channel-bot
+          git config user.email bot@users.noreply.github.com
+          git checkout -q -B frame-jenis
+          git add -f frames
+          git commit -qm "frame video jadual"
+          git push -q -f origin frame-jenis

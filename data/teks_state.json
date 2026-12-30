@@ -1,12 +1,9 @@
 {
-  "n": 6,
+  "n": 7,
   "hari": {
-    "tarikh": "2026-12-29",
-    "nombor": 5,
-    "siap": [
-      "Facebook",
-      "Threads"
-    ],
+    "tarikh": "2026-12-30",
+    "nombor": 6,
+    "siap": [],
     "cuba": 1
   }
 }

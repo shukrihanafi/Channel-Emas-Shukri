@@ -1,5 +1,5 @@
 {
- "msg_id": 92,
+ "msg_id": 99,
  "prev": {
   "followers": {
    "Facebook": 272,
@@ -10,13 +10,13 @@
    "Telegram": 1507
   },
   "views": {
-   "Facebook": 25,
-   "Instagram": 1474,
-   "Threads": 924,
-   "TikTok": 3954,
+   "Facebook": 24,
+   "Instagram": 1475,
+   "Threads": 920,
+   "TikTok": 4088,
    "YouTube": 3019
   },
-  "date": "2026-12-30T14:31:37.691755+00:00"
+  "date": "2026-12-30T17:45:49.024532+00:00"
  },
  "hist": [
   {
@@ -161,9 +161,20 @@
     "YouTube": 193,
     "Telegram": 1507
    }
+  },
+  {
+   "date": "2026-12-30T17:45:49.024532+00:00",
+   "f": {
+    "Facebook": 272,
+    "Instagram": 1122,
+    "Threads": 222,
+    "TikTok": 27281,
+    "YouTube": 193,
+    "Telegram": 1507
+   }
   }
  ],
- "msg_id2": 93,
+ "msg_id2": 100,
  "wide_done": true,
  "pool": {
   "Instagram|2026-12-21T14:40:31+00:00": [
@@ -3853,7 +3864,7 @@
   ],
   "Instagram|2026-12-22T03:42:15+00:00": [
    "Voice over",
-   21,
+   22,
    "2026-12-22T03:42:15+00:00"
   ],
   "Instagram|2026-12-22T00:10:40+00:00": [
@@ -4595,6 +4606,26 @@
    "Video overlay",
    162,
    "2026-12-28T14:15:21+00:00"
+  ],
+  "Instagram|2026-12-28T15:20:53+00:00": [
+   "Video (jenis belum direkod)",
+   5,
+   "2026-12-28T15:20:53+00:00"
+  ],
+  "Instagram|2026-12-28T14:40:13+00:00": [
+   "Gambar Item PG",
+   7,
+   "2026-12-28T14:40:13+00:00"
+  ],
+  "Threads|2026-12-28T15:18:51+00:00": [
+   "Video (jenis belum direkod)",
+   10,
+   "2026-12-28T15:18:51+00:00"
+  ],
+  "Threads|2026-12-28T14:39:58+00:00": [
+   "Gambar Item PG",
+   4,
+   "2026-12-28T14:39:58+00:00"
   ]
  },
  "tpool": {
@@ -7274,7 +7305,7 @@
   ],
   "Instagram|2026-12-22T03:42:15+00:00": [
    "Berita & isu semasa",
-   21,
+   22,
    "2026-12-22T03:42:15+00:00",
    "Malaysia ni tengah kecoh ke macam mana? Bank bermasalah, siber diancam, politik pun tak me",
    "https://www.instagram.com/reel/DhPHIupTnnn/"
@@ -8076,8 +8107,22 @@
    "2026-12-28T14:15:21+00:00",
    "tengok sale laju tangan, nak simpan lambat pula? Shopping tak salah. #Shorts",
    "https://www.youtube.com/watch?v=jn6kdUprs_s"
+  ],
+  "Instagram|2026-12-28T15:20:53+00:00": [
+   "Gaji & duit",
+   5,
+   "2026-12-28T15:20:53+00:00",
+   "gaji dah ada, tapi simpanan tetap kosong? Masalahnya bukan pada gaji",
+   "https://www.instagram.com/reel/Dhfz1_zNqWj/"
+  ],
+  "Threads|2026-12-28T15:18:51+00:00": [
+   "Gaji & duit",
+   10,
+   "2026-12-28T15:18:51+00:00",
+   "gaji dah ada, tapi simpanan tetap kosong? Masalahnya bukan pada gaji",
+   "https://www.threads.com/@shukrieepg/post/DhfzpUhxzeL"
   ]
  },
  "chat": -1005836521875,
- "msg_id3": 94
+ "msg_id3": null
 }

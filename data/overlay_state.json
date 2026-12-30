@@ -190,29 +190,6 @@
     ]
   },
   "siap": {
-    "2026-12-27-pagi": {
-      "fid": "BAACAgUAAxkDAAIKLWsv4b56OoCXc4xfV_YI_cPyN1qbAAIHJgACuxiAVRn-ZPVyxTDuPQQ",
-      "cap": "Amboi... ramai ingat simpan emas kena banyak dulu 🤫\n\nHakikatnya tabiat yang penting, bukan jumlah.\n\nMula sikit-sikit, tenang kemudian.\n\nshukriee.com",
-      "teks": {},
-      "aids": [
-        "AF1QipOSxMOyRnVUdywLGZ0DbSg1bHXCQwBLfgOXYFI",
-        "AF1QipN69zEg1D2qkc44ejuHGViU1Gg2v-_ga0P4mTU",
-        "lib:pixabay-167631.mp4",
-        "AF1QipOexRSQCfxMd7wroay8lMlyl5np_GTuiiFdglg",
-        "lib:emas-goldbar-dinar-vid-14.mp4"
-      ],
-      "theme_i": 9,
-      "style": 9,
-      "cta_i": 9,
-      "seed": "2026-12-27-pagi",
-      "baris": [
-        "Amboi... ramai tak tahu, simpan *sikit* pun berbaloi 🤫",
-        "Bukan jumlah yang penting",
-        "Tapi *tabiat* yang kita bina",
-        "Sikit hari ni, tenang esok",
-        "Tekan *bio* saya, jom simpan emas! shukriee.com"
-      ]
-    },
     "2026-12-28-malam": {
       "fid": "BAACAgUAAxkDAAIK72syXt9NAbnLQVSUHeNmJ_LgiT6iAALeKQACXyyRVfDkb05al_uiPQQ",
       "cap": "Amboi... tengok sale laju tangan, nak simpan lambat pula?\n\nShopping tak salah. Yang penting simpanan didahulukan.\n\nTroli boleh tunggu, masa depan jangan.\n\nshukriee.com",
@@ -303,6 +280,29 @@
         "Sediakan simpanan sikit-sikit",
         "Emas salah satu pilihan *simpanan*",
         "Jom simpan *emas*, klik bio saya shukriee.com"
+      ]
+    },
+    "2026-12-30-malam": {
+      "fid": "BAACAgUAAxkDAAILnms1AZJg2o2leNkR-Uavgc-782QKAAJxKAACXZ2oVRzZCZTCgpAQPQQ",
+      "cap": "Amboi... rasa gaji kecil? Cuba tengok tabiat dulu\n\nOrang gaji biasa pun boleh menyimpan kalau konsisten.\n\nTabiat dulu, jumlah kemudian.\n\nshukriee.com",
+      "teks": {},
+      "aids": [
+        "AF1QipO-1mIVrBtjxL198zKKE-w32nRxqOQTnmvuQMI",
+        "AF1QipMIhM2vkU1l6kpZCGIv47gvNkjiZ98cJ7V_hpE",
+        "lib:emas-goldbar-dinar-vid-05.mp4",
+        "AF1QipP-d2jlm_j8JaffspOVrz9RR_tdpL3vgfDH6DM",
+        "lib:mixkit-18248.mp4"
+      ],
+      "theme_i": 16,
+      "style": 6,
+      "cta_i": 16,
+      "seed": "2026-12-30-malam",
+      "baris": [
+        "Amboi... rasa gaji kecil? Cuba tengok *tabiat* dulu 👀",
+        "Gaji naik, belanja pun *naik*",
+        "Tabiat simpan kena *dilatih*",
+        "Mula dengan jumlah yang selesa",
+        "Jangan tangguh, *klik bio* shukriee.com"
       ]
     },
     "2026-12-30-pagi": {

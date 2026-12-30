@@ -598,6 +598,20 @@ def pool_kemas(st, posts):
         nm = style_of(p, lm) if p["when"] >= STYLE_MULAI else None
         if nm:
             pool[f'{p["plat"]}|{p["when"].isoformat()}'] = [nm, p["views"], p["when"].isoformat()]
+    # video lama di luar tetingkap kutipan: guna tpool (tajuk + views tersimpan) supaya jenis yang baru direkod turut dikira
+    for k, v in (st.get("tpool") or {}).items():
+        plat = k.split("|", 1)[0]
+        if plat not in ("TikTok", "YouTube") or k in pool:
+            continue
+        try:
+            w = datetime.fromisoformat(v[2])
+        except Exception:
+            continue
+        if (NOW - w) < timedelta(hours=48) or w < STYLE_MULAI:
+            continue
+        nm = style_of({"plat": plat, "kind": "video", "title": v[3], "when": w}, lm)
+        if nm:
+            pool[k] = [nm, v[1], v[2]]
     return pool
 
 

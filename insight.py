@@ -176,7 +176,7 @@ def render_satu(lp, fol, st, ins, topik):
     BGc, GOLDc, WHITEc, GREYc = lp.BG, lp.GOLD, lp.WHITE, lp.GREY
     OK, BAD = (90, 210, 130), (255, 120, 110)
     CARD, LINE, SOFT = (74, 14, 18), (120, 40, 40), (235, 215, 190)
-    im = Image.new("RGB", (W, 2000), BGc)
+    im = Image.new("RGB", (W, 2800), BGc)
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, W, 8], fill=GOLDc)
     d.text((48, 30), "SETIAP PLATFORM", font=lp.font(44), fill=GOLDc)

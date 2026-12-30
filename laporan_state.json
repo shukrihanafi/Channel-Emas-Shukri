@@ -1,5 +1,5 @@
 {
- "msg_id": 99,
+ "msg_id": 102,
  "prev": {
   "followers": {
    "Facebook": 272,
@@ -11,12 +11,12 @@
   },
   "views": {
    "Facebook": 24,
-   "Instagram": 1475,
-   "Threads": 920,
-   "TikTok": 4088,
+   "Instagram": 1483,
+   "Threads": 922,
+   "TikTok": 4191,
    "YouTube": 3019
   },
-  "date": "2026-12-30T17:45:49.024532+00:00"
+  "date": "2026-12-30T19:38:09.672458+00:00"
  },
  "hist": [
   {
@@ -172,9 +172,20 @@
     "YouTube": 193,
     "Telegram": 1507
    }
+  },
+  {
+   "date": "2026-12-30T19:38:09.672458+00:00",
+   "f": {
+    "Facebook": 272,
+    "Instagram": 1122,
+    "Threads": 222,
+    "TikTok": 27281,
+    "YouTube": 193,
+    "Telegram": 1507
+   }
   }
  ],
- "msg_id2": 100,
+ "msg_id2": 103,
  "wide_done": true,
  "pool": {
   "Instagram|2026-12-21T14:40:31+00:00": [

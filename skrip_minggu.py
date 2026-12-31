@@ -1,5 +1,5 @@
-"""Laluan B: pek 5 skrip mingguan (3 evergreen, 1 semasa, 1 uji) ditulis oleh AI, dihantar ke Telegram untuk Shukri baca.
-Tiada siaran automatik. Skrip berita tidak pernah auto post.
+"""Laluan B: pek 5 skrip mingguan (3 evergreen, 1 semasa, 1 uji) ditulis oleh AI, dihantar ke Telegram.
+Video dibuat oleh tugas berjadual Claude "Video tema minggu" (baca data/skrip_minggu.json) dan dijadualkan automatik.
 Guna: python skrip_minggu.py [sample|sebenar]"""
 import os, sys, re, json, html, datetime, requests
 import xml.etree.ElementTree as ET
@@ -53,8 +53,9 @@ def laporan_isyarat():
 
 GAYA = """Anda penulis skrip reel untuk Shukri, dealer Public Gold (Malaysia), yang bercakap sendiri di kamera.
 PERATURAN TETAP SETIAP SKRIP:
-- Bahasa Melayu santai, bercerita, perkataan mudah semua orang faham. Panjang 110 hingga 140 patah perkataan (video 45 hingga 55 saat).
-- Tulis dalam 5 perenggan pendek dipisahkan baris kosong, setiap perenggan 1 hingga 2 ayat. Mula dengan perkataan "Amboi". Tutup dengan CTA suruh klik bio, link shukriee.com, untuk simpan emas. CTA dalam perenggan sendiri selepas baris kosong.
+- Bahasa Melayu santai, bercerita, perkataan mudah semua orang faham. Panjang 140 hingga 190 patah perkataan (video WAJIB 50 hingga 90 saat).
+- Buat orang tengok sampai habis: ayat pertama hook dengan rasa FOMO, janjikan sesuatu di awal ('tengok sampai habis...'), simpan satu 'wow' atau jawapan di bahagian akhir.
+- Tulis dalam 6 hingga 8 perenggan pendek dipisahkan baris kosong, setiap perenggan 1 hingga 2 ayat. Mula dengan perkataan "Amboi". Tutup dengan CTA suruh klik bio, link shukriee.com, untuk simpan emas. CTA dalam perenggan sendiri selepas baris kosong.
 - Letak tag emosi ElevenLabs dalam kurungan siku, di tempat yang sesuai. Tag WAJIB dalam bahasa Inggeris, contoh [excited] [whispers] [chuckles] [serious] [slowly] [warmly]. Skrip kekal bahasa Melayu.
 - Jangan reka fakta, angka atau nama syarikat/skim. Jangan ramal harga emas, jangan nasihat pelaburan. Simpan emas = simpanan, bukan spekulasi.
 - Skrip tentang gaji atau bonus HANYA dibenarkan jika minggu ini jatuh antara 25 hingga 7 hari bulan. Di luar tempoh itu, jangan sebut gaji atau bonus langsung.
@@ -80,24 +81,17 @@ def tulis(tema, vid, berita, trend, lama):
     return json.loads(m.group(0), strict=False)
 
 
-PANDUAN = """📌 <b>APA NAK BUAT SEKARANG?</b>
+PANDUAN = """📌 <b>APA JADI LEPAS NI?</b>
 
-<b>1. Pilih 3 skrip</b>
-Cadangan: rakam untuk Isnin, Rabu dan Jumaat.
+<b>1. Video dibuat auto</b>
+Malam ni, suara ElevenLabs. Kau tak payah buat apa-apa.
 
-<b>2. Skrip 🔥 semasa</b>
-Baca berita asal dulu sebelum guna.
+<b>2. Masuk sini dan dijadualkan</b>
+Isnin 11:15 pagi, Selasa 11:15 malam, Rabu 11:15 pagi, Khamis 11:15 malam, Jumaat 11:15 pagi.
 
-<b>3. Nak bercakap sendiri?</b>
-Rakam video. Tag dalam [ ] itu panduan gaya, jangan dibaca.
-Hantar video ke Claude, taip: <code>Edit video</code>
-
-<b>4. Nak guna suara ElevenLabs?</b>
-Tak payah muat turun apa-apa.
-Hantar skrip ke Claude, taip: <code>Video VO guna ElevenLabs v4</code>
-
-<b>5. Semak dan luluskan</b>
-Video siap akan sampai di sini untuk kau tekan butang."""
+<b>3. Semak video</b>
+Tak nak keluar? Tekan <b>Batal jadual</b>.
+Nak keluar terus? Tekan <b>Post 7 (Now)</b>."""
 
 
 def perenggan(skrip):
@@ -161,7 +155,7 @@ def main(mod):
         tg(f"⚠️ Pek skrip mingguan gagal dijana ({type(e).__name__}). Cuba lagi nanti."); raise
     hari = datetime.datetime.now(MYT).strftime("%d/%m/%Y")
     tg(f"📝 <b>PEK SKRIP MINGGUAN</b>{' · CONTOH' if mod == 'sample' else ''}\n{hari}\n\n"
-       f"Baca dan pilih yang kau suka.\nTiada apa-apa disiar automatik.")
+       f"Baca dan pilih yang kau suka.\nVideo 5 skrip ni akan dibuat secara auto. Skrip berita hanya dibuat jika berita asal berjaya disemak.")
     for i, x in enumerate(sk, 1):
         tg(kad(i, x))
     tg(PANDUAN)

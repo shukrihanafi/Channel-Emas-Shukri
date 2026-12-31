@@ -1,0 +1,19 @@
+# Video tema minggu (VO auto)
+
+Alat untuk tugas berjadual "Video tema minggu". Salin folder ini ke folder kerja sebelum guna.
+
+## Susunan folder kerja
+- engine.py, build.py, thumbf.py (dari sini)
+- f/anton.woff2, f/arch.woff2, f/dafoe.woff2 (npm: @fontsource/anton, @fontsource/archivo-black, @fontsource/mr-dafoe; fail *-latin-400-normal.woff2)
+- lib/cutNN.png: cutout pose sebenar (Drive broll-library, ISNet, ikut skill thumbnail-aksi-shukri)
+- lib/card.png: kad penutup orang-shukri-img-04.png (Drive)
+- mx/<id>.mp4: klip Mixkit 720p; lib/*.jpg: gambar library
+- <nama>.py (susun atur, contoh dalam contoh/), <nama>.mp3 (VO), thumb_<nama>.png
+
+## Langkah
+1. `python3 <nama>.py test 3,8,12 t.jpg` semak frame (teks tidak bertindih, watermark tidak kena teks/muka).
+2. `thumbf.make('BARIS 1','BARIS 2','09',0.9,'<nama>')` dari folder kerja.
+3. `python3 build.py <nama> <mood muzik> <seed>` hasil di out/<nama>.mp4 (<= 20 MB).
+4. Semak <nama>_sheet.jpg, hantar ikut skill hantar-video-dm dengan "tema": true.
+
+Contoh susun atur hanya rujukan cara guna engine; setiap video baharu guna susun atur dan style baharu ikut skill.

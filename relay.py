@@ -865,7 +865,7 @@ def _auto_schedule(rs, base, owner, notify):
         got.append(f"{mid}: {t:%d/%m} {t:%H:%M}")
         CHECKPOINT()
     if got:
-        print("Jadual auto:", len(got), "video")  # tidak dihantar ke Telegram (diminta Shukri)
+        notify("📅 Jadual auto (11:15 / 23:15):\n" + "\n".join(got) + "\nBatal jadual / Post sekarang: guna butang pada video.")
 
 
 # Penapis ulangan: hanya video "evergreen" (ilmu, cara simpan emas) diulang. Video harga, berita, promosi, musim atau yang

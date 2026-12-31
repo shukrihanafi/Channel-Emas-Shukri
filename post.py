@@ -311,7 +311,16 @@ def send(text, image=None, label="post", closing=True):
             except Exception:
                 pass
     if wa_note:
-        tg_plain(_report_tpl(label, wa_note))
+        _lapor_auto(label, wa_note)
+
+
+def _lapor_auto(label, note):
+    """Laporan berjaya tidak dihantar ke Telegram (diminta Shukri 1 Jan 2027); hanya gagal, WhatsApp dilangkau atau pulih."""
+    teks = _report_tpl(label, note)
+    if any(t in note or t in teks for t in ("⚠️", "❌", "ℹ️")) or kumpulan.PULIH:
+        tg_plain(teks)
+    else:
+        print("Laporan posting: semua berjaya, tidak dihantar")
 
 
 def _report_tpl(label, note):
@@ -813,7 +822,7 @@ def mode_info(p, st):
     if instagram.enabled():
         hantar("Instagram", lambda: instagram.post(info_post.caption(post_, "ig"), img))
     if note:
-        tg_plain(_report_tpl("info", "\n".join(note)))
+        _lapor_auto("info", "\n".join(note))
     if not ok:
         raise RuntimeError("Post info gagal di semua platform")
     st["info_hari"] = today

@@ -10,7 +10,10 @@ MAKS = 3        # paling banyak 3 soalan baharu setiap pusingan
 
 
 def _kunci(t):
-    return re.sub(r"\W+", "", (t or "").lower())[:28]
+    # baris pertama tanpa pembuka "Amboi...", sama seperti cara send-video.yml menyimpan caption
+    t = (t or "").strip().split("\n")[0]
+    t = re.sub(r"(?i)^\s*(amboi\.*\s*|ramai terlepas video ni\.*\s*)", "", t)
+    return re.sub(r"\W+", "", t.lower())[:28]
 
 
 def _log_kunci():

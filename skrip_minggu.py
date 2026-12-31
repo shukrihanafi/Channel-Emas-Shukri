@@ -7,8 +7,6 @@ import xml.etree.ElementTree as ET
 MODEL = os.getenv("SKRIP_MODEL", "claude-sonnet-5-5")
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN"); KEY = os.getenv("ANTHROPIC_API_KEY")
 UA = {"User-Agent": "Mozilla/5.0 (compatible; ChannelEmasBot/1.0)"}
-KATA = ("emas", "gold", "gaji", "duit", "simpan", "ringgit", "asb", "dividen", "scam", "penipuan", "pelaburan", "kos sara hidup", "bonus",
-        "inflasi", "faedah", "opr", "epf", "kwsp", "hutang", "bank negara", "harga barang", "minyak", "zakat", "cukai", "subsidi", "bantuan", "sara hidup")
 # Google News: berita sebenar daripada akhbar Malaysia, 7 hari lepas
 CARI = ["harga emas", "simpanan emas", "gaji duit simpanan", "kos sara hidup", "ASB dividen", "KWSP simpanan", "zakat emas", "penipuan pelaburan"]
 TRENDS = "https://trends.google.com/trending/rss?geo=MY"

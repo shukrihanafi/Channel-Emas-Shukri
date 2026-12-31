@@ -1160,6 +1160,41 @@ def caption_ahad(tpool, rc):
     return "\n\n".join(baris)
 
 
+def caption_rabu(tpool):
+    """Caption hari Rabu (diluluskan Shukri 1/1): perjalanan video tema minggu ini. Tiada video tema = None (caption biasa)."""
+    e = html.escape
+    hari_ini = NOW.astimezone(MYT).date()
+    isnin = hari_ini - timedelta(days=hari_ini.weekday())
+    with open("data/state.json", encoding="utf-8") as f:
+        vids = json.load(f)["relay"]["vids"].values()
+    kunci = lambda s: re.sub(r"[^a-z0-9]", "", re.sub(r"(?i)^\s*amboi\W*", "", s or "").lower())[:24]
+    nama = ("Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad")
+    keluar, akan, naik = [], [], []
+    for v in sorted((v for v in vids if v.get("tema") and v.get("due")), key=lambda v: v["due"]):
+        t = datetime.fromisoformat(v["due"]).astimezone(MYT)
+        if not isnin <= t.date() <= isnin + timedelta(days=6):
+            continue
+        tajuk = e(_cut(re.sub(r"\brm(?=\d)", "RM", (v.get("title") or "video").capitalize()), 40))
+        if t > NOW.astimezone(MYT):
+            akan.append(f"• {nama[t.weekday()]}: {tajuk}")
+            continue
+        ks = {k for k in (kunci(v.get("title")), kunci(v.get("capf"))) if len(k) >= 12}
+        n = sum(r[1] or 0 for r in tpool.values() if kunci(r[3]) in ks)
+        keluar.append(f"• {nama[t.weekday()]}: {tajuk}" + (f", {n} tontonan" if n else ", belum ada angka"))
+        naik.append((n, tajuk))
+    if not keluar and not akan:
+        return None
+    baris = [f"<b>📊 LAPORAN TENGAH MINGGU</b>\n<i>{tarikh_penuh()}</i>"]
+    if keluar:
+        baris.append("🎬 <b>Video tema yang dah keluar</b>\n" + "\n".join(keluar))
+    if akan:
+        baris.append("⏳ <b>Akan keluar</b>\n" + "\n".join(akan))
+    if naik and max(naik)[0]:
+        baris.append(f"🏆 <b>Paling naik</b>\n• {max(naik)[1]}")
+    baris.append("✋ <b>Anda perlu buat</b>\n• Post FB Personal sahaja")
+    return "\n\n".join(baris)
+
+
 def caption(ranked, totals, best, fol, prev, agg=None, jenis=None, topik=None, ins=None):
     """Caption = tindakan sahaja (apa nak buat + pautan contoh). Angka dan senarai ada dalam gambar 2 dan 3, jadi tak diulang di sini."""
     import re
@@ -1255,6 +1290,12 @@ def main():
             cap = caption_ahad(st.get("tpool") or {}, st["rancangan"]["video"])
         except Exception as ex:  # caption lama kekal jika gagal
             print("rancangan gagal:", str(ex)[:100])
+    rabu = hari_ini.weekday() == 2 or (sample and "rabu" in sys.argv)
+    if rabu:
+        try:
+            cap = caption_rabu(st.get("tpool") or {}) or cap
+        except Exception as ex:
+            print("caption rabu gagal:", str(ex)[:100])
     png = render(fol, totals, ranked, hours, prev, best, hist)
     png2 = insight.render_satu(sys.modules[__name__], fol, st, ins, topik)  # satu gambar: jenis, tema, arah 7 hari, video terbaik (satu sumber data)
     print(cap)
@@ -1280,9 +1321,11 @@ def main():
         m1 = json.dumps({"type": "photo", "media": "attach://p", "caption": cap, "parse_mode": "HTML"})
         r1 = tg("editMessageMedia", data={"chat_id": chat, "message_id": mid, "media": m1}, files={"p": ("laporan1.png", png)})
         m2 = json.dumps({"type": "photo", "media": "attach://p"})
-        r2 = tg("editMessageMedia", data={"chat_id": chat, "message_id": mid2, "media": m2}, files={"p": ("laporan2.png", png2)})
-        ok = all(r.status_code == 200 or "not modified" in r.text for r in (r1, r2))
-        print("edit:", r1.status_code, r2.status_code, r1.text[:120])
+        rs2 = [r1]
+        if not rabu:  # Rabu: gambar kedua kekal ringkasan hari Ahad (Shukri 1/1)
+            rs2.append(tg("editMessageMedia", data={"chat_id": chat, "message_id": mid2, "media": m2}, files={"p": ("laporan2.png", png2)}))
+        ok = all(r.status_code == 200 or "not modified" in r.text for r in rs2)
+        print("edit:", [r.status_code for r in rs2], r1.text[:120])
     if not ok:
         r = album(False)
         res = r.json().get("result") or []

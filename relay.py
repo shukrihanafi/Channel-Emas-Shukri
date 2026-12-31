@@ -1116,6 +1116,68 @@ def _rc_terlama(pool, vids):
     return min(pool, key=lambda v: (_rc_tarikh(v, vids), int(v["mid"])))
 
 
+ISI_MIN_HARI = 30  # isi slot kosong: video sama tidak diulang dalam 30 hari (Shukri 1/1)
+ISI_MULA = "2027-01-01"
+_ISI_LAPUK = re.compile(r"(?i)\b(?:gaji|bonus|berita|dilaporkan|akhbar|bank negara|bnm|dividen|terbaru|sale|ditahan|dibekukan|terganggu|gangguan|siber|kecoh|atm)\b"
+                        r"|\b(?:emas|harga)\s+(?:jatuh|turun|naik)\b|^\s*episod\b")  # berita, perubahan harga, gaji dan siri tidak diulang
+
+
+def _isi_kunci(s):
+    return re.sub(r"[^a-z0-9]", "", re.sub(r"(?i)^\s*amboi\W*", "", s or "").lower())[:24]
+
+
+def _isi_tontonan():
+    """Jumlah tontonan setiap video (semua platform), dipadankan ikut tajuk daripada rekod laporan."""
+    idx = {}
+    try:
+        with open("laporan_state.json", encoding="utf-8") as f:
+            for v in json.load(f).get("tpool", {}).values():
+                idx[_isi_kunci(v[3])] = idx.get(_isi_kunci(v[3]), 0) + (v[1] or 0)
+    except Exception:
+        pass
+    return idx
+
+
+def _isi_pick(rs):
+    """Video lama paling ramai ditonton yang belum diulang dalam kitaran ini; bukan berita, gaji atau bermusim."""
+    vids = rs.get("vids", {}).values()
+    had = (_now().astimezone(MYT).date() - timedelta(days=ISI_MIN_HARI)).isoformat()
+    baru = {m for m, d in rs.get("isi_hist", {}).items() if d > had}
+    pool = [v for v in vids if v.get("type", "Video") == "Video" and v.get("chat") and v.get("mid") and not v.get("norecycle")
+            and not _rc_baru(v, vids) and _rc_evergreen(v) and (v.get("rc_only") or v.get("rc_arch") or v.get("delivered"))
+            and str(v["mid"]) not in baru and not any(_ISI_LAPUK.search(str(v.get(k) or "")) for k in ("title", "capf"))]
+    used = {str(x) for x in rs.get("rc7_used", [])}
+    fresh = [v for v in pool if str(v["mid"]) not in used] or pool
+    if not fresh:
+        return None
+    tonton = _isi_tontonan()
+    skor = lambda v: max([tonton.get(k, 0) for k in (_isi_kunci(v.get("title")), _isi_kunci(v.get("capf"))) if len(k) >= 12] or [0])
+    return max(fresh, key=lambda v: (skor(v), -int(v["mid"])))
+
+
+def _isi_slot(st, rs, base, token, owner, notify):
+    """Hari tanpa video dalam giliran: slot pagi / malam (ikut _jam_hari) diisi video lama (Shukri 1/1: tanpa henti)."""
+    now = _now().astimezone(MYT)
+    today = now.date()
+    if today.isoformat() < ISI_MULA:
+        return
+    cur = rs.get("isi")
+    if not cur or cur.get("date") != today.isoformat():
+
+        def slot_hari_ini(due):
+            try:
+                t = datetime.fromisoformat(due).astimezone(MYT)
+            except (TypeError, ValueError):
+                return False
+            return t.date() == today and _tema_slot(t)
+
+        if any(slot_hari_ini(p.get("due")) for p in rs.get("pending", {}).values()) or any(
+                slot_hari_ini(v.get("due")) for v in rs.get("vids", {}).values()):
+            return
+    _process_rc7(st, rs, base, token, owner, notify, tag="isi", hour=_jam_hari(now), minute=15, gate=False,
+                 plats_all=RC8_PLATS, start_default=ISI_MULA, start_fixed=ISI_MULA)
+
+
 def _rc7_pick(rs):
     """Pilih video lama untuk ulangan harian (kitaran sendiri: semua diulang sekali dahulu sebelum mula semula)."""
     used = {str(x) for x in rs.get("rc7_used", [])}
@@ -1177,12 +1239,13 @@ def _process_rc7(st, rs, base, token, owner, notify, tag="rc7", hour=ZN_HOUR, ga
         if not plats:
             rs[tag] = {"date": today.isoformat(), "mid": None, "done": [], "plats": [], "tries": 0}
             return
-        rec = _rc7_pick(rs)
+        rec = _isi_pick(rs) if tag == "isi" else _rc7_pick(rs)
         if not rec:
             return
         cur = rs[tag] = {"date": today.isoformat(), "mid": rec["mid"], "done": [], "plats": plats, "tries": 0,
                            "text": _recycle_caption(rs, strip_tag(rec.get("capf") or ""), rec.get("title") or "")}
         rs.setdefault("rc7_used", []).append(rec["mid"])
+        rs.setdefault("isi_hist", {})[str(rec["mid"])] = today.isoformat()  # semua ulangan direkod bertarikh
         CHECKPOINT()
     todo = [(p, n) for p, n in P if p in cur.get("plats", [p for p, _ in P]) and p not in cur["done"]]
     if not cur.get("mid") or not todo or cur.get("giveup") or (cur.get("next") and now < datetime.fromisoformat(cur["next"])):
@@ -3885,6 +3948,10 @@ def run(st, notify=print, poll=0):
         _process_rc7(st, rs, base, token, owner, notify, tag="rc8", hour=_rc8_hm()[0], minute=_rc8_hm()[1], gate=False, plats_all=RC8_PLATS, start_default="2026-12-22", start_fixed="2026-12-22")
     except Exception as e:
         notify(f"⚠️ Ulangan 19:39 gagal: {str(e)[:200]}")
+    try:
+        _isi_slot(st, rs, base, token, owner, notify)
+    except Exception as e:
+        notify(f"⚠️ Isi slot kosong gagal: {str(e)[:200]}")
     try:
         import siri  # siri video berjadual 20:45 (data/siri.json)
         siri.run(st, rs, base, token, owner, notify)

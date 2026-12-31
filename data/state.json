@@ -5094,7 +5094,8 @@
         "vno": true,
         "fb_skip": true,
         "fb_done_at": "2026-12-31T07:14:44.535856+00:00",
-        "jn_msg": 676
+        "jn_msg": 676,
+        "jenis": "3d"
       }
     },
     "dash": {

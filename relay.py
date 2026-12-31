@@ -110,6 +110,11 @@ def strip_tag(caption):
 DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 
+def _jam_hari(d):
+    """Jam siaran ikut tarikh, setiap hari selang-seli pagi (11) / malam (23); Jumaat 8/1/2027 = pagi (Shukri 1/1)."""
+    return 11 if (d.date() - datetime(2027, 1, 8).date()).days % 2 == 0 else 23
+
+
 def next_sched_slot(rs, exclude=None):
     """Slot jadual seterusnya (waktu MYT): selang-seli hari dan jam (11:15 / 23:15). Jika tiada jadual akan datang
     (jurang), reset ke hari ini 11:15 (atau slot seterusnya yang belum lalu)."""
@@ -131,12 +136,11 @@ def next_sched_slot(rs, exclude=None):
                 return mk(now, hh)
         return mk(now + timedelta(days=1), 11)
     last = max(fut)
-    hh = 23 if last.hour < 17 else 11  # selang-seli pagi/malam
     days = {f"{t:%Y-%m-%d}" for t in fut}
     d = last + timedelta(days=1)
     while f"{d:%Y-%m-%d}" in days:
         d += timedelta(days=1)
-    return mk(d, hh)
+    return mk(d, _jam_hari(d))
 
 
 def sched_label(rs, exclude=None):
@@ -950,29 +954,20 @@ def _tema_anjak(rs, base, owner, notify):
     if new:
         held = {due(k) for k in pend if rec(k).get("tema_set")}
         movable = sorted((k for k in pend if not rec(k).get("tema") and not rec(k).get("siri") and _tema_slot(due(k))
-                          and due(k) > now + timedelta(minutes=10)), key=due)
-        # pagi / malam SENTIASA berselang, bersambung dari video tema terakhir walaupun minggu berganti (Shukri 1/1)
-        lalu = [datetime.fromisoformat(v["due"]).astimezone(MYT) for v in vids.values() if v.get("tema_set") and v.get("due")]
-        akhir = max(lalu, default=None)
-        jam = 23 if akhir and akhir.hour == 11 else 11
+                          and due(k).date() > now.date()), key=due)  # slot hari ini tidak diusik
+        # satu video sehari, jam ikut tarikh (_jam_hari): video tema pada hari bekerja, video lain isi hari yang tinggal
         chosen, d = [], now.replace(hour=11, minute=15, second=0, microsecond=0)
-        if akhir and akhir.date() >= d.date():
-            d = akhir.replace(hour=11) + timedelta(days=1)
-        while len(chosen) < len(new):  # hari bekerja sahaja, satu video sehari
-            if d.weekday() < 5:
-                t = d.replace(hour=jam)
-                if t > now + timedelta(minutes=20) and t not in held:
-                    chosen.append(t)
-                    jam = 34 - jam  # 11 <-> 23
+        while len(chosen) < len(new):
+            t = d.replace(hour=_jam_hari(d))
+            if d.weekday() < 5 and t > now + timedelta(minutes=20) and d.date() not in {h.date() for h in held}:
+                chosen.append(t)
             d += timedelta(days=1)
-        hari = {t.date() for t in held | set(chosen)}  # satu video sehari: video lain guna hari yang tiada video tema
-        free = [due(k) for k in movable if due(k).date() not in hari]
-        last = max([due(k) for k in movable], default=now)
-        while len(free) < len(movable):
-            hh = 23 if last.hour < 17 else 11
-            last = (last + timedelta(days=1)).replace(hour=hh, minute=15, second=0, microsecond=0)
-            if last.date() not in hari:
-                free.append(last)
+        hari = {t.date() for t in held | set(chosen)}
+        free, d = [], now.replace(hour=11, minute=15, second=0, microsecond=0)
+        while len(free) < len(movable):  # mula esok supaya hari ini tidak dapat dua video
+            d += timedelta(days=1)
+            if d.date() not in hari:
+                free.append(d.replace(hour=_jam_hari(d)))
         moves = list(zip(new, chosen)) + list(zip(movable, free))
         lines = []
         for k, t in moves:

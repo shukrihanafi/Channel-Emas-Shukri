@@ -17,3 +17,6 @@ Alat untuk tugas berjadual "Video tema minggu". Salin folder ini ke folder kerja
 4. Semak <nama>_sheet.jpg, hantar ikut skill hantar-video-dm dengan "tema": true.
 
 Contoh susun atur hanya rujukan cara guna engine; setiap video baharu guna susun atur dan style baharu ikut skill.
+
+## Video isu semasa / berita
+Tambah "ulang": false dalam job.json untuk video berita atau isu semasa, supaya bot tidak mengulangnya kemudian (Shukri 1/1). Sama untuk video gaji atau musim perayaan.

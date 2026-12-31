@@ -3835,7 +3835,7 @@
   ],
   "Instagram|2026-12-22T23:43:01+00:00": [
    "Video overlay",
-   12,
+   14,
    "2026-12-22T23:43:01+00:00"
   ],
   "Instagram|2026-12-22T23:10:19+00:00": [
@@ -4105,7 +4105,7 @@
   ],
   "TikTok|2026-12-22T23:46:42+00:00": [
    "Video overlay",
-   104,
+   105,
    "2026-12-22T23:46:42+00:00"
   ],
   "TikTok|2026-12-22T14:15:40+00:00": [
@@ -4305,7 +4305,7 @@
   ],
   "Instagram|2026-12-26T07:10:32+00:00": [
    "Gambar Testimoni",
-   12,
+   13,
    "2026-12-26T07:10:32+00:00"
   ],
   "Instagram|2026-12-26T05:10:53+00:00": [
@@ -4520,7 +4520,7 @@
   ],
   "TikTok|2026-12-27T23:47:39+00:00": [
    "Video overlay",
-   98,
+   99,
    "2026-12-27T23:47:39+00:00"
   ],
   "TikTok|2026-12-27T14:22:38+00:00": [
@@ -4560,7 +4560,7 @@
   ],
   "YouTube|2026-12-27T14:21:58+00:00": [
    "Video overlay",
-   300,
+   299,
    "2026-12-27T14:21:58+00:00"
   ],
   "YouTube|2026-12-27T13:45:32+00:00": [
@@ -4610,7 +4610,7 @@
   ],
   "TikTok|2026-12-28T14:16:42+00:00": [
    "Video overlay",
-   85,
+   87,
    "2026-12-28T14:16:42+00:00"
   ],
   "YouTube|2026-12-28T14:15:21+00:00": [
@@ -4640,7 +4640,7 @@
   ],
   "TikTok|2026-12-28T05:00:04+00:00": [
    "Voice over",
-   211,
+   212,
    "2026-12-28T05:00:04+00:00"
   ],
   "TikTok|2026-12-28T04:11:34+00:00": [
@@ -4690,7 +4690,7 @@
   ],
   "TikTok|2026-12-25T00:25:39+00:00": [
    "Video overlay",
-   101,
+   102,
    "2026-12-25T00:25:39+00:00"
   ],
   "TikTok|2026-12-24T09:39:40+00:00": [
@@ -4705,7 +4705,7 @@
   ],
   "TikTok|2026-12-24T05:00:22+00:00": [
    "Video muka",
-   174,
+   175,
    "2026-12-24T05:00:22+00:00"
   ],
   "TikTok|2026-12-24T04:11:35+00:00": [
@@ -4715,7 +4715,7 @@
   ],
   "TikTok|2026-12-23T11:11:23+00:00": [
    "Video carousel",
-   122,
+   123,
    "2026-12-23T11:11:23+00:00"
   ],
   "TikTok|2026-12-23T05:00:17+00:00": [
@@ -4927,6 +4927,151 @@
    "Video muka",
    851,
    "2026-11-27T08:16:49+00:00"
+  ],
+  "Instagram|2026-12-29T13:10:19+00:00": [
+   "Gambar Ilmu Emas",
+   5,
+   "2026-12-29T13:10:19+00:00"
+  ],
+  "Instagram|2026-12-29T12:49:10+00:00": [
+   "Video (jenis belum direkod)",
+   68,
+   "2026-12-29T12:49:10+00:00"
+  ],
+  "Instagram|2026-12-29T12:10:04+00:00": [
+   "Gambar Post Info",
+   44,
+   "2026-12-29T12:10:04+00:00"
+  ],
+  "Instagram|2026-12-29T07:41:06+00:00": [
+   "Video (jenis belum direkod)",
+   3,
+   "2026-12-29T07:41:06+00:00"
+  ],
+  "Instagram|2026-12-29T07:10:35+00:00": [
+   "Gambar Testimoni",
+   15,
+   "2026-12-29T07:10:35+00:00"
+  ],
+  "Instagram|2026-12-29T05:10:41+00:00": [
+   "Gambar Berita Emas",
+   10,
+   "2026-12-29T05:10:41+00:00"
+  ],
+  "Instagram|2026-12-29T04:14:06+00:00": [
+   "Voice over",
+   14,
+   "2026-12-29T04:14:06+00:00"
+  ],
+  "Instagram|2026-12-29T03:18:54+00:00": [
+   "Video (jenis belum direkod)",
+   14,
+   "2026-12-29T03:18:54+00:00"
+  ],
+  "Instagram|2026-12-29T00:10:57+00:00": [
+   "Gambar Harga GAP",
+   6,
+   "2026-12-29T00:10:57+00:00"
+  ],
+  "Instagram|2026-12-28T23:44:41+00:00": [
+   "Video overlay",
+   10,
+   "2026-12-28T23:44:41+00:00"
+  ],
+  "Instagram|2026-12-28T23:10:15+00:00": [
+   "Gambar Kata Semangat",
+   12,
+   "2026-12-28T23:10:15+00:00"
+  ],
+  "Threads|2026-12-29T13:10:02+00:00": [
+   "Gambar Ilmu Emas",
+   3,
+   "2026-12-29T13:10:02+00:00"
+  ],
+  "Threads|2026-12-29T12:47:08+00:00": [
+   "Video (jenis belum direkod)",
+   2,
+   "2026-12-29T12:47:08+00:00"
+  ],
+  "Threads|2026-12-29T12:09:50+00:00": [
+   "Gambar Post Info",
+   5,
+   "2026-12-29T12:09:50+00:00"
+  ],
+  "Threads|2026-12-29T07:40:34+00:00": [
+   "Video (jenis belum direkod)",
+   3,
+   "2026-12-29T07:40:34+00:00"
+  ],
+  "Threads|2026-12-29T07:10:21+00:00": [
+   "Gambar Testimoni",
+   6,
+   "2026-12-29T07:10:21+00:00"
+  ],
+  "Threads|2026-12-29T05:10:26+00:00": [
+   "Gambar Berita Emas",
+   3,
+   "2026-12-29T05:10:26+00:00"
+  ],
+  "Threads|2026-12-29T04:11:47+00:00": [
+   "Voice over",
+   2,
+   "2026-12-29T04:11:47+00:00"
+  ],
+  "Threads|2026-12-29T03:18:12+00:00": [
+   "Video (jenis belum direkod)",
+   1,
+   "2026-12-29T03:18:12+00:00"
+  ],
+  "Threads|2026-12-29T01:17:43+00:00": [
+   "Teks sahaja",
+   5,
+   "2026-12-29T01:17:43+00:00"
+  ],
+  "Threads|2026-12-29T00:10:41+00:00": [
+   "Gambar Harga GAP",
+   31,
+   "2026-12-29T00:10:41+00:00"
+  ],
+  "Threads|2026-12-28T23:44:04+00:00": [
+   "Video overlay",
+   1,
+   "2026-12-28T23:44:04+00:00"
+  ],
+  "Threads|2026-12-28T23:10:01+00:00": [
+   "Gambar Kata Semangat",
+   1,
+   "2026-12-28T23:10:01+00:00"
+  ],
+  "TikTok|2026-12-29T04:11:50+00:00": [
+   "Video carousel",
+   100,
+   "2026-12-29T04:11:50+00:00"
+  ],
+  "TikTok|2026-12-29T04:09:42+00:00": [
+   "Voice over",
+   114,
+   "2026-12-29T04:09:42+00:00"
+  ],
+  "TikTok|2026-12-28T23:48:40+00:00": [
+   "Video overlay",
+   116,
+   "2026-12-28T23:48:40+00:00"
+  ],
+  "YouTube|2026-12-29T05:00:38+00:00": [
+   "Video muka",
+   51,
+   "2026-12-29T05:00:38+00:00"
+  ],
+  "YouTube|2026-12-29T04:09:16+00:00": [
+   "Voice over",
+   11,
+   "2026-12-29T04:09:16+00:00"
+  ],
+  "YouTube|2026-12-28T23:48:04+00:00": [
+   "Video overlay",
+   75,
+   "2026-12-28T23:48:04+00:00"
   ]
  },
  "tpool": {
@@ -7585,7 +7730,7 @@
   ],
   "Instagram|2026-12-22T23:43:01+00:00": [
    "Lain",
-   12,
+   14,
    "2026-12-22T23:43:01+00:00",
    "sibuk ikut cerita panas, simpanan sendiri dah check? \ud83d\udc40",
    "https://www.instagram.com/reel/DhRQkWZRJQn/"
@@ -7781,7 +7926,7 @@
   ],
   "TikTok|2026-12-25T00:25:39+00:00": [
    "Anak & keluarga",
-   101,
+   102,
    "2026-12-25T00:25:39+00:00",
    "sibuk fikir sekolah anak, tapi dah fikir simpanan mereka belum? \ud83e\udd14 Mula awal, ada banyak ma",
    "https://www.tiktok.com/@shukrieepg/video/7723031222343060757?utm_campaign=tt4d_open_api&utm_source=7608030276714774544"
@@ -7809,7 +7954,7 @@
   ],
   "TikTok|2026-12-24T05:00:22+00:00": [
    "Simpan emas (umum)",
-   174,
+   175,
    "2026-12-24T05:00:22+00:00",
    "ingat dealer emas kerja dia cuma jual dan hantar harga? Rupanya ada peranan lain yang rama",
    "https://www.tiktok.com/@shukrieepg/video/7712915724141972744?utm_campaign=tt4d_open_api&utm_source=7608030276714774544"
@@ -7837,7 +7982,7 @@
   ],
   "TikTok|2026-12-23T11:11:23+00:00": [
    "Lain",
-   122,
+   123,
    "2026-12-23T11:11:23+00:00",
    "yang ini anda setuju tak? \ud83d\ude0a Luangkan masa sekejap untuk fikirkan. Semoga anda sentiasa dib",
    "https://www.tiktok.com/@shukrieepg/video/7722455464876821781?utm_campaign=tt4d_open_api&utm_source=7608030276714774544"
@@ -7858,7 +8003,7 @@
   ],
   "TikTok|2026-12-22T23:46:42+00:00": [
    "Gaji & duit",
-   104,
+   105,
    "2026-12-22T23:46:42+00:00",
    "sibuk ikut cerita panas, simpanan sendiri dah check? \ud83d\udc40 Hal luar memang kita tak boleh nak ",
    "https://www.tiktok.com/@shukrieepg/video/7722279023597849857?utm_campaign=tt4d_open_api&utm_source=7608030276714774544"
@@ -8201,7 +8346,7 @@
   ],
   "TikTok|2026-12-28T05:00:04+00:00": [
    "Simpan emas (umum)",
-   211,
+   212,
    "2026-12-28T05:00:04+00:00",
    "nak simpan emas tapi asyik terlupa? \ud83d\ude05 Puan Ezrin pun hampir terhenti bila Auto Debit nak t",
    "https://www.tiktok.com/@shukrieepg/video/7715470017445367058?utm_campaign=tt4d_open_api&utm_source=7608030276714774544"
@@ -8222,7 +8367,7 @@
   ],
   "TikTok|2026-12-27T23:47:39+00:00": [
    "Lain",
-   98,
+   99,
    "2026-12-27T23:47:39+00:00",
    "asyik kata esok nak mula, esok tu bila? Niat yang baik jangan disimpan lama sangat. Hari i",
    "https://www.tiktok.com/@shukrieepg/video/7724134641417964820?utm_campaign=tt4d_open_api&utm_source=7608030276714774544"
@@ -8299,7 +8444,7 @@
   ],
   "YouTube|2026-12-28T05:00:09+00:00": [
    "Simpan emas (umum)",
-   10,
+   11,
    "2026-12-28T05:00:09+00:00",
    "ramai nak simpan emas, tapi tak tahu saiz mana yang paling jimat. #Shorts",
    "https://www.youtube.com/watch?v=QgznUoc4kJY"
@@ -8320,7 +8465,7 @@
   ],
   "YouTube|2026-12-27T14:21:58+00:00": [
    "Simpan emas (umum)",
-   300,
+   299,
    "2026-12-27T14:21:58+00:00",
    "kopi hari-hari mampu, simpan emas tak mampu? Bukan suruh berhenti minum kopi. #Shorts",
    "https://www.youtube.com/watch?v=5C_b6WMSYWw"
@@ -8397,7 +8542,7 @@
   ],
   "TikTok|2026-12-28T14:16:42+00:00": [
    "Lain",
-   85,
+   87,
    "2026-12-28T14:16:42+00:00",
    "tengok sale laju tangan, nak simpan lambat pula? Shopping tak salah. Yang penting simpanan",
    "https://www.tiktok.com/@shukrieepg/video/7724358618551782663?utm_campaign=tt4d_open_api&utm_source=7608030276714774544"
@@ -8422,8 +8567,165 @@
    "2026-12-28T15:18:51+00:00",
    "gaji dah ada, tapi simpanan tetap kosong? Masalahnya bukan pada gaji",
    "https://www.threads.com/@shukrieepg/post/DhfzpUhxzeL"
+  ],
+  "Instagram|2026-12-29T12:49:10+00:00": [
+   "Lain",
+   68,
+   "2026-12-29T12:49:10+00:00",
+   "Episod 1",
+   "https://www.instagram.com/reel/DhiHRnnhOX-/"
+  ],
+  "Instagram|2026-12-29T07:41:06+00:00": [
+   "Harga emas",
+   3,
+   "2026-12-29T07:41:06+00:00",
+   "Hobi mahal membazir...!",
+   "https://www.instagram.com/reel/DhhkDhwtVxi/"
+  ],
+  "Instagram|2026-12-29T04:14:06+00:00": [
+   "Lain",
+   14,
+   "2026-12-29T04:14:06+00:00",
+   "guna MAE tapi tak pernah tengok telefon sendiri pakai versi apa? Nanti time nak transfer b",
+   "https://www.instagram.com/reel/DhhMUxVoPF8/"
+  ],
+  "Instagram|2026-12-29T03:18:54+00:00": [
+   "Berita & isu semasa",
+   14,
+   "2026-12-29T03:18:54+00:00",
+   "emas turun, ramai terus panik. Tapi tahu tak siapa yang diam-diam masih kumpul?",
+   "https://www.instagram.com/reel/DhhGCAWs_Cv/"
+  ],
+  "Instagram|2026-12-28T23:44:41+00:00": [
+   "Gaji & duit",
+   10,
+   "2026-12-28T23:44:41+00:00",
+   "kereta rosak, baru sibuk cari duit?",
+   "https://www.instagram.com/reel/DhgthrKSO19/"
+  ],
+  "Threads|2026-12-29T12:47:08+00:00": [
+   "Lain",
+   2,
+   "2026-12-29T12:47:08+00:00",
+   "Episod 1",
+   "https://www.threads.com/@shukrieepg/post/DhiHCfTOM9z"
+  ],
+  "Threads|2026-12-29T07:40:34+00:00": [
+   "Harga emas",
+   3,
+   "2026-12-29T07:40:34+00:00",
+   "Hobi mahal membazir...!",
+   "https://www.threads.com/@shukrieepg/post/Dhhj_kahMwa"
+  ],
+  "Threads|2026-12-29T04:11:47+00:00": [
+   "Lain",
+   2,
+   "2026-12-29T04:11:47+00:00",
+   "guna MAE tapi tak pernah tengok telefon sendiri pakai versi apa? Nanti time nak transfer b",
+   "https://www.threads.com/@shukrieepg/post/DhhMD-rBuHK"
+  ],
+  "Threads|2026-12-29T03:18:12+00:00": [
+   "Berita & isu semasa",
+   1,
+   "2026-12-29T03:18:12+00:00",
+   "emas turun, ramai terus panik. Tapi tahu tak siapa yang diam-diam masih kumpul?",
+   "https://www.threads.com/@shukrieepg/post/DhhF8ustLB5"
+  ],
+  "Threads|2026-12-28T23:44:04+00:00": [
+   "Gaji & duit",
+   1,
+   "2026-12-28T23:44:04+00:00",
+   "kereta rosak, baru sibuk cari duit?",
+   "https://www.threads.com/@shukrieepg/post/DhgtdqLhGDY"
+  ],
+  "TikTok|2026-12-29T12:52:40+00:00": [
+   "Lain",
+   108,
+   "2026-12-29T12:52:40+00:00",
+   "Episod 1 Amboi, orang dah enam bulan tiada, tiba-tiba boleh hantar WhatsApp? Kalau kau yan",
+   "https://www.tiktok.com/@shukrieepg/video/7724708101634657556?utm_campaign=tt4d_open_api&utm_source=7608030276714774544"
+  ],
+  "TikTok|2026-12-29T07:45:42+00:00": [
+   "Gaji & duit",
+   87,
+   "2026-12-29T07:45:42+00:00",
+   "Hobi mahal membazir...! Duit dalam tangan senang sangat keluar. Tukar sikit kepada emas, b",
+   "https://www.tiktok.com/@shukrieepg/video/7724628952962141492?utm_campaign=tt4d_open_api&utm_source=7608030276714774544"
+  ],
+  "TikTok|2026-12-29T05:00:42+00:00": [
+   "Gaji & duit",
+   106,
+   "2026-12-29T05:00:42+00:00",
+   "dah bertahun kerja tapi simpanan emas masih kosong? Awal bulan simpan duit, hujung bulan k",
+   "https://www.tiktok.com/@shukrieepg/video/7715867318844280072?utm_campaign=tt4d_open_api&utm_source=7608030276714774544"
+  ],
+  "TikTok|2026-12-29T04:11:50+00:00": [
+   "Lain",
+   100,
+   "2026-12-29T04:11:50+00:00",
+   "masih tunggu masa sesuai? \ud83e\udd0d Tak perlu tergesa-gesa, cukup mula dengan selesa. Saya doakan ",
+   "https://www.tiktok.com/@shukrieepg/video/7724573863157222657?utm_campaign=tt4d_open_api&utm_source=7608030276714774544"
+  ],
+  "TikTok|2026-12-29T04:09:42+00:00": [
+   "Lain",
+   114,
+   "2026-12-29T04:09:42+00:00",
+   "guna MAE tapi tak pernah tengok telefon sendiri pakai versi apa? Nanti time nak transfer b",
+   "https://www.tiktok.com/@shukrieepg/video/7724573263187283207?utm_campaign=tt4d_open_api&utm_source=7608030276714774544"
+  ],
+  "TikTok|2026-12-28T23:48:40+00:00": [
+   "Gaji & duit",
+   116,
+   "2026-12-28T23:48:40+00:00",
+   "kereta rosak, baru sibuk cari duit? Simpan masa senang, lega masa sempit. Dah berapa bulan",
+   "https://www.tiktok.com/@shukrieepg/video/7724506004926254343?utm_campaign=tt4d_open_api&utm_source=7608030276714774544"
+  ],
+  "YouTube|2026-12-29T12:52:56+00:00": [
+   "Simpan emas (umum)",
+   65,
+   "2026-12-29T12:52:56+00:00",
+   "Di Sebalik Emas Ep 1: Mesej Terakhir",
+   "https://www.youtube.com/watch?v=bTTnHobS-uY"
+  ],
+  "YouTube|2026-12-29T07:44:27+00:00": [
+   "Gaji & duit",
+   11,
+   "2026-12-29T07:44:27+00:00",
+   "Hobi mahal membazir...! Duit dalam tangan senang sangat keluar. #Shorts",
+   "https://www.youtube.com/watch?v=EYblCf-5UMs"
+  ],
+  "YouTube|2026-12-29T05:00:38+00:00": [
+   "ASB & dividen",
+   51,
+   "2026-12-29T05:00:38+00:00",
+   "katanya emas tak ada dividen, dan yang untung cuma tokey emas? #Shorts",
+   "https://www.youtube.com/watch?v=YP4wPbul9Xg"
+  ],
+  "YouTube|2026-12-29T04:09:16+00:00": [
+   "Lain",
+   11,
+   "2026-12-29T04:09:16+00:00",
+   "guna MAE tapi tak pernah tengok telefon sendiri pakai versi apa? #Shorts",
+   "https://www.youtube.com/watch?v=mgdLDCYokM0"
+  ],
+  "YouTube|2026-12-28T23:48:04+00:00": [
+   "Gaji & duit",
+   75,
+   "2026-12-28T23:48:04+00:00",
+   "kereta rosak, baru sibuk cari duit? Simpan masa senang, lega masa sempit. #Shorts",
+   "https://www.youtube.com/watch?v=_4F1DOQSKa4"
   ]
  },
  "chat": -1005836521875,
- "msg_id3": null
+ "msg_id3": null,
+ "tema_berat": {
+  "tarikh": "2026-12-31T13:43:46.442589+00:00",
+  "berat": {
+   "Simpan emas (umum)": 0.317,
+   "Gaji & duit": 0.268,
+   "Harga emas": 0.169,
+   "Anak & keluarga": 0.151,
+   "Scam & skim pelaburan": 0.096
+  }
+ }
 }

@@ -561,7 +561,8 @@ def _zn_unset(rs, rec, only=("tt", "yt"), restore=True):
         if not sc or sc.get("sent"):
             continue
         u = set(rs.get(ukey, []))
-        u.discard(datetime.fromisoformat(sc["at"]).astimezone(MYT).date().isoformat())
+        if not sc.get("tema"):
+            u.discard(datetime.fromisoformat(sc["at"]).astimezone(MYT).date().isoformat())
         rs[ukey] = sorted(u)
         del rs[sk][key]
         if it:
@@ -583,7 +584,8 @@ def _zn_now(rs, rec, key):
         if not sc:
             continue
         u = set(rs.get(ukey, []))
-        u.discard(datetime.fromisoformat(sc["at"]).astimezone(MYT).date().isoformat())
+        if not sc.get("tema"):
+            u.discard(datetime.fromisoformat(sc["at"]).astimezone(MYT).date().isoformat())
         rs[ukey] = sorted(u)
         if sc.get("sent"):
             try:
@@ -642,9 +644,10 @@ def _zn_sync(rs, base, owner, notify):
             if rec.get("auto") or pend.get(key, {}).get("auto"):
                 at = (_now().astimezone(MYT) + timedelta(minutes=2)).isoformat()  # mod auto post: terus siar
             else:
-                at = pre or _zn_slot(rs, k)
+                tema = bool(rec.get("tema_set") and key in pend and not pre)  # video tema: TikTok / YouTube pada slot yang sama
+                at = datetime.fromisoformat(pend[key]["due"]).astimezone(MYT).isoformat() if tema else (pre or _zn_slot(rs, k))
             it["plats"][k] = {"at": at}
-            rs.setdefault(ZN_KEYS[k][0], {})[key] = dict({"mid": rec["mid"], "chat": rec["chat"], "title": rec.get("title") or "", "at": at, "sent": False}, **({"fixed": True} if pre else {}))
+            rs.setdefault(ZN_KEYS[k][0], {})[key] = dict({"mid": rec["mid"], "chat": rec["chat"], "title": rec.get("title") or "", "at": at, "sent": False}, **({"fixed": True} if pre else {}), **({"tema": True} if rec.get("tema_set") and key in pend and not pre else {}))
             if rec.get("auto") or pend.get(key, {}).get("auto"):
                 rs[ZN_KEYS[k][0]][key]["now_at"] = at  # siar terus: tidak dikira mengisi hari (lihat _zn_compact)
             rec["zn_" + k], rec[k], rec[ZN_KEYS[k][2]] = True, "Done", True
@@ -933,6 +936,59 @@ def _zn_make_recycle(rs, base, owner, rec, at, notify):
     return True
 
 
+def _tema_slot(t):
+    return t.minute == 15 and t.hour in (11, 23)
+
+
+def _tema_anjak(rs, base, owner, notify):
+    """Video tema minggu (job.json "tema": true) ambil slot 11:15 / 23:15 yang PALING AWAL; video lain anjak ke belakang
+    ikut susunan asal (Shukri 31/12). Siri (20:45) dan giliran TikTok / YouTube 13:00 tidak diusik."""
+    pend, vids, now = rs.get("pending", {}), rs.get("vids", {}), _now().astimezone(MYT)
+    due = lambda k: datetime.fromisoformat(pend[k]["due"]).astimezone(MYT)
+    rec = lambda k: vids.get(str(pend[k].get("mid"))) or {}
+    new = sorted((k for k in pend if rec(k).get("tema") and not rec(k).get("tema_set")), key=lambda k: int(pend[k]["mid"]))
+    if new:
+        held = {due(k) for k in pend if rec(k).get("tema_set")}
+        movable = sorted((k for k in pend if not rec(k).get("tema") and not rec(k).get("siri") and _tema_slot(due(k))
+                          and due(k) > now + timedelta(minutes=10)), key=due)
+        chosen, d = [], now.replace(hour=11, minute=15, second=0, microsecond=0)
+        while len(chosen) < len(new):
+            if d > now + timedelta(minutes=20) and d not in held:
+                chosen.append(d)
+            d += timedelta(hours=12)
+        free = sorted({due(k) for k in movable + new} - set(chosen))
+        moves = list(zip(new, chosen))
+        last = None
+        for k in movable:  # kekal di tempat asal jika boleh; hanya anjak bila slotnya sudah diambil
+            t = due(k)
+            if t in chosen or (last and t <= last):
+                t = next(x for x in free if not last or x > last)
+            last = t
+            moves.append((k, t))
+        lines = []
+        for k, t in moves:
+            r = rec(k)
+            if k not in new and t == due(k):
+                continue
+            pend[k]["due"] = t.astimezone(timezone.utc).isoformat()
+            r["due"] = pend[k]["due"]
+            r["relabel"] = True
+            if k in new:
+                r["tema_set"] = True
+                lines.append(f"{pend[k]['mid']}: {t:%d/%m %H:%M}")
+        CHECKPOINT()
+        notify("🎯 Video tema dapat slot paling awal:\n" + "\n".join(lines) + f"\nVideo lain dianjak ke belakang: {sum(1 for k, t in moves if k not in new and rec(k).get('relabel'))}.")
+    n = 0
+    for k in sorted(pend, key=lambda k: pend[k]["due"]):  # kemas label butang sedikit demi sedikit (had Telegram)
+        r = rec(k)
+        if not r.get("relabel") or n >= 6:
+            continue
+        n += 1
+        resp = _tg(base, "editMessageReplyMarkup", chat_id=pend[k]["chat"], message_id=pend[k]["mid"], reply_markup=json.dumps(_after_keyboard(rs, r, k)))
+        if resp is not None and resp.status_code != 429:
+            r["relabel"] = False
+
+
 def _zn_compact(rs, notify):
     """Susunan rapat: video yang sudah disiar / dikeluarkan tidak meninggalkan hari kosong. Video di bawah anjak ke atas,
     video baharu sentiasa paling akhir (ikut nombor video). Tarikh pilihan Shukri (fixed), ulangan dan masa bukan 13:00 tidak diusik."""
@@ -953,6 +1009,8 @@ def _zn_compact(rs, notify):
         waiting = {u["key"] for u in rs.get("zn_upd") or [] if u["k"] == k}
         mov, occ = [], set()
         for key, v in zs.items():
+            if v.get("tema"):  # slot 11:15 / 23:15 sendiri: tidak mengisi hari giliran 13:00
+                continue
             if v.get("now_at") == v["at"]:  # siar terus: tidak menolak tarikh video lain yang beratur
                 continue
             t = datetime.fromisoformat(v["at"]).astimezone(MYT)
@@ -981,7 +1039,7 @@ def _zn_compact(rs, notify):
             d += timedelta(days=1)
         if moved:
             keep = {x for x in rs.get(ukey, []) if x < now.date().isoformat()}
-            keep |= {datetime.fromisoformat(v["at"]).astimezone(MYT).date().isoformat() for v in zs.values()}
+            keep |= {datetime.fromisoformat(v["at"]).astimezone(MYT).date().isoformat() for v in zs.values() if not v.get("tema")}
             rs[ukey] = sorted(keep)
             msgs.append(f"🔄 Susunan {nm} dirapatkan (tiada hari kosong, video baru paling akhir):\n" + ", ".join(moved[:10]) + (f" … +{len(moved) - 10} lagi" if len(moved) > 10 else ""))
     if msgs:  # senyap: susunan semula ialah kerja belakang tabir
@@ -3842,7 +3900,7 @@ def run(st, notify=print, poll=0):
         return done  # kerja kemas-kini berat cukup setiap 20 saat (pin sudah disegerakkan selepas klik)
     rs["maint_at"] = _now().isoformat()
     try:  # kerja kemas-kini diletak selepas butang dijawab supaya klik tidak menunggu
-        for fn in (_auto_schedule, lambda a, b, c, d: _zn_compact(a, d), _zn_sync, _zn_recycle, lambda a, b, c, d: _zn_report(a, d, b), lambda a, b, c, d: _zn_fixthumb(a, b, d)):  # video baharu terus dijadual; masuk giliran Zernio
+        for fn in (_auto_schedule, _tema_anjak, lambda a, b, c, d: _zn_compact(a, d), _zn_sync, _zn_recycle, lambda a, b, c, d: _zn_report(a, d, b), lambda a, b, c, d: _zn_fixthumb(a, b, d)):  # video baharu terus dijadual; masuk giliran Zernio
             try:
                 fn(rs, base, owner, notify)
             except Exception as e:

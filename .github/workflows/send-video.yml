@@ -44,6 +44,7 @@ jobs:
           if j.get("auto"): a.append("--auto")
           if j.get("tiktok") == "none": a += ["--tiktok", "none"]
           a += ["--jenis", j["jenis"].strip()]
+          if j.get("tema"): a.append("--tema")
           print(" ".join(shlex.quote(x) for x in a))
           PY
           git config user.name channel-bot

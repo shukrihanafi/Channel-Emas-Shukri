@@ -92,8 +92,8 @@ Rakam video. Tag dalam [ ] itu panduan gaya, jangan dibaca.
 Hantar video ke Claude, taip: <code>Edit video</code>
 
 <b>4. Nak guna suara ElevenLabs?</b>
-Salin skrip, pilih model v3, muat turun MP3.
-Hantar MP3 dan skrip ke Claude, taip: <code>Video VO</code>
+Tak payah muat turun apa-apa.
+Hantar skrip ke Claude, taip: <code>Video VO guna ElevenLabs v4</code>
 
 <b>5. Semak dan luluskan</b>
 Video siap akan sampai di sini untuk kau tekan butang."""

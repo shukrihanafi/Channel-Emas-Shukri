@@ -216,29 +216,6 @@
     ]
   },
   "siap": {
-    "2026-12-29-malam": {
-      "fid": "BAACAgUAAxkDAAILY2szsLtNAyozwAyLC7K7pKCtscxOAAIfJQACXyyhVV6Ib2fWWchxPQQ",
-      "cap": "Amboi... bonus masuk pagi, petang dah tinggal cerita?\n\nBonus bukan selalu datang. Simpan sebahagian sebelum ia lesap.\n\nJangan biar tinggal resit sahaja.\n\nshukriee.com",
-      "teks": {},
-      "aids": [
-        "AF1QipND__jSxG2Hjzw5Bby3FHAgSOQIVYfEYcsAu1s",
-        "AF1QipMaovH8ZaLwMi7PyPV7Ksvy1ZgGUCNukZsuL84",
-        "lib:emas-goldbar-dinar-vid-13.mp4",
-        "AF1QipO3YEzRdEAjLI8mCq1LGMmKqoxLHIy3N0GyTBY",
-        "lib:pixabay-174007.mp4"
-      ],
-      "theme_i": 14,
-      "style": 4,
-      "cta_i": 14,
-      "seed": "2026-12-29-malam",
-      "baris": [
-        "Amboi... bonus masuk pagi, petang dah *tinggal cerita*? 💸",
-        "Asingkan bahagian simpanan *dulu*",
-        "Baru raikan dengan baki",
-        "Setahun lagi anda akan *berterima kasih*",
-        "*Klik bio* saya, shukriee.com, simpan emas"
-      ]
-    },
     "2026-12-29-pagi": {
       "fid": "BAACAgUAAxkDAAIK-WsyhL66XcU7E5taywe1z13d3bx9AAKhKgACXyyRVSv9jwmg1I-JPQQ",
       "cap": "Amboi... kereta rosak, baru sibuk cari duit?\n\nSimpan masa senang, lega masa sempit.\n\nDah berapa bulan simpanan kecemasan anda?\n\nshukriee.com",
@@ -355,6 +332,29 @@
         "Potong satu belanja tak penting",
         "Alih terus ke *simpanan*",
         "Cara simpan *emas* ada di bio, shukriee.com"
+      ]
+    },
+    "2027-01-01-pagi": {
+      "fid": "BAACAgUAAyEGAAMBCU6N-AACArlrNnouhcwtOU4YQaNR8F0ciXoZrgAC2SgAAjdysVWTMeXzhf4vZT0E",
+      "cap": "Amboi... jumpa iklan murah terus transfer? 🧐\n\nBerhati-hati itu percuma.\n\nJom fikir sama-sama 👀\n\nshukriee.com",
+      "teks": {},
+      "aids": [
+        "AF1QipMWRJ03wLFP3CHGOGu7UZ1S9WKABEUyC8_1vsY",
+        "AF1QipPEaZLpFdmYfl8UHgJ07hn-qvHDmyjLTLNCETM",
+        "lib:mixkit-5023.mp4",
+        "AF1QipNC5VOkL6TIC9hKw49ij0_LEAabzyRg4guWe4s",
+        "lib:emas-goldbar-dinar-vid-04.mov"
+      ],
+      "theme_i": 87,
+      "style": 7,
+      "cta_i": 19,
+      "seed": "2027-01-01-pagi",
+      "baris": [
+        "Amboi... jumpa iklan murah terus *transfer*? 🧐",
+        "Pastikan penjual tu *sah*",
+        "Bayar ikut saluran *rasmi*",
+        "Ragu-ragu, jangan *teruskan*",
+        "Mula kecil dulu, *klik bio* shukriee.com"
       ]
     }
   },

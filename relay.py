@@ -941,7 +941,7 @@ def _tema_slot(t):
 
 
 def _tema_anjak(rs, base, owner, notify):
-    """Video tema minggu (job.json "tema": true) ambil slot 11:15 / 23:15 yang PALING AWAL; video lain anjak ke belakang
+    """Video tema minggu (job.json "tema": true) ambil slot hari bekerja (pagi / malam berselang); video lain anjak ke belakang
     ikut susunan asal (Shukri 31/12). Siri (20:45) dan giliran TikTok / YouTube 13:00 tidak diusik."""
     pend, vids, now = rs.get("pending", {}), rs.get("vids", {}), _now().astimezone(MYT)
     due = lambda k: datetime.fromisoformat(pend[k]["due"]).astimezone(MYT)
@@ -952,19 +952,21 @@ def _tema_anjak(rs, base, owner, notify):
         movable = sorted((k for k in pend if not rec(k).get("tema") and not rec(k).get("siri") and _tema_slot(due(k))
                           and due(k) > now + timedelta(minutes=10)), key=due)
         chosen, d = [], now.replace(hour=11, minute=15, second=0, microsecond=0)
-        while len(chosen) < len(new):
-            if d > now + timedelta(minutes=20) and d not in held:
-                chosen.append(d)
-            d += timedelta(hours=12)
-        free = sorted({due(k) for k in movable + new} - set(chosen))
-        moves = list(zip(new, chosen))
-        last = None
-        for k in movable:  # kekal di tempat asal jika boleh; hanya anjak bila slotnya sudah diambil
-            t = due(k)
-            if t in chosen or (last and t <= last):
-                t = next(x for x in free if not last or x > last)
-            last = t
-            moves.append((k, t))
+        while len(chosen) < len(new):  # Isnin 11:15, Selasa 23:15, Rabu 11:15, Khamis 23:15, Jumaat 11:15 (Shukri 31/12)
+            if d.weekday() < 5:
+                t = d.replace(hour=23 if d.weekday() in (1, 3) else 11)
+                if t > now + timedelta(minutes=20) and t not in held:
+                    chosen.append(t)
+            d += timedelta(days=1)
+        hari = {t.date() for t in held | set(chosen)}  # satu video sehari: video lain guna hari yang tiada video tema
+        free = [due(k) for k in movable if due(k).date() not in hari]
+        last = max([due(k) for k in movable], default=now)
+        while len(free) < len(movable):
+            hh = 23 if last.hour < 17 else 11
+            last = (last + timedelta(days=1)).replace(hour=hh, minute=15, second=0, microsecond=0)
+            if last.date() not in hari:
+                free.append(last)
+        moves = list(zip(new, chosen)) + list(zip(movable, free))
         lines = []
         for k, t in moves:
             r = rec(k)
@@ -977,7 +979,7 @@ def _tema_anjak(rs, base, owner, notify):
                 r["tema_set"] = True
                 lines.append(f"{pend[k]['mid']}: {t:%d/%m %H:%M}")
         CHECKPOINT()
-        notify("🎯 Video tema dapat slot paling awal:\n" + "\n".join(lines) + f"\nVideo lain dianjak ke belakang: {sum(1 for k, t in moves if k not in new and rec(k).get('relabel'))}.")
+        notify("🎯 Jadual video tema:\n" + "\n".join(lines) + f"\nVideo lain dianjak ke belakang: {sum(1 for k, t in moves if k not in new and rec(k).get('relabel'))}.")
     n = 0
     for k in sorted(pend, key=lambda k: pend[k]["due"]):  # kemas label butang sedikit demi sedikit (had Telegram)
         r = rec(k)

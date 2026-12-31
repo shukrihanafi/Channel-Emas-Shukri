@@ -211,29 +211,6 @@
     ]
   },
   "siap": {
-    "2026-12-28-pagi": {
-      "fid": "BAACAgUAAxkDAAIKxWsxM6P7FBYey-JWyVt8ogjbSUShAAIZJgACRk6IVSVSdIZT5ZrrPQQ",
-      "cap": "Amboi... asyik kata esok nak mula, esok tu bila?\n\nNiat yang baik jangan disimpan lama sangat.\n\nHari ini pun boleh mula.\n\nshukriee.com",
-      "teks": {},
-      "aids": [
-        "AF1QipMbg-k3cky18fEED_iSXdEBVtOr-9VUS5N8U7c",
-        "AF1QipOIG_tfWXZ2hCCWHVZk8aRrKSeQgds3KKKvpjQ",
-        "lib:mixkit-18307.mp4",
-        "AF1QipPorIWkU3qSwzgV-uloDVAuAwBG3M3fiUj9n1k",
-        "lib:emas-goldbar-dinar-img-06.jpg"
-      ],
-      "theme_i": 11,
-      "style": 1,
-      "cta_i": 11,
-      "seed": "2026-12-28-pagi",
-      "baris": [
-        "Amboi... asyik kata *esok* nak mula, esok tu bila? 🤨",
-        "Esok jadi minggu depan",
-        "Minggu depan jadi *tahun depan*",
-        "Mula kecil, tapi mula *hari ini*",
-        "Langkah pertama: *klik bio* shukriee.com"
-      ]
-    },
     "2026-12-29-malam": {
       "fid": "BAACAgUAAxkDAAILY2szsLtNAyozwAyLC7K7pKCtscxOAAIfJQACXyyhVV6Ib2fWWchxPQQ",
       "cap": "Amboi... bonus masuk pagi, petang dah tinggal cerita?\n\nBonus bukan selalu datang. Simpan sebahagian sebelum ia lesap.\n\nJangan biar tinggal resit sahaja.\n\nshukriee.com",
@@ -324,6 +301,29 @@
         "Public Gold ada akaun *junior*",
         "Kecil-kecil dah kenal menyimpan",
         "Dah sedia simpan *emas*? Klik bio shukriee.com"
+      ]
+    },
+    "2026-12-31-malam": {
+      "fid": "BAACAgUAAyEGAAMBCU6N-AACAqVrNlMjvy59mkX5nbjdCktD-n5uUQACRSgAAjdysVVNh8d41QEU8z0E",
+      "cap": "Amboi... simpan emas tapi tak pernah nampak emas dia?\n\nKenali dulu apa yang anda simpan sebelum mula.\n\nNak faham cara GAP, tanya saya.\n\nshukriee.com",
+      "teks": {},
+      "aids": [
+        "AF1QipNYcoA49cSk6h5jA_kUltGgLT1pK4O1b77tF8I",
+        "AF1QipM5OxXB-rDlVQYrdgmTopUbBYP7765CzXglH_M",
+        "lib:p-659a161f7b",
+        "AF1QipMAcRM2kHA3lFmkVwjevUZeL2OJasPZFC2MZ0E",
+        "lib:pixabay-164394.mp4"
+      ],
+      "theme_i": 18,
+      "style": 8,
+      "cta_i": 18,
+      "seed": "2026-12-31-malam",
+      "baris": [
+        "Amboi... simpan emas tapi tak pernah *nampak* emas dia? 🤔",
+        "GAP ialah akaun emas *fizikal*",
+        "Cukup syarat boleh keluarkan *emas*",
+        "Simpan hari ini, pegang kemudian",
+        "Nak tahu cara? *Klik bio* shukriee.com"
       ]
     },
     "2026-12-31-pagi": {

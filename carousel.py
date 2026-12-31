@@ -52,9 +52,7 @@ def lapor_siar(jenis, ok, gagal):
     teks = "\n".join(L); print(teks, flush=True)
     today = now().date().isoformat()
     kumpulan.PULIH = not gagal and load_state().get("gagal") == today  # pernah gagal hari ini, sekarang berjaya
-    try:
-        if gagal or not ok or kumpulan.PULIH:  # berjaya biasa: senyap (diminta Shukri 1 Jan 2027)
-            tg("sendMessage", text=teks, parse_mode="HTML")
+    try: tg("sendMessage", text=teks, parse_mode="HTML")
     except Exception as e: print("lapor gagal", type(e).__name__)
     finally: kumpulan.PULIH = False
     if gagal: save_state(lambda s: s.update(gagal=today))

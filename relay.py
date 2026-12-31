@@ -489,7 +489,7 @@ def _flush_albums(st, rs, notify, base, token, tg_channel, wait=4):
         try:
             dest = _deliver_album(st, rs, f"g{gid}", a["text"], a["photos"], a["from_channel"], notify, base, token, tg_channel)
             try:
-                _lapor_gagal(base, _tpl_post(rs, "POSTING MANUAL SUDAH DISIAR", (dest + ", Telegram Channel (kau post sendiri)") if a["from_channel"] else dest, tg_channel, f"g{gid}"))
+                _tg_html(base, os.getenv("TELEGRAM_CHAT_ID", ""), _tpl_post(rs, "POSTING MANUAL SUDAH DISIAR", (dest + ", Telegram Channel (kau post sendiri)") if a["from_channel"] else dest, tg_channel, f"g{gid}"))
             except Exception:
                 notify(f"✅ Posting manual ({len(a['photos'])} gambar, satu caption) disalin ke {dest}.")
             n += 1
@@ -1321,12 +1321,6 @@ def _tpl_post(rs, head, dest, tg_channel, key):
 
 def _tg_html(base, chat, text):
     _tg(base, "sendMessage", chat_id=chat, text=text, parse_mode="HTML", disable_web_page_preview="true")
-
-
-def _lapor_gagal(base, text):
-    """Laporan posting dihantar hanya jika ada platform gagal atau sedang dicuba semula (diminta Shukri 1 Jan 2027)."""
-    if "❌" in text or "⏳" in text:
-        _tg_html(base, os.getenv("TELEGRAM_CHAT_ID", ""), text)
 
 
 def _vno(rec, n):
@@ -2352,7 +2346,7 @@ def _process_pending(st, rs, base, token, tg_channel, notify):
                     notify(f"✅ Video lulus disiar ke {dest}.")
             else:
                 try:
-                    _lapor_gagal(base, _tpl_post(rs, "POSTING SUDAH DISIAR", dest, tg_channel, key))
+                    _tg_html(base, os.getenv("TELEGRAM_CHAT_ID", ""), _tpl_post(rs, "POSTING SUDAH DISIAR", dest, tg_channel, key))
                 except Exception:
                     notify(f"✅ Posting lulus disiar ke {dest}.")
             rec["delivered"] = True
@@ -3851,7 +3845,7 @@ def run(st, notify=print, poll=0):
             dest = _deliver(st, rs, uid, text, vid, m.get("photo"), from_channel, notify, base, token, tg_channel)
             rs["offset"], rs["tries"] = uid + 1, 0
             try:
-                _lapor_gagal(base, _tpl_post(rs, "POSTING MANUAL SUDAH DISIAR", (dest + ", Telegram Channel (kau post sendiri)") if from_channel else dest, tg_channel, uid))
+                _tg_html(base, os.getenv("TELEGRAM_CHAT_ID", ""), _tpl_post(rs, "POSTING MANUAL SUDAH DISIAR", (dest + ", Telegram Channel (kau post sendiri)") if from_channel else dest, tg_channel, uid))
             except Exception:
                 notify(f"✅ Posting manual disalin ke {dest}.")
             done += 1

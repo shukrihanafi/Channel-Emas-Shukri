@@ -2,11 +2,10 @@
   "live": true,
   "done": {
     "malam": "2026-12-31",
-    "pagi": "2026-12-31"
+    "pagi": "2027-01-01"
   },
-  "theme_n": 19,
+  "theme_n": 20,
   "styles": [
-    7,
     8,
     9,
     0,
@@ -17,7 +16,8 @@
     5,
     6,
     7,
-    8
+    8,
+    7
   ],
   "used": {
     "AF1QipNGxRMgQsDynwGdtO3Nk4wmmL7dEHcqov12FXI": "2026-12-22",
@@ -114,7 +114,12 @@
     "AF1QipM5OxXB-rDlVQYrdgmTopUbBYP7765CzXglH_M": "2026-12-31",
     "lib:p-659a161f7b": "2026-12-31",
     "AF1QipMAcRM2kHA3lFmkVwjevUZeL2OJasPZFC2MZ0E": "2026-12-31",
-    "lib:pixabay-164394.mp4": "2026-12-31"
+    "lib:pixabay-164394.mp4": "2026-12-31",
+    "AF1QipMWRJ03wLFP3CHGOGu7UZ1S9WKABEUyC8_1vsY": "2027-01-01",
+    "AF1QipPEaZLpFdmYfl8UHgJ07hn-qvHDmyjLTLNCETM": "2027-01-01",
+    "lib:mixkit-5023.mp4": "2027-01-01",
+    "AF1QipNC5VOkL6TIC9hKw49ij0_LEAabzyRg4guWe4s": "2027-01-01",
+    "lib:emas-goldbar-dinar-vid-04.mov": "2027-01-01"
   },
   "ayat": {
     "2026-12-23": [
@@ -179,6 +184,13 @@
       "Potong satu belanja tak penting",
       "Alih terus ke *simpanan*",
       "Cara simpan *emas* ada di bio, shukriee.com"
+    ],
+    "2027-01-01": [
+      "Amboi... jumpa iklan murah terus *transfer*? 🧐",
+      "Pastikan penjual tu *sah*",
+      "Bayar ikut saluran *rasmi*",
+      "Ragu-ragu, jangan *teruskan*",
+      "Mula kecil dulu, *klik bio* shukriee.com"
     ]
   },
   "tajuk": {
@@ -213,6 +225,10 @@
     "2026-12-31": [
       "AKAUN KOSONG",
       "HUJUNG BULAN"
+    ],
+    "2027-01-01": [
+      "BELI DENGAN SIAPA?",
+      "SEMAK DULU"
     ]
   },
   "siap": {
@@ -359,6 +375,7 @@
     }
   },
   "tema_lalu": [
-    "fizikal"
+    "fizikal",
+    "dealer"
   ]
 }

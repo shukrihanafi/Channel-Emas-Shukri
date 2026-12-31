@@ -1,12 +1,11 @@
 {
   "live": true,
   "done": {
-    "malam": "2026-12-30",
+    "malam": "2026-12-31",
     "pagi": "2026-12-31"
   },
-  "theme_n": 18,
+  "theme_n": 19,
   "styles": [
-    6,
     7,
     8,
     9,
@@ -17,7 +16,8 @@
     4,
     5,
     6,
-    7
+    7,
+    8
   ],
   "used": {
     "AF1QipNGxRMgQsDynwGdtO3Nk4wmmL7dEHcqov12FXI": "2026-12-22",
@@ -109,7 +109,12 @@
     "AF1QipOpj8jMR3D59r-HHk0hH4adJNtyhFdmNOG8CWw": "2026-12-31",
     "lib:pixabay-277099.mp4": "2026-12-31",
     "AF1QipPUG371ftHSL-5X1ZrJQyNcBnJR6hk1-LOqbyA": "2026-12-31",
-    "lib:emas-goldbar-dinar-img-16.jpg": "2026-12-31"
+    "lib:emas-goldbar-dinar-img-16.jpg": "2026-12-31",
+    "AF1QipNYcoA49cSk6h5jA_kUltGgLT1pK4O1b77tF8I": "2026-12-31",
+    "AF1QipM5OxXB-rDlVQYrdgmTopUbBYP7765CzXglH_M": "2026-12-31",
+    "lib:p-659a161f7b": "2026-12-31",
+    "AF1QipMAcRM2kHA3lFmkVwjevUZeL2OJasPZFC2MZ0E": "2026-12-31",
+    "lib:pixabay-164394.mp4": "2026-12-31"
   },
   "ayat": {
     "2026-12-23": [
@@ -352,5 +357,8 @@
         "Cara simpan *emas* ada di bio, shukriee.com"
       ]
     }
-  }
+  },
+  "tema_lalu": [
+    "fizikal"
+  ]
 }

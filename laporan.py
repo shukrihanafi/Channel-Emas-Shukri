@@ -1181,6 +1181,11 @@ def main():
     agg = ujian(posts, st)
     jenis = jenis_top(pool_kemas(st, raw_posts))
     topik = topik_top(topik_kemas(st, raw_posts))
+    try:  # berat tema untuk overlay auto (tema_minggu.py)
+        import tema_minggu
+        tema_minggu.kemas(st)
+    except Exception as e:
+        print("tema minggu gagal:", str(e)[:80])
     import insight
     if kemas:  # simpan pool/tpool yang baru dikemas kini; prev, hist dan ID mesej tak disentuh
         json.dump(st, open(STATE, "w"), indent=1)

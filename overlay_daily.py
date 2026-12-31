@@ -145,6 +145,11 @@ def bina(st, today, slot, mode):
     n = OA.prep_pool(); lines = json.load(open("overlay_lines.json")); print("item album bersama analisis:", n)
     day = datetime.date.fromisoformat(today).toordinal(); rnd = random.Random(day * 2 + (slot == "malam"))
     theme_i = int(st.get("theme_n", 0)) % len(lines)
+    try:  # tema ikut laporan (kebanyakan evergreen); jika tiada berat, kekal turutan lama
+        import tema_minggu
+        ti = tema_minggu.pilih(lines, st, json.load(open("laporan_state.json", encoding="utf-8")), f"{today}-{slot}")
+        if ti is not None and mode == "live": theme_i = ti
+    except Exception as e: print("tema minggu tak dipakai:", str(e)[:80])
     od = "out/d"; os.makedirs(od, exist_ok=True)
     cta_i = int(st.get("theme_n", 0)); seed = f"{today}-{slot}"
     if mode == "test":  # setiap ujian: tema, visual dan CTA lain
@@ -249,6 +254,8 @@ def main(mode):
     used = st.get("used", {})
     for x in aids: used[x] = today
     st["used"] = used
+    try: st["tema_lalu"] = (st.get("tema_lalu", []) + [json.load(open("overlay_lines.json"))[theme_i]["id"]])[-60:]
+    except Exception as e: print("tema_lalu tak disimpan", e)
     if slot == "pagi":  # ayat disimpan untuk carousel dua hari kemudian
         try:
             ay = st.get("ayat", {}); ay[today] = json.load(open(f"{od}/teks.json")); st["ayat"] = {k: ay[k] for k in sorted(ay)[-10:]}

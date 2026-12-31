@@ -951,12 +951,19 @@ def _tema_anjak(rs, base, owner, notify):
         held = {due(k) for k in pend if rec(k).get("tema_set")}
         movable = sorted((k for k in pend if not rec(k).get("tema") and not rec(k).get("siri") and _tema_slot(due(k))
                           and due(k) > now + timedelta(minutes=10)), key=due)
+        # pagi / malam SENTIASA berselang, bersambung dari video tema terakhir walaupun minggu berganti (Shukri 1/1)
+        lalu = [datetime.fromisoformat(v["due"]).astimezone(MYT) for v in vids.values() if v.get("tema_set") and v.get("due")]
+        akhir = max(lalu, default=None)
+        jam = 23 if akhir and akhir.hour == 11 else 11
         chosen, d = [], now.replace(hour=11, minute=15, second=0, microsecond=0)
-        while len(chosen) < len(new):  # Isnin 11:15, Selasa 23:15, Rabu 11:15, Khamis 23:15, Jumaat 11:15 (Shukri 31/12)
+        if akhir and akhir.date() >= d.date():
+            d = akhir.replace(hour=11) + timedelta(days=1)
+        while len(chosen) < len(new):  # hari bekerja sahaja, satu video sehari
             if d.weekday() < 5:
-                t = d.replace(hour=23 if d.weekday() in (1, 3) else 11)
+                t = d.replace(hour=jam)
                 if t > now + timedelta(minutes=20) and t not in held:
                     chosen.append(t)
+                    jam = 34 - jam  # 11 <-> 23
             d += timedelta(days=1)
         hari = {t.date() for t in held | set(chosen)}  # satu video sehari: video lain guna hari yang tiada video tema
         free = [due(k) for k in movable if due(k).date() not in hari]

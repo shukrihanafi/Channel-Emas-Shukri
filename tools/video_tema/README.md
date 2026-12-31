@@ -20,3 +20,9 @@ Contoh susun atur hanya rujukan cara guna engine; setiap video baharu guna susun
 
 ## Video isu semasa / berita
 Tambah "ulang": false dalam job.json untuk video berita atau isu semasa, supaya bot tidak mengulangnya kemudian (Shukri 1/1). Sama untuk video gaji atau musim perayaan.
+
+## Berita dunia (Shukri 1/1)
+Video isu semasa ambil juga berita DUNIA tentang emas (contoh: bank pusat China dan negara lain beli emas, rizab emas dunia), bukan berita Malaysia sahaja. Tujuan: kesedaran dan rasa jangan terlepas, supaya orang mula simpan emas.
+- Angka dan tarikh daripada sumber sah (World Gold Council, Reuters, bank pusat), dengan keratan sumber. Guna data paling baru.
+- FOMO berdasarkan fakta sahaja. Jangan ramal harga, jangan janji untung, jangan beri nasihat pelaburan.
+- Buat gambar sendiri; jangan salin grafik atau logo laman lain.

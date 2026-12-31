@@ -79,6 +79,26 @@ def tulis(tema, vid, berita, trend, lama):
     return json.loads(m.group(0), strict=False)
 
 
+PANDUAN = """📌 <b>APA NAK BUAT SEKARANG?</b>
+
+<b>1. Pilih 3 skrip</b>
+Cadangan: rakam untuk Isnin, Rabu dan Jumaat.
+
+<b>2. Skrip 🔥 semasa</b>
+Baca berita asal dulu sebelum guna.
+
+<b>3. Nak bercakap sendiri?</b>
+Rakam video. Tag dalam [ ] itu panduan gaya, jangan dibaca.
+Hantar video ke Claude, taip: <code>Edit video</code>
+
+<b>4. Nak guna suara ElevenLabs?</b>
+Salin skrip, pilih model v3, muat turun MP3.
+Hantar MP3 dan skrip ke Claude, taip: <code>Video VO</code>
+
+<b>5. Semak dan luluskan</b>
+Video siap akan sampai di sini untuk kau tekan butang."""
+
+
 def perenggan(skrip):
     """Perenggan pendek: paling banyak 2 ayat, baris kosong di antaranya."""
     out = []
@@ -143,6 +163,7 @@ def main(mod):
        f"Baca dan pilih yang kau suka.\nTiada apa-apa disiar automatik.")
     for i, x in enumerate(sk, 1):
         tg(kad(i, x))
+    tg(PANDUAN)
     json.dump({"tarikh": hari, "mod": mod, "skrip": sk}, open("data/skrip_minggu.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 

@@ -1,4 +1,4 @@
-"""Laluan B: pek 5 skrip mingguan (3 evergreen, 1 semasa, 1 uji) ditulis oleh AI, dihantar ke Telegram.
+"""Laluan B: pek 5 skrip mingguan (3 evergreen, 1 semasa, 1 uji) ditulis oleh AI dan disimpan (tidak dihantar ke Telegram).
 Video dibuat oleh tugas berjadual Claude "Video tema minggu" (baca data/skrip_minggu.json) dan dijadualkan automatik.
 Guna: python skrip_minggu.py [sample|sebenar]"""
 import os, sys, re, json, html, datetime, requests
@@ -164,11 +164,8 @@ def main(mod):
     except Exception as e:
         tg(f"⚠️ Pek skrip mingguan gagal dijana ({type(e).__name__}). Cuba lagi nanti."); raise
     hari = datetime.datetime.now(MYT).strftime("%d/%m/%Y")
-    tg(f"📝 <b>PEK SKRIP MINGGUAN</b>{' · CONTOH' if mod == 'sample' else ''}\n{hari}\n\n"
-       f"Baca dan pilih yang kau suka.\nVideo 5 skrip ni akan dibuat secara auto. Skrip berita hanya dibuat jika berita asal berjaya disemak.")
-    for i, x in enumerate(sk, 1):
-        tg(kad(i, x))
-    tg(PANDUAN)
+    # Shukri 1 Jan 2027: skrip TIDAK dihantar ke Telegram; dia terima video sahaja.
+    print(f"skrip disimpan: {len(sk)} (tidak dihantar ke Telegram)")
     json.dump({"tarikh": hari, "mod": mod, "skrip": sk}, open("data/skrip_minggu.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 

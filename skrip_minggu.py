@@ -42,6 +42,9 @@ def laporan_isyarat():
         st = json.load(open("laporan_state.json", encoding="utf-8"))
     except Exception:
         return "", ""
+    if not st.get("tema_berat"):
+        import tema_minggu
+        tema_minggu.kemas(st)
     tb = (st.get("tema_berat") or {}).get("berat", {})
     atas = sorted((st.get("tpool") or {}).values(), key=lambda v: -v[1])[:6]
     vid = "\n".join(f"- {v[3]} ({v[1]} views)" for v in atas)
@@ -51,7 +54,7 @@ def laporan_isyarat():
 GAYA = """Anda penulis skrip reel untuk Shukri, dealer Public Gold (Malaysia), yang bercakap sendiri di kamera.
 PERATURAN TETAP SETIAP SKRIP:
 - Bahasa Melayu santai, bercerita, perkataan mudah semua orang faham. Panjang 110 hingga 140 patah perkataan (video 45 hingga 55 saat).
-- Mula dengan perkataan "Amboi". Tutup dengan CTA suruh klik bio, link shukriee.com, untuk simpan emas. CTA dalam perenggan sendiri selepas baris kosong.
+- Tulis dalam 5 perenggan pendek dipisahkan baris kosong, setiap perenggan 1 hingga 2 ayat. Mula dengan perkataan "Amboi". Tutup dengan CTA suruh klik bio, link shukriee.com, untuk simpan emas. CTA dalam perenggan sendiri selepas baris kosong.
 - Letak tag emosi ElevenLabs dalam kurungan siku, contoh [teruja] [berbisik] [ketawa kecil] [tegas] [perlahan], di tempat yang sesuai.
 - Jangan reka fakta, angka atau nama syarikat/skim. Jangan ramal harga emas, jangan nasihat pelaburan. Simpan emas = simpanan, bukan spekulasi.
 - Jangan sebut produk lain selain Public Gold dan emas fizikal/GAP.
@@ -76,11 +79,38 @@ def tulis(tema, vid, berita, trend, lama):
     return json.loads(m.group(0), strict=False)
 
 
+def perenggan(skrip):
+    """Perenggan pendek: paling banyak 2 ayat, baris kosong di antaranya."""
+    out = []
+    for p in re.split(r"\n\s*\n", skrip.strip()):
+        ayat = [a for a in re.split(r"(?<=[.!?])\s+", " ".join(p.split())) if a]
+        out += [" ".join(ayat[i:i + 2]) for i in range(0, len(ayat), 2)]
+    return "\n\n".join(out)
+
+
+def kad(i, x):
+    ic, nama = {"evergreen": ("🌿", "EVERGREEN"), "semasa": ("🔥", "SEMASA"), "uji": ("🧪", "UJI TEMA")}.get(x.get("jenis"), ("📄", "SKRIP"))
+    e = html.escape
+    t = f"{ic} <b>SKRIP {i} · {nama}</b>\n\n<b>{e(x.get('tajuk', ''))}</b>\n\n━━━━━━━━━━━━\n\n{e(perenggan(x.get('skrip', '')))}"
+    if x.get("sumber"):
+        nm, _, url = x["sumber"].partition("\n")
+        t += f"\n\n━━━━━━━━━━━━\n\n📰 <a href=\"{e(url, quote=True)}\">Baca berita asal dulu</a>\n<i>{e(nm)}</i>"
+    return t
+
+
+def chat_semakan():
+    """Kumpulan MEDIA APPROVAL (tempat Shukri semak)."""
+    try:
+        return json.load(open("data/state.json", encoding="utf-8"))["relay"]["video_chat"]
+    except Exception:
+        return os.getenv("TELEGRAM_CHAT_ID")
+
+
 def tg(text):
-    chat = os.getenv("TELEGRAM_CHAT_ID")
-    for i in range(0, len(text), 3800):
-        requests.post(f"https://api.telegram.org/bot{TOKEN}/sendMessage", timeout=30,
-                      data={"chat_id": chat, "text": text[i:i + 3800], "disable_web_page_preview": "true"})
+    r = requests.post(f"https://api.telegram.org/bot{TOKEN}/sendMessage", timeout=30,
+                      data={"chat_id": chat_semakan(), "text": text, "parse_mode": "HTML", "disable_web_page_preview": "true"})
+    if not r.ok:
+        print("Telegram gagal:", r.status_code, r.text[:200]); r.raise_for_status()
 
 
 def sahkan(sk, berita):
@@ -109,12 +139,10 @@ def main(mod):
     except Exception as e:
         tg(f"⚠️ Pek skrip mingguan gagal dijana ({type(e).__name__}). Cuba lagi nanti."); raise
     hari = datetime.datetime.now(MYT).strftime("%d/%m/%Y")
-    tg(f"📝 PEK SKRIP MINGGUAN ({hari}){' · CONTOH' if mod == 'sample' else ''}\n"
-       f"Tema kuat: {tema or '-'}\nBerita dibaca: {len(berita)} tajuk\n\nBaca, pilih yang kau suka, rakam atau buat VO. Skrip 🔥 semasa: buka pautan dan semak dulu sebelum rakam. Tiada apa-apa disiar automatik.")
-    for i, s in enumerate(sk, 1):
-        ic = {"evergreen": "🌿", "semasa": "🔥", "uji": "🧪"}.get(s.get("jenis"), "📄")
-        pt = f"\n🔗 {s['sumber']}" if s.get("sumber") else ""
-        tg(f"{ic} SKRIP {i} · {s.get('jenis','').upper()} · {s.get('tema','')}\nTajuk: {s.get('tajuk','')}\n({s.get('nota','')}){pt}\n\n{s.get('skrip','')}")
+    tg(f"📝 <b>PEK SKRIP MINGGUAN</b>{' · CONTOH' if mod == 'sample' else ''}\n{hari}\n\n"
+       f"Baca dan pilih yang kau suka.\nTiada apa-apa disiar automatik.")
+    for i, x in enumerate(sk, 1):
+        tg(kad(i, x))
     json.dump({"tarikh": hari, "mod": mod, "skrip": sk}, open("data/skrip_minggu.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 

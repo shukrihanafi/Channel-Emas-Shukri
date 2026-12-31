@@ -1,6 +1,6 @@
 """Tema minggu ini untuk overlay auto: laporan kira berat setiap tema (kebanyakan evergreen, sedikit uji),
 overlay_daily pilih topik daripada 100 ayat ikut berat itu. Tiada Claude dan tiada kos."""
-import json, random, statistics, datetime
+import json, random, re, statistics, datetime
 
 ASAS = {"Simpan emas (umum)": 0.32, "Gaji & duit": 0.30, "Harga emas": 0.14, "Anak & keluarga": 0.16, "Scam & skim pelaburan": 0.08}
 HARI = 60  # prestasi 60 hari terakhir
@@ -33,6 +33,16 @@ def kemas(st, now=None):
     return st["tema_berat"]
 
 
+def musim_gaji(seed):
+    """Topik gaji/bonus hanya 25 hingga 7 hari bulan. seed bermula YYYY-MM-DD."""
+    try: h = datetime.date.fromisoformat(seed[:10]).day
+    except ValueError: return True
+    return h >= 25 or h <= 7
+
+
+GAJI = re.compile(r"(?i)gaji|payday|bonus")
+
+
 def pilih(lines, st_overlay, st_laporan, seed, kat_fail="data/tema_overlay.json", lalu_maks=40):
     """Pulang indeks ayat tema, atau None jika tiada berat (pakai turutan lama)."""
     tb = (st_laporan or {}).get("tema_berat") or {}
@@ -42,15 +52,19 @@ def pilih(lines, st_overlay, st_laporan, seed, kat_fail="data/tema_overlay.json"
     kat = json.load(open(kat_fail, encoding="utf-8"))
     lalu = set((st_overlay.get("tema_lalu") or [])[-lalu_maks:])
     rnd = random.Random(seed)
+    if not musim_gaji(seed):  # tengah bulan: buang ayat pasal gaji/bonus
+        buang = {i for i, x in enumerate(lines) if GAJI.search(json.dumps(x, ensure_ascii=False))}
+    else:
+        buang = set()
     calon = {}
     for i, x in enumerate(lines):
         c = kat.get(x["id"])
-        if c in berat and x["id"] not in lalu:
+        if c in berat and i not in buang and x["id"] not in lalu:
             calon.setdefault(c, []).append(i)
     if not calon:  # semua sudah dipakai baru-baru ini: lepaskan sejarah
         for i, x in enumerate(lines):
             c = kat.get(x["id"])
-            if c in berat:
+            if c in berat and i not in buang:
                 calon.setdefault(c, []).append(i)
     if not calon:
         return None

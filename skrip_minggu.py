@@ -57,6 +57,7 @@ PERATURAN TETAP SETIAP SKRIP:
 - Tulis dalam 5 perenggan pendek dipisahkan baris kosong, setiap perenggan 1 hingga 2 ayat. Mula dengan perkataan "Amboi". Tutup dengan CTA suruh klik bio, link shukriee.com, untuk simpan emas. CTA dalam perenggan sendiri selepas baris kosong.
 - Letak tag emosi ElevenLabs dalam kurungan siku, di tempat yang sesuai. Tag WAJIB dalam bahasa Inggeris, contoh [excited] [whispers] [chuckles] [serious] [slowly] [warmly]. Skrip kekal bahasa Melayu.
 - Jangan reka fakta, angka atau nama syarikat/skim. Jangan ramal harga emas, jangan nasihat pelaburan. Simpan emas = simpanan, bukan spekulasi.
+- Skrip tentang gaji atau bonus HANYA dibenarkan jika minggu ini jatuh antara 25 hingga 7 hari bulan. Di luar tempoh itu, jangan sebut gaji atau bonus langsung.
 - Jangan sebut produk lain selain Public Gold dan emas fizikal/GAP.
 FORMAT BALASAN: JSON sahaja, senarai 5 objek: {"jenis":"evergreen|semasa|uji","tema":"...","tajuk":"tajuk thumbnail huruf besar maks 6 patah perkataan","skrip":"...","rujukan":nombor berita yang dirujuk atau 0,"nota":"satu ayat kenapa topik ini"}.
 Susunan: 3 evergreen (ikut tema kuat), 1 semasa (daripada senarai berita/trend; hanya jika betul-betul berkait emas, duit, gaji, simpanan; jika tiada yang sesuai, ganti dengan evergreen, jenis evergreen, rujukan 0), 1 uji (tema baru yang jarang dibuat: anak & keluarga, ASB & dividen, zakat emas dsb).
@@ -65,7 +66,7 @@ Skrip semasa: sebut isu secara umum sahaja, tanpa tuduh syarikat/skim tertentu, 
 
 def tulis(tema, vid, berita, trend, lama):
     senarai = "\n".join(f"{i}. [{x['sumber']}] {x['tajuk']}" for i, x in enumerate(berita, 1)) or "(tiada berita)"
-    prompt = (GAYA + f"\n\nTEMA KUAT MINGGU INI (peratus ikut prestasi): {tema or 'tiada data'}\n\nVIDEO SENDIRI PALING MELONJAK:\n{vid or '-'}\n\n"
+    prompt = (GAYA + f"\n\nHARI INI: {datetime.datetime.now(MYT):%d/%m/%Y}\n\nTEMA KUAT MINGGU INI (peratus ikut prestasi): {tema or 'tiada data'}\n\nVIDEO SENDIRI PALING MELONJAK:\n{vid or '-'}\n\n"
               f"BERITA MALAYSIA MINGGU INI:\n{senarai}\n\nCARIAN POPULAR (isyarat sahaja): {', '.join(trend) or '-'}\n\n"
               f"TAJUK SKRIP MINGGU LEPAS (jangan ulang): {'; '.join(lama) or '-'}\n\nTulis 5 skrip sekarang.")
     r = requests.post("https://api.anthropic.com/v1/messages", timeout=400,

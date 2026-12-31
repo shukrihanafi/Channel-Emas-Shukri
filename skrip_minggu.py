@@ -15,6 +15,7 @@ RSS = [
     ("Harian Metro", "https://www.hmetro.com.my/utama.xml"),
     ("Astro Awani", "https://www.astroawani.com/rss/latest/public"),
     ("Bernama", "https://www.bernama.com/bm/rss/news.php?cat=business"),
+    ("Malaysiakini BM", "https://www.malaysiakini.com/rss/ms/news"),
 ]
 REDDIT = ("Reddit Malaysia", "https://www.reddit.com/r/malaysia/top.json?t=week&limit=40")
 MYT = datetime.timezone(datetime.timedelta(hours=8))
@@ -24,7 +25,7 @@ def ambil_rss(nama, url):
     out = []
     try:
         r = requests.get(url, headers=UA, timeout=20); r.raise_for_status()
-        root = ET.fromstring(r.content)
+        root = ET.fromstring(r.content.strip())
         for it in root.iter("item"):
             t = html.unescape((it.findtext("title") or "").strip()); l = (it.findtext("link") or "").strip()
             if t: out.append({"sumber": nama, "tajuk": t, "pautan": l})
@@ -47,7 +48,6 @@ def ambil_reddit():
 def kumpul():
     semua = []
     for n, u in RSS: semua += ambil_rss(n, u)
-    semua += ambil_reddit()
     ada = [x for x in semua if any(k in x["tajuk"].lower() for k in KATA)]
     # Google Trends tiada kata kunci wajib: simpan semua (isyarat topik panas), tapi hadkan
     gt = [x for x in semua if x["sumber"] == "Google Trends MY"][:15]
@@ -89,6 +89,8 @@ def tulis(tema, vid, trend):
     r.raise_for_status()
     txt = "".join(b.get("text", "") for b in r.json().get("content", []) if b.get("type") == "text")
     m = re.search(r"\[.*\]", txt, re.S)
+    if not m:
+        print("balasan AI bukan JSON:", r.json().get("stop_reason"), repr(txt[:400])); raise ValueError("bukan JSON")
     return json.loads(m.group(0), strict=False)
 
 

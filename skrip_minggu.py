@@ -91,7 +91,7 @@ Isnin 11:15 pagi, Selasa 11:15 malam, Rabu 11:15 pagi, Khamis 11:15 malam, Jumaa
 
 <b>3. Semak video</b>
 Tak nak keluar? Tekan <b>Batal jadual</b>.
-Nak keluar terus? Tekan <b>Post 7 (Now)</b>."""
+Nak keluar terus? Tekan <b>Post sekarang</b>."""
 
 
 def perenggan(skrip):

@@ -1105,6 +1105,61 @@ def tarikh_penuh():
     return f"{hari}, {n.day} {bulan} {n.year}"
 
 
+def rancangan(tpool, topik, hari_ini):
+    """5 video tema minggu depan, dipilih daripada data laporan (Shukri 1/1): 2 isu semasa, 2 tema terkuat (scam paling banyak 1), 1 uji."""
+    skor = {}
+    for t in topik.values():
+        rows = [r for r in (t.get("semua") or []) if r[2] >= 3]  # kurang 3 video di satu platform: data terlalu sikit
+        if not rows:
+            continue
+        purata = sum(r[1] for r in rows) / len(rows) or 1
+        for nm, med, n in rows:
+            skor.setdefault(nm, []).append(med / purata)
+    mula = hari_ini
+    try:  # video tema yang sudah dijadual: minggu baharu bermula selepasnya
+        vids = json.load(open("data/state.json", encoding="utf-8"))["relay"]["vids"].values()
+        mula = max([mula] + [datetime.fromisoformat(v["due"]).astimezone(MYT).date() for v in vids if v.get("tema_set") and v.get("due")])
+    except Exception:
+        pass
+    isnin = mula + timedelta(days=7 - mula.weekday())
+    hari = [isnin + timedelta(days=i) for i in range(5)]
+    buang = {"Berita & isu semasa", "Raya & musim"}
+    if not any(d.day >= 25 or d.day <= 7 for d in hari):
+        buang.add("Gaji & duit")
+    susun = sorted((nm for nm in skor if nm not in buang), key=lambda nm: -sum(skor[nm]) / len(skor[nm]))
+    kuat = susun[:2]
+    bil = {}
+    for v in tpool.values():
+        bil[v[0]] = bil.get(v[0], 0) + 1
+    calon = sorted((nm for nm in ("ASB & dividen", "Anak & keluarga", "Gadai", "Harga emas") if nm not in kuat), key=lambda nm: bil.get(nm, 0))[:3]
+    uji = calon[isnin.isocalendar()[1] % len(calon)]
+    isi = ["Isu semasa", kuat[0] if kuat else "Simpan emas (umum)", "Isu semasa", kuat[1] if len(kuat) > 1 else "Simpan emas (umum)", uji]
+    nama = ("Isnin", "Selasa", "Rabu", "Khamis", "Jumaat")
+    jam = lambda d: "pagi" if (d - datetime(2027, 1, 8).date()).days % 2 == 0 else "malam"
+    return [{"tarikh": d.isoformat(), "hari": f"{nama[i]} {d.day}/{d.month} {jam(d)}", "tema": isi[i], "uji": i == 4} for i, d in enumerate(hari)]
+
+
+def caption_ahad(tpool, rc):
+    """Caption hari Ahad (diluluskan Shukri 1/1): video paling naik, apa bot akan buat, apa Shukri perlu buat."""
+    e = html.escape
+    baris = [f"<b>📊 LAPORAN SOSIAL MEDIA</b>\n<i>{tarikh_penuh()}</i>"]
+    baru = []
+    for k, v in tpool.items():
+        try:
+            if (NOW - datetime.fromisoformat(v[2])).days <= 9 and v[3] and "tanpa tajuk" not in v[3]:
+                baru.append((v[1], k.split("|")[0], v[3], v[4] if len(v) > 4 else ""))
+        except Exception:
+            continue
+    if baru:
+        views, plat, tajuk, url = max(baru)
+        link = f' <a href="{e(url)}">(klik sini)</a>' if url else ""
+        baris.append(f"🏆 <b>Paling naik minggu ni</b>\n• {e(_cut(tajuk, 50))}\n• {views} tontonan di {plat}{link}")
+    baris.append("🎬 <b>Bot akan buat (ikut laporan)</b>\n" + "\n".join(
+        f"• {r['hari']}: {e(r['tema'])}" + (" (uji)" if r["uji"] else "") for r in rc))
+    baris.append("✋ <b>Anda perlu buat</b>\n• Post FB Personal sahaja")
+    return "\n\n".join(baris)
+
+
 def caption(ranked, totals, best, fol, prev, agg=None, jenis=None, topik=None, ins=None):
     """Caption = tindakan sahaja (apa nak buat + pautan contoh). Angka dan senarai ada dalam gambar 2 dan 3, jadi tak diulang di sini."""
     import re
@@ -1193,6 +1248,13 @@ def main():
         return
     ins = insight.bina(sys.modules[__name__], st, jenis)
     cap = caption(ranked, totals, best, fol, prev, agg, jenis, topik, ins)
+    hari_ini = NOW.astimezone(MYT).date()
+    if hari_ini.weekday() == 6 or (sample and "ahad" in sys.argv):
+        try:
+            st["rancangan"] = {"tarikh": hari_ini.isoformat(), "video": rancangan(st.get("tpool") or {}, topik, hari_ini)}
+            cap = caption_ahad(st.get("tpool") or {}, st["rancangan"]["video"])
+        except Exception as ex:  # caption lama kekal jika gagal
+            print("rancangan gagal:", str(ex)[:100])
     png = render(fol, totals, ranked, hours, prev, best, hist)
     png2 = insight.render_satu(sys.modules[__name__], fol, st, ins, topik)  # satu gambar: jenis, tema, arah 7 hari, video terbaik (satu sumber data)
     print(cap)

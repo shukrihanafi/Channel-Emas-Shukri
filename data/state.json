@@ -5200,6 +5200,14 @@
         "jenis": "voice over",
         "tema": true,
         "music": "ada"
+      },
+      "700": {
+        "chat": "-1004451110392",
+        "mid": 700,
+        "status": "BelumPost",
+        "jenis": "voice over",
+        "tema": true,
+        "music": "ada"
       }
     },
     "dash": {

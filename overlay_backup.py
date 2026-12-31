@@ -106,6 +106,19 @@ def teks():
     r = requests.post(url + "/dispatches", headers=H, json={"ref": "main", "inputs": {"mode": "live"}}, timeout=20); print("posting teks:", r.status_code)
 
 
+def skrip():
+    """Pek skrip mingguan: Ahad selepas laporan 20:17 (tunggu 15 minit supaya data baharu)."""
+    now = datetime.datetime.now(MYT); repo = os.environ.get("GITHUB_REPOSITORY", ""); tok = os.environ.get("GITHUB_TOKEN", "")
+    sasar = now.replace(hour=20, minute=32, second=0, microsecond=0)
+    if not (repo and tok) or now.weekday() != 6 or not 0 <= (now - sasar).total_seconds() <= 3 * 3600: return
+    H = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}
+    url = f"https://api.github.com/repos/{repo}/actions/workflows/skrip-minggu.yml"
+    runs = [x for x in requests.get(url + "/runs?per_page=10", headers=H, timeout=20).json().get("workflow_runs", [])
+            if datetime.datetime.fromisoformat(x["created_at"].replace("Z", "+00:00")) >= sasar]
+    if any(x["status"] != "completed" or x["conclusion"] == "success" for x in runs) or len(runs) >= 2: return
+    r = requests.post(url + "/dispatches", headers=H, json={"ref": "main", "inputs": {"mod": "sebenar"}}, timeout=20); print("pek skrip:", r.status_code)
+
+
 def awal():
     """Pratonton video overlay pagi dihantar 11:45 malam sebelumnya (dicuba sehingga 4 pagi jika terlepas)."""
     now = datetime.datetime.now(MYT); repo = os.environ.get("GITHUB_REPOSITORY", ""); tok = os.environ.get("GITHUB_TOKEN", "")
@@ -162,6 +175,8 @@ if __name__ == "__main__":
     except Exception as e: print("sandaran mesej ralat (diabaikan):", str(e)[:150])
     try: laporan()
     except Exception as e: print("laporan ralat (diabaikan):", str(e)[:150])
+    try: skrip()
+    except Exception as e: print("pek skrip ralat (diabaikan):", str(e)[:150])
     try: awal()
     except Exception as e: print("pratonton awal ralat (diabaikan):", str(e)[:150])
     try: teks()

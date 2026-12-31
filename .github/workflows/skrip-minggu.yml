@@ -1,0 +1,35 @@
+name: Pek skrip mingguan
+on:
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: "sample = contoh; sebenar = pek mingguan"
+        required: false
+        default: "sample"
+permissions:
+  contents: write
+concurrency:
+  group: skrip-minggu
+  cancel-in-progress: false
+jobs:
+  skrip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Jana skrip
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python skrip_minggu.py "${{ github.event.inputs.mod || 'sample' }}"
+      - name: Simpan
+        run: |
+          if [ -f data/skrip_minggu.json ] && [ -n "$(git status --porcelain data/skrip_minggu.json)" ]; then
+            git config user.name "github-actions"; git config user.email "actions@github.com"
+            git add data/skrip_minggu.json && git commit -qm "pek skrip mingguan"
+            git pull -q --rebase origin main && git push -q origin HEAD:main
+          fi

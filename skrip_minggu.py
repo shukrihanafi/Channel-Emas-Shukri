@@ -11,11 +11,10 @@ KATA = ("emas", "gold", "gaji", "duit", "simpan", "ringgit", "asb", "dividen", "
         "inflasi", "faedah", "opr", "epf", "kwsp", "hutang", "bank negara", "harga barang", "minyak", "zakat", "cukai", "subsidi", "bantuan", "sara hidup")
 RSS = [
     ("Google Trends MY", "https://trends.google.com/trending/rss?geo=MY"),
-    ("Berita Harian", "https://www.bharian.com.my/rss/latest"),
+    ("Berita Harian", "https://www.bharian.com.my/rss/terkini"),
+    ("Sinar Harian", "https://www.sinarharian.com.my/rssFeed/186"),
     ("Harian Metro", "https://www.hmetro.com.my/utama.xml"),
     ("Astro Awani", "https://www.astroawani.com/rss/latest/public"),
-    ("Bernama", "https://www.bernama.com/bm/rss/news.php?cat=business"),
-    ("Malaysiakini BM", "https://www.malaysiakini.com/rss/ms/news"),
 ]
 REDDIT = ("Reddit Malaysia", "https://www.reddit.com/r/malaysia/top.json?t=week&limit=40")
 MYT = datetime.timezone(datetime.timedelta(hours=8))
@@ -83,9 +82,9 @@ def tulis(tema, vid, trend):
     senarai = "\n".join(f"- [{x['sumber']}] {x['tajuk']} | {x['pautan']}" for x in trend) or "(tiada data trend)"
     prompt = (GAYA + f"\n\nTEMA KUAT MINGGU INI (peratus ikut prestasi): {tema or 'tiada data'}\n\nVIDEO SENDIRI PALING MELONJAK:\n{vid or '-'}\n\n"
               f"BERITA DAN TREND MALAYSIA MINGGU INI:\n{senarai}\n\nTulis 5 skrip sekarang.")
-    r = requests.post("https://api.anthropic.com/v1/messages", timeout=180,
+    r = requests.post("https://api.anthropic.com/v1/messages", timeout=400,
                       headers={"x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-                      json={"model": MODEL, "max_tokens": 6000, "messages": [{"role": "user", "content": prompt}]})
+                      json={"model": MODEL, "max_tokens": 24000, "messages": [{"role": "user", "content": prompt}]})
     r.raise_for_status()
     txt = "".join(b.get("text", "") for b in r.json().get("content", []) if b.get("type") == "text")
     m = re.search(r"\[.*\]", txt, re.S)

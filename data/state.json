@@ -183,7 +183,9 @@
     ]
   },
   "alert_n": 80,
-  "slots": {},
+  "slots": {
+    "2027-01-02|07:09": "07:10"
+  },
   "news": {
     "posted": [
       "https://www.astroawani.com/berita-malaysia/indonesia-gagalkan-cubaan-seludup-258kg-emas-ke-malaysia",
@@ -8210,14 +8212,14 @@
       "3913#0"
     ]
   },
-  "sm_n": 57,
+  "sm_n": 58,
   "sm_recent": [
-    19,
     1,
     20,
     2,
     12,
-    4
+    4,
+    3
   ],
   "fz_alert_n": 45,
   "fz_alert_at": "2026-12-30T09:37:53.914458+08:00",
@@ -8237,8 +8239,8 @@
   },
   "wa_usage": {
     "month": "2027-01",
-    "n": 11,
-    "day": "2027-01-01",
+    "n": 12,
+    "day": "2027-01-02",
     "alerts": 0
   },
   "pin_jadual": {

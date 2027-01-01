@@ -378,12 +378,12 @@ def _deliver(st, rs, key, text, vid, photo, from_channel, notify, base, token, t
         except Exception as e:
             if vid and whapi.belum_sampai(e):  # video tidak sampai: bot hantar semula sendiri
                 rd = rs.setdefault("redo", {}).setdefault(key, {"vid": vid, "text": text, "plats": [], "tries": 0,
-                                                                "due": (_now() + timedelta(minutes=5)).isoformat()})
+                                                                "due": (_now() + timedelta(minutes=2)).isoformat()})
                 if dom:
                     rd["mid"] = dom["id"][1:]
                 if "wa" not in rd["plats"]:
                     rd["plats"].append("wa")
-                notify("⚠️ WhatsApp Channel tersekat semasa muat naik. Bot akan cuba semula sendiri dalam 5 minit.")
+                notify("⚠️ WhatsApp Channel tersekat semasa muat naik. Bot akan cuba semula sendiri dalam 2 minit.")
             else:
                 notify(f"⚠️ Gagal hantar ke WhatsApp Channel: {str(e)[:200]}\nPlatform lain diteruskan. Semak channel dahulu sebelum post manual.")
     else:
@@ -1922,7 +1922,7 @@ def _process_redo(st, rs, base, token, notify):
                     _rep_push(rs, base, os.getenv("TELEGRAM_CHAT_ID", ""), rec)
             except Exception as e:
                 it["tries"] += 1
-                it["due"] = (_now() + timedelta(minutes=5)).isoformat()
+                it["due"] = (_now() + timedelta(minutes=2 if name == "wa" else 5)).isoformat()
                 if it["tries"] >= 3 * len(it["plats"]) or (name == "wa" and not whapi.belum_sampai(e)):  # WhatsApp mungkin sudah terima: jangan hantar dua kali
                     it["plats"].remove(name)
                     notify(f"❌ {label} gagal selepas beberapa percubaan: {str(e)[:300]}. Sila post manual ke {label}.")

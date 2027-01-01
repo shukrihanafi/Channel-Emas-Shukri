@@ -963,11 +963,14 @@ def _skrip_kata(s):
 
 
 def _skrip_senarai():
-    try:
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "skrip_mingguan.json"), encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return []
+    senarai = []
+    for nama in ("skrip_mingguan.json", "skrip_lapuk.json"):  # lapuk: tajuk sahaja, supaya rakaman lambat dikenali
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", nama), encoding="utf-8") as f:
+                senarai += json.load(f)
+        except Exception:
+            pass
+    return senarai
 
 
 def _skrip_padan(rec, senarai):

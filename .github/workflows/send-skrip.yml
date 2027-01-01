@@ -1,0 +1,37 @@
+name: Hantar skrip rakaman
+
+# Claude push cabang skrip/<nama> berisi outbox/skrip.txt (teks bersih) dan outbox/skrip_tag.txt (dengan tag).
+# Dihantar sebagai mesej teks biasa ke kumpulan MEDIA APPROVAL (tiada butang, tidak disiar).
+on:
+  push:
+    branches: ["skrip/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hantar skrip
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, urllib.parse, urllib.request
+          token = os.environ["TELEGRAM_BOT_TOKEN"]
+          subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", "main"], check=True)
+          st = json.loads(subprocess.run(["git", "show", "FETCH_HEAD:data/state.json"], capture_output=True, text=True, check=True).stdout)
+          chat = str(st.get("relay", {}).get("video_chat") or os.environ["TELEGRAM_CHAT_ID"])
+          for f, tajuk in (("outbox/skrip.txt", "🎤 SKRIP RAKAM MUKA (baca yang ini)"),
+                           ("outbox/skrip_tag.txt", "🔊 Versi ElevenLabs (kalau tak sempat rakam)")):
+              if not os.path.exists(f):
+                  continue
+              d = urllib.parse.urlencode({"chat_id": chat, "text": tajuk + "\n\n" + open(f).read().strip()}).encode()
+              urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", d, timeout=60).read()
+          PY
+      - name: Padam cabang skrip
+        if: success()
+        run: git push origin --delete "${{ github.ref_name }}" || true

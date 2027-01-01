@@ -26,3 +26,9 @@ Video isu semasa ambil juga berita DUNIA tentang emas (contoh: bank pusat China 
 - Angka dan tarikh daripada sumber sah (World Gold Council, Reuters, bank pusat), dengan keratan sumber. Guna data paling baru.
 - FOMO berdasarkan fakta sahaja. Jangan ramal harga, jangan janji untung, jangan beri nasihat pelaburan.
 - Buat gambar sendiri; jangan salin grafik atau logo laman lain.
+
+## Skrip rakam muka (Shukri 1/1)
+Setiap minggu, selain 5 video, hantar SATU skrip untuk Shukri rakam sendiri (video muka). Tentang simpan emas, ada "wow": cerita atau soalan yang buat orang tengok habis. Tema lain daripada 5 video dan skrip minggu lepas.
+- Ikut skill skrip-shukri; panjang 50-90 saat; mula "Amboi"; tutup klik bio shukriee.com. Tiada janji untung, ramal harga atau angka tanpa sumber.
+- Jangan buat video atau VO untuk skrip ini.
+- Hantar: cabang baharu skrip/<nama-unik> daripada main, fail outbox/skrip.txt (tanpa tag) dan outbox/skrip_tag.txt (dengan tag emosi ElevenLabs), push cabang itu sahaja. Workflow hantar ke MEDIA APPROVAL.

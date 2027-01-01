@@ -187,13 +187,11 @@
     "2027-01-01|07:09": "07:10",
     "2027-01-01|08:09": "08:10",
     "2027-01-01|08:39": "08:39",
-    "2027-01-01|10:09": "10:09"
+    "2027-01-01|10:09": "10:09",
+    "2027-01-01|13:09": "13:11"
   },
   "news": {
     "posted": [
-      "https://goldseek.com/article/strong-dollar-tighter-fed-policy-bets-leave-gold-languish-14-month-low",
-      "https://theedgemalaysia.com/node/826612",
-      "https://www.bernama.com/bm/pasaran/news.php?id=2637412",
       "https://www.astroawani.com/berita-malaysia/indonesia-gagalkan-cubaan-seludup-258kg-emas-ke-malaysia",
       "https://goldseek.com/article/stocks-slide-crypto-crashes-gold-silver-meltdown",
       "https://theedgemalaysia.com/node/826985",
@@ -250,9 +248,12 @@
       "https://goldseek.com/article/weak-stocks-and-higher-bond-yields-boost-dollar-and-weigh-gold",
       "https://goldseek.com/article/jp-morgan-wealth-management-strategists-forecast-price-gold-will-reach-about-4600-ounce-end",
       "https://theedgemalaysia.com/node/831380",
-      "https://www.kitco.com/news/article/2026-12-30/gold-could-gain-20-2027-fed-risks-breaking-economy-thorsten-polleit"
+      "https://www.kitco.com/news/article/2026-12-30/gold-could-gain-20-2027-fed-risks-breaking-economy-thorsten-polleit",
+      "https://www.astroawani.com/berita-malaysia/program-mempelai-emas-pulau-pinang-peruntuk-rm5-juta-setahun-manfaat-10000-pasangan",
+      "https://www.astroawani.com/video/awani-745-vpmyuwxeg/awani-745-24122026--apa-respons-umno-punca-banjir-empat-negeri-era-baharu-tahun-satu-bukan-orang",
+      "https://goldseek.com/article/worlds-central-banks-are-buying-gold-shouldnt-americans"
     ],
-    "rot": 3,
+    "rot": 5,
     "imgs": [
       "bar-bd-img-06.jpg",
       "bar-bd-vid-01.jpg",
@@ -264,7 +265,8 @@
       "bar-bd-img-02.jpg",
       "bar-bd-vid-11.jpg",
       "bar-bd-vid-05.jpg",
-      "bar-bd-vid-10.jpg"
+      "bar-bd-vid-10.jpg",
+      "gap-g-vid-01.jpg"
     ]
   },
   "bb_last": 2,
@@ -8053,7 +8055,7 @@
   },
   "wa_usage": {
     "month": "2027-01",
-    "n": 4,
+    "n": 5,
     "day": "2027-01-01",
     "alerts": 0
   },

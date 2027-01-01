@@ -918,6 +918,20 @@
         "tt": true,
         "chat": "-1004451110392",
         "sid": 719
+      },
+      "a723": {
+        "vid": {
+          "file_id": "BAACAgUAAyEGAAMBCU6N-AACAtNrN9DJgaz3qmgpqrFevW2jZZ0prwACRCEAAjdywVXX4ENFaXYdkT0E",
+          "file_size": 7149214
+        },
+        "text": "Amboi... janji untung tetap setiap bulan, anda percaya?\n\nJangan sebab nak cepat kaya, duit hangus.\n\nSebar supaya orang lain berhati-hati.\n\nshukriee.com",
+        "due": "2027-01-01T23:38:03.413086+00:00",
+        "tries": 0,
+        "mid": 723,
+        "tt": true,
+        "chat": "-1004451110392",
+        "auto": true,
+        "jenis": "overlay"
       }
     },
     "cbdone": [

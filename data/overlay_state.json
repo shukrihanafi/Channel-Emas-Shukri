@@ -2,11 +2,10 @@
   "live": true,
   "done": {
     "malam": "2027-01-01",
-    "pagi": "2027-01-01"
+    "pagi": "2027-01-02"
   },
-  "theme_n": 21,
+  "theme_n": 22,
   "styles": [
-    9,
     0,
     1,
     2,
@@ -17,7 +16,8 @@
     7,
     8,
     7,
-    2
+    2,
+    4
   ],
   "used": {
     "AF1QipNGxRMgQsDynwGdtO3Nk4wmmL7dEHcqov12FXI": "2026-12-22",
@@ -124,16 +124,14 @@
     "AF1QipMSCjOmPeo8WuxZ78eo2cJ6taapgnFdYjYpXuI": "2027-01-01",
     "lib:p-200b585407": "2027-01-01",
     "AF1QipOBaIAuNM7lX2sZLYi88TnlkQFw9AZyccjohwQ": "2027-01-01",
-    "lib:mixkit-2862.mp4": "2027-01-01"
+    "lib:mixkit-2862.mp4": "2027-01-01",
+    "AF1QipMoM5y29C_WqZo6xiclDUsyDxfP7Man5rLEfUs": "2027-01-02",
+    "AF1QipORMjXDYeKWWvTLdu5mD6SUUfBvaHHltD5U3nY": "2027-01-02",
+    "lib:baru-5aa98b629b.jpg": "2027-01-02",
+    "AF1QipOMyJq6T8gjz_UXPXpktZ0r_kmNOjquA2U5sxw": "2027-01-02",
+    "lib:mixkit-18297.mp4": "2027-01-02"
   },
   "ayat": {
-    "2026-12-23": [
-      "Amboi... Malaysia kita ok ke tu?",
-      "Politik negara kembali panas!",
-      "Bank pula berdepan gangguan perkhidmatan digital.",
-      "Jangan panik, pastikan simpanan anda kukuh.",
-      "Bina simpanan duit dan emas. Klik BIO saya!"
-    ],
     "2026-12-24": [
       "Amboi... harga emas turun sikit, terus *panik*? ✋",
       "Harga memang naik turun, itu normal",
@@ -196,6 +194,13 @@
       "Bayar ikut saluran *rasmi*",
       "Ragu-ragu, jangan *teruskan*",
       "Mula kecil dulu, *klik bio* shukriee.com"
+    ],
+    "2027-01-02": [
+      "Amboi... janji untung *tetap* setiap bulan, anda percaya? 🚨",
+      "Untung pasti terlalu cantik, *curiga*",
+      "Semak dengan siapa anda *berurusan*",
+      "Pastikan emas tu *wujud*",
+      "Tekan *bio* saya, jom simpan emas! shukriee.com"
     ]
   },
   "tajuk": {
@@ -234,6 +239,10 @@
     "2027-01-01": [
       "BELI DENGAN SIAPA?",
       "SEMAK DULU"
+    ],
+    "2027-01-02": [
+      "UNTUNG LUMAYAN?",
+      "HATI-HATI"
     ]
   },
   "siap": {
@@ -394,6 +403,7 @@
   "tema_lalu": [
     "fizikal",
     "dealer",
-    "jangkapanjang"
+    "jangkapanjang",
+    "scam"
   ]
 }

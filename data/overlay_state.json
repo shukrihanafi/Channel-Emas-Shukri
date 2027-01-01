@@ -364,7 +364,9 @@
     "2027-01-02-pagi": {
       "fid": "BAACAgUAAyEGAAMBCU6N-AACAtNrN8xQPWzPlmVk4Rces84YZXb6bAACPSEAAjdywVV83GqL3xzLuD0E",
       "cap": "Amboi... janji untung tetap setiap bulan, anda percaya?\n\nJangan sebab nak cepat kaya, duit hangus.\n\nSebar supaya orang lain berhati-hati.\n\nshukriee.com",
-      "teks": {},
+      "teks": {
+        "_bina_semula": "muzik"
+      },
       "aids": [
         "AF1QipMoM5y29C_WqZo6xiclDUsyDxfP7Man5rLEfUs",
         "AF1QipORMjXDYeKWWvTLdu5mD6SUUfBvaHHltD5U3nY",

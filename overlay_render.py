@@ -346,7 +346,7 @@ def has_text(video, dur):
     return hit
 
 
-def render(footage, theme, outdir, seed=0, bgm=None, style=0, bounds=None):
+def render(footage, theme, outdir, seed=0, bgm=None, style=0, bounds=None, pagi=False):
     os.makedirs(outdir, exist_ok=True); tmp = os.path.join(outdir, "t"); os.makedirs(tmp, exist_ok=True)
     cap = cv2.VideoCapture(footage); fps = cap.get(5) or 30; src_dur = cap.get(7) / fps; cap.release()
     END = 2.5; T = (bounds[-1][1] + 0.1 + END) if bounds else max(18.0, min(src_dur, 40.0))
@@ -382,8 +382,8 @@ def render(footage, theme, outdir, seed=0, bgm=None, style=0, bounds=None):
     fc.append(f"[th][main]concat=n=2:v=1:a=0[v]")
     # audio
     import bgmusic
-    mood = ("ceria", "tegas")[(style + seed) % 2]  # Shukri: muzik rancak dan semangat
-    bg = f"{tmp}/bgm.wav"; bgmusic.make_music(mood, T + 1.5, bg, seed, bpm={"ceria": 126, "tegas": 120}[mood], punch=True)
+    mood = "segar" if pagi else ("ceria", "tegas")[(style + seed) % 2]  # Shukri: rancak; pagi lain daripada malam
+    bg = f"{tmp}/bgm.wav"; bgmusic.make_music(mood, T + 1.5, bg, seed, bpm={"ceria": 126, "tegas": 120, "segar": 100}[mood], punch=True)
     sfx(f"{tmp}/ting.wav", "ting"); sfx(f"{tmp}/pop.wav", "pop")
     ain = ["-i", bg, "-i", f"{tmp}/ting.wav", "-i", f"{tmp}/pop.wav"]
     nb = 4 + len(cards)

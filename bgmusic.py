@@ -16,6 +16,9 @@ MOODS = {
                   kick="drive", clap=1.1, hat=.7, shaker=0, pad=.5, piano=.7, lead=.75, bass=1.0, arp="up"),
     "mewah": dict(bpm=82, progs=[[(50, 0), (57, 0), (59, 1), (55, 0)], [(48, 0), (55, 0), (53, 0), (57, 1)], [(53, 0), (50, 1), (55, 0), (48, 0)]],
                   kick="half", clap=.45, hat=.4, shaker=0, pad=.95, piano=.8, lead=.7, bass=.65, arp="slow"),
+    # khas video overlay PAGI (Shukri 1/1/2027: mesti lain daripada malam): string penuh, melodi lantang, rentak pop
+    "segar": dict(bpm=100, progs=[[(53, 0), (55, 0), (52, 1), (57, 1)], [(48, 0), (52, 1), (53, 0), (55, 0)], [(55, 0), (57, 1), (53, 0), (48, 0)]],
+                  kick="half", clap=.95, hat=.85, shaker=1, pad=.95, piano=.65, lead=1.0, bass=.85, arp="slow"),
 }
 
 

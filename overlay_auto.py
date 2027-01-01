@@ -495,7 +495,7 @@ def compose(date_seed, theme_i, style, excl=(), outdir="out/c2", excl_aid=(), ct
     if not ((k0 == "v" and s0["shu"] >= 0.6) or (k0 == "p" and x0["shu"])): raise SystemExit("tiada visual muka Shukri")
     open("w/list.txt", "w").write("".join(f"file '{q.split('/')[-1]}'\n" for q in parts))
     R.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "w/list.txt", "-vf", R.SERAGAM, "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "w/combo.mp4"])
-    out, cov, cap, meta2 = R.render("w/combo.mp4", th, outdir, seed=zlib.crc32(str(date_seed).encode()) % 100000, style=style, bounds=bounds)
+    out, cov, cap, meta2 = R.render("w/combo.mp4", th, outdir, seed=zlib.crc32(str(date_seed).encode()) % 100000, style=style, bounds=bounds, pagi=str(date_seed).endswith("-pagi"))
     json.dump(okplan, open(f"{outdir}/plan.json", "w")); print("pelan:", okplan, "bounds", [(round(a, 1), round(b, 1)) for a, b in bounds], flush=True)
     # bingkai semakan: satu bingkai pertengahan setiap mata + kad akhir
     mids = [(a + b) / 2 for a, b in bounds] + [meta2["T"] - 1.0]

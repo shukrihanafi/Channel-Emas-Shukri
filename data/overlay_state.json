@@ -232,29 +232,6 @@
     ]
   },
   "siap": {
-    "2026-12-29-pagi": {
-      "fid": "BAACAgUAAxkDAAIK-WsyhL66XcU7E5taywe1z13d3bx9AAKhKgACXyyRVSv9jwmg1I-JPQQ",
-      "cap": "Amboi... kereta rosak, baru sibuk cari duit?\n\nSimpan masa senang, lega masa sempit.\n\nDah berapa bulan simpanan kecemasan anda?\n\nshukriee.com",
-      "teks": {},
-      "aids": [
-        "AF1QipO7KNtwrPutQ_-gTKL6PjkGHwYwsCsPyg2pNbs",
-        "AF1QipMhG9pV4drb1KQ8UiOzB4e6tcHCm_wBywin_ew",
-        "lib:mixkit-18302.mp4",
-        "AF1QipPaUtiHMPBWn8z4ImEycLWxe-b6CqeptsZJgHE",
-        "lib:emas-goldbar-dinar-img-09.jpg"
-      ],
-      "theme_i": 13,
-      "style": 3,
-      "cta_i": 13,
-      "seed": "2026-12-29-pagi",
-      "baris": [
-        "Amboi... kereta rosak, baru sibuk *cari duit*? 🔧",
-        "Kecemasan datang tanpa *notis*",
-        "Sediakan simpanan sikit-sikit",
-        "Emas salah satu pilihan *simpanan*",
-        "Jom simpan *emas*, klik bio saya shukriee.com"
-      ]
-    },
     "2026-12-30-malam": {
       "fid": "BAACAgUAAxkDAAILnms1AZJg2o2leNkR-Uavgc-782QKAAJxKAACXZ2oVRzZCZTCgpAQPQQ",
       "cap": "Amboi... rasa gaji kecil? Cuba tengok tabiat dulu\n\nOrang gaji biasa pun boleh menyimpan kalau konsisten.\n\nTabiat dulu, jumlah kemudian.\n\nshukriee.com",
@@ -349,6 +326,35 @@
         "Alih terus ke *simpanan*",
         "Cara simpan *emas* ada di bio, shukriee.com"
       ]
+    },
+    "2027-01-01-malam": {
+      "fid": "BAACAgUAAyEGAAMBCU6N-AACAtFrN6UKZAa5yQ6SXqldGZixObtptQACQiYAAjdyuVV34E0S7AJDiz0E",
+      "cap": "Amboi... simpan dua minggu dah nak tengok untung? 🐢\n\nSabar, ini bukan lumba lari.\n\nBerani mula tak? 😄\n\nshukriee.com",
+      "teks": {},
+      "aids": [
+        "AF1QipOua7W8V_tM4gqWzSQDVwMQs-7oVhuFGM2W_FE",
+        "AF1QipMSCjOmPeo8WuxZ78eo2cJ6taapgnFdYjYpXuI",
+        "lib:p-200b585407",
+        "AF1QipOBaIAuNM7lX2sZLYi88TnlkQFw9AZyccjohwQ",
+        "lib:mixkit-2862.mp4"
+      ],
+      "theme_i": 82,
+      "style": 2,
+      "cta_i": 20,
+      "seed": "2027-01-01-malam",
+      "baris": [
+        "Amboi... simpan dua minggu dah nak tengok *untung*? 🐢",
+        "Emas untuk jangka *panjang*",
+        "Harga boleh *turun* juga",
+        "Guna duit yang tak *mendesak*",
+        "Simpan *emas* hari ni, klik bio shukriee.com"
+      ],
+      "msg": {
+        "chat": -1004451110392,
+        "mid": 721,
+        "fid": "BAACAgUAAyEGAAMBCU6N-AACAtFrN6UKZAa5yQ6SXqldGZixObtptQACQiYAAjdyuVV34E0S7AJDiz0E",
+        "size": 6489784
+      }
     },
     "2027-01-01-pagi": {
       "fid": "BAACAgUAAyEGAAMBCU6N-AACAsNrNuX3Cnv2cq8TO2yf3pzxIqE2fgACzSQAAjdyuVXVmqQswKoXVD0E",

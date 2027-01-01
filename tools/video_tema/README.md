@@ -28,7 +28,7 @@ Video isu semasa ambil juga berita DUNIA tentang emas (contoh: bank pusat China 
 - Buat gambar sendiri; jangan salin grafik atau logo laman lain.
 
 ## Skrip rakam muka (Shukri 1/1)
-Setiap minggu, selain 5 video, hantar SATU skrip untuk Shukri rakam sendiri (video muka). Tentang simpan emas, ada "wow": cerita atau soalan yang buat orang tengok habis. Tema lain daripada 5 video dan skrip minggu lepas.
+Setiap minggu, selain 5 video, hantar SATU skrip untuk Shukri rakam sendiri (video muka). Tentang simpan emas, ada "wow": cerita atau soalan yang buat orang tengok habis. Tema lain daripada 5 video dan skrip minggu lepas. JANGAN pasal gaji kecuali Shukri minta (Shukri 1/1: asyik gaji).
 - Ikut skill skrip-shukri; panjang 50-90 saat; mula "Amboi"; tutup klik bio shukriee.com. Tiada janji untung, ramal harga atau angka tanpa sumber.
 - Jangan buat video atau VO untuk skrip ini.
-- Hantar: cabang baharu skrip/<nama-unik> daripada main, fail outbox/skrip.txt (tanpa tag) dan outbox/skrip_tag.txt (dengan tag emosi ElevenLabs), push cabang itu sahaja. Workflow hantar ke MEDIA APPROVAL.
+- Hantar: cabang baharu skrip/<nama-unik> daripada main, fail outbox/skrip.txt SAHAJA, tanpa tag emosi (Shukri 1/1: dia baca sendiri; jangan buat skrip_tag.txt), push cabang itu sahaja. Workflow hantar ke MEDIA APPROVAL.

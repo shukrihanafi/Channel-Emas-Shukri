@@ -2,7 +2,7 @@
 overlay_daily pilih topik daripada 100 ayat ikut berat itu. Tiada Claude dan tiada kos."""
 import json, random, re, statistics, datetime
 
-ASAS = {"Simpan emas (umum)": 0.32, "Gaji & duit": 0.30, "Harga emas": 0.14, "Anak & keluarga": 0.16, "Scam & skim pelaburan": 0.08}
+ASAS = {"Simpan emas (umum)": 0.36, "Gaji & duit": 0.10, "Harga emas": 0.20, "Anak & keluarga": 0.22, "Scam & skim pelaburan": 0.12}
 HARI = 60  # prestasi 60 hari terakhir
 
 

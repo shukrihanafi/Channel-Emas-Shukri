@@ -382,8 +382,8 @@ def render(footage, theme, outdir, seed=0, bgm=None, style=0, bounds=None, pagi=
     fc.append(f"[th][main]concat=n=2:v=1:a=0[v]")
     # audio
     import bgmusic
-    mood = "segar" if pagi else ("ceria", "tegas")[(style + seed) % 2]  # Shukri: rancak; pagi lain daripada malam
-    bg = f"{tmp}/bgm.wav"; bgmusic.make_music(mood, T + 1.5, bg, seed, bpm={"ceria": 126, "tegas": 120, "segar": 100}[mood], punch=True)
+    mood = "disko" if pagi else ("ceria", "tegas")[(style + seed) % 2]  # Shukri: rancak; pagi lain daripada malam
+    bg = f"{tmp}/bgm.wav"; bgmusic.make_music(mood, T + 1.5, bg, seed, bpm={"ceria": 126, "tegas": 120, "disko": 124}[mood], punch=True)
     sfx(f"{tmp}/ting.wav", "ting"); sfx(f"{tmp}/pop.wav", "pop")
     ain = ["-i", bg, "-i", f"{tmp}/ting.wav", "-i", f"{tmp}/pop.wav"]
     nb = 4 + len(cards)

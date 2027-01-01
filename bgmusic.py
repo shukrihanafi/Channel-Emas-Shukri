@@ -68,8 +68,118 @@ def _reverb(x, rng, decay=.55, length=1.6, wet=.3):
     return x * (1 - wet * .5) + y * wet * 1.3
 
 
+def _make_pagi(gaya, seconds, out, seed=0):
+    """Muzik khas video overlay PAGI (Shukri 2/1/2027: rancak, jelas lain daripada malam): alat dan rentak sendiri.
+    disko = brass, bass oktaf funky, petikan off-beat, conga. joget = rentak joget laju, akordion, gendang."""
+    rng = np.random.default_rng(seed * 7919 + zlib.crc32(gaya.encode()))
+    n = int(SR * (seconds + 2))
+    L, R = np.zeros(n), np.zeros(n)
+    beat = 60 / (124 if gaya == "disko" else 132); bar = 4 * beat
+    hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+
+    def put(s, at, g=1.0, pan=0.0):
+        a = int(at * SR)
+        if a < n:
+            e = min(n, a + len(s))
+            L[a:e] += s[:e - a] * g * (1 - pan); R[a:e] += s[:e - a] * g * (1 + pan)
+
+    def env(m, dur, att=.008, rel=.04):
+        x = np.arange(m) / SR
+        return np.minimum(1, x / att) * np.minimum(1, np.maximum(0, (dur - x) / rel))
+
+    def gergaji(f, dur, dets, harm=14):
+        m = int(SR * dur); x = np.arange(m) / SR; s = np.zeros(m)
+        for d in dets:
+            ff = f * 2 ** (d / 1200)
+            for k in range(1, harm):
+                if ff * k < 10000:
+                    s += np.sin(2 * np.pi * ff * k * x) / k
+        return s / len(dets)
+
+    def brass(f, dur):
+        s = gergaji(f, dur, (-8, 0, 8))
+        x = np.arange(len(s)) / SR
+        return _lp(s, 3800) * env(len(s), dur, .025, .06) * (1 + .3 * np.exp(-x * 9))
+
+    def akordion(f, dur):
+        s = gergaji(f, dur, (-14, 0, 13), 11)
+        x = np.arange(len(s)) / SR
+        return _lp(s, 3200) * env(len(s), dur, .02, .05) * (1 + .12 * np.sin(2 * np.pi * 6 * x))
+
+    def petik(f):
+        s = gergaji(f, .11, (0, 6), 18)
+        x = np.arange(len(s)) / SR
+        return _hp(s, 500) * np.exp(-x * 32) * env(len(s), .11, .002, .02)
+
+    def bass(f, dur):
+        m = int(SR * dur); x = np.arange(m) / SR
+        s = np.tanh(2.2 * (np.sin(2 * np.pi * f * x) + .5 * np.sin(4 * np.pi * f * x) + .25 * np.sin(6 * np.pi * f * x)))
+        return s * env(m, dur, .004, .03) * (.6 + .4 * np.exp(-x * 7))
+
+    def gendang(f, decay, slap=0.0):
+        x = np.arange(int(SR * .3)) / SR
+        s = np.sin(2 * np.pi * np.cumsum(f * (1 + .35 * np.exp(-40 * x))) / SR) * np.exp(-x * decay)
+        if slap:
+            s += _hp(rng.standard_normal(len(x)), 1800) * np.exp(-x * 45) * slap
+        return s
+
+    def desis(d, cepat, fc=6000):
+        x = np.arange(int(SR * d)) / SR
+        return _hp(rng.standard_normal(len(x)), fc) * np.exp(-x * cepat)
+
+    x = np.arange(int(SR * .3)) / SR
+    kick = np.sin(2 * np.pi * np.cumsum(50 + 130 * np.exp(-38 * x)) / SR) * np.exp(-9 * x)
+    prog = [[(57, 1), (50, 1), (55, 0), (48, 0)], [(50, 1), (55, 0), (48, 0), (57, 1)], [(52, 1), (57, 1), (50, 1), (55, 0)]][seed % 3]
+    for b in range(int(seconds / bar) + 2):
+        r, minor = prog[b % 4]; t0 = b * bar
+        chord = [r + 12, r + 12 + (3 if minor else 4), r + 19]
+        if gaya == "disko":
+            for i in range(4):
+                put(kick, t0 + i * beat, .9)
+                put(desis(.16, 22), t0 + (i + .5) * beat, .22, .2)              # hi-hat terbuka off-beat
+                put(bass(hz(r - 12), beat * .42), t0 + i * beat, .42)
+                put(bass(hz(r), beat * .36), t0 + (i + .5) * beat, .36)          # lompat oktaf
+                for nt in chord:
+                    put(petik(hz(nt + 12)), t0 + (i + .5) * beat, .17, -.35)
+            for i in (1, 3):
+                put(desis(.18, 24, 1200), t0 + i * beat, .38)
+            for st, f in ((3, 330), (6, 250), (11, 330), (14, 250), (15, 250)):
+                put(gendang(f, 18, .15), t0 + st * beat / 4, .30, .45)
+            for st, ln in ((0, .5), (.75, .25), (1.5, .6)) if b % 2 == 0 else ((2, .25), (2.5, .25), (3, .25), (3.5, .45)):
+                for nt in chord:
+                    put(brass(hz(nt + 12), beat * ln), t0 + st * beat, .22, .15)
+        else:  # joget: rentak 3 lawan 2 (triplet), gendang "dum tak", gong kecil, akordion berlari
+            t3 = beat / 3
+            for i in range(4):
+                put(kick, t0 + i * beat, .55 if i % 2 else .85)
+                put(gendang(105, 14), t0 + i * beat, .55 if i % 2 == 0 else .2, -.2)       # dum
+                put(gendang(420, 30, .5), t0 + i * beat + 2 * t3, .42, .3)                 # tak
+                if i in (1, 3):
+                    put(gendang(420, 30, .6), t0 + i * beat + t3, .30, .3)
+                for k in range(3):
+                    put(desis(.06, 60), t0 + i * beat + k * t3, .16 if k == 0 else .09, .4)
+                put(bass(hz(r - 12 if i % 2 == 0 else r - 5), beat * .6), t0 + i * beat, .42)
+                for nt in chord:
+                    put(petik(hz(nt + 12)), t0 + i * beat + 2 * t3, .16, -.35)
+            nada = [chord[0], chord[1], chord[2], chord[0] + 12]
+            corak = [[0, 1, 2, 3, 2, 1, 2, 2, 3, 2, 1, 0], [3, 2, 1, 2, 2, 3, 2, 1, 0, 1, 1, 2]][(b + seed) % 2]
+            for k, p in enumerate(corak):
+                if k % 6 != 5:
+                    put(akordion(hz(nada[p] + 12), t3 * (1.9 if k % 6 == 4 else .95)), t0 + k * t3, .30, .1)
+    t = np.arange(n) / SR
+    e = np.minimum(1, t / .15) * np.minimum(1, np.maximum(0, (seconds + .8 - t) / 1.6))
+    L, R = L * e, R * e
+    pk = np.percentile(np.abs(np.concatenate([L, R])), 99.5) + 1e-9
+    L, R = np.tanh(L / pk * .9), np.tanh(R / pk * .9)
+    pk = max(abs(L).max(), abs(R).max()) + 1e-9
+    _write(out, L / pk * .88, R / pk * .88)
+    return out
+
+
 def make_music(mood, seconds, out, seed=0, bpm=None, punch=False):
     """Jana muzik motivasi `seconds` saat ke fail wav stereo."""
+    if mood in ("disko", "joget"):
+        return _make_pagi(mood, seconds, out, seed)
     M = dict(MOODS[mood])
     if bpm:
         M["bpm"] = float(bpm)

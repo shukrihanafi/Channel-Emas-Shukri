@@ -1,6 +1,6 @@
 """Hantar post ke WhatsApp Channel melalui Whapi.cloud (perkhidmatan pihak ketiga, bukan API rasmi Meta)."""
 from tag import tag as _tag
-import base64, mimetypes, os
+import base64, mimetypes, os, time
 import requests
 
 API = "https://gate.whapi.cloud"
@@ -23,6 +23,21 @@ def list_channels():
     return [(c.get("id"), c.get("name"), c.get("role") or c.get("viewer_meta", {}).get("role", "")) for c in items]
 
 
+def belum_sampai(e):
+    """Benar jika muat naik tersekat SEBELUM data habis dihantar: WhatsApp tidak menerima apa-apa, jadi selamat dihantar semula."""
+    return isinstance(e, requests.exceptions.ConnectionError) and any(t in repr(e) for t in ("write operation timed out", "ConnectTimeout", "NewConnectionError"))
+
+
+def _hantar(url, **kw):
+    for i in range(3):
+        try:
+            return requests.post(url, **kw)
+        except requests.exceptions.ConnectionError as e:
+            if i == 2 or not belum_sampai(e):
+                raise
+            time.sleep(5 * (i + 1))
+
+
 def post_channel(text, image_path=None, video_path=None):
     """Satu post ke Channel: video/gambar + caption, atau teks sahaja."""
     text = _tag(text, "wa")  # pautan shukriee.com di hujung ikut platform
@@ -31,14 +46,14 @@ def post_channel(text, image_path=None, video_path=None):
         mime = mimetypes.guess_type(video_path)[0] or "video/mp4"
         b64 = base64.b64encode(open(video_path, "rb").read()).decode()
         body = {"to": cid, "media": f"data:{mime};name={os.path.basename(video_path)};base64,{b64}", "caption": text}
-        r = requests.post(f"{API}/messages/video", json=body, headers=_headers(), timeout=(10, 420))
+        r = _hantar(f"{API}/messages/video", json=body, headers=_headers(), timeout=(90, 420))
     elif image_path and os.path.exists(image_path):
         mime = mimetypes.guess_type(image_path)[0] or "image/png"
         b64 = base64.b64encode(open(image_path, "rb").read()).decode()
         body = {"to": cid, "media": f"data:{mime};name={os.path.basename(image_path)};base64,{b64}", "caption": text}
-        r = requests.post(f"{API}/messages/image", json=body, headers=_headers(), timeout=120)
+        r = _hantar(f"{API}/messages/image", json=body, headers=_headers(), timeout=120)
     else:
-        r = requests.post(f"{API}/messages/text", json={"to": cid, "body": text}, headers=_headers(), timeout=60)
+        r = _hantar(f"{API}/messages/text", json={"to": cid, "body": text}, headers=_headers(), timeout=60)
     if r.status_code >= 300:
         raise RuntimeError(f"Whapi {r.status_code}: {r.text[:300]}")
     return r.json()

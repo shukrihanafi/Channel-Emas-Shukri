@@ -376,7 +376,16 @@ def _deliver(st, rs, key, text, vid, photo, from_channel, notify, base, token, t
             CHECKPOINT()
             parts.append("WhatsApp Channel")
         except Exception as e:
-            notify(f"⚠️ Gagal hantar ke WhatsApp Channel: {str(e)[:200]}\nPlatform lain diteruskan. Sila post manual ke WhatsApp.")
+            if vid and whapi.belum_sampai(e):  # video tidak sampai: bot hantar semula sendiri
+                rd = rs.setdefault("redo", {}).setdefault(key, {"vid": vid, "text": text, "plats": [], "tries": 0,
+                                                                "due": (_now() + timedelta(minutes=5)).isoformat()})
+                if dom:
+                    rd["mid"] = dom["id"][1:]
+                if "wa" not in rd["plats"]:
+                    rd["plats"].append("wa")
+                notify("⚠️ WhatsApp Channel tersekat semasa muat naik. Bot akan cuba semula sendiri dalam 5 minit.")
+            else:
+                notify(f"⚠️ Gagal hantar ke WhatsApp Channel: {str(e)[:200]}\nPlatform lain diteruskan. Semak channel dahulu sebelum post manual.")
     else:
         parts.append("WhatsApp Channel")
     if not from_channel and tg_channel:
@@ -1341,7 +1350,7 @@ def _rep5(rs, dest, tg_channel, key):
             return "redo"
         return "fail" if on else "off"
     mdom = re.search(r"Halaman Video \((\d+)/(\d+)\)", dest or "")
-    return {"tg": st("Telegram Channel" in dest, bool(tg_channel)), "wa": st("WhatsApp Channel" in dest, True),
+    return {"tg": st("Telegram Channel" in dest, bool(tg_channel)), "wa": st("WhatsApp Channel" in dest, True, "wa"),
             "fb": st("Facebook Page" in dest, fb.enabled()), "th": st("Threads" in dest, threads.enabled(), "th"),
             "ig": st("Instagram" in dest, instagram.enabled(), "ig"), "dom": st(bool(mdom), dom_on),
             "dom_n": f"{mdom.group(1)}/{mdom.group(2)}" if mdom else ""}
@@ -1889,7 +1898,7 @@ def _zn_cmd(rs, m, base):
 
 
 def _process_redo(st, rs, base, token, notify):
-    """Cuba semula Threads/Instagram yang gagal (sehingga 3 percubaan tambahan, jarak 10 minit)."""
+    """Cuba semula WhatsApp/Threads/Instagram yang gagal (sehingga 3 percubaan tambahan, jarak 10 minit)."""
     redo = rs.get("redo") or {}
     for key in list(redo):
         it = redo[key]
@@ -1897,17 +1906,24 @@ def _process_redo(st, rs, base, token, notify):
             continue
         path = _music_path(rs, _fetch_file(base, token, it["vid"]["file_id"]), it.get("text"), key)
         for name in list(it["plats"]):
-            label = "Threads" if name == "th" else "Instagram"
+            label = {"wa": "WhatsApp Channel", "th": "Threads"}.get(name, "Instagram")
             try:
-                _post_social(st, name, it["text"], path, True)
+                if name == "wa":
+                    whapi.post_channel(_tag(it["text"], "wa"), video_path=path)
+                else:
+                    _post_social(st, name, it["text"], path, True)
                 rs[f"{name}_done"] = key
                 CHECKPOINT()
                 it["plats"].remove(name)
                 notify(f"✅ {label} berjaya selepas dicuba semula.")
+                rec = (rs.get("vids") or {}).get(str(it.get("mid")))
+                if rec and rec.get("rep5"):  # kemas laporan video yang sama
+                    rec["rep5"][name] = "ok"
+                    _rep_push(rs, base, os.getenv("TELEGRAM_CHAT_ID", ""), rec)
             except Exception as e:
                 it["tries"] += 1
                 it["due"] = (_now() + timedelta(minutes=5)).isoformat()
-                if it["tries"] >= 3 * len(it["plats"]):
+                if it["tries"] >= 3 * len(it["plats"]) or (name == "wa" and not whapi.belum_sampai(e)):  # WhatsApp mungkin sudah terima: jangan hantar dua kali
                     it["plats"].remove(name)
                     notify(f"❌ {label} gagal selepas beberapa percubaan: {str(e)[:300]}. Sila post manual ke {label}.")
         if not it["plats"]:
@@ -3929,6 +3945,12 @@ def run(st, notify=print, poll=0):
         notify(f"⚠️ Gagal proses album: {e}")
     done += _process_pending(st, rs, base, token, tg_channel, notify)
     try:
+        if not rs.get("fix_wa694"):  # satu kali (diminta Shukri 1 Jan 2027): video 694 tidak sampai ke WhatsApp
+            rs["fix_wa694"] = True
+            r694 = (rs.get("vids") or {}).get("694") or {}
+            if r694.get("fid") and (r694.get("rep5") or {}).get("wa") == "fail":
+                rs.setdefault("redo", {})["wa694"] = {"vid": {"file_id": r694["fid"], "file_size": int(r694.get("fsize") or 0)}, "mid": "694",
+                                                      "text": strip_tag(r694.get("capf") or ""), "plats": ["wa"], "tries": 0, "due": _now().isoformat()}
         _process_redo(st, rs, base, token, notify)
     except Exception as e:
         notify(f"⚠️ Gagal cuba semula Threads/Instagram: {e}")

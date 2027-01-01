@@ -149,6 +149,11 @@ def main():
         i = argv.index("--jenis")
         jenis = argv[i + 1].strip().lower()
         del argv[i:i + 2]
+    msg = None
+    if "--msg" in argv:  # pratonton yang sudah ada dalam kumpulan: tukar mesej itu, jangan hantar video kedua
+        i = argv.index("--msg")
+        msg = argv[i + 1].split(",")
+        del argv[i:i + 2]
     args = [a for a in argv if a not in ("--auto", "--overlay", "--tema", "--no-ulang")]
     auto = "--auto" in argv
     if len(args) < 2:
@@ -162,6 +167,17 @@ def main():
         sys.exit("Caption melebihi 1024 aksara.")
     markup = {"inline_keyboard": [[{"text": "⚡ Auto-push: 5 platform", "callback_data": "noop"}]] + (relay._plat_rows({}, True) if tt else [])} if auto else relay.approval_keyboard(rs=_relay_state())
     sid = None if auto else relay.send_status(f"https://api.telegram.org/bot{token}", chat)
+    if auto and msg:
+        pchat, mid, fid, fsize = msg[0], int(msg[1]), msg[2], int(msg[3])
+        r = requests.post(f"https://api.telegram.org/bot{token}/editMessageCaption",
+                          data={"chat_id": pchat, "message_id": mid, "caption": kapsyen_fb(caption), "reply_markup": json.dumps(markup)}, timeout=(10, 60))
+        if r.ok:
+            ok = _enqueue({"file_id": fid, "file_size": fsize}, caption, mid, tt, pchat, jenis)
+            print("Giliran siaran (mesej pratonton diguna semula):", "OK" if ok else "GAGAL push state")
+            if not ok:
+                sys.exit(1)
+            return
+        print("mesej pratonton tak dapat diubah, hantar video baharu:", r.status_code)
     th = _thumb(video)
     for cubaan in range(3):
         try:

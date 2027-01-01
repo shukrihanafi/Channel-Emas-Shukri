@@ -76,18 +76,30 @@ def arahan(key):
     except ValueError: return {}
 
 
+MESEJ = {}  # key -> mesej pratonton; mesej yang sama dipakai untuk siaran (Shukri 1/1/2027: satu video sahaja)
+
+
 def pratonton(od, v, key, jam, nota=""):
     texts = json.load(open(f"{od}/teks.json"))
     cap = (f"🎬 Video overlay (AUTO POST) {nota}akan disiar {jam}.\nTak tekan apa-apa = auto post.\n\n"
            + "\n".join(f"{i}. {t.replace('*', '')}" for i, t in enumerate(texts, 1)) + f"\n\nKod: {key}")[:1024]
     chat = chat_video()
+    lama = MESEJ.get(key) or (load_state().get("siap", {}).get(key) or {}).get("msg")
     for i in range(3):  # pratonton gagal TIDAK boleh menghentikan siaran
         try:
             with open(v, "rb") as f:
-                r = tg("sendVideo", files={"video": f}, chat_id=chat, caption=cap, supports_streaming="true", reply_markup=json.dumps(OC.keyboard(key)))
+                if lama:  # ayat diubah: ganti video dalam mesej yang sama
+                    media = {"type": "video", "media": "attach://v", "caption": cap, "supports_streaming": True}
+                    r = tg("editMessageMedia", files={"v": f}, chat_id=lama["chat"], message_id=lama["mid"], media=json.dumps(media), reply_markup=json.dumps(OC.keyboard(key)))
+                    if 400 <= r.status_code < 500:
+                        lama = None; continue  # mesej lama tiada: hantar yang baharu
+                else:
+                    r = tg("sendVideo", files={"video": f}, chat_id=chat, caption=cap, supports_streaming="true", reply_markup=json.dumps(OC.keyboard(key)))
             if r.status_code == 200:
-                res = r.json().get("result", {}); tunjuk_caption(od, key, jam, res.get("message_id"), chat)
-                return (res.get("video") or {}).get("file_id")
+                res = r.json().get("result", {}); vd = res.get("video") or {}
+                MESEJ[key] = {"chat": (res.get("chat") or {}).get("id"), "mid": res.get("message_id"), "fid": vd.get("file_id"), "size": vd.get("file_size") or 0}
+                tunjuk_caption(od, key, jam, res.get("message_id"), MESEJ[key]["chat"])
+                return vd.get("file_id")
             if 400 <= r.status_code < 500: chat = CHAT  # kumpulan ditolak Telegram: jatuh balik ke chat bot
         except requests.RequestException as e:
             print("pratonton cubaan", i + 1, "gagal:", type(e).__name__, flush=True)
@@ -111,7 +123,7 @@ def simpan_siap(key, fid, od, cap, teks, aids, theme_i, style, cta_i, seed):
     subprocess.run(["git", "pull", "--rebase", "--autostash", "-q", "origin", "main"]); st = load_state()
     siap = st.get("siap", {})
     siap[key] = {"fid": fid, "cap": cap, "teks": teks, "aids": aids, "theme_i": theme_i, "style": style, "cta_i": cta_i, "seed": seed,
-                 "baris": json.load(open(f"{od}/teks.json"))}
+                 "baris": json.load(open(f"{od}/teks.json")), "msg": MESEJ.get(key)}
     st["siap"] = {k: siap[k] for k in sorted(siap)[-6:]}
     return save_state(st)
 
@@ -264,7 +276,9 @@ def main(mode):
             st["tajuk"] = {k: tj[k] for k in sorted(tj)[-10:]}
         except Exception as e: print("ayat tak disimpan", e)
     if not save_state(st): alert("tak dapat simpan keadaan, tidak disiar supaya tak berganda."); return
-    rc = subprocess.run([sys.executable, "send_for_approval.py", v, cap, "--auto", "--overlay"]).returncode
+    m = MESEJ.get(key) or (st.get("siap", {}).get(key) or {}).get("msg")
+    guna = ["--msg", f"{m['chat']},{m['mid']},{m['fid']},{m['size']}"] if m and m.get("fid") and m.get("size") == os.path.getsize(v) else []  # saiz sama = video yang sama
+    rc = subprocess.run([sys.executable, "send_for_approval.py", v, cap, "--auto", "--overlay", *guna]).returncode
     if rc != 0: alert("hantar ke giliran siaran gagal. Sila semak GitHub Actions.")
     else:
         print("dihantar ke giliran siaran")

@@ -1134,6 +1134,11 @@ def rancangan(tpool, topik, hari_ini):
     calon = sorted((nm for nm in ("ASB & dividen", "Anak & keluarga", "Gadai", "Harga emas") if nm not in kuat), key=lambda nm: bil.get(nm, 0))[:3]
     uji = calon[isnin.isocalendar()[1] % len(calon)]
     isi = ["Isu semasa", kuat[0] if kuat else "Simpan emas (umum)", "Isu semasa", kuat[1] if len(kuat) > 1 else "Simpan emas (umum)", uji]
+    musim = [d.day >= 25 or d.day <= 7 for d in hari]
+    for i in range(5):  # video gaji mesti jatuh pada 25 hingga 7 hari bulan
+        if isi[i] == "Gaji & duit" and not musim[i]:
+            j = musim.index(True)
+            isi[i], isi[j] = isi[j], isi[i]
     nama = ("Isnin", "Selasa", "Rabu", "Khamis", "Jumaat")
     jam = lambda d: "pagi" if (d - datetime(2027, 1, 8).date()).days % 2 == 0 else "malam"
     return [{"tarikh": d.isoformat(), "hari": f"{nama[i]} {d.day}/{d.month} {jam(d)}", "tema": isi[i], "uji": i == 4} for i, d in enumerate(hari)]

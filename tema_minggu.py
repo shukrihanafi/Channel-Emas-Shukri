@@ -2,7 +2,8 @@
 overlay_daily pilih topik daripada 100 ayat ikut berat itu. Tiada Claude dan tiada kos."""
 import json, random, re, statistics, datetime
 
-ASAS = {"Simpan emas (umum)": 0.36, "Gaji & duit": 0.10, "Harga emas": 0.20, "Anak & keluarga": 0.22, "Scam & skim pelaburan": 0.12}
+ASAS = {"Simpan emas (umum)": 0.32, "Gaji & duit": 0.30, "Harga emas": 0.14, "Anak & keluarga": 0.16, "Scam & skim pelaburan": 0.08}
+JARAK_GAJI = 5  # video gaji paling kerap sekali dalam 6 video overlay (kira-kira 3 hari, Shukri 1/1)
 HARI = 60  # prestasi 60 hari terakhir
 
 
@@ -56,6 +57,9 @@ def pilih(lines, st_overlay, st_laporan, seed, kat_fail="data/tema_overlay.json"
         buang = {i for i, x in enumerate(lines) if GAJI.search(json.dumps(x, ensure_ascii=False))}
     else:
         buang = set()
+    baru = (st_overlay.get("tema_lalu") or [])[-JARAK_GAJI:]
+    if any(kat.get(k) == "Gaji & duit" for k in baru):
+        berat = {t: w for t, w in berat.items() if t != "Gaji & duit"}
     calon = {}
     for i, x in enumerate(lines):
         c = kat.get(x["id"])

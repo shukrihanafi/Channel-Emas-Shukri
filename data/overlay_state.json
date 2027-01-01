@@ -1,12 +1,11 @@
 {
   "live": true,
   "done": {
-    "malam": "2026-12-31",
+    "malam": "2027-01-01",
     "pagi": "2027-01-01"
   },
-  "theme_n": 20,
+  "theme_n": 21,
   "styles": [
-    8,
     9,
     0,
     1,
@@ -17,7 +16,8 @@
     6,
     7,
     8,
-    7
+    7,
+    2
   ],
   "used": {
     "AF1QipNGxRMgQsDynwGdtO3Nk4wmmL7dEHcqov12FXI": "2026-12-22",
@@ -119,7 +119,12 @@
     "AF1QipPEaZLpFdmYfl8UHgJ07hn-qvHDmyjLTLNCETM": "2027-01-01",
     "lib:mixkit-5023.mp4": "2027-01-01",
     "AF1QipNC5VOkL6TIC9hKw49ij0_LEAabzyRg4guWe4s": "2027-01-01",
-    "lib:emas-goldbar-dinar-vid-04.mov": "2027-01-01"
+    "lib:emas-goldbar-dinar-vid-04.mov": "2027-01-01",
+    "AF1QipOua7W8V_tM4gqWzSQDVwMQs-7oVhuFGM2W_FE": "2027-01-01",
+    "AF1QipMSCjOmPeo8WuxZ78eo2cJ6taapgnFdYjYpXuI": "2027-01-01",
+    "lib:p-200b585407": "2027-01-01",
+    "AF1QipOBaIAuNM7lX2sZLYi88TnlkQFw9AZyccjohwQ": "2027-01-01",
+    "lib:mixkit-2862.mp4": "2027-01-01"
   },
   "ayat": {
     "2026-12-23": [
@@ -382,6 +387,7 @@
   },
   "tema_lalu": [
     "fizikal",
-    "dealer"
+    "dealer",
+    "jangkapanjang"
   ]
 }

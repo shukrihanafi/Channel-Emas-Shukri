@@ -1,7 +1,7 @@
 name: Hantar skrip rakaman
 
 # Claude push cabang skrip/<nama> berisi outbox/skrip.txt (teks bersih).
-# Dihantar sebagai mesej teks biasa ke kumpulan MEDIA APPROVAL (tiada butang, tidak disiar).
+# Dihantar ke kumpulan BOT SHUKRI dan dipin; pin skrip lama ditanggalkan (mesej tak dipadam, pin lain tak diusik).
 on:
   push:
     branches: ["skrip/**"]
@@ -24,10 +24,44 @@ jobs:
           token = os.environ["TELEGRAM_BOT_TOKEN"]
           subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", "main"], check=True)
           st = json.loads(subprocess.run(["git", "show", "FETCH_HEAD:data/state.json"], capture_output=True, text=True, check=True).stdout)
-          chat = str(st.get("relay", {}).get("video_chat") or os.environ["TELEGRAM_CHAT_ID"])
-          d = urllib.parse.urlencode({"chat_id": chat, "text": "🎤 SKRIP RAKAM MUKA\n\n" + open("outbox/skrip.txt").read().strip()}).encode()
-          urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", d, timeout=60).read()
+          chat = str(st.get("relay", {}).get("bot_group") or os.environ["TELEGRAM_CHAT_ID"])
+
+          def tg(method, **d):
+              url = f"https://api.telegram.org/bot{token}/{method}"
+              return json.load(urllib.request.urlopen(url, urllib.parse.urlencode(d).encode(), timeout=60))["result"]
+
+          mid = tg("sendMessage", chat_id=chat, text="🎤 SKRIP RAKAM MUKA\n\n" + open("outbox/skrip.txt").read().strip())["message_id"]
+          try:
+              lama = json.loads(subprocess.run(["git", "show", "FETCH_HEAD:data/skrip_pin.json"], capture_output=True, text=True, check=True).stdout)
+          except Exception:
+              lama = None
+          try:
+              tg("pinChatMessage", chat_id=chat, message_id=mid, disable_notification="true")
+          except Exception as e:
+              print("::warning::pin gagal:", e)
+          else:
+              if lama:
+                  try:
+                      tg("unpinChatMessage", chat_id=lama["chat"], message_id=lama["mid"])
+                  except Exception as e:
+                      print("::warning::pin lama tak dapat ditanggalkan:", e)
+              json.dump({"chat": chat, "mid": mid}, open("/tmp/skrip_pin.json", "w"))
+              print("pin: berjaya")
           PY
+      - name: Ingat pin skrip
+        run: |
+          [ -f /tmp/skrip_pin.json ] || exit 0
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          for i in 1 2 3 4 5; do
+            git fetch -q --depth=1 origin main && git checkout -qf FETCH_HEAD
+            cp /tmp/skrip_pin.json data/skrip_pin.json
+            git add data/skrip_pin.json
+            git commit -qm "Pin skrip rakaman" || exit 0
+            git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
       - name: Padam cabang skrip
         if: success()
         run: git push origin --delete "${{ github.ref_name }}" || true

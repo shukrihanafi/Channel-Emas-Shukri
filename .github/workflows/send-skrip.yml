@@ -59,17 +59,8 @@ jobs:
               if any(x["isi"] == isi for x in senarai):
                   break
               senarai.insert(0, {"tajuk": tajuk, "kategori": "Ikut Tema Laporan", "isi": isi, **extra})
-              # Shukri 2/1: skrip lapuk dipadam; tajuk sahaja disimpan supaya bot kenal rakaman lambat
-              lapuk = [x for x in senarai if x.get("sampai") and x["sampai"] < extra["tarikh"]]
-              if lapuk:
-                  senarai = [x for x in senarai if x not in lapuk]
-                  try:
-                      rekod = json.load(open("data/skrip_lapuk.json"))
-                  except FileNotFoundError:
-                      rekod = []
-                  rekod += [{"tajuk": x["tajuk"], "sampai": x["sampai"]} for x in lapuk]
-                  json.dump(rekod, open("data/skrip_lapuk.json", "w"), ensure_ascii=False, indent=1)
-                  git("add", "data/skrip_lapuk.json")
+              # Shukri 2/1: skrip lapuk dipadam terus
+              senarai = [x for x in senarai if not x.get("sampai") or x["sampai"] >= extra["tarikh"]]
               json.dump(senarai, open("data/skrip_mingguan.json", "w"), ensure_ascii=False, indent=1)
               git("add", "data/skrip_mingguan.json")
               git("commit", "-qm", "Skrip mingguan baharu untuk apps")

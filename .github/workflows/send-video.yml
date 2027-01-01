@@ -45,6 +45,7 @@ jobs:
           if j.get("tiktok") == "none": a += ["--tiktok", "none"]
           a += ["--jenis", j["jenis"].strip()]
           if j.get("tema"): a.append("--tema")
+          if j.get("skrip"): a += ["--skrip", str(j["skrip"])]
           if j.get("ulang") is False: a.append("--no-ulang")
           print(" ".join(shlex.quote(x) for x in a))
           PY

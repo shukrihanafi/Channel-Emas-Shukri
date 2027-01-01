@@ -953,16 +953,105 @@ def _tema_slot(t):
     return t.minute == 15 and t.hour in (11, 23)
 
 
+SKRIP_MUKA_MID = 720  # video muka lama (sebelum 2/1/2027) tidak disentuh
+_SKRIP_KATA_BIASA = {"ini", "itu", "dah", "ke", "kan", "yang", "tak", "je", "la", "amboi"}
+
+
+def _skrip_kata(s):
+    w = re.findall(r"[a-z0-9]+", (s or "").lower())
+    return {{"ni": "ini", "tu": "itu"}.get(x, x) for x in w} - _SKRIP_KATA_BIASA
+
+
+def _skrip_senarai():
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "skrip_mingguan.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return []
+
+
+def _skrip_padan(rec, senarai):
+    """Skrip tema yang dirakam dalam video muka ini: ikut nama skrip yang dihantar bersama video, jika tiada ikut tajuk video."""
+    if rec.get("jenis") != "video muka" or int(rec.get("mid") or 0) < SKRIP_MUKA_MID:
+        return None
+    for nama in (rec.get("skrip"), rec.get("title")):
+        t = _skrip_kata(nama)
+        for x in senarai:
+            u = _skrip_kata(x.get("tajuk"))
+            sama = len(t & u)
+            if sama >= 3 and sama >= 0.75 * min(len(t), len(u)):
+                return x
+    return None
+
+
+def _muka_slot(x, held, now):
+    """Hari terawal (mula esok, termasuk Sabtu Ahad) yang belum diisi video tema; skrip gaji hanya 25 hingga 7 hb.
+    None = skrip sudah lapuk (tarikh "sampai" tidak sempat)."""
+    d = now.replace(hour=11, minute=15, second=0, microsecond=0)
+    for _ in range(120):
+        d += timedelta(days=1)
+        if x.get("sampai") and d.date().isoformat() > x["sampai"]:
+            return None
+        if d.date() in held or (x.get("gaji") and 7 < d.day < 25):
+            continue
+        return d.replace(hour=_jam_hari(d))
+    return None
+
+
+def _zn_ikut(rs, key, t):
+    """Video dipindah ke depan: TikTok / YouTube ikut slot yang sama."""
+    at = t.isoformat()
+    for sk, ukey, _, _, _ in ZN_KEYS.values():
+        sc = rs.get(sk, {}).get(key)
+        if not sc:
+            continue
+        old = sc["at"]
+        if not sc.get("tema"):
+            u = set(rs.get(ukey, []))
+            u.discard(datetime.fromisoformat(old).astimezone(MYT).date().isoformat())
+            rs[ukey] = sorted(u)
+        sc["at"], sc["tema"] = at, True
+        sc.pop("fixed", None)
+        z = rs.get("zn", {}).get(key)
+        k = "tt" if sk == "zn_sched" else "yt"
+        if z and k in z["plats"]:
+            z["plats"][k]["at"] = at
+        if sc.get("sent"):
+            rs.setdefault("zn_upd", []).append({"k": k, "key": key, "at": at, "old": old})
+
+
+def _skrip_batal(rs, base, owner, notify, key, x):
+    """Skrip sudah lapuk: video tidak dijadual, Shukri diberitahu."""
+    it = rs["pending"].pop(key)
+    rec = rs["vids"][str(it["mid"])]
+    if it.get("sid"):
+        _tg(base, "editMessageText", chat_id=it["chat"], message_id=it["sid"], text="#BelumPost")
+    for rid in rec.pop("rem_ids", []):
+        _tg(base, "deleteMessage", chat_id=it["chat"], message_id=rid)
+    _zn_unset(rs, rec)
+    for k in ("due", "tt", "yt", "fb", "rem_sent"):
+        rec.pop(k, None)
+    rec["status"], rec["noauto"] = "BelumPost", True
+    _refresh_after(rs, base, rec)
+    notify(f"⚠️ Video {it['mid']} tidak dijadual: skrip \"{x['tajuk']}\" sudah lapuk. Kalau masih mahu siar, tekan Jadual pada video.")
+
+
 def _tema_anjak(rs, base, owner, notify):
     """Video tema minggu (job.json "tema": true) ambil slot hari bekerja (pagi / malam berselang); video lain anjak ke belakang
-    ikut susunan asal (Shukri 31/12). Siri (20:45) dan giliran TikTok / YouTube 13:00 tidak diusik."""
+    ikut susunan asal (Shukri 31/12). Video muka daripada skrip tema juga ke depan, ikut jenis skrip (Shukri 2/1). Siri (20:45) dan giliran TikTok / YouTube 13:00 tidak diusik."""
     pend, vids, now = rs.get("pending", {}), rs.get("vids", {}), _now().astimezone(MYT)
     due = lambda k: datetime.fromisoformat(pend[k]["due"]).astimezone(MYT)
     rec = lambda k: vids.get(str(pend[k].get("mid"))) or {}
     new = sorted((k for k in pend if rec(k).get("tema") and not rec(k).get("tema_set")), key=lambda k: int(pend[k]["mid"]))
-    if new:
+    senarai = _skrip_senarai()
+    muka = {k: x for k in pend if not rec(k).get("tema_set") and not pend[k].get("auto") for x in [_skrip_padan(rec(k), senarai)] if x}
+    for k in list(muka):
+        if muka[k].get("sampai") and muka[k]["sampai"] <= now.date().isoformat():
+            _skrip_batal(rs, base, owner, notify, k, muka.pop(k))
+    if new or muka:
         held = {due(k) for k in pend if rec(k).get("tema_set")}
-        movable = sorted((k for k in pend if not rec(k).get("tema") and not rec(k).get("siri") and _tema_slot(due(k))
+        movable = sorted((k for k in pend if not rec(k).get("tema") and not rec(k).get("tema_set") and k not in muka
+                          and not rec(k).get("siri") and _tema_slot(due(k))
                           and due(k).date() > now.date()), key=due)  # slot hari ini tidak diusik
         # satu video sehari, jam ikut tarikh (_jam_hari): video tema pada hari bekerja, video lain isi hari yang tinggal
         chosen, d = [], now.replace(hour=11, minute=15, second=0, microsecond=0)
@@ -971,22 +1060,30 @@ def _tema_anjak(rs, base, owner, notify):
             if d.weekday() < 5 and t > now + timedelta(minutes=20) and d.date() not in {h.date() for h in held}:
                 chosen.append(t)
             d += timedelta(days=1)
-        hari = {t.date() for t in held | set(chosen)}
+        depan = []
+        for k in sorted(muka, key=lambda k: int(pend[k]["mid"])):
+            t = _muka_slot(muka[k], {h.date() for h in held | set(chosen) | {t for _, t in depan}}, now)
+            if t is None:
+                _skrip_batal(rs, base, owner, notify, k, muka.pop(k))
+                continue
+            depan.append((k, t))
+            _zn_ikut(rs, k, t)
+        hari = {t.date() for t in held | set(chosen) | {t for _, t in depan}}
         free, d = [], now.replace(hour=11, minute=15, second=0, microsecond=0)
         while len(free) < len(movable):  # mula esok supaya hari ini tidak dapat dua video
             d += timedelta(days=1)
             if d.date() not in hari:
                 free.append(d.replace(hour=_jam_hari(d)))
-        moves = list(zip(new, chosen)) + list(zip(movable, free))
+        moves = list(zip(new, chosen)) + depan + list(zip(movable, free))
         lines = []
         for k, t in moves:
             r = rec(k)
-            if k not in new and t == due(k):
+            if k not in new and k not in muka and t == due(k):
                 continue
             pend[k]["due"] = t.astimezone(timezone.utc).isoformat()
             r["due"] = pend[k]["due"]
             r["relabel"] = True
-            if k in new:
+            if k in new or k in muka:
                 r["tema_set"] = True
                 lines.append(f"{pend[k]['mid']}: {t:%d/%m %H:%M}")
         CHECKPOINT()

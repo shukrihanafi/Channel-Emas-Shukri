@@ -237,29 +237,6 @@
     ]
   },
   "siap": {
-    "2026-12-30-malam": {
-      "fid": "BAACAgUAAxkDAAILnms1AZJg2o2leNkR-Uavgc-782QKAAJxKAACXZ2oVRzZCZTCgpAQPQQ",
-      "cap": "Amboi... rasa gaji kecil? Cuba tengok tabiat dulu\n\nOrang gaji biasa pun boleh menyimpan kalau konsisten.\n\nTabiat dulu, jumlah kemudian.\n\nshukriee.com",
-      "teks": {},
-      "aids": [
-        "AF1QipO-1mIVrBtjxL198zKKE-w32nRxqOQTnmvuQMI",
-        "AF1QipMIhM2vkU1l6kpZCGIv47gvNkjiZ98cJ7V_hpE",
-        "lib:emas-goldbar-dinar-vid-05.mp4",
-        "AF1QipP-d2jlm_j8JaffspOVrz9RR_tdpL3vgfDH6DM",
-        "lib:mixkit-18248.mp4"
-      ],
-      "theme_i": 16,
-      "style": 6,
-      "cta_i": 16,
-      "seed": "2026-12-30-malam",
-      "baris": [
-        "Amboi... rasa gaji kecil? Cuba tengok *tabiat* dulu 👀",
-        "Gaji naik, belanja pun *naik*",
-        "Tabiat simpan kena *dilatih*",
-        "Mula dengan jumlah yang selesa",
-        "Jangan tangguh, *klik bio* shukriee.com"
-      ]
-    },
     "2026-12-30-pagi": {
       "fid": "BAACAgUAAxkDAAILbGsz1iWYQolfO6zY0ab7jyPMMy7dAAJWJQACXyyhVeEF4OgglR_qPQQ",
       "cap": "Amboi... duit raya budak-budak, hilang ke mana ye?\n\nAjar anak menyimpan bermula daripada contoh mak ayah.\n\nDuit raya pun boleh jadi permulaan.\n\nshukriee.com",
@@ -383,6 +360,35 @@
         "Ragu-ragu, jangan *teruskan*",
         "Mula kecil dulu, *klik bio* shukriee.com"
       ]
+    },
+    "2027-01-02-pagi": {
+      "fid": "BAACAgUAAyEGAAMBCU6N-AACAtNrN8rU1Ad3Xrw5x_ijyePtSXy2MQACPCEAAjdywVV0P9ZZCa1vNj0E",
+      "cap": "Amboi... janji untung tetap setiap bulan, anda percaya?\n\nJangan sebab nak cepat kaya, duit hangus.\n\nSebar supaya orang lain berhati-hati.\n\nshukriee.com",
+      "teks": {},
+      "aids": [
+        "AF1QipMoM5y29C_WqZo6xiclDUsyDxfP7Man5rLEfUs",
+        "AF1QipORMjXDYeKWWvTLdu5mD6SUUfBvaHHltD5U3nY",
+        "lib:baru-5aa98b629b.jpg",
+        "AF1QipOMyJq6T8gjz_UXPXpktZ0r_kmNOjquA2U5sxw",
+        "lib:mixkit-18297.mp4"
+      ],
+      "theme_i": 34,
+      "style": 4,
+      "cta_i": 21,
+      "seed": "2027-01-02-pagi",
+      "baris": [
+        "Amboi... janji untung *tetap* setiap bulan, anda percaya? 🚨",
+        "Untung pasti terlalu cantik, *curiga*",
+        "Semak dengan siapa anda *berurusan*",
+        "Pastikan emas tu *wujud*",
+        "Tekan *bio* saya, jom simpan emas! shukriee.com"
+      ],
+      "msg": {
+        "chat": -1004451110392,
+        "mid": 723,
+        "fid": "BAACAgUAAyEGAAMBCU6N-AACAtNrN8rU1Ad3Xrw5x_ijyePtSXy2MQACPCEAAjdywVV0P9ZZCa1vNj0E",
+        "size": 7138420
+      }
     }
   },
   "tema_lalu": [

@@ -20,7 +20,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           python3 - <<'PY'
-          import json, os, subprocess, time, urllib.parse, urllib.request
+          import datetime, json, os, subprocess, time, urllib.parse, urllib.request
           token = os.environ["TELEGRAM_BOT_TOKEN"]
           subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", "main"], check=True)
           st = json.loads(subprocess.run(["git", "show", "FETCH_HEAD:data/state.json"], capture_output=True, text=True, check=True).stdout)
@@ -36,6 +36,16 @@ jobs:
               tajuk, isi = baris[0][6:].strip(), "\n".join(baris[1:]).strip()
           else:
               tajuk, isi = baris[0][:60].strip(), "\n".join(baris).strip()
+          # baris pilihan selepas TAJUK: "SAMPAI: 2027-01-31" (skrip berita/harga) atau "GAJI: ya"
+          extra = {"tarikh": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).date().isoformat()}
+          b = isi.split("\n")
+          while b and (not b[0].strip() or b[0].upper().startswith(("SAMPAI:", "GAJI:"))):
+              k, _, v = b.pop(0).partition(":")
+              if k.upper() == "SAMPAI":
+                  extra["sampai"] = datetime.date.fromisoformat(v.strip()).isoformat()
+              elif k.upper() == "GAJI" and v.strip().lower() == "ya":
+                  extra["gaji"] = True
+          isi = "\n".join(b).strip()
           assert tajuk and isi, "tajuk atau isi skrip kosong"
           def git(*a):
               return subprocess.run(["git", "-c", "user.name=github-actions", "-c", "user.email=github-actions@users.noreply.github.com", *a], capture_output=True, text=True)
@@ -48,7 +58,7 @@ jobs:
                   senarai = []
               if any(x["isi"] == isi for x in senarai):
                   break
-              senarai.insert(0, {"tajuk": tajuk, "kategori": "Ikut Tema Laporan", "isi": isi})
+              senarai.insert(0, {"tajuk": tajuk, "kategori": "Ikut Tema Laporan", "isi": isi, **extra})
               json.dump(senarai, open("data/skrip_mingguan.json", "w"), ensure_ascii=False, indent=1)
               git("add", "data/skrip_mingguan.json")
               git("commit", "-qm", "Skrip mingguan baharu untuk apps")

@@ -159,7 +159,7 @@ def main(mode):
         return c
 
     def hantar(c):
-        r = C.tg("sendPhoto", files={"photo": open(path, "rb")}, caption=c)
+        r = C.tg("sendPhoto", files={"photo": open(path, "rb")}, caption=c, chat_id=pratonton.chat())
         if r.status_code != 200: raise RuntimeError(f"Telegram {r.status_code}: {r.text[:200]}")
 
     import pratonton

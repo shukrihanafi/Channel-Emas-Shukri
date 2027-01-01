@@ -357,7 +357,7 @@ def main(mode):
         def buat(u):
             paths, paths_ig, aids, tajuk = bina(ikut_arahan(ayat, u), today, st.get("used", []), g=u.get("g", 0))
             return paths, paths_ig, aids, tajuk, u.get("caption") or caption_for(today)
-        hasil, batal = pratonton.tunggu("car", sasaran(t), buat, lambda h: album_tg(CHAT, h[0], h[4]), lapor)
+        hasil, batal = pratonton.tunggu("car", sasaran(t), buat, lambda h: album_tg(pratonton.chat(), h[0], h[4]), lapor)
         paths, paths_ig, aids, tajuk, cap = hasil
         subprocess.run(["git", "pull", "--rebase", "--autostash", "-q", "origin", "main"])
         if load_state().get("done") == today: return
@@ -372,7 +372,7 @@ def main(mode):
     if mode != "live" or today < MULA_AWAM:
         tg("sendMessage", text="UJIAN carousel (anda sahaja yang nampak). Di WhatsApp: 5 gambar dahulu, kemudian caption.")
         import pratonton
-        album_tg(CHAT, paths, cap); pratonton.panel("car", today, sasaran(t)); return
+        album_tg(pratonton.chat(), paths, cap); pratonton.panel("car", today, sasaran(t)); return
     n = [0]
     def kira(): n[0] += 1
     ok, gagal = siar(paths, paths_ig, cap, tajuk, kira)

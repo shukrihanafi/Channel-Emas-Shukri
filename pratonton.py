@@ -28,6 +28,11 @@ def ubah(jenis, hari=None):
 
 
 # ---------- sisi workflow ----------
+def chat():
+    """SEMUA pratonton ke kumpulan MEDIA APPROVAL (Shukri 1/1/2027); chat bot hanya jika kumpulan belum didaftar."""
+    return str(_baca("data/state.json").get("relay", {}).get("video_chat") or os.environ["TELEGRAM_CHAT_ID"])
+
+
 def butang(jenis, hari, henti=False):
     k = lambda t, a: {"text": t, "callback_data": f"pv:{jenis}:{a}:{hari}"}
     return {"inline_keyboard": [[k("🔄 Tukar gambar", "g")], [k("▶️ Siar semula", "s") if henti else k("⛔ Jangan siar hari ini", "h")]]}
@@ -38,7 +43,7 @@ def panel(jenis, hari, sasar):
     teks = (f"🖼 PRATONTON {NAMA[jenis]}\nAkan disiar automatik pukul {sasar:%H:%M}. Kalau ok, tak perlu buat apa-apa.\n\n"
             f"Nak ubah? Tekan butang, atau REPLY mesej ini:\n{ARAHAN[jenis]}")
     requests.post(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage",
-                  data={"chat_id": os.environ["TELEGRAM_CHAT_ID"], "text": teks, "reply_markup": json.dumps(butang(jenis, hari))}, timeout=(10, 60))
+                  data={"chat_id": chat(), "text": teks, "reply_markup": json.dumps(butang(jenis, hari))}, timeout=(10, 60))
 
 
 def _tarik():

@@ -3858,6 +3858,9 @@ def run(st, notify=print, poll=0):
             continue
         if not from_channel and rs.get("video_chat") and m["chat"]["id"] == rs["video_chat"]:  # kumpulan MEDIA APPROVAL
             rs["offset"] = uid + 1
+            import pratonton  # arahan pratonton carousel / mesej bergambar: jangan sesekali jadi posting baharu
+            if str(m.get("from", {}).get("id")) == owner and pratonton.mesej(rs, m, base, _tg):
+                continue
             if str(m.get("from", {}).get("id")) == owner and m.get("photo") and "#testimoni" in (m.get("caption") or "").lower():
                 # testimoni baharu: simpan untuk kitaran testimoni (tiada butang kelulusan)
                 cap = re.sub(r"(?i)#testimoni\w*", "", m.get("caption") or "").strip()
@@ -3880,6 +3883,8 @@ def run(st, notify=print, poll=0):
                 pass  # arahan kemas kini pin (cth "buang 150 tiktok")
             elif str(m.get("from", {}).get("id")) == owner and _ov_mesej(rs, m, base, notify):
                 pass  # ayat ringkas selepas tekan "Ubah ayat" overlay
+            elif str(m.get("from", {}).get("id")) == owner and pratonton.lain(rs, m, base, _tg):
+                pass  # balasan pada gambar pratonton, atau "caption:"/"ayat:" tanpa REPLY
             elif str(m.get("from", {}).get("id")) == owner:
                 try:
                     _media_to_approval(rs, m, base, notify)

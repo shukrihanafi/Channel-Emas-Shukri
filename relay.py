@@ -1881,12 +1881,12 @@ def _rc_cmd(rs, m, base, owner):
         return True
     if cmd.lower() == "jangan":
         rec["norecycle"] = True
-        reply(f"✅ Video {mid} dikeluarkan daripada ulangan TikTok.")
+        reply(f"✅ Video {mid} dikeluarkan daripada ulangan SEMUA platform.")
         return True
     if not dd:
         rec.pop("norecycle", None)
         rec["rc_force"] = True  # Shukri pilih sendiri: penapis evergreen tidak menolaknya
-        reply(f"✅ Video {mid} dimasukkan semula dalam ulangan TikTok.")
+        reply(f"✅ Video {mid} dimasukkan semula dalam ulangan SEMUA platform.")
         return True
     now = _now().astimezone(MYT)
     try:

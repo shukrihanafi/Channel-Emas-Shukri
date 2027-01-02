@@ -1036,6 +1036,34 @@ def _skrip_batal(rs, base, owner, notify, key, x):
     notify(f"⚠️ Video {it['mid']} tidak dijadual: skrip \"{x['tajuk']}\" sudah lapuk. Kalau masih mahu siar, tekan Jadual pada video.")
 
 
+def _pindah_manual(rs, base, owner, notify):
+    """Pindahan sekali yang diluluskan Shukri (data/pindah.json): video naik ke slot "due", video biasa di antaranya anjak satu slot."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "pindah.json"), encoding="utf-8") as f:
+            arahan = json.load(f)
+    except Exception:
+        return
+    pend, vids = rs.get("pending", {}), rs.get("vids", {})
+    due = lambda k: datetime.fromisoformat(pend[k]["due"])
+    rec = lambda k: vids.get(str(pend[k].get("mid"))) or {}
+    for a in arahan:
+        key, t = f"a{a['mid']}", datetime.fromisoformat(a["due"])
+        if a["id"] in rs.get("pindah_done", []) or key not in pend or t <= _now() or due(key) <= t:
+            continue
+        lain = sorted((k for k in pend if k != key and t <= due(k) < due(key) and not rec(k).get("tema_set")
+                       and not rec(k).get("siri") and _tema_slot(due(k).astimezone(MYT))), key=due)
+        if not lain or due(lain[0]) != t:
+            notify(f"⚠️ Video {a['mid']} tidak dipindah: slot yang diminta sudah berubah.")
+        else:
+            slots = [pend[k]["due"] for k in lain] + [pend[key]["due"]]
+            for k, d in zip([key] + lain, slots):
+                pend[k]["due"] = rec(k)["due"] = d
+                rec(k)["relabel"] = True
+            _zn_ikut(rs, key, t.astimezone(MYT))
+        rs.setdefault("pindah_done", []).append(a["id"])
+        CHECKPOINT()
+
+
 def _tema_anjak(rs, base, owner, notify):
     """Video tema minggu (job.json "tema": true) ambil slot hari bekerja (pagi / malam berselang); video lain anjak ke belakang
     ikut susunan asal (Shukri 31/12). Video muka daripada skrip tema juga ke depan, ikut jenis skrip (Shukri 2/1). Siri (20:45) dan giliran TikTok / YouTube 13:00 tidak diusik."""
@@ -4095,7 +4123,7 @@ def run(st, notify=print, poll=0):
         return done  # kerja kemas-kini berat cukup setiap 20 saat (pin sudah disegerakkan selepas klik)
     rs["maint_at"] = _now().isoformat()
     try:  # kerja kemas-kini diletak selepas butang dijawab supaya klik tidak menunggu
-        for fn in (_auto_schedule, _tema_anjak, lambda a, b, c, d: _zn_compact(a, d), _zn_sync, _zn_recycle, lambda a, b, c, d: _zn_report(a, d, b), lambda a, b, c, d: _zn_fixthumb(a, b, d)):  # video baharu terus dijadual; masuk giliran Zernio
+        for fn in (_auto_schedule, _tema_anjak, _pindah_manual, lambda a, b, c, d: _zn_compact(a, d), _zn_sync, _zn_recycle, lambda a, b, c, d: _zn_report(a, d, b), lambda a, b, c, d: _zn_fixthumb(a, b, d)):  # video baharu terus dijadual; masuk giliran Zernio
             try:
                 fn(rs, base, owner, notify)
             except Exception as e:

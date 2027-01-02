@@ -188,11 +188,11 @@
     "2027-01-02|07:09": "07:10",
     "2027-01-02|08:09": "08:10",
     "2027-01-02|08:39": "08:39",
-    "2027-01-02|10:09": "10:09"
+    "2027-01-02|10:09": "10:09",
+    "2027-01-02|13:09": "13:11"
   },
   "news": {
     "posted": [
-      "https://www.astroawani.com/berita-malaysia/indonesia-gagalkan-cubaan-seludup-258kg-emas-ke-malaysia",
       "https://goldseek.com/article/stocks-slide-crypto-crashes-gold-silver-meltdown",
       "https://theedgemalaysia.com/node/826985",
       "https://www.bernama.com/bm/pasaran/news.php?id=2638373",
@@ -251,9 +251,10 @@
       "https://www.kitco.com/news/article/2026-12-30/gold-could-gain-20-2027-fed-risks-breaking-economy-thorsten-polleit",
       "https://www.astroawani.com/berita-malaysia/program-mempelai-emas-pulau-pinang-peruntuk-rm5-juta-setahun-manfaat-10000-pasangan",
       "https://www.astroawani.com/video/awani-745-vpmyuwxeg/awani-745-24122026--apa-respons-umno-punca-banjir-empat-negeri-era-baharu-tahun-satu-bukan-orang",
-      "https://goldseek.com/article/worlds-central-banks-are-buying-gold-shouldnt-americans"
+      "https://goldseek.com/article/worlds-central-banks-are-buying-gold-shouldnt-americans",
+      "https://www.kitco.com/news/article/2026-12-31/gold-could-return-record-highs-2027-once-fed-blinks-auag-funds-eric-strand"
     ],
-    "rot": 5,
+    "rot": 3,
     "imgs": [
       "bar-bd-img-06.jpg",
       "bar-bd-vid-01.jpg",
@@ -8300,7 +8301,7 @@
   },
   "wa_usage": {
     "month": "2027-01",
-    "n": 15,
+    "n": 16,
     "day": "2027-01-02",
     "alerts": 0
   },

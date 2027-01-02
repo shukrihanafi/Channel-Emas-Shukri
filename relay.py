@@ -1036,30 +1036,94 @@ def _skrip_batal(rs, base, owner, notify, key, x):
     notify(f"⚠️ Video {it['mid']} tidak dijadual: skrip \"{x['tajuk']}\" sudah lapuk. Kalau masih mahu siar, tekan Jadual pada video.")
 
 
+def _naik(rs, key, t=None):
+    """Naikkan video ke slot lebih awal; video di antaranya anjak satu slot. t=None: slot video biasa terawal (video tema kekal).
+    t diberi (tarikh pilihan Shukri): semua video dari tarikh itu anjak, termasuk video tema. Pulang (slot, bil anjak) atau ayat ralat."""
+    pend, vids, now = rs.get("pending", {}), rs.get("vids", {}), _now().astimezone(MYT)
+    due = lambda k: datetime.fromisoformat(pend[k]["due"]).astimezone(MYT)
+    rec = lambda k: vids.get(str(pend[k].get("mid"))) or {}
+    biasa = lambda k: k != key and not rec(k).get("siri") and _tema_slot(due(k))
+    lama = due(key)
+    if t is None:
+        calon = sorted((k for k in pend if biasa(k) and now + timedelta(minutes=20) < due(k) < lama and not rec(k).get("tema_set")), key=due)
+        if not calon:
+            return "sudah di slot terawal."
+        t, lain = due(calon[0]), calon
+    else:
+        sama = [k for k in pend if biasa(k) and due(k).date() == t.date()]
+        t = due(sama[0]) if sama else t.replace(hour=_jam_hari(t), minute=15, second=0, microsecond=0)
+        if t <= now + timedelta(minutes=20):
+            return "masa itu sudah lepas, pilih tarikh lain."
+        if t >= lama:
+            return f"video ini sudah dijadual {lama:%d/%m %H:%M}, tarikh itu bukan lebih awal."
+        lain = sorted((k for k in pend if biasa(k) and t <= due(k) < lama), key=due) if sama else []
+    slots = [t.astimezone(timezone.utc).isoformat()] + ([pend[k]["due"] for k in lain][1:] + [pend[key]["due"]] if lain else [])
+    for k, d in zip([key] + lain, slots):
+        pend[k]["due"] = rec(k)["due"] = d
+        rec(k)["relabel"] = True
+        if k == key or rec(k).get("tema_set"):
+            _zn_ikut(rs, k, datetime.fromisoformat(d).astimezone(MYT))
+    rec(key)["kunci"] = True  # video tema minggu depan tidak menolaknya semula
+    return t, len(lain)
+
+
+DEPAN_CMD = re.compile(r"(?i)^/?depan(?:\s+(\d+)(?=\s|$))?(?:\s+(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?)?\s*$")
+
+
+def _depan_cmd(rs, m, base):
+    """'depan 741' atau balas video dengan 'depan' = naik ke slot terawal; 'depan 741 9/1' = naik ke tarikh itu."""
+    mt = DEPAN_CMD.match((m.get("text") or "").strip())
+    if not mt:
+        return False
+    chat = m["chat"]["id"]
+    reply = lambda t: _tg(base, "sendMessage", chat_id=chat, reply_to_message_id=m["message_id"], text=t)
+    mid, dd, mm, yy = mt.groups()
+    pend = rs.get("pending", {})
+    if not mid:
+        r = (m.get("reply_to_message") or {}).get("message_id")
+        mid = next((str(p.get("mid")) for p in pend.values() if r and r in (p.get("mid"), p.get("sid"))), None)
+    if not mid:
+        reply("⚠️ Taip nombor video, contoh: depan 741. Atau balas (reply) video itu dengan: depan")
+        return True
+    key, rec = f"a{mid}", rs.get("vids", {}).get(str(mid))
+    if key not in pend or not rec or rec.get("status") != "Schedule":
+        reply(f"⚠️ Video {mid} tiada dalam jadual (belum dijadual atau sudah disiar).")
+        return True
+    t = None
+    if dd:
+        now = _now().astimezone(MYT)
+        try:
+            t = datetime((int(yy) + (2000 if len(yy) == 2 else 0)) if yy else now.year, int(mm), int(dd), 11, 15, tzinfo=MYT)
+            if not yy and t.date() < now.date():
+                t = t.replace(year=t.year + 1)
+        except ValueError:
+            reply("⚠️ Tarikh tak sah. Contoh: depan 741 9/1")
+            return True
+    hasil = _naik(rs, key, t)
+    if isinstance(hasil, str):
+        reply(f"⚠️ Video {mid}: {hasil}")
+        return True
+    t, n = hasil
+    CHECKPOINT()
+    reply(f"✅ Video {mid} naik ke {t:%d/%m/%Y %H:%M}. {n} video anjak satu slot. TikTok dan YouTube video {mid} ikut masa sama.")
+    return True
+
+
 def _pindah_manual(rs, base, owner, notify):
-    """Pindahan sekali yang diluluskan Shukri (data/pindah.json): video naik ke slot "due", video biasa di antaranya anjak satu slot."""
+    """Pindahan sekali yang diluluskan Shukri (data/pindah.json)."""
     try:
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "pindah.json"), encoding="utf-8") as f:
             arahan = json.load(f)
     except Exception:
         return
-    pend, vids = rs.get("pending", {}), rs.get("vids", {})
-    due = lambda k: datetime.fromisoformat(pend[k]["due"])
-    rec = lambda k: vids.get(str(pend[k].get("mid"))) or {}
+    pend = rs.get("pending", {})
     for a in arahan:
-        key, t = f"a{a['mid']}", datetime.fromisoformat(a["due"])
-        if a["id"] in rs.get("pindah_done", []) or key not in pend or t <= _now() or due(key) <= t:
+        key, t = f"a{a['mid']}", datetime.fromisoformat(a["due"]).astimezone(MYT)
+        if a["id"] in rs.get("pindah_done", []) or key not in pend or t <= _now() or datetime.fromisoformat(pend[key]["due"]) <= t:
             continue
-        lain = sorted((k for k in pend if k != key and t <= due(k) < due(key) and not rec(k).get("tema_set")
-                       and not rec(k).get("siri") and _tema_slot(due(k).astimezone(MYT))), key=due)
-        if not lain or due(lain[0]) != t:
-            notify(f"⚠️ Video {a['mid']} tidak dipindah: slot yang diminta sudah berubah.")
-        else:
-            slots = [pend[k]["due"] for k in lain] + [pend[key]["due"]]
-            for k, d in zip([key] + lain, slots):
-                pend[k]["due"] = rec(k)["due"] = d
-                rec(k)["relabel"] = True
-            _zn_ikut(rs, key, t.astimezone(MYT))
+        hasil = _naik(rs, key)
+        if isinstance(hasil, str) or hasil[0] != t:
+            notify(f"⚠️ Video {a['mid']}: slot yang diminta sudah berubah, semak jadual.")
         rs.setdefault("pindah_done", []).append(a["id"])
         CHECKPOINT()
 
@@ -1077,8 +1141,8 @@ def _tema_anjak(rs, base, owner, notify):
         if muka[k].get("sampai") and muka[k]["sampai"] <= now.date().isoformat():
             _skrip_batal(rs, base, owner, notify, k, muka.pop(k))
     if new or muka:
-        held = {due(k) for k in pend if rec(k).get("tema_set")}
-        movable = sorted((k for k in pend if not rec(k).get("tema") and not rec(k).get("tema_set") and k not in muka
+        held = {due(k) for k in pend if rec(k).get("tema_set") or rec(k).get("kunci")}
+        movable = sorted((k for k in pend if not rec(k).get("tema") and not rec(k).get("tema_set") and not rec(k).get("kunci") and k not in muka
                           and not rec(k).get("siri") and _tema_slot(due(k))
                           and due(k).date() > now.date()), key=due)  # slot hari ini tidak diusik
         # satu video sehari, jam ikut tarikh (_jam_hari): video tema pada hari bekerja, video lain isi hari yang tinggal
@@ -1692,6 +1756,9 @@ BANTUAN = "\n".join([
     "• TikTok: " + C("tt 150 8/12 13:00"),
     "• YouTube: " + C("yt 150 8/12 13:00"),
     "Kalau video sudah di Zernio, bot ubah masa terus di sana.",
+    "• Naik ke giliran terawal (yang lain anjak): " + C("depan 741"),
+    "• Naik ke tarikh pilihan (yang lain anjak): " + C("depan 741 9/1"),
+    "• Atau balas (reply) video itu dengan: depan",
     "",
     "━━━━━━━━━━━━━━",
     "<b>📌 EDIT SENARAI PIN</b>",
@@ -4004,7 +4071,7 @@ def run(st, notify=print, poll=0):
                 pass
             elif str(m.get("from", {}).get("id")) == owner and _multi_cmd(rs, m, base, owner):
                 pass
-            elif str(m.get("from", {}).get("id")) == owner and (_alias_nums(rs, m) or True) and (_buang_cmd(rs, m, base, owner) or _pin_cmd(rs, m, base) or _zn_cmd(rs, m, base) or _rc_cmd(rs, m, base, owner)):
+            elif str(m.get("from", {}).get("id")) == owner and (_alias_nums(rs, m) or True) and (_buang_cmd(rs, m, base, owner) or _pin_cmd(rs, m, base) or _depan_cmd(rs, m, base) or _zn_cmd(rs, m, base) or _rc_cmd(rs, m, base, owner)):
                 pass  # arahan kemas kini pin (cth "buang 150 tiktok")
             elif str(m.get("from", {}).get("id")) == owner and _ov_mesej(rs, m, base, notify):
                 pass  # ayat ringkas selepas tekan "Ubah ayat" overlay
